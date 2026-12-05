@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/water_entry.dart';
+import 'serial_queue.dart';
 import 'water_repository.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
@@ -14,6 +15,9 @@ class LocalWaterRepository implements WaterRepository {
   static const String _quickAddKey = 'healthylife.water.quickAddMl.v1';
   static const String _remindersEnabledKey = 'healthylife.water.remindersEnabled.v1';
   static const String _reminderTimesKey = 'healthylife.water.reminderTimes.v1';
+
+  /// Serializes writes so two quick taps cannot overwrite each other's entry.
+  final SerialQueue _queue = SerialQueue();
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
@@ -60,7 +64,10 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<WaterEntry> addEntry({required int amountMl, required DateTime dateTime}) async {
+  Future<WaterEntry> addEntry({required int amountMl, required DateTime dateTime}) =>
+      _queue.run(() => _addEntry(amountMl: amountMl, dateTime: dateTime));
+
+  Future<WaterEntry> _addEntry({required int amountMl, required DateTime dateTime}) async {
     if (amountMl <= 0) throw ArgumentError.value(amountMl, 'amountMl', 'Must be positive.');
     final entries = await getEntries();
     final entry = WaterEntry(
@@ -74,7 +81,9 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<void> updateEntry(WaterEntry entry) async {
+  Future<void> updateEntry(WaterEntry entry) => _queue.run(() => _updateEntry(entry));
+
+  Future<void> _updateEntry(WaterEntry entry) async {
     final entries = await getEntries();
     final index = entries.indexWhere((item) => item.id == entry.id);
     if (index == -1) throw StateError('Water entry was not found.');
@@ -83,7 +92,9 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<void> deleteEntry(String id) async {
+  Future<void> deleteEntry(String id) => _queue.run(() => _deleteEntry(id));
+
+  Future<void> _deleteEntry(String id) async {
     final entries = await getEntries();
     entries.removeWhere((entry) => entry.id == id);
     await _saveEntries(entries);
@@ -104,7 +115,9 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<void> setQuickAddAmountsMl(List<int> amountsMl) async {
+  Future<void> setQuickAddAmountsMl(List<int> amountsMl) => _queue.run(() => _setQuickAddAmountsMl(amountsMl));
+
+  Future<void> _setQuickAddAmountsMl(List<int> amountsMl) async {
     if (amountsMl.length != 3 || amountsMl.any((value) => value <= 0)) {
       throw ArgumentError('Exactly three positive quick-add amounts are required.');
     }
