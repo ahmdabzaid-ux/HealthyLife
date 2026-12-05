@@ -15,6 +15,8 @@ const Color nutritionFat = Color(0xFFFF9D45);
 String nutritionTextFor(BuildContext context, String en, String ar) =>
     Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
+bool nutritionIsArabic(BuildContext context) => Localizations.localeOf(context).languageCode == 'ar';
+
 String nutritionNumber(double? value, {int decimals = 0}) {
   if (value == null) return '—';
   final rounded = value.toStringAsFixed(decimals);
@@ -22,17 +24,168 @@ String nutritionNumber(double? value, {int decimals = 0}) {
   return rounded.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 }
 
-String nutritionFormatDate(DateTime date) {
-  const months = <String>['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+const List<String> _nutritionMonthsEn = <String>['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const List<String> _nutritionMonthsAr = <String>[
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/// Dates follow the app language: "Dec 6, 2026" / "6 ديسمبر 2026".
+String nutritionFormatDate(BuildContext context, DateTime date) {
+  if (nutritionIsArabic(context)) {
+    return '${date.day} ${_nutritionMonthsAr[date.month - 1]} ${date.year}';
+  }
+  return '${_nutritionMonthsEn[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+/// Short weekday labels used by the weekly chart, Monday first.
+const List<String> _nutritionWeekdaysEn = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const List<String> _nutritionWeekdaysAr = <String>['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
+
+String nutritionWeekdayLetter(BuildContext context, DateTime date) {
+  final labels = nutritionIsArabic(context) ? _nutritionWeekdaysAr : _nutritionWeekdaysEn;
+  return labels[(date.weekday - 1) % 7];
+}
+
+/// Units are translated but keep Latin digits, like the rest of the app.
+String nutritionUnit(BuildContext context, String unit) {
+  if (!nutritionIsArabic(context)) return unit;
+  switch (unit) {
+    case 'kcal':
+      return 'سعرة';
+    case 'g':
+      return 'جم';
+    case 'mg':
+      return 'مجم';
+    default:
+      return unit;
+  }
+}
+
+String nutritionAmount(BuildContext context, double? value, String unit, {int decimals = 0}) =>
+    '${nutritionNumber(value, decimals: decimals)} ${nutritionUnit(context, unit)}';
+
+class NutritionNoun {
+  const NutritionNoun({
+    required this.enOne,
+    required this.enMany,
+    required this.arZero,
+    required this.arOne,
+    required this.arTwo,
+    required this.arFew,
+    required this.arMany,
+  });
+
+  final String enOne;
+  final String enMany;
+  final String arZero;
+  final String arOne;
+  final String arTwo;
+  final String arFew;
+  final String arMany;
+}
+
+const NutritionNoun nutritionItemsNoun = NutritionNoun(
+  enOne: 'item',
+  enMany: 'items',
+  arZero: 'لا عناصر',
+  arOne: 'عنصر واحد',
+  arTwo: 'عنصران',
+  arFew: 'عناصر',
+  arMany: 'عنصرًا',
+);
+
+const NutritionNoun nutritionEntriesNoun = NutritionNoun(
+  enOne: 'entry',
+  enMany: 'entries',
+  arZero: 'لا سجلات',
+  arOne: 'سجل واحد',
+  arTwo: 'سجلان',
+  arFew: 'سجلات',
+  arMany: 'سجلًا',
+);
+
+const NutritionNoun nutritionDaysNoun = NutritionNoun(
+  enOne: 'day',
+  enMany: 'days',
+  arZero: 'لا أيام',
+  arOne: 'يوم واحد',
+  arTwo: 'يومان',
+  arFew: 'أيام',
+  arMany: 'يومًا',
+);
+
+/// Arabic needs its own forms: 1 عنصر واحد، 2 عنصران، 3 عناصر، 11 عنصرًا.
+String nutritionCountText(BuildContext context, int count, NutritionNoun noun) {
+  if (!nutritionIsArabic(context)) return '$count ${count == 1 ? noun.enOne : noun.enMany}';
+  if (count == 0) return noun.arZero;
+  if (count == 1) return noun.arOne;
+  if (count == 2) return noun.arTwo;
+  if (count <= 10) return '$count ${noun.arFew}';
+  return '$count ${noun.arMany}';
+}
+
+/// Keeps a number/unit fragment in reading order inside an Arabic sentence.
+String nutritionLtr(BuildContext context, String text) => nutritionIsArabic(context) ? '\u2066$text\u2069' : text;
+
+/// "100 g x 1.5" and "2 / 4" flip around the symbols in Arabic. The quantity
+/// goes first in Arabic ("1.5 x 100 جم"), which keeps the reading order right
+/// without embedding controls.
+String nutritionServingWithQuantity(BuildContext context, String servingLabel, String quantity) =>
+    nutritionIsArabic(context) ? '$quantity × $servingLabel' : '$servingLabel × $quantity';
+
+/// "2 / 4" and "0/7" flip around the slash in Arabic without isolation.
+String nutritionFraction(BuildContext context, int part, int whole) => nutritionLtr(context, '$part / $whole');
+
+String nutritionRatio(BuildContext context, int part, int whole) => nutritionLtr(context, '$part/$whole');
+
+String nutritionMissingCaloriesLine(BuildContext context, int count) {
+  if (!nutritionIsArabic(context)) {
+    return '$count ${count == 1 ? 'entry has' : 'entries have'} unknown calories';
+  }
+  if (count == 1) return 'سجل واحد سعراته غير معروفة';
+  if (count == 2) return 'سجلان سعراتهما غير معروفة';
+  if (count <= 10) return '$count سجلات سعراتها غير معروفة';
+  return '$count سجلًا سعراتها غير معروفة';
+}
+
+/// Serving labels are stored in English ("100 g", "1 entry"); show them in the
+/// app language without touching the stored record.
+String nutritionServingLabel(BuildContext context, String label) {
+  if (!nutritionIsArabic(context)) return label;
+  if (label == '1 entry') return 'حصة واحدة';
+  return label.replaceAllMapped(
+    RegExp(r'(\d+(?:\.\d+)?)\s*g\b'),
+    (match) => '${match[1]} ${nutritionUnit(context, 'g')}',
+  );
+}
+
+/// The name shown for a logged entry: the food's current name in the app
+/// language when the food still exists, otherwise the stored snapshot.
+String nutritionEntryTitle(BuildContext context, NutritionLogEntry entry, {String? foodName}) {
+  if (foodName != null && foodName.trim().isNotEmpty) return foodName;
+  if (entry.isQuickCalories && entry.foodNameSnapshot == 'Quick Add Calories') {
+    return nutritionTextFor(context, 'Quick Add Calories', 'سعرات سريعة');
+  }
+  return entry.foodNameSnapshot;
+}
+
+String nutritionFoodFactsLabel(BuildContext context, FoodItem food) {
+  final kcal = food.nutrientsPer100g.caloriesKcal;
+  final serving = '100 ${nutritionUnit(context, 'g')}';
+  if (kcal == null) return '$serving · ${nutritionUnit(context, 'kcal')} —';
+  return '$serving · ${nutritionAmount(context, kcal, 'kcal')}';
 }
 
 String nutritionFormatMeal(String mealId, BuildContext context) {
   switch (mealId) {
-    case 'breakfast': return nutritionTextFor(context, 'Breakfast', 'الفطار');
-    case 'lunch': return nutritionTextFor(context, 'Lunch', 'الغداء');
-    case 'dinner': return nutritionTextFor(context, 'Dinner', 'العشاء');
-    default: return nutritionTextFor(context, 'Snacks', 'وجبات خفيفة');
+    case 'breakfast':
+      return nutritionTextFor(context, 'Breakfast', 'الفطار');
+    case 'lunch':
+      return nutritionTextFor(context, 'Lunch', 'الغداء');
+    case 'dinner':
+      return nutritionTextFor(context, 'Dinner', 'العشاء');
+    default:
+      return nutritionTextFor(context, 'Snacks', 'وجبات خفيفة');
   }
 }
 
@@ -155,6 +308,7 @@ class NutritionProgressRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = NutritionValues.safeProgress(consumed, target);
+    final targetText = target == null ? '—' : nutritionNumber(target);
     return SizedBox(
       width: size,
       height: size,
@@ -179,9 +333,11 @@ class NutritionProgressRing extends StatelessWidget {
               children: <Widget>[
                 Text(nutritionNumber(consumed), style: const TextStyle(color: nutritionText, fontSize: 25, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 2),
-                Text(nutritionTextFor(context, 'of ${target == null ? '—' : nutritionNumber(target)} kcal', 'من ${target == null ? '—' : nutritionNumber(target)} سعرة'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: nutritionMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+                Text(
+                  nutritionTextFor(context, 'of $targetText kcal', 'من $targetText ${nutritionUnit(context, 'kcal')}'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: nutritionMuted, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 4),
                 Text(target == null || target! <= 0 ? '—' : '${(progress * 100).round()}%',
                     style: const TextStyle(color: nutritionBlue, fontSize: 13, fontWeight: FontWeight.w900)),
@@ -205,6 +361,7 @@ class NutritionMacroTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = NutritionValues.safeProgress(consumed, target);
+    final localizedUnit = nutritionUnit(context, unit);
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -213,14 +370,14 @@ class NutritionMacroTile extends StatelessWidget {
           children: <Widget>[
             Row(children: <Widget>[Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)), const SizedBox(width: 5), Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionMuted, fontSize: 11, fontWeight: FontWeight.w700))) ]),
             const SizedBox(height: 7),
-            Text('${nutritionNumber(consumed, decimals: 1)} $unit', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w900, fontSize: 13)),
+            Text('${nutritionNumber(consumed, decimals: 1)} $localizedUnit', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w900, fontSize: 13)),
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: LinearProgressIndicator(value: target == null || target! <= 0 ? 0 : progress, minHeight: 5, backgroundColor: color.withValues(alpha: 0.13), valueColor: AlwaysStoppedAnimation<Color>(color)),
             ),
             const SizedBox(height: 4),
-            Text(target == null ? nutritionTextFor(context, 'Goal not set', 'لم يُحدد الهدف') : '/ ${nutritionNumber(target, decimals: 1)} $unit',
+            Text(target == null ? nutritionTextFor(context, 'Goal not set', 'لم يُحدد الهدف') : nutritionTextFor(context, '/ ${nutritionNumber(target, decimals: 1)} $localizedUnit', 'من ${nutritionNumber(target, decimals: 1)} $localizedUnit'),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionMuted, fontSize: 10)),
           ],
         ),
@@ -293,9 +450,4 @@ class NutritionFoodRow extends StatelessWidget {
             ? IconButton(onPressed: onAdd, tooltip: nutritionTextFor(context, 'Add food', 'إضافة الطعام'), icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 28))
             : Icon(isFavorite ? Icons.favorite_rounded : Icons.chevron_right_rounded, color: isFavorite ? Colors.pinkAccent : nutritionMuted)),
       );
-}
-
-String nutritionFoodFactsLabel(FoodItem food) {
-  final kcal = food.nutrientsPer100g.caloriesKcal;
-  return kcal == null ? '100 g · kcal —' : '100 g · ${nutritionNumber(kcal)} kcal';
 }
