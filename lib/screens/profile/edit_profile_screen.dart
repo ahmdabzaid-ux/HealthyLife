@@ -1,0 +1,359 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../app/app_theme.dart';
+import '../../services/profile_data_store.dart';
+
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key, required this.initialProfile});
+
+  final ProfileData initialProfile;
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  static const _profileImagePathKey = 'healthylife_profile_image_path';
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _dobController;
+  File? _profileImage;
+  bool _isLoading = false;
+  bool _isPickingImage = false;
+
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+  String _text(String en, String ar) => _isArabic ? ar : en;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialProfile.fullName);
+    _phoneController = TextEditingController(text: widget.initialProfile.phoneNumber);
+    _emailController = TextEditingController(text: widget.initialProfile.emailAddress);
+    _dobController = TextEditingController(text: widget.initialProfile.dateOfBirth);
+    _loadSavedProfileImage();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _dobController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSavedProfileImage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final path = prefs.getString(_profileImagePathKey);
+      if (path == null) return;
+      final file = File(path);
+      if (await file.exists() && mounted) setState(() => _profileImage = file);
+    } catch (_) {
+      // Keep the default avatar if local photo cannot be loaded.
+    }
+  }
+
+  Future<void> _changePhoto() async {
+    if (_isPickingImage) return;
+    setState(() => _isPickingImage = true);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null || !mounted) return;
+      final dir = await getApplicationDocumentsDirectory();
+      final extension = _safeExtension(picked.path);
+      final file = File('${dir.path}${Platform.pathSeparator}healthylife_profile.$extension');
+      if (await file.exists()) await file.delete();
+      final saved = await File(picked.path).copy(file.path);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_profileImagePathKey, saved.path);
+      if (mounted) setState(() => _profileImage = saved);
+    } catch (_) {
+      if (mounted) _showMessage(_text('Could not select the image. Please try again.', 'تعذر اختيار الصورة. حاول مرة أخرى.'));
+    } finally {
+      if (mounted) setState(() => _isPickingImage = false);
+    }
+  }
+
+  String _safeExtension(String path) {
+    final i = path.lastIndexOf('.');
+    if (i < 0 || i == path.length - 1) return 'jpg';
+    final extension = path.substring(i + 1).toLowerCase();
+    return const {'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'}.contains(extension)
+        ? extension
+        : 'jpg';
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    DateTime initial = DateTime(now.year - 18, now.month, now.day);
+    final current = _parseDate(_dobController.text);
+    if (current != null) initial = current;
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: now,
+      helpText: _text('Select date of birth', 'اختر تاريخ الميلاد'),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary),
+        ),
+        child: child!,
+      ),
+    );
+    if (date == null || !mounted) return;
+    _dobController.text = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
+  DateTime? _parseDate(String value) {
+    final parts = value.split('/');
+    if (parts.length != 3) return null;
+    final day = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final year = int.tryParse(parts[2]);
+    if (day == null || month == null || year == null) return null;
+    try {
+      return DateTime(year, month, day);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+    final updated = ProfileData(
+      fullName: _nameController.text.trim(),
+      phoneNumber: _phoneController.text.trim(),
+      emailAddress: _emailController.text.trim(),
+      dateOfBirth: _dobController.text.trim(),
+    );
+    try {
+      await ProfileDataStore.save(updated);
+      if (!mounted) return;
+      Navigator.of(context).pop(updated);
+    } catch (_) {
+      if (mounted) _showMessage(_text('Could not save profile changes.', 'تعذر حفظ تعديلات الملف الشخصي.'));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+  }
+
+  InputDecoration _fieldDecoration({String? hint, Widget? suffixIcon}) {
+    return InputDecoration(
+      hintText: hint,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: const Color(0xFFEAF0FF),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.3),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD94A4A)),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD94A4A)),
+      ),
+    );
+  }
+
+  Widget _formField({
+    required String label,
+    required TextEditingController controller,
+    required String hint,
+    TextInputType? keyboardType,
+    String? Function(String?)? validator,
+    VoidCallback? onTap,
+    Widget? suffixIcon,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
+          TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            validator: validator,
+            onTap: onTap,
+            readOnly: onTap != null,
+            decoration: _fieldDecoration(hint: hint, suffixIcon: suffixIcon),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
+    return Directionality(
+      textDirection: direction,
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: AppBar(
+          backgroundColor: AppColors.pageBackground,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          title: Text(
+            _text('Edit Profile', 'تعديل الملف الشخصي'),
+            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20),
+          ),
+          leading: IconButton(
+            tooltip: _text('Back', 'رجوع'),
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(
+              _isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 28),
+              children: [
+                const SizedBox(height: 4),
+                Center(
+                  child: GestureDetector(
+                    onTap: _changePhoto,
+                    child: SizedBox(
+                      width: 94,
+                      height: 94,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          CircleAvatar(
+                            radius: 47,
+                            backgroundColor: const Color(0xFFDDEBFF),
+                            backgroundImage: _profileImage == null ? null : FileImage(_profileImage!),
+                            child: _profileImage == null
+                                ? const Icon(Icons.person_rounded, color: AppColors.primary, size: 58)
+                                : null,
+                          ),
+                          PositionedDirectional(
+                            end: -1,
+                            bottom: -1,
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2),
+                              ),
+                              child: Center(
+                                child: _isPickingImage
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                      )
+                                    : const Icon(Icons.camera_alt_outlined, size: 18, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                _formField(
+                  label: _text('Full Name', 'الاسم بالكامل'),
+                  controller: _nameController,
+                  hint: _text('Enter your full name', 'اكتب اسمك بالكامل'),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? _text('Please enter your name.', 'من فضلك اكتب اسمك.')
+                      : null,
+                ),
+                _formField(
+                  label: _text('Phone Number', 'رقم الهاتف'),
+                  controller: _phoneController,
+                  hint: _text('Enter phone number', 'اكتب رقم الهاتف'),
+                  keyboardType: TextInputType.phone,
+                ),
+                _formField(
+                  label: _text('Email Address', 'البريد الإلكتروني'),
+                  controller: _emailController,
+                  hint: _text('you@example.com', 'you@example.com'),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    if (email.isEmpty) return null;
+                    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+                      return _text('Enter a valid email address.', 'اكتب بريدًا إلكترونيًا صحيحًا.');
+                    }
+                    return null;
+                  },
+                ),
+                _formField(
+                  label: _text('Date Of Birth', 'تاريخ الميلاد'),
+                  controller: _dobController,
+                  hint: _text('DD / MM / YYYY', 'يوم / شهر / سنة'),
+                  onTap: _pickDate,
+                  suffixIcon: const Icon(Icons.calendar_month_outlined, size: 19),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _saveProfile,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.55),
+                      foregroundColor: Colors.white,
+                      shape: const StadiumBorder(),
+                      elevation: 0,
+                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(
+                            _text('Update Profile', 'تحديث الملف الشخصي'),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

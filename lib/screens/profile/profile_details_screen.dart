@@ -1,0 +1,251 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../app/app_theme.dart';
+import '../../services/profile_data_store.dart';
+import 'settings_screen.dart';
+import 'edit_profile_screen.dart';
+
+/// Read-only profile details. The user edits these fields on EditProfileScreen.
+class ProfileDetailsScreen extends StatefulWidget {
+  const ProfileDetailsScreen({super.key});
+
+  @override
+  State<ProfileDetailsScreen> createState() => _ProfileDetailsScreenState();
+}
+
+class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
+  static const _profileImagePathKey = 'healthylife_profile_image_path';
+
+  ProfileData _profile = ProfileDataStore.defaultProfile;
+  File? _profileImage;
+  bool _isLoading = true;
+
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+
+  String _text(String en, String ar) => _isArabic ? ar : en;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final profile = await ProfileDataStore.load();
+      final preferences = await SharedPreferences.getInstance();
+      final savedPath = preferences.getString(_profileImagePathKey);
+      File? image;
+      if (savedPath != null) {
+        final candidate = File(savedPath);
+        if (await candidate.exists()) image = candidate;
+      }
+      if (!mounted) return;
+      setState(() {
+        _profile = profile;
+        _profileImage = image;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _editProfile() async {
+    final updated = await Navigator.of(context).push<ProfileData>(
+      MaterialPageRoute<ProfileData>(
+        builder: (_) => EditProfileScreen(initialProfile: _profile),
+      ),
+    );
+    if (!mounted) return;
+    if (updated != null) {
+      setState(() => _profile = updated);
+    }
+    await _loadProfile();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+    );
+  }
+
+  String _displayValue(String value) {
+    if (value.trim().isNotEmpty) return value.trim();
+    return _text('Not added yet', 'لم تتم إضافته بعد');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
+
+    return Directionality(
+      textDirection: direction,
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: AppBar(
+          backgroundColor: AppColors.pageBackground,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            tooltip: _text('Back', 'رجوع'),
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(
+              _isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+          title: Text(
+            _text('Profile', 'الملف الشخصي'),
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          actions: [
+            IconButton(
+              tooltip: _text('Settings', 'الإعدادات'),
+              onPressed: _openSettings,
+              icon: const Icon(Icons.settings_outlined, color: AppColors.primary),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Container(
+                        width: 104,
+                        height: 104,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFFDDEBFF),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: _profileImage == null
+                            ? const Icon(Icons.person_rounded, size: 64, color: AppColors.primary)
+                            : Image.file(_profileImage!, fit: BoxFit.cover),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _profile.fullName.isEmpty ? _text('Your Name', 'اسمك') : _profile.fullName,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    _ReadOnlyProfileField(
+                      label: _text('Full Name', 'الاسم بالكامل'),
+                      value: _displayValue(_profile.fullName),
+                      icon: Icons.person_outline_rounded,
+                    ),
+                    _ReadOnlyProfileField(
+                      label: _text('Phone Number', 'رقم الهاتف'),
+                      value: _displayValue(_profile.phoneNumber),
+                      icon: Icons.phone_outlined,
+                    ),
+                    _ReadOnlyProfileField(
+                      label: _text('Email Address', 'البريد الإلكتروني'),
+                      value: _displayValue(_profile.emailAddress),
+                      icon: Icons.email_outlined,
+                    ),
+                    _ReadOnlyProfileField(
+                      label: _text('Date Of Birth', 'تاريخ الميلاد'),
+                      value: _displayValue(_profile.dateOfBirth),
+                      icon: Icons.calendar_month_outlined,
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: _editProfile,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: const StadiumBorder(),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          _text('Update Profile', 'تحديث الملف الشخصي'),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReadOnlyProfileField extends StatelessWidget {
+  const _ReadOnlyProfileField({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF0FF),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.primary.withValues(alpha: 0.8)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    value,
+                    style: const TextStyle(color: AppColors.text, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

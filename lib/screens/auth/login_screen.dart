@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+
+import '../../app/app_strings.dart';
+import '../../app/app_theme.dart';
+import '../../services/auth_service.dart';
+import '../../services/profile_store.dart';
+import '../../widgets/app_widgets.dart';
+import '../home/home_screen.dart';
+import '../profile/personal_information_screen.dart';
+import 'forgot_password_screen.dart';
+import 'sign_up_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _rememberMe = false;
+  bool _hidePassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  String? _validateEmail(String? value) {
+    final email = (value ?? '').trim();
+    if (email.isEmpty) return tr(context, 'required');
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+      return tr(context, 'invalidEmail');
+    }
+    return null;
+  }
+
+  Future<void> _signIn() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+
+    try {
+      // TEMP: simulated authentication until the backend API is available.
+      final success = await DemoAuthService.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      if (!success) {
+        showAppMessage(context, tr(context, 'demoNotice'));
+        return;
+      }
+
+      final profileComplete = await ProfileStore.isComplete();
+      if (!mounted) return;
+      if (profileComplete) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const PersonalInformationScreen()),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPageLayout(
+      showBackButton: false,
+      showBrand: true,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr(context, 'welcomeBack'),
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 24),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              tr(context, 'welcomeMessage'),
+              style: const TextStyle(color: AppColors.mutedText, height: 1.35),
+            ),
+            const SizedBox(height: 25),
+            FormInput(
+              label: tr(context, 'email'),
+              hint: tr(context, 'emailHint'),
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              validator: _validateEmail,
+            ),
+            const SizedBox(height: 17),
+            FormInput(
+              label: tr(context, 'password'),
+              hint: tr(context, 'passwordHint'),
+              controller: _passwordController,
+              obscureText: _hidePassword,
+              onToggleVisibility: () => setState(() => _hidePassword = !_hidePassword),
+              validator: (value) {
+                if ((value ?? '').isEmpty) return tr(context, 'required');
+                return null;
+              },
+            ),
+            const SizedBox(height: 7),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                ),
+                child: Text(tr(context, 'forgotPassword'), style: const TextStyle(fontSize: 12)),
+              ),
+            ),
+            CheckboxListTile(
+              value: _rememberMe,
+              onChanged: (value) => setState(() => _rememberMe = value ?? false),
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: AppColors.primary,
+              title: Text(
+                tr(context, 'rememberMe'),
+                style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
+              ),
+            ),
+            const SizedBox(height: 12),
+            PrimaryButton(
+              label: tr(context, 'signIn'),
+              isLoading: _isLoading,
+              onPressed: _signIn,
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                const Expanded(child: Divider(color: AppColors.border)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  child: Text(
+                    'OR',
+                    style: TextStyle(
+                      color: AppColors.mutedText,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const Expanded(child: Divider(color: AppColors.border)),
+              ],
+            ),
+            const SizedBox(height: 19),
+            OutlinedButton.icon(
+              onPressed: () => showAppMessage(context, tr(context, 'googleNotConnected')),
+              icon: const Text(
+                'G',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF4285F4),
+                ),
+              ),
+              label: Text(tr(context, 'continueGoogle')),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(47),
+                foregroundColor: AppColors.text,
+                side: const BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+            const SizedBox(height: 23),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(tr(context, 'noAccount'), style: const TextStyle(fontSize: 12, color: AppColors.mutedText)),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                    );
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                  ),
+                  child: Text(tr(context, 'createAccount'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

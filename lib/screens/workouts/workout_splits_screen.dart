@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import '../../models/workout_models.dart';
+import '../../services/workout_catalog.dart';
+import 'workout_split_preview_screen.dart';
+import 'workout_ui.dart';
+
+class WorkoutSplitsScreen extends StatefulWidget {
+  const WorkoutSplitsScreen({super.key});
+
+  @override
+  State<WorkoutSplitsScreen> createState() => _WorkoutSplitsScreenState();
+}
+
+class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openSplit(WorkoutSplit split) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WorkoutSplitPreviewScreen(split: split),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = workoutIsArabic(context);
+    final query = _query.trim().toLowerCase();
+    final splits = WorkoutCatalog.splits.where((split) {
+      if (query.isEmpty) return true;
+      return split.titleEn.toLowerCase().contains(query) ||
+          split.titleAr.toLowerCase().contains(query);
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: WorkoutColors.background,
+      appBar: WorkoutPageAppBar(
+        title: workoutText(
+          context,
+          'Strength Training Plans',
+          'خطط تمارين الحديد',
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        children: <Widget>[
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: workoutText(
+                context,
+                'Search workout splits...',
+                'ابحث عن تقسيمة...',
+              ),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: WorkoutColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: WorkoutColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: WorkoutColors.primary),
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          if (splits.isEmpty)
+            WorkoutGlassCard(
+              child: Text(
+                isArabic
+                    ? 'لا توجد نتائج مطابقة.'
+                    : 'No matching splits found.',
+                style: const TextStyle(color: WorkoutColors.muted),
+              ),
+            )
+          else
+            ...splits.map(
+              (split) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: WorkoutSplitCard(
+                  split: split,
+                  onTap: () => _openSplit(split),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
