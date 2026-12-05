@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../models/bro_split_plan.dart';
 import '../../models/workout_models.dart';
+import '../../services/workout_plan_catalog.dart';
 import 'bro_split_overview_screen.dart';
+import 'workout_plan_overview_screen.dart';
 import 'workout_ui.dart';
 
-/// Routes the implemented Bro Split to its complete plan flow while keeping
-/// all other split previews unchanged for their later implementation phase.
+/// Routes every split that has a complete plan to its plan flow: the Bro Split
+/// to its own screens, the other implemented splits to the shared plan screens.
+/// Splits without a plan keep the placeholder preview.
 class WorkoutSplitPreviewScreen extends StatelessWidget {
   const WorkoutSplitPreviewScreen({super.key, required this.split});
 
@@ -13,8 +17,12 @@ class WorkoutSplitPreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (split.id == 'bro_split') {
+    if (split.id == BroSplitPlan.splitId) {
       return const BroSplitOverviewScreen();
+    }
+    final plan = WorkoutPlanCatalog.planFor(split.id);
+    if (plan != null) {
+      return WorkoutPlanOverviewScreen(plan: plan);
     }
     return _GenericWorkoutSplitPreviewScreen(split: split);
   }
@@ -62,8 +70,8 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
             child: Text(
               workoutText(
                 context,
-                'This training split will be implemented separately. The Bro Split is the first complete plan available now.',
-                'سيتم تنفيذ هذه التقسيمة بشكل مستقل لاحقًا. نظام Bro Split هو أول خطة تدريب كاملة متاحة حاليًا.',
+                'This training split does not have a complete plan yet.',
+                'لم يتم تنفيذ هذه التقسيمة بالكامل بعد.',
               ),
               style: const TextStyle(
                 color: WorkoutColors.muted,

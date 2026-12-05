@@ -38,7 +38,9 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
               .where(
                 (session) =>
                     session.splitId == BroSplitPlan.splitId &&
-                    session.dayTitleEn == widget.day.titleEn &&
+                    session.id.startsWith(
+                      '${BroSplitPlan.splitId}_${widget.day.id}_',
+                    ) &&
                     session.status == WorkoutSessionStatus.inProgress,
               )
               .toList()
@@ -102,6 +104,15 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
   Widget build(BuildContext context) {
     final day = widget.day;
     final totalSets = day.totalSets;
+    final rests = day.exercises
+        .map((exercise) => exercise.restSeconds)
+        .toList()
+      ..sort();
+    final restRange = rests.isEmpty
+        ? '60–120'
+        : (rests.first == rests.last
+              ? '${rests.first}'
+              : '${rests.first}–${rests.last}');
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: WorkoutPageAppBar(
@@ -210,8 +221,8 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                       _DayChip(
                         label: workoutText(
                           context,
-                          'Rest: 60–120 sec',
-                          'الراحة: 60–120 ثانية',
+                          'Rest: ${workoutNumericRange(restRange)} sec',
+                          'الراحة: ${workoutNumericRange(restRange)} ثانية',
                         ),
                       ),
                     ],
@@ -325,7 +336,7 @@ class _ExercisePreviewCard extends StatelessWidget {
                   ),
                   _MiniChip(
                     text:
-                        '${exercise.reps} ${workoutText(context, 'Reps', 'تكرار')}',
+                        '${workoutNumericRange(exercise.reps)} ${workoutText(context, 'Reps', 'تكرار')}',
                   ),
                   _MiniChip(
                     text:

@@ -238,8 +238,8 @@ class WorkoutsHomeScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         isArabic
-                            ? 'اختر التقسيمة التي تناسبك. سيتم إضافة تفاصيل أيام التدريب والتمارين لكل تقسيمة بعد مراجعة الجداول.'
-                            : 'Explore the split that suits you. Training days and exercise details will be added after the schedules are reviewed.',
+                            ? 'اختر التقسيمة اللي تناسبك. كل تقسيمة عندها جدولها الأسبوعي وقائمة تمارينها كاملة.'
+                            : 'Explore the split that suits you. Every split now has its full weekly schedule and exercise list.',
                         style: const TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 10.5,
