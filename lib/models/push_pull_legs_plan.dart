@@ -10,7 +10,7 @@ class PushPullLegsPlan {
   static const WorkoutPlan plan = WorkoutPlan(
     splitId: splitId,
     titleEn: 'Push / Pull / Legs',
-    titleAr: 'Push / Pull / Legs',
+    titleAr: 'دفع / سحب / أرجل',
     heroImage: 'assets/workouts/push_pull_legs.jpg',
     levelEn: 'Intermediate',
     levelAr: 'متوسط',

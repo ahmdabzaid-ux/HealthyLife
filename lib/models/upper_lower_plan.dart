@@ -10,7 +10,7 @@ class UpperLowerPlan {
   static const WorkoutPlan plan = WorkoutPlan(
     splitId: splitId,
     titleEn: 'Upper / Lower',
-    titleAr: 'Upper / Lower',
+    titleAr: 'علوي / سفلي',
     heroImage: 'assets/workouts/upper_lower.jpg',
     levelEn: 'Beginner',
     levelAr: 'مبتدئ',

@@ -35,9 +35,13 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
   Future<void> _openDetails(WorkoutSession session) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => WorkoutSessionDetailsScreen(session: session),
+        builder: (_) => WorkoutSessionDetailsScreen(
+          session: session,
+          repository: _repository,
+        ),
       ),
     );
+    if (mounted) await _refresh();
   }
 
   Future<void> _resumeSession(WorkoutSession session) async {
@@ -48,13 +52,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
       ),
     );
     if (mounted) await _refresh();
-  }
-
-  String _date(DateTime date, bool isArabic) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
-    return isArabic ? '$day/$month/$year' : '$month/$day/$year';
   }
 
   String _statusLabel(BuildContext context, WorkoutSession session) {
@@ -70,8 +67,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
-
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: WorkoutPageAppBar(
@@ -165,11 +160,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       const SizedBox(width: 11),
                       Expanded(
                         child: Text(
-                          workoutText(
-                            context,
-                            '${sessions.length} saved workout sessions',
-                            '${sessions.length} جلسة تمرين محفوظة',
-                          ),
+                          workoutSessionCountLabel(context, sessions.length),
                           style: const TextStyle(
                             color: WorkoutColors.text,
                             fontWeight: FontWeight.w900,
@@ -191,10 +182,14 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                         session.splitTitleAr,
                       ),
                       subtitle:
-                          '${workoutText(context, session.dayTitleEn, session.dayTitleAr)} • ${_date(session.startedAt, isArabic)}',
+                          '${workoutText(context, session.dayTitleEn, session.dayTitleAr)} • '
+                          '${workoutLocalizedDate(context, session.startedAt)}',
                       status: _statusLabel(context, session),
-                      progressLabel:
-                          '${session.completedExercises}/${session.totalExercises} ${workoutText(context, 'exercises', 'تمارين')}',
+                      progressLabel: workoutExerciseProgressLabel(
+                        context,
+                        session.completedExercises,
+                        session.totalExercises,
+                      ),
                       progress: session.completionRatio,
                       onTap: () => _openDetails(session),
                       actionLabel:

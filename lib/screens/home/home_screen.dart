@@ -10,6 +10,10 @@ import '../nutrition/nutrition_home_screen.dart';
 import '../sleep/sleep_home_screen.dart';
 import '../../services/local_nutrition_repository.dart';
 import '../../services/local_sleep_repository.dart';
+import '../../services/local_workout_history_repository.dart';
+import '../../services/workout_daily_summary.dart';
+import '../../services/workout_history_repository.dart';
+import '../workouts/workout_ui.dart';
 import '../workouts/workouts_home_screen.dart';
 
 /// HealthyLife Home Page.
@@ -29,6 +33,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Water repository and daily summary
   final LocalWaterRepository _waterRepository = LocalWaterRepository();
+
+  // Workout repository and today's summary
+  final WorkoutHistoryRepository _workoutRepository =
+      LocalWorkoutHistoryRepository();
+
+  WorkoutDailySummary _workoutSummary = WorkoutDailySummary.empty;
+  bool _workoutSummaryLoading = true;
 
   int _waterConsumedMl = 0;
   int? _waterGoalMl;
@@ -62,6 +73,29 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadProfileName();
     _loadNutritionSummary();
     _loadTodaySleepSummary();
+    _loadWorkoutSummary();
+  }
+
+  // Load today's workout summary from the saved sessions
+  Future<void> _loadWorkoutSummary() async {
+    try {
+      final sessions = await _workoutRepository.getSessions();
+
+      if (!mounted) return;
+
+      setState(() {
+        _workoutSummary = WorkoutDailySummary.fromSessions(sessions);
+        _workoutSummaryLoading = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load workout summary: $error');
+
+      if (!mounted) return;
+
+      setState(() {
+        _workoutSummaryLoading = false;
+      });
+    }
   }
 
   // Load today's nutrition summary
@@ -258,6 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _loadProfileName();
                 _loadNutritionSummary();
                 _loadTodaySleepSummary();
+                _loadWorkoutSummary();
               },
             )
           : _selectedIndex == 3
@@ -538,10 +573,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       _MetricData(
         title: _homeText(context, 'workouts'),
-        value: _isArabic ? 'لا يوجد تمرين اليوم' : 'No workout today',
-        subtitle: _isArabic
-            ? 'تابع نشاطك الرياضي'
-            : 'Track your workout activity',
+        value: _workoutSummaryLoading
+            ? '...'
+            : workoutTodayWorkoutsLabel(context, _workoutSummary.workouts),
+        subtitle: _workoutSummaryLoading
+            ? '...'
+            : workoutTodayDetailLabel(
+                context,
+                _workoutSummary.minutes,
+                _workoutSummary.exercises,
+              ),
         icon: Icons.fitness_center_rounded,
         iconColor: const Color(0xFF245BFF),
         iconBackground: const Color(0xFFE8F0FF),
@@ -694,6 +735,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (index == 0) {
                 _loadNutritionSummary();
                 _loadTodaySleepSummary();
+                _loadWorkoutSummary();
               }
 
               return;

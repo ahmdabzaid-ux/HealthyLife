@@ -255,7 +255,9 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                       ),
                     ),
                     Text(
-                      '${_session.completedExercises}/${_session.totalExercises}',
+                      workoutIsArabic(context)
+                          ? '${_session.completedExercises} من ${_session.totalExercises}'
+                          : '${_session.completedExercises}/${_session.totalExercises}',
                       style: const TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 15,

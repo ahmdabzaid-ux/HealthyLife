@@ -39,6 +39,144 @@ String cardioActivityDescription(
 /// Arabic text does not flip it to `10–6`.
 String workoutNumericRange(String value) => '\u2066$value\u2069';
 
+const List<String> _workoutMonthsEn = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+const List<String> _workoutMonthsAr = <String>[
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+/// Dates follow the app language, like the rest of the app:
+/// "Dec 6, 2026" / "6 ديسمبر 2026".
+String workoutLocalizedDate(BuildContext context, DateTime date) {
+  if (workoutIsArabic(context)) {
+    return '${date.day} ${_workoutMonthsAr[date.month - 1]} ${date.year}';
+  }
+  return '${_workoutMonthsEn[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+/// Arabic counts take their own forms: one, two, 3–10 and 11 and above.
+String workoutArabicCount(
+  int count, {
+  required String zero,
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+}) {
+  if (count <= 0) return zero;
+  if (count == 1) return one;
+  if (count == 2) return two;
+  final int rest = count % 100;
+  if (rest >= 3 && rest <= 10) return '$count $few';
+  return '$count $many';
+}
+
+/// "3 جلسات محفوظة" instead of "3 جلسة محفوظة".
+String workoutSessionCountLabel(BuildContext context, int count) {
+  if (!workoutIsArabic(context)) {
+    return count == 1
+        ? '1 saved workout session'
+        : '$count saved workout sessions';
+  }
+  return workoutArabicCount(
+    count,
+    zero: 'مفيش جلسات محفوظة',
+    one: 'جلسة واحدة محفوظة',
+    two: 'جلستان محفوظتان',
+    few: 'جلسات محفوظة',
+    many: 'جلسة محفوظة',
+  );
+}
+
+/// "1 من 6 تمارين" instead of "1/6 تمارين".
+String workoutExerciseProgressLabel(
+  BuildContext context,
+  int completed,
+  int total,
+) {
+  if (!workoutIsArabic(context)) {
+    return '$completed of $total exercises';
+  }
+  final String word = total >= 3 && total <= 10 ? 'تمارين' : 'تمرين';
+  return '$completed من $total $word';
+}
+
+/// "3 تمارين النهارده" / "3 workouts today".
+String workoutTodayWorkoutsLabel(BuildContext context, int count) {
+  if (!workoutIsArabic(context)) {
+    return count == 1 ? '1 workout today' : '$count workouts today';
+  }
+  return workoutArabicCount(
+    count,
+    zero: 'لا يوجد تمرين اليوم',
+    one: 'تمرين واحد النهارده',
+    two: 'تمرينين النهارده',
+    few: 'تمارين النهارده',
+    many: 'تمرين النهارده',
+  );
+}
+
+String workoutMinutesLabel(BuildContext context, int minutes) {
+  if (!workoutIsArabic(context)) return '$minutes min';
+  if (minutes <= 0) return 'أقل من دقيقة';
+  if (minutes == 1) return 'دقيقة واحدة';
+  if (minutes == 2) return 'دقيقتان';
+  if (minutes <= 10) return '$minutes دقائق';
+  return '$minutes دقيقة';
+}
+
+String workoutExercisesDoneLabel(BuildContext context, int count) {
+  if (!workoutIsArabic(context)) {
+    return count == 1 ? '1 exercise' : '$count exercises';
+  }
+  if (count <= 0) return 'بدون حركات';
+  if (count == 1) return 'حركة واحدة';
+  if (count == 2) return 'حركتان';
+  if (count <= 10) return '$count حركات';
+  return '$count حركة';
+}
+
+/// Subtitle for the home dashboard's workouts card.
+String workoutTodayDetailLabel(
+  BuildContext context,
+  int minutes,
+  int exercises,
+) {
+  if (minutes <= 0 && exercises <= 0) {
+    return workoutText(
+      context,
+      'Track your workout activity',
+      'تابع نشاطك الرياضي',
+    );
+  }
+  return '${workoutMinutesLabel(context, minutes)} • '
+      '${workoutExercisesDoneLabel(context, exercises)}';
+}
+
 class WorkoutPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const WorkoutPageAppBar({super.key, required this.title});
 
@@ -213,11 +351,13 @@ class WorkoutSplitCard extends StatelessWidget {
     required this.split,
     required this.onTap,
     this.compact = false,
+    this.isSelected = false,
   });
 
   final WorkoutSplit split;
   final VoidCallback onTap;
   final bool compact;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +408,41 @@ class WorkoutSplitCard extends StatelessWidget {
                   height: 1.35,
                 ),
               ),
+              if (isSelected) ...<Widget>[
+                const SizedBox(height: 7),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: WorkoutColors.paleBlue,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          size: 13,
+                          color: WorkoutColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          workoutText(context, 'Active plan', 'الخطة النشطة'),
+                          style: const TextStyle(
+                            color: WorkoutColors.primaryDark,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 7),
               Row(
                 children: <Widget>[

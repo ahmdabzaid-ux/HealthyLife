@@ -10,7 +10,7 @@ class ArnoldSplitPlan {
   static const WorkoutPlan plan = WorkoutPlan(
     splitId: splitId,
     titleEn: 'Arnold Split',
-    titleAr: 'Arnold Split',
+    titleAr: 'أرنولد سبليت',
     heroImage: 'assets/workouts/arnold_split.jpg',
     levelEn: 'Advanced',
     levelAr: 'متقدم',

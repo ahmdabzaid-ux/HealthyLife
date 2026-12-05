@@ -10,7 +10,7 @@ class AnteriorPosteriorPlan {
   static const WorkoutPlan plan = WorkoutPlan(
     splitId: splitId,
     titleEn: 'Anterior / Posterior',
-    titleAr: 'Anterior / Posterior',
+    titleAr: 'أمامي / خلفي',
     heroImage: 'assets/workouts/anterior_posterior.jpg',
     levelEn: 'Intermediate',
     levelAr: 'متوسط',

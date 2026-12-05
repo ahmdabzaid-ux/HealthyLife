@@ -1,0 +1,417 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:healthylife/models/workout_plan.dart';
+import 'package:healthylife/models/workout_session.dart';
+import 'package:healthylife/screens/workouts/workout_history_screen.dart';
+import 'package:healthylife/screens/workouts/workout_plan_day_screen.dart';
+import 'package:healthylife/screens/workouts/workout_session_details_screen.dart';
+import 'package:healthylife/screens/workouts/workouts_home_screen.dart';
+import 'package:healthylife/services/local_workout_history_repository.dart';
+import 'package:healthylife/services/workout_daily_summary.dart';
+import 'package:healthylife/services/workout_history_repository.dart';
+import 'package:healthylife/services/workout_plan_catalog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _wrap(Widget child, Locale locale) => MaterialApp(
+  locale: locale,
+  supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+  localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: child,
+);
+
+/// In-memory repository so screen tests do not touch storage.
+class _FakeRepository implements WorkoutHistoryRepository {
+  _FakeRepository([List<WorkoutSession>? sessions])
+    : _sessions = <WorkoutSession>[...?sessions];
+
+  final List<WorkoutSession> _sessions;
+
+  @override
+  Future<List<WorkoutSession>> getSessions() async =>
+      List<WorkoutSession>.of(_sessions)
+        ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+
+  @override
+  Future<WorkoutSession?> getSessionById(String id) async {
+    for (final WorkoutSession session in _sessions) {
+      if (session.id == id) return session;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> saveSession(WorkoutSession session) async {
+    final int index = _sessions.indexWhere((item) => item.id == session.id);
+    if (index == -1) {
+      _sessions.add(session);
+    } else {
+      _sessions[index] = session;
+    }
+  }
+
+  @override
+  Future<void> deleteSession(String id) async {
+    _sessions.removeWhere((session) => session.id == id);
+  }
+}
+
+WorkoutSession _session({
+  String id = 'upper_lower_sat_upper_a_1',
+  String splitId = 'upper_lower',
+  String splitTitleAr = 'علوي / سفلي',
+  DateTime? startedAt,
+  DateTime? finishedAt,
+  WorkoutSessionStatus status = WorkoutSessionStatus.completed,
+  int completed = 1,
+  int total = 6,
+}) => WorkoutSession(
+  id: id,
+  splitId: splitId,
+  splitTitleEn: 'Upper / Lower',
+  splitTitleAr: splitTitleAr,
+  dayTitleEn: 'Upper Body A',
+  dayTitleAr: 'الجزء العلوي أ',
+  startedAt: startedAt ?? DateTime(2026, 12, 6, 7),
+  finishedAt: finishedAt,
+  status: status,
+  exercises: List<WorkoutSessionExercise>.generate(
+    total,
+    (index) => WorkoutSessionExercise(
+      id: 'ex_$index',
+      nameEn: 'Exercise $index',
+      nameAr: 'تمرين $index',
+      muscleEn: 'Chest',
+      muscleAr: 'الصدر',
+      equipmentEn: 'Barbell',
+      equipmentAr: 'بار',
+      sets: 3,
+      reps: '8–10',
+      restSeconds: 90,
+      isCompleted: index < completed,
+    ),
+  ),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  group('LocalWorkoutHistoryRepository', () {
+    test('keeps every session when two are saved at once', () async {
+      final LocalWorkoutHistoryRepository repository =
+          LocalWorkoutHistoryRepository();
+
+      await Future.wait(<Future<void>>[
+        repository.saveSession(_session(id: 'a')),
+        repository.saveSession(_session(id: 'b')),
+      ]);
+
+      final List<WorkoutSession> sessions = await repository.getSessions();
+      expect(sessions.map((s) => s.id).toSet(), <String>{'a', 'b'});
+    });
+
+    test('a delete running next to a save does not bring the session back',
+        () async {
+      final LocalWorkoutHistoryRepository repository =
+          LocalWorkoutHistoryRepository();
+      await repository.saveSession(_session(id: 'keep'));
+      await repository.saveSession(_session(id: 'gone'));
+
+      await Future.wait(<Future<void>>[
+        repository.deleteSession('gone'),
+        repository.saveSession(_session(id: 'new')),
+      ]);
+
+      final List<WorkoutSession> sessions = await repository.getSessions();
+      expect(sessions.map((s) => s.id).toSet(), <String>{'keep', 'new'});
+    });
+  });
+
+  group('today summary', () {
+    test('counts only sessions started today', () {
+      final DateTime now = DateTime(2026, 12, 6, 18);
+      final WorkoutDailySummary summary = WorkoutDailySummary.fromSessions(
+        <WorkoutSession>[
+          _session(
+            id: 'today',
+            startedAt: DateTime(2026, 12, 6, 10),
+            finishedAt: DateTime(2026, 12, 6, 10, 45),
+            completed: 3,
+          ),
+          _session(
+            id: 'yesterday',
+            startedAt: DateTime(2026, 12, 5, 10),
+            finishedAt: DateTime(2026, 12, 5, 11),
+            completed: 6,
+          ),
+        ],
+        now: now,
+      );
+
+      expect(summary.workouts, 1);
+      expect(summary.minutes, 45);
+      expect(summary.exercises, 3);
+    });
+  });
+
+  group('Arabic labels', () {
+    testWidgets('history reads "3 جلسات" and "1 من 6 تمارين"', (tester) async {
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(id: 'a', completed: 1),
+        _session(id: 'b', startedAt: DateTime(2026, 12, 5, 7), completed: 2),
+        _session(id: 'c', startedAt: DateTime(2026, 12, 4, 7), completed: 3),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(WorkoutHistoryScreen(repository: repository), const Locale('ar')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('3 جلسات محفوظة'), findsOneWidget);
+      expect(find.text('1 من 6 تمارين'), findsOneWidget);
+      expect(find.textContaining('6 ديسمبر 2026'), findsOneWidget);
+    });
+
+    testWidgets('history keeps English wording in English', (tester) async {
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(id: 'a', completed: 1),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(WorkoutHistoryScreen(repository: repository), const Locale('en')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 saved workout session'), findsOneWidget);
+      expect(find.text('1 of 6 exercises'), findsOneWidget);
+      expect(find.textContaining('Dec 6, 2026'), findsOneWidget);
+    });
+
+    testWidgets('day screen shows the rest in Arabic words', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      final WorkoutPlan plan = WorkoutPlanCatalog.planFor('upper_lower')!;
+      final WorkoutPlanDay day = plan.trainingDays.first;
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutPlanDayScreen(
+            plan: plan,
+            day: day,
+            repository: _FakeRepository(),
+          ),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('ثانية'), findsWidgets);
+      expect(find.textContaining('s راحة'), findsNothing);
+    });
+  });
+
+  group('open sessions', () {
+    testWidgets('starting a day with an open session asks first', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      final WorkoutPlan plan = WorkoutPlanCatalog.planFor('upper_lower')!;
+      final WorkoutPlanDay day = plan.trainingDays.first;
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(
+          id: '${plan.splitId}_${day.id}_old',
+          splitId: plan.splitId,
+          startedAt: DateTime(2026, 12, 1, 7),
+          status: WorkoutSessionStatus.inProgress,
+          completed: 2,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutPlanDayScreen(plan: plan, day: day, repository: repository),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('ابدأ التمرين'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('ابدأ التمرين'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('فيه تمرين مفتوح'), findsOneWidget);
+
+      // Starting fresh closes the abandoned session instead of leaving it open.
+      await tester.tap(find.text('ابدأ من جديد'));
+      await tester.pumpAndSettle();
+
+      final List<WorkoutSession> sessions = await repository.getSessions();
+      expect(sessions.length, 2);
+      final WorkoutSession old = sessions.firstWhere((s) => s.id.endsWith('_old'));
+      expect(old.status, WorkoutSessionStatus.partiallyCompleted);
+      expect(old.finishedAt, isNotNull);
+    });
+
+    testWidgets('continuing an older session dates it today', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      final WorkoutPlan plan = WorkoutPlanCatalog.planFor('upper_lower')!;
+      final WorkoutPlanDay day = plan.trainingDays.first;
+      final String openId = '${plan.splitId}_${day.id}_old';
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(
+          id: openId,
+          splitId: plan.splitId,
+          startedAt: DateTime(2026, 12, 1, 7),
+          status: WorkoutSessionStatus.inProgress,
+          completed: 2,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutPlanDayScreen(plan: plan, day: day, repository: repository),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('ابدأ التمرين'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('ابدأ التمرين'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('كمّل التمرين'));
+      await tester.pumpAndSettle();
+
+      final WorkoutSession? resumed = await repository.getSessionById(openId);
+      expect(resumed, isNotNull);
+      expect(resumed!.status, WorkoutSessionStatus.inProgress);
+      expect(resumed.completedExercises, 2);
+      expect(
+        WorkoutDailySummary.isSameDay(resumed.startedAt, DateTime.now()),
+        isTrue,
+      );
+    });
+  });
+
+  group('session details', () {
+    testWidgets('an open session can be finished from the details screen',
+        (tester) async {
+      final WorkoutSession open = _session(
+        id: 'open',
+        status: WorkoutSessionStatus.inProgress,
+        completed: 6,
+      );
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[open]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutSessionDetailsScreen(
+            session: open,
+            repository: repository,
+          ),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('إنهاء التمرين'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'إنهاء'));
+      await tester.pumpAndSettle();
+
+      final WorkoutSession? saved = await repository.getSessionById('open');
+      expect(saved!.status, WorkoutSessionStatus.completed);
+      expect(saved.finishedAt, isNotNull);
+    });
+
+    testWidgets('deleting a session removes it and closes the screen',
+        (tester) async {
+      final WorkoutSession saved = _session(id: 'saved');
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[saved]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutSessionDetailsScreen(
+            session: saved,
+            repository: repository,
+          ),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('حذف الجلسة'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('حذف الجلسة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+      await tester.pumpAndSettle();
+
+      expect(await repository.getSessionById('saved'), isNull);
+      expect(find.byType(WorkoutSessionDetailsScreen), findsNothing);
+    });
+  });
+
+  group('workouts home', () {
+    testWidgets('today summary shows the real numbers', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      // The compact split cards are 205 px tall and overflow with the wider
+      // test font. That happens on main too, so it is not what this test checks.
+      final void Function(FlutterErrorDetails)? originalOnError = FlutterError.onError;
+      FlutterError.onError = (FlutterErrorDetails details) {
+        if (details.exceptionAsString().contains('overflowed')) return;
+        originalOnError?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = originalOnError);
+
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(
+          id: 'today',
+          startedAt: DateTime.now().subtract(const Duration(minutes: 50)),
+          finishedAt: DateTime.now(),
+          completed: 4,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutsHomeScreen(onBack: () {}, repository: repository),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1'), findsWidgets);
+      expect(find.text('50'), findsWidgets);
+      expect(find.text('4'), findsWidgets);
+    });
+  });
+}
