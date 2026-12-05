@@ -29,8 +29,10 @@ class WaterEntry {
 }
 
 String waterFormatAmount(int amountMl) {
-  if (amountMl >= 1000 && amountMl % 1000 == 0) {
-    return '${amountMl ~/ 1000} L';
+  final double liters = amountMl / 1000;
+  if (amountMl >= 1000) {
+    if (liters == liters.roundToDouble()) return '${liters.toInt()} L';
+    return '${liters.toStringAsFixed(1)} L';
   }
   return '$amountMl ml';
 }
@@ -44,17 +46,4 @@ String waterFormatLiters(int amountMl) {
 bool waterSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-String waterFormatDate(DateTime date) {
-  const months = <String>[
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
-}
 
-String waterFormatTime(DateTime dateTime) {
-  final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-  final minute = dateTime.minute.toString().padLeft(2, '0');
-  final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-  return '$hour:$minute $period';
-}
