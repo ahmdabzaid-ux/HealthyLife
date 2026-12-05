@@ -1,10 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../services/profile_data_store.dart';
 import '../../app/app_theme.dart';
 import 'settings_screen.dart';
+import '../../services/auth_service.dart';
+import '../auth/login_screen.dart';
 import 'profile_details_screen.dart';
+import '../../services/account_scope.dart';
 
 /// HealthyLife profile hub.
 ///
@@ -20,14 +25,14 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   File? _profileImage;
-  
-  static const _profileImagePathKey = 'healthylife_profile_image_path';
+
+  static String get _profileImagePathKey =>
+      AccountScope.key('healthylife_profile_image_path');
 
   // Profile information
   String _profileFullName = ProfileDataStore.defaultProfile.fullName;
 
-  bool get _isArabic =>
-      Localizations.localeOf(context).languageCode == 'ar';
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
   @override
   void initState() {
@@ -71,26 +76,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _text(String en, String ar) => _isArabic ? ar : en;
 
   Future<void> _openDestination(_ProfileDestination destination) async {
-  if (destination == _ProfileDestination.personalProfile) {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const ProfileDetailsScreen(),
-      ),
-    );
+    if (destination == _ProfileDestination.personalProfile) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const ProfileDetailsScreen()),
+      );
 
-    await _loadProfileName();
+      await _loadProfileName();
 
-    return;
-  }
+      return;
+    }
 
     // The Settings menu item and the gear button on Profile Details share
     // this exact screen.
     if (destination == _ProfileDestination.settings) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const SettingsScreen(),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
       return;
     }
 
@@ -118,8 +119,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         content: Text(
           _text(
-            'You can connect the real sign-out action when authentication is ready.',
-            'يمكن ربط تسجيل الخروج الفعلي عند تجهيز نظام المصادقة.',
+            'You can sign in again with your email and password.',
+            'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
           ),
           style: const TextStyle(color: AppColors.mutedText),
         ),
@@ -141,23 +142,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (!mounted || shouldLogout != true) return;
-    _showMessage(
-      _text(
-        'Sign-out will be connected to the authentication service later.',
-        'سيتم ربط تسجيل الخروج بخدمة المصادقة لاحقًا.',
-      ),
+    await AuthService.instance.signOut();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
     );
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
   }
 
   @override
@@ -245,7 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Column(
       children: [
         Semantics(
-  button: false,
+          button: false,
           child: GestureDetector(
             onTap: null,
             child: SizedBox(
@@ -268,7 +258,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           )
                         : null,
                   ),
-                  
                 ],
               ),
             ),
@@ -288,10 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           _text('HealthyLife member', 'عضو في HealthyLife'),
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 12,
-          ),
+          style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
         ),
       ],
     );
@@ -313,7 +299,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           borderRadius: BorderRadius.circular(17),
-          onTap: onTap ??
+          onTap:
+              onTap ??
               () {
                 if (destination != null) _openDestination(destination);
               },
@@ -365,7 +352,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final items = <_BottomNavItem>[
       _BottomNavItem(Icons.home_rounded, _text('Home', 'الرئيسية')),
       _BottomNavItem(Icons.restaurant_rounded, _text('Nutrition', 'التغذية')),
-      _BottomNavItem(Icons.fitness_center_rounded, _text('Workouts', 'التمارين')),
+      _BottomNavItem(
+        Icons.fitness_center_rounded,
+        _text('Workouts', 'التمارين'),
+      ),
       _BottomNavItem(Icons.bedtime_rounded, _text('Sleep', 'النوم')),
       _BottomNavItem(Icons.insights_rounded, _text('Progress', 'التقدم')),
     ];
@@ -402,14 +392,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   }
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 1),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 4,
+                    horizontal: 1,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         item.icon,
                         size: 22,
-                        color: selected ? AppColors.primary : AppColors.mutedText,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.mutedText,
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -417,9 +412,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: selected ? AppColors.primary : AppColors.mutedText,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.mutedText,
                           fontSize: 10,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
                     ],

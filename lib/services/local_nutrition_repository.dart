@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/nutrition_models.dart';
+import 'account_scope.dart';
 import 'nutrition_repository.dart';
 import 'serial_queue.dart';
 
@@ -13,8 +14,9 @@ import 'serial_queue.dart';
 /// Pass the authenticated user's stable ID as [storageScope] when that ID is
 /// available. The default scope is for the current local prototype only.
 class LocalNutritionRepository implements NutritionRepository {
-  LocalNutritionRepository({String storageScope = 'local_demo_user'})
-    : _prefix = 'healthylife_nutrition_${_safeScope(storageScope)}_';
+  LocalNutritionRepository({String? storageScope})
+    : _prefix =
+          'healthylife_nutrition_${_safeScope(storageScope ?? AccountScope.id)}_';
 
   final String _prefix;
   static const Duration _undoWindow = Duration(seconds: 30);

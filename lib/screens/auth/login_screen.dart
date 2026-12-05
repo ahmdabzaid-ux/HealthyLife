@@ -24,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = false;
   bool _hidePassword = true;
   bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -43,18 +44,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _signIn() async {
     FocusScope.of(context).unfocus();
+    setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
 
     try {
-      // TEMP: simulated authentication until the backend API is available.
-      final success = await DemoAuthService.signIn(
+      final result = await AuthService.instance.signIn(
         email: _emailController.text.trim(),
         password: _passwordController.text,
+        rememberMe: _rememberMe,
       );
       if (!mounted) return;
-      if (!success) {
-        showAppMessage(context, tr(context, 'demoNotice'));
+
+      if (!result.ok) {
+        setState(() => _errorMessage = tr(context, 'invalidCredentials'));
         return;
       }
 
@@ -69,6 +72,10 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (_) => const PersonalInformationScreen()),
         );
       }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _errorMessage = tr(context, 'signInFailed'));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -81,130 +88,179 @@ class _LoginScreenState extends State<LoginScreen> {
       showBrand: true,
       child: Form(
         key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tr(context, 'welcomeBack'),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 24),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              tr(context, 'welcomeMessage'),
-              style: const TextStyle(color: AppColors.mutedText, height: 1.35),
-            ),
-            const SizedBox(height: 25),
-            FormInput(
-              label: tr(context, 'email'),
-              hint: tr(context, 'emailHint'),
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              validator: _validateEmail,
-            ),
-            const SizedBox(height: 17),
-            FormInput(
-              label: tr(context, 'password'),
-              hint: tr(context, 'passwordHint'),
-              controller: _passwordController,
-              obscureText: _hidePassword,
-              onToggleVisibility: () => setState(() => _hidePassword = !_hidePassword),
-              validator: (value) {
-                if ((value ?? '').isEmpty) return tr(context, 'required');
-                return null;
-              },
-            ),
-            const SizedBox(height: 7),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
-                  );
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                tr(context, 'welcomeBack'),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 24),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                tr(context, 'welcomeMessage'),
+                style: const TextStyle(
+                  color: AppColors.mutedText,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 25),
+              FormInput(
+                label: tr(context, 'email'),
+                hint: tr(context, 'emailHint'),
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [
+                  AutofillHints.username,
+                  AutofillHints.email,
+                ],
+                textInputAction: TextInputAction.next,
+                validator: _validateEmail,
+              ),
+              const SizedBox(height: 17),
+              FormInput(
+                label: tr(context, 'password'),
+                hint: tr(context, 'passwordHint'),
+                controller: _passwordController,
+                obscureText: _hidePassword,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _signIn(),
+                onToggleVisibility: () =>
+                    setState(() => _hidePassword = !_hidePassword),
+                validator: (value) {
+                  if ((value ?? '').isEmpty) return tr(context, 'required');
+                  return null;
                 },
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                ),
-                child: Text(tr(context, 'forgotPassword'), style: const TextStyle(fontSize: 12)),
               ),
-            ),
-            CheckboxListTile(
-              value: _rememberMe,
-              onChanged: (value) => setState(() => _rememberMe = value ?? false),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              controlAffinity: ListTileControlAffinity.leading,
-              activeColor: AppColors.primary,
-              title: Text(
-                tr(context, 'rememberMe'),
-                style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
-              ),
-            ),
-            const SizedBox(height: 12),
-            PrimaryButton(
-              label: tr(context, 'signIn'),
-              isLoading: _isLoading,
-              onPressed: _signIn,
-            ),
-            const SizedBox(height: 22),
-            Row(
-              children: [
-                const Expanded(child: Divider(color: AppColors.border)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  child: Text(
-                    'OR',
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: AppColors.error, fontSize: 12),
                 ),
-                const Expanded(child: Divider(color: AppColors.border)),
               ],
-            ),
-            const SizedBox(height: 19),
-            OutlinedButton.icon(
-              onPressed: () => showAppMessage(context, tr(context, 'googleNotConnected')),
-              icon: const Text(
-                'G',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF4285F4),
-                ),
-              ),
-              label: Text(tr(context, 'continueGoogle')),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(47),
-                foregroundColor: AppColors.text,
-                side: const BorderSide(color: AppColors.border),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            const SizedBox(height: 23),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(tr(context, 'noAccount'), style: const TextStyle(fontSize: 12, color: AppColors.mutedText)),
-                TextButton(
+              const SizedBox(height: 7),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const ForgotPasswordScreen(),
+                      ),
                     );
                   },
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
                   ),
-                  child: Text(tr(context, 'createAccount'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    tr(context, 'forgotPassword'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
-              ],
-            ),
-          ],
+              ),
+              CheckboxListTile(
+                value: _rememberMe,
+                onChanged: (value) =>
+                    setState(() => _rememberMe = value ?? false),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: AppColors.primary,
+                title: Text(
+                  tr(context, 'rememberMe'),
+                  style: const TextStyle(
+                    color: AppColors.mutedText,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              PrimaryButton(
+                label: tr(context, 'signIn'),
+                isLoading: _isLoading,
+                onPressed: _signIn,
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: AppColors.border)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 13),
+                    child: Text(
+                      tr(context, 'orDivider'),
+                      style: TextStyle(
+                        color: AppColors.mutedText,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: Divider(color: AppColors.border)),
+                ],
+              ),
+              const SizedBox(height: 19),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    showAppMessage(context, tr(context, 'googleNotConnected')),
+                icon: const Text(
+                  'G',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF4285F4),
+                  ),
+                ),
+                label: Text(tr(context, 'continueGoogle')),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(47),
+                  foregroundColor: AppColors.text,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 23),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    tr(context, 'noAccount'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.mutedText,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                    ),
+                    child: Text(
+                      tr(context, 'createAccount'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/sleep_record.dart';
 import 'serial_queue.dart';
 import 'sleep_repository.dart';
+import 'account_scope.dart';
 
 /// Local prototype storage for Sleep records and the user's sleep goal.
 ///
@@ -12,8 +13,10 @@ import 'sleep_repository.dart';
 /// sleep detection, sensor integration, cloud sync, or medical sleep-stage
 /// analysis.
 class LocalSleepRepository implements SleepRepository {
-  static const String _recordsKey = 'healthylife.sleep.records.v1';
-  static const String _goalMinutesKey = 'healthylife.sleep.goal_minutes.v1';
+  static String get _recordsKey =>
+      AccountScope.key('healthylife.sleep.records.v1');
+  static String get _goalMinutesKey =>
+      AccountScope.key('healthylife.sleep.goal_minutes.v1');
   static const int _defaultGoalMinutes = 8 * 60;
 
   final SerialQueue _queue = SerialQueue();

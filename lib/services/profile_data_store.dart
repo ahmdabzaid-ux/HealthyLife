@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account_scope.dart';
+
 /// Local profile storage used while the backend integration is not available.
 /// Replace this implementation with the team's profile API when ready.
 class ProfileData {
@@ -33,10 +35,14 @@ class ProfileData {
 class ProfileDataStore {
   ProfileDataStore._();
 
-  static const _fullNameKey = 'healthylife_profile_full_name';
-  static const _phoneKey = 'healthylife_profile_phone_number';
-  static const _emailKey = 'healthylife_profile_email_address';
-  static const _dobKey = 'healthylife_profile_date_of_birth';
+  static String get _fullNameKey =>
+      AccountScope.key('healthylife_profile_full_name');
+  static String get _phoneKey =>
+      AccountScope.key('healthylife_profile_phone_number');
+  static String get _emailKey =>
+      AccountScope.key('healthylife_profile_email_address');
+  static String get _dobKey =>
+      AccountScope.key('healthylife_profile_date_of_birth');
 
   static const defaultProfile = ProfileData(
     fullName: '',
@@ -49,8 +55,10 @@ class ProfileDataStore {
     final preferences = await SharedPreferences.getInstance();
     return ProfileData(
       fullName: preferences.getString(_fullNameKey) ?? defaultProfile.fullName,
-      phoneNumber: preferences.getString(_phoneKey) ?? defaultProfile.phoneNumber,
-      emailAddress: preferences.getString(_emailKey) ?? defaultProfile.emailAddress,
+      phoneNumber:
+          preferences.getString(_phoneKey) ?? defaultProfile.phoneNumber,
+      emailAddress:
+          preferences.getString(_emailKey) ?? defaultProfile.emailAddress,
       dateOfBirth: preferences.getString(_dobKey) ?? defaultProfile.dateOfBirth,
     );
   }

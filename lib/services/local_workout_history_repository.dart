@@ -5,18 +5,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/workout_session.dart';
 import 'serial_queue.dart';
 import 'workout_history_repository.dart';
+import 'account_scope.dart';
 
 /// Stores workout-history snapshots locally on this device.
 class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
-  static const String _storageKey = 'healthylife.workouts.sessions.v1';
+  static String get _storageKey =>
+      AccountScope.key('healthylife.workouts.sessions.v1');
 
   /// Every write reads the whole list, changes it and writes it back. Two
   /// writes fired close together would both read the same list and the last
   /// one would win, so writes run one at a time through this queue.
   final SerialQueue _writeQueue = SerialQueue();
 
-  Future<SharedPreferences> get _prefs async =>
-      SharedPreferences.getInstance();
+  Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
   @override
   Future<List<WorkoutSession>> getSessions() async {
