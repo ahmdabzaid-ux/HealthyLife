@@ -33,6 +33,74 @@ String sleepLocalizedDate(BuildContext context, DateTime value) {
   return '${value.day} ${months[value.month - 1]} ${value.year}';
 }
 
+/// Clock time in the current language, so Arabic reads "7:00 ص" instead of
+/// "7:00 AM".
+String sleepLocalizedTime(BuildContext context, DateTime value) =>
+    TimeOfDay.fromDateTime(value).format(context);
+
+/// Duration in words: "7h 30m" in English, "7 ساعات و30 دقيقة" in Arabic.
+String sleepLocalizedDuration(BuildContext context, int totalMinutes) {
+  if (Localizations.localeOf(context).languageCode != 'ar') {
+    return sleepFormatDuration(totalMinutes);
+  }
+  if (totalMinutes <= 0) return '0 دقيقة';
+  final int hours = totalMinutes ~/ 60;
+  final int minutes = totalMinutes % 60;
+  if (hours == 0) return _arabicMinutes(minutes);
+  if (minutes == 0) return _arabicHours(hours);
+  return '${_arabicHours(hours)} و${_arabicMinutes(minutes)}';
+}
+
+/// Compact duration for the large numbers: "7h 30m" / "7 س 30 د".
+String sleepLocalizedDurationShort(BuildContext context, int totalMinutes) {
+  if (Localizations.localeOf(context).languageCode != 'ar') {
+    return sleepFormatDuration(totalMinutes);
+  }
+  if (totalMinutes <= 0) return '0 د';
+  final int hours = totalMinutes ~/ 60;
+  final int minutes = totalMinutes % 60;
+  if (hours == 0) return '$minutes د';
+  if (minutes == 0) return '$hours س';
+  return '$hours س $minutes د';
+}
+
+String _arabicHours(int hours) {
+  if (hours == 1) return 'ساعة واحدة';
+  if (hours == 2) return 'ساعتان';
+  if (hours >= 3 && hours <= 10) return '$hours ساعات';
+  return '$hours ساعة';
+}
+
+String _arabicMinutes(int minutes) {
+  if (minutes == 1) return 'دقيقة واحدة';
+  if (minutes == 2) return 'دقيقتان';
+  if (minutes >= 3 && minutes <= 10) return '$minutes دقائق';
+  return '$minutes دقيقة';
+}
+
+/// Text direction for user notes: Latin notes read left to right even inside
+/// the Arabic interface.
+TextDirection? sleepNotesDirection(String text) {
+  final int latin = text.indexOf(RegExp(r'[A-Za-z]'));
+  final int arabic = text.indexOf(RegExp(r'[\u0600-\u06FF]'));
+  if (latin == -1 && arabic == -1) return null;
+  if (arabic == -1) return TextDirection.ltr;
+  if (latin == -1) return TextDirection.rtl;
+  return latin < arabic ? TextDirection.ltr : TextDirection.rtl;
+}
+
+/// "3 saved records" / "3 سجلات محفوظة", with Arabic number agreement.
+String sleepLocalizedRecordCount(BuildContext context, int count) {
+  if (Localizations.localeOf(context).languageCode != 'ar') {
+    return '$count saved ${count == 1 ? 'record' : 'records'}';
+  }
+  if (count == 0) return 'لا توجد سجلات محفوظة';
+  if (count == 1) return 'سجل واحد محفوظ';
+  if (count == 2) return 'سجلان محفوظان';
+  if (count <= 10) return '$count سجلات محفوظة';
+  return '$count سجلًا محفوظًا';
+}
+
 String sleepQualityText(BuildContext context, SleepQuality quality) {
   switch (quality) {
     case SleepQuality.excellent:

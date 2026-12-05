@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/sleep_record.dart';
+import 'serial_queue.dart';
 import 'sleep_repository.dart';
 
 /// Local prototype storage for Sleep records and the user's sleep goal.
@@ -14,6 +15,8 @@ class LocalSleepRepository implements SleepRepository {
   static const String _recordsKey = 'healthylife.sleep.records.v1';
   static const String _goalMinutesKey = 'healthylife.sleep.goal_minutes.v1';
   static const int _defaultGoalMinutes = 8 * 60;
+
+  final SerialQueue _queue = SerialQueue();
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
@@ -89,46 +92,52 @@ class LocalSleepRepository implements SleepRepository {
     required String notes,
   }) async {
     _validateTimes(startAt, wakeUpAt);
-    final records = await getRecords();
-    final now = DateTime.now();
-    final record = SleepRecord(
-      id: '${now.microsecondsSinceEpoch}',
-      startAt: startAt,
-      wakeUpAt: wakeUpAt,
-      quality: quality,
-      notes: notes.trim(),
-      createdAt: now,
-      updatedAt: now,
-    );
-    records.add(record);
-    await _saveRecords(records);
-    return record;
+    return _queue.run(() async {
+      final records = await getRecords();
+      final now = DateTime.now();
+      final record = SleepRecord(
+        id: '${now.microsecondsSinceEpoch}',
+        startAt: startAt,
+        wakeUpAt: wakeUpAt,
+        quality: quality,
+        notes: notes.trim(),
+        createdAt: now,
+        updatedAt: now,
+      );
+      records.add(record);
+      await _saveRecords(records);
+      return record;
+    });
   }
 
   @override
   Future<void> updateRecord(SleepRecord record) async {
     _validateTimes(record.startAt, record.wakeUpAt);
-    final records = await getRecords();
-    final index = records.indexWhere((item) => item.id == record.id);
-    if (index == -1) throw StateError('Sleep record was not found.');
+    await _queue.run(() async {
+      final records = await getRecords();
+      final index = records.indexWhere((item) => item.id == record.id);
+      if (index == -1) throw StateError('Sleep record was not found.');
 
-    records[index] = SleepRecord(
-      id: record.id,
-      startAt: record.startAt,
-      wakeUpAt: record.wakeUpAt,
-      quality: record.quality,
-      notes: record.notes.trim(),
-      createdAt: record.createdAt,
-      updatedAt: DateTime.now(),
-    );
-    await _saveRecords(records);
+      records[index] = SleepRecord(
+        id: record.id,
+        startAt: record.startAt,
+        wakeUpAt: record.wakeUpAt,
+        quality: record.quality,
+        notes: record.notes.trim(),
+        createdAt: record.createdAt,
+        updatedAt: DateTime.now(),
+      );
+      await _saveRecords(records);
+    });
   }
 
   @override
   Future<void> deleteRecord(String id) async {
-    final records = await getRecords();
-    records.removeWhere((record) => record.id == id);
-    await _saveRecords(records);
+    await _queue.run(() async {
+      final records = await getRecords();
+      records.removeWhere((record) => record.id == id);
+      await _saveRecords(records);
+    });
   }
 
   @override
@@ -163,7 +172,7 @@ class LocalSleepRepository implements SleepRepository {
     if (wakeUpAt.isAfter(DateTime.now())) {
       throw ArgumentError('Wake-up time cannot be in the future.');
     }
-    final duration = wakeUpAt.difference(startAt).inMinutes;
+    final duration = sleepWallClockMinutes(startAt, wakeUpAt);
     if (duration <= 0 || duration > 24 * 60) {
       throw ArgumentError(
         'Sleep duration must be between 1 minute and 24 hours.',
