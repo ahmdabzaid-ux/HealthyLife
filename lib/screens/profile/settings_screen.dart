@@ -1,10 +1,11 @@
-import 'dart:io';
 import 'notification_settings_screen.dart';
+
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'password_manager_screen.dart';
 import '../../app/app_theme.dart';
-import '../../services/profile_store.dart';
+import '../../services/auth_service.dart';
+import '../auth/login_screen.dart';
 
 /// Shared Settings screen used by the Settings row in My Profile and the
 /// settings icon on Profile Details.
@@ -27,14 +28,9 @@ class SettingsScreen extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
-
-  
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
     final isArabic = _isArabic(context);
@@ -59,13 +55,10 @@ class SettingsScreen extends StatelessWidget {
           content: Text(
             _text(
               context,
-              'This will permanently delete the profile information saved on this device. This action cannot be undone. Do you want to continue?',
-              'سيؤدي ذلك إلى حذف بيانات الملف الشخصي المحفوظة على هذا الجهاز. حذف الحساب نهائيًا من الخادم غير متاح قبل ربط الـBackend. هل تريد المتابعة؟',
+              'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep and nutrition. This action cannot be undone. Do you want to continue?',
+              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمية والنوم والتغذية. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
             ),
-            style: const TextStyle(
-              color: AppColors.mutedText,
-              height: 1.45,
-            ),
+            style: const TextStyle(color: AppColors.mutedText, height: 1.45),
           ),
           actions: [
             TextButton(
@@ -91,52 +84,23 @@ class SettingsScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    try {
-      final preferences = await SharedPreferences.getInstance();
-
-      // Remove the locally stored avatar file, if one was selected.
-      final savedImagePath = preferences.getString(
-        'healthylife_profile_image_path',
-      );
-      if (savedImagePath != null && savedImagePath.isNotEmpty) {
-        try {
-          final imageFile = File(savedImagePath);
-          if (await imageFile.exists()) await imageFile.delete();
-        } catch (_) {
-          // Continue clearing profile preferences if the image is unavailable.
-        }
-      }
-
-      // Remove only profile-related values; do not clear unrelated app settings.
-      await preferences.remove('healthylife_profile_full_name');
-      await preferences.remove('healthylife_profile_phone_number');
-      await preferences.remove('healthylife_profile_email_address');
-      await preferences.remove('healthylife_profile_date_of_birth');
-      await preferences.remove('healthylife_profile_image_path');
-
-      // Mark the local onboarding profile as incomplete for this prototype.
-      await ProfileStore.setComplete(false);
-
-      if (!context.mounted) return;
+    final deleted = await AuthService.instance.deleteCurrentAccount();
+    if (!context.mounted) return;
+    if (!deleted) {
       _showMessage(
         context,
         _text(
           context,
-          'Local profile data was removed. Permanent account deletion still requires backend integration.',
-          'تم حذف بيانات الملف الشخصي من هذا الجهاز. حذف الحساب نهائيًا يتطلب ربط الـBackend.',
+          'Could not delete the account. Please try again.',
+          'تعذر حذف الحساب. حاول مرة أخرى.',
         ),
       );
-    } catch (_) {
-      if (!context.mounted) return;
-      _showMessage(
-        context,
-        _text(
-          context,
-          'Could not remove the locally saved profile data. Please try again.',
-          'تعذر حذف بيانات الملف الشخصي المحفوظة. حاول مرة أخرى.',
-        ),
-      );
+      return;
     }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
   }
 
   @override
@@ -148,23 +112,23 @@ class SettingsScreen extends StatelessWidget {
         icon: Icons.notifications_none_rounded,
         title: _text(context, 'Notifications', 'الإشعارات'),
         onTap: () {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const NotificationSettingsScreen(),
-    ),
-  );
-},
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const NotificationSettingsScreen(),
+            ),
+          );
+        },
       ),
       _SettingsOption(
         icon: Icons.lock_outline_rounded,
         title: _text(context, 'Password Manager', 'كلمة المرور'),
         onTap: () {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const PasswordManagerScreen(),
-    ),
-  );
-},
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const PasswordManagerScreen(),
+            ),
+          );
+        },
       ),
       _SettingsOption(
         icon: Icons.delete_outline_rounded,

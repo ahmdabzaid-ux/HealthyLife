@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
+import '../../services/auth_service.dart';
 import '../auth/forgot_password_screen.dart';
 
 /// Password Manager screen UI.
 ///
 /// Local form validation is implemented here. Verifying the current password
-/// and changing the real account password must be connected to the backend / 
+/// and changing the real account password must be connected to the backend /
 /// authentication provider before this action can update an account.
 class PasswordManagerScreen extends StatefulWidget {
   const PasswordManagerScreen({super.key});
@@ -51,10 +52,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       return _text('Enter a new password.', 'أدخل كلمة مرور جديدة.');
     }
     if (password.length < 8) {
-      return _text(
-        'Use at least 8 characters.',
-        'استخدم 8 أحرف على الأقل.',
-      );
+      return _text('Use at least 8 characters.', 'استخدم 8 أحرف على الأقل.');
     }
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
       return _text(
@@ -89,9 +87,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
 
   Future<void> _openForgotPassword() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const ForgotPasswordScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const ForgotPasswordScreen()),
     );
   }
 
@@ -101,16 +97,25 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      // IMPORTANT: The current DemoAuthService has no password-change API.
-      // Do not pretend a password has changed. Connect this method to the
-      // agreed backend/auth provider when the endpoint is available.
-      await Future<void>.delayed(const Duration(milliseconds: 250));
+      final changed = await AuthService.instance.changePassword(
+        currentPassword: _currentPasswordController.text,
+        newPassword: _newPasswordController.text,
+      );
       if (!mounted) return;
+      if (!changed) {
+        _showMessage(
+          _text(
+            'The current password is incorrect.',
+            'كلمة المرور الحالية غير صحيحة.',
+          ),
+        );
+        return;
+      }
+      _currentPasswordController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
       _showMessage(
-        _text(
-          'Password change is not connected to the authentication service yet. No password was changed.',
-          'تغيير كلمة المرور غير مرتبط بخدمة المصادقة حتى الآن. لم يتم تغيير كلمة المرور.',
-        ),
+        _text('Your password has been changed.', 'تم تغيير كلمة المرور.'),
       );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -121,14 +126,14 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
-  InputDecoration _passwordDecoration({required bool isHidden, required VoidCallback onToggle}) {
+  InputDecoration _passwordDecoration({
+    required bool isHidden,
+    required VoidCallback onToggle,
+  }) {
     return InputDecoration(
       filled: true,
       fillColor: AppColors.fieldFill,
@@ -154,7 +159,9 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
         borderSide: const BorderSide(color: AppColors.error, width: 1.3),
       ),
       suffixIcon: IconButton(
-        tooltip: isHidden ? _text('Show password', 'إظهار كلمة المرور') : _text('Hide password', 'إخفاء كلمة المرور'),
+        tooltip: isHidden
+            ? _text('Show password', 'إظهار كلمة المرور')
+            : _text('Hide password', 'إخفاء كلمة المرور'),
         onPressed: onToggle,
         icon: Icon(
           isHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -205,7 +212,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
             tooltip: _text('Back', 'رجوع'),
             onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(
-              isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              Icons.arrow_back_ios_new_rounded,
               size: 20,
               color: AppColors.primary,
             ),
@@ -223,7 +230,9 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _fieldLabel(_text('Current Password', 'كلمة المرور الحالية')),
+                        _fieldLabel(
+                          _text('Current Password', 'كلمة المرور الحالية'),
+                        ),
                         TextFormField(
                           controller: _currentPasswordController,
                           obscureText: _hideCurrentPassword,
@@ -232,7 +241,10 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           validator: _validateCurrentPassword,
                           decoration: _passwordDecoration(
                             isHidden: _hideCurrentPassword,
-                            onToggle: () => setState(() => _hideCurrentPassword = !_hideCurrentPassword),
+                            onToggle: () => setState(
+                              () =>
+                                  _hideCurrentPassword = !_hideCurrentPassword,
+                            ),
                           ),
                         ),
                         Align(
@@ -241,7 +253,10 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                             onPressed: _openForgotPassword,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primary,
-                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                                vertical: 6,
+                              ),
                               minimumSize: const Size(0, 32),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
@@ -256,7 +271,9 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        _fieldLabel(_text('New Password', 'كلمة المرور الجديدة')),
+                        _fieldLabel(
+                          _text('New Password', 'كلمة المرور الجديدة'),
+                        ),
                         TextFormField(
                           controller: _newPasswordController,
                           obscureText: _hideNewPassword,
@@ -264,11 +281,18 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           validator: _validateNewPassword,
                           decoration: _passwordDecoration(
                             isHidden: _hideNewPassword,
-                            onToggle: () => setState(() => _hideNewPassword = !_hideNewPassword),
+                            onToggle: () => setState(
+                              () => _hideNewPassword = !_hideNewPassword,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 22),
-                        _fieldLabel(_text('Confirm New Password', 'تأكيد كلمة المرور الجديدة')),
+                        _fieldLabel(
+                          _text(
+                            'Confirm New Password',
+                            'تأكيد كلمة المرور الجديدة',
+                          ),
+                        ),
                         TextFormField(
                           controller: _confirmPasswordController,
                           obscureText: _hideConfirmPassword,
@@ -277,7 +301,10 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           onFieldSubmitted: (_) => _changePassword(),
                           decoration: _passwordDecoration(
                             isHidden: _hideConfirmPassword,
-                            onToggle: () => setState(() => _hideConfirmPassword = !_hideConfirmPassword),
+                            onToggle: () => setState(
+                              () =>
+                                  _hideConfirmPassword = !_hideConfirmPassword,
+                            ),
                           ),
                         ),
                       ],
@@ -295,7 +322,9 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+                      disabledBackgroundColor: AppColors.primary.withValues(
+                        alpha: 0.6,
+                      ),
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
@@ -305,12 +334,17 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
                         : Text(
                             _text('Change Password', 'تغيير كلمة المرور'),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/app_locale.dart';
 import '../app/app_strings.dart';
@@ -40,7 +41,8 @@ class AppPageLayout extends StatelessWidget {
                         children: [
                           if (showBackButton)
                             IconButton(
-                              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                              tooltip: MaterialLocalizations.of(context)
+                                  .backButtonTooltip,
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(
                                 minWidth: 42,
@@ -73,11 +75,15 @@ class AppPageLayout extends StatelessWidget {
                             onPressed: AppLocale.toggle,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primary,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                             ),
                             child: Text(
                               tr(context, 'language'),
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -136,8 +142,14 @@ class AppBrand extends StatelessWidget {
                   letterSpacing: -0.7,
                 ),
                 children: [
-                  TextSpan(text: 'Healthy', style: TextStyle(color: AppColors.text)),
-                  TextSpan(text: 'Life', style: TextStyle(color: AppColors.primary)),
+                  TextSpan(
+                    text: 'Healthy',
+                    style: TextStyle(color: AppColors.text),
+                  ),
+                  TextSpan(
+                    text: 'Life',
+                    style: TextStyle(color: AppColors.primary),
+                  ),
                 ],
               ),
             ),
@@ -170,6 +182,10 @@ class FormInput extends StatelessWidget {
     this.onTap,
     this.suffixText,
     this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.inputFormatters,
   });
 
   final String label;
@@ -183,6 +199,10 @@ class FormInput extends StatelessWidget {
   final VoidCallback? onTap;
   final String? suffixText;
   final TextCapitalization textCapitalization;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +226,10 @@ class FormInput extends StatelessWidget {
           readOnly: readOnly,
           onTap: onTap,
           textCapitalization: textCapitalization,
+          autofillHints: autofillHints,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onFieldSubmitted,
+          inputFormatters: inputFormatters,
           decoration: InputDecoration(
             hintText: hint,
             suffixText: suffixText,
@@ -218,9 +242,14 @@ class FormInput extends StatelessWidget {
                 ? null
                 : IconButton(
                     onPressed: onToggleVisibility,
-                    tooltip: obscureText ? 'Show password' : 'Hide password',
+                    tooltip: tr(
+                      context,
+                      obscureText ? 'showPassword' : 'hidePassword',
+                    ),
                     icon: Icon(
-                      obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      obscureText
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
                       size: 20,
                       color: AppColors.mutedText,
                     ),

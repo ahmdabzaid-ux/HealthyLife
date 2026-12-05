@@ -1,17 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'app/app_locale.dart';
 import 'app/app_theme.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/home/home_screen.dart';
+import 'screens/profile/personal_information_screen.dart';
+import 'services/auth_service.dart';
+import 'services/profile_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLocale.load();
-  runApp(const HealthyLifeApp());
+
+  // Restore the saved session (only when "remember me" was checked) before the
+  // first frame, so a signed-in user does not land on the login screen again.
+  final account = await AuthService.instance.restoreSession();
+  Widget start = const LoginScreen();
+  if (account != null) {
+    start = await ProfileStore.isComplete()
+        ? const HomeScreen()
+        : const PersonalInformationScreen();
+  }
+
+  runApp(HealthyLifeApp(home: start));
 }
 
 class HealthyLifeApp extends StatelessWidget {
-  const HealthyLifeApp({super.key});
+  const HealthyLifeApp({super.key, this.home = const LoginScreen()});
+
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +47,7 @@ class HealthyLifeApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: AppTheme.light,
-          home: const LoginScreen(),
+          home: home,
         );
       },
     );

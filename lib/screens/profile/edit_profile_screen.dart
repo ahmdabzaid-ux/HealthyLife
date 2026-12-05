@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
+import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -18,7 +19,8 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  static const _profileImagePathKey = 'healthylife_profile_image_path';
+  static String get _profileImagePathKey =>
+      AccountScope.key('healthylife_profile_image_path');
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;

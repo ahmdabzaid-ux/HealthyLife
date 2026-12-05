@@ -1,11 +1,14 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account_scope.dart';
+
 /// Prototype-only local flag. Replace with the backend profile response later.
 /// Do not use this flag as the production source of truth for profile completion.
 class ProfileStore {
   ProfileStore._();
 
-  static const _profileCompleteKey = 'demo_profile_complete';
+  static String get _profileCompleteKey =>
+      AccountScope.key('demo_profile_complete');
 
   static Future<bool> isComplete() async {
     final prefs = await SharedPreferences.getInstance();

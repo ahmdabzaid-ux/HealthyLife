@@ -5,16 +5,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/water_entry.dart';
 import 'serial_queue.dart';
 import 'water_repository.dart';
+import 'account_scope.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
 /// Reminder preferences are stored here, but this class does not schedule OS
 /// notifications. Add a notification service when that feature is implemented.
 class LocalWaterRepository implements WaterRepository {
-  static const String _entriesKey = 'healthylife.water.entries.v1';
-  static const String _goalKey = 'healthylife.water.goalMl.v1';
-  static const String _quickAddKey = 'healthylife.water.quickAddMl.v1';
-  static const String _remindersEnabledKey = 'healthylife.water.remindersEnabled.v1';
-  static const String _reminderTimesKey = 'healthylife.water.reminderTimes.v1';
+  static String get _entriesKey =>
+      AccountScope.key('healthylife.water.entries.v1');
+  static String get _goalKey => AccountScope.key('healthylife.water.goalMl.v1');
+  static String get _quickAddKey =>
+      AccountScope.key('healthylife.water.quickAddMl.v1');
+  static String get _remindersEnabledKey =>
+      AccountScope.key('healthylife.water.remindersEnabled.v1');
+  static String get _reminderTimesKey =>
+      AccountScope.key('healthylife.water.reminderTimes.v1');
 
   /// Serializes writes so two quick taps cannot overwrite each other's entry.
   final SerialQueue _queue = SerialQueue();
@@ -30,7 +35,10 @@ class LocalWaterRepository implements WaterRepository {
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
-          .map((item) => WaterEntry.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map(
+            (item) =>
+                WaterEntry.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
           .toList()
         ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
     } catch (_) {
@@ -64,11 +72,17 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<WaterEntry> addEntry({required int amountMl, required DateTime dateTime}) =>
-      _queue.run(() => _addEntry(amountMl: amountMl, dateTime: dateTime));
+  Future<WaterEntry> addEntry({
+    required int amountMl,
+    required DateTime dateTime,
+  }) => _queue.run(() => _addEntry(amountMl: amountMl, dateTime: dateTime));
 
-  Future<WaterEntry> _addEntry({required int amountMl, required DateTime dateTime}) async {
-    if (amountMl <= 0) throw ArgumentError.value(amountMl, 'amountMl', 'Must be positive.');
+  Future<WaterEntry> _addEntry({
+    required int amountMl,
+    required DateTime dateTime,
+  }) async {
+    if (amountMl <= 0)
+      throw ArgumentError.value(amountMl, 'amountMl', 'Must be positive.');
     final entries = await getEntries();
     final entry = WaterEntry(
       id: '${DateTime.now().microsecondsSinceEpoch}-${amountMl}',
@@ -81,7 +95,8 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<void> updateEntry(WaterEntry entry) => _queue.run(() => _updateEntry(entry));
+  Future<void> updateEntry(WaterEntry entry) =>
+      _queue.run(() => _updateEntry(entry));
 
   Future<void> _updateEntry(WaterEntry entry) async {
     final entries = await getEntries();
@@ -115,14 +130,20 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   @override
-  Future<void> setQuickAddAmountsMl(List<int> amountsMl) => _queue.run(() => _setQuickAddAmountsMl(amountsMl));
+  Future<void> setQuickAddAmountsMl(List<int> amountsMl) =>
+      _queue.run(() => _setQuickAddAmountsMl(amountsMl));
 
   Future<void> _setQuickAddAmountsMl(List<int> amountsMl) async {
     if (amountsMl.length != 3 || amountsMl.any((value) => value <= 0)) {
-      throw ArgumentError('Exactly three positive quick-add amounts are required.');
+      throw ArgumentError(
+        'Exactly three positive quick-add amounts are required.',
+      );
     }
     final prefs = await _prefs;
-    await prefs.setStringList(_quickAddKey, amountsMl.map((value) => '$value').toList());
+    await prefs.setStringList(
+      _quickAddKey,
+      amountsMl.map((value) => '$value').toList(),
+    );
   }
 
   @override
@@ -140,7 +161,8 @@ class LocalWaterRepository implements WaterRepository {
   @override
   Future<List<String>> getReminderTimes() async {
     final prefs = await _prefs;
-    return prefs.getStringList(_reminderTimesKey) ?? <String>['09:00', '13:00', '18:00'];
+    return prefs.getStringList(_reminderTimesKey) ??
+        <String>['09:00', '13:00', '18:00'];
   }
 
   @override
