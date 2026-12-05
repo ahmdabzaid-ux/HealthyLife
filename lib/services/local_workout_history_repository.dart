@@ -3,11 +3,17 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/workout_session.dart';
+import 'serial_queue.dart';
 import 'workout_history_repository.dart';
 
 /// Stores workout-history snapshots locally on this device.
 class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
   static const String _storageKey = 'healthylife.workouts.sessions.v1';
+
+  /// Every write reads the whole list, changes it and writes it back. Two
+  /// writes fired close together would both read the same list and the last
+  /// one would win, so writes run one at a time through this queue.
+  final SerialQueue _writeQueue = SerialQueue();
 
   Future<SharedPreferences> get _prefs async =>
       SharedPreferences.getInstance();
@@ -64,20 +70,24 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
     if (session.id.trim().isEmpty) {
       throw ArgumentError('Workout session ID cannot be empty.');
     }
-    final sessions = await getSessions();
-    final index = sessions.indexWhere((item) => item.id == session.id);
-    if (index == -1) {
-      sessions.add(session);
-    } else {
-      sessions[index] = session;
-    }
-    await _write(sessions);
+    await _writeQueue.run(() async {
+      final sessions = await getSessions();
+      final index = sessions.indexWhere((item) => item.id == session.id);
+      if (index == -1) {
+        sessions.add(session);
+      } else {
+        sessions[index] = session;
+      }
+      await _write(sessions);
+    });
   }
 
   @override
   Future<void> deleteSession(String id) async {
-    final sessions = await getSessions();
-    sessions.removeWhere((session) => session.id == id);
-    await _write(sessions);
+    await _writeQueue.run(() async {
+      final sessions = await getSessions();
+      sessions.removeWhere((session) => session.id == id);
+      await _write(sessions);
+    });
   }
 }

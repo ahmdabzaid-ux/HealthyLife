@@ -61,7 +61,7 @@ class BroSplitPlan {
 
   static const String splitId = 'bro_split';
   static const String splitTitleEn = 'Bro Split';
-  static const String splitTitleAr = 'Bro Split';
+  static const String splitTitleAr = 'برو سبليت';
   static const String heroImage = 'assets/workouts/bro_split.jpg';
   static const String levelEn = 'Intermediate';
   static const String levelAr = 'متوسط';

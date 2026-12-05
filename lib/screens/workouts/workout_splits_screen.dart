@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
 import '../../services/workout_catalog.dart';
+import '../../services/workout_plan_selection_repository.dart';
 import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
 
@@ -14,7 +15,16 @@ class WorkoutSplitsScreen extends StatefulWidget {
 
 class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final WorkoutPlanSelectionRepository _selectionRepository =
+      WorkoutPlanSelectionRepository();
   String _query = '';
+  String? _selectedSplitId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSelection();
+  }
 
   @override
   void dispose() {
@@ -22,12 +32,24 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
     super.dispose();
   }
 
-  void _openSplit(WorkoutSplit split) {
-    Navigator.of(context).push(
+  /// Marks the plan the user picked, so the list shows which one is active.
+  Future<void> _loadSelection() async {
+    try {
+      final String? selected = await _selectionRepository.getSelectedSplitId();
+      if (!mounted) return;
+      setState(() => _selectedSplitId = selected);
+    } catch (_) {
+      // A missing selection just means no plan is marked.
+    }
+  }
+
+  Future<void> _openSplit(WorkoutSplit split) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WorkoutSplitPreviewScreen(split: split),
       ),
     );
+    if (mounted) await _loadSelection();
   }
 
   @override
@@ -107,6 +129,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: WorkoutSplitCard(
                   split: split,
+                  isSelected: split.id == _selectedSplitId,
                   onTap: () => _openSplit(split),
                 ),
               ),

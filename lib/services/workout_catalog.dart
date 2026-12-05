@@ -14,7 +14,7 @@ class WorkoutCatalog {
     WorkoutSplit(
       id: 'bro_split',
       titleEn: 'Bro Split',
-      titleAr: 'Bro Split',
+      titleAr: 'برو سبليت',
       descriptionEn: 'A split organized around individual muscle groups.',
       descriptionAr: 'تقسيمة تعتمد على تخصيص التدريب لمجموعات عضلية منفصلة.',
       icon: Icons.fitness_center_rounded,
@@ -23,7 +23,7 @@ class WorkoutCatalog {
     WorkoutSplit(
       id: 'arnold_split',
       titleEn: 'Arnold Split',
-      titleAr: 'Arnold Split',
+      titleAr: 'أرنولد سبليت',
       descriptionEn: 'A classic bodybuilding split option.',
       descriptionAr: 'تقسيمة كلاسيكية من تقسيمات كمال الأجسام.',
       icon: Icons.sports_gymnastics_rounded,
@@ -32,7 +32,7 @@ class WorkoutCatalog {
     WorkoutSplit(
       id: 'anterior_posterior',
       titleEn: 'Anterior / Posterior',
-      titleAr: 'Anterior / Posterior',
+      titleAr: 'أمامي / خلفي',
       descriptionEn: 'Organizes training by front and back muscle groups.',
       descriptionAr: 'تقسيمة تعتمد على عضلات الجزء الأمامي والخلفي.',
       icon: Icons.accessibility_new_rounded,
@@ -41,7 +41,7 @@ class WorkoutCatalog {
     WorkoutSplit(
       id: 'push_pull_legs',
       titleEn: 'Push / Pull / Legs',
-      titleAr: 'Push / Pull / Legs',
+      titleAr: 'دفع / سحب / أرجل',
       descriptionEn: 'Groups training into push, pull, and leg sessions.',
       descriptionAr: 'تقسيمة تجمع التدريب في أيام دفع وسحب وأرجل.',
       icon: Icons.fitness_center_rounded,
@@ -50,7 +50,7 @@ class WorkoutCatalog {
     WorkoutSplit(
       id: 'upper_lower',
       titleEn: 'Upper / Lower',
-      titleAr: 'Upper / Lower',
+      titleAr: 'علوي / سفلي',
       descriptionEn: 'Separates upper-body and lower-body training.',
       descriptionAr: 'تقسيمة تفصل تدريب الجزء العلوي عن الجزء السفلي.',
       icon: Icons.accessibility_rounded,

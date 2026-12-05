@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/workout_plan.dart';
 import '../../models/workout_session.dart';
 import '../../services/local_workout_history_repository.dart';
+import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
@@ -36,12 +37,13 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
   }
 
   Future<void> _startWorkout() async {
-    if (_openingWorkout || widget.day.isRestDay || widget.day.exercises.isEmpty)
+    if (_openingWorkout || widget.day.isRestDay || widget.day.exercises.isEmpty) {
       return;
+    }
     setState(() => _openingWorkout = true);
     try {
       final sessions = await _repository.getSessions();
-      final existing =
+      final open =
           sessions
               .where(
                 (session) =>
@@ -54,40 +56,68 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
               .toList()
             ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
 
-      final session = existing.isNotEmpty
-          ? existing.first
-          : WorkoutSession(
-              id: '${widget.plan.splitId}_${widget.day.id}_${DateTime.now().microsecondsSinceEpoch}',
-              splitId: widget.plan.splitId,
-              splitTitleEn: widget.plan.titleEn,
-              splitTitleAr: widget.plan.titleAr,
-              dayTitleEn: widget.day.titleEn,
-              dayTitleAr: widget.day.titleAr,
-              startedAt: DateTime.now(),
-              exercises: widget.day.exercises
-                  .map(
-                    (exercise) => WorkoutSessionExercise(
-                      id: exercise.id,
-                      nameEn: exercise.nameEn,
-                      nameAr: exercise.nameAr,
-                      muscleEn: exercise.muscleEn,
-                      muscleAr: exercise.muscleAr,
-                      equipmentEn: exercise.equipmentEn,
-                      equipmentAr: exercise.equipmentAr,
-                      sets: exercise.sets,
-                      reps: exercise.reps,
-                      restSeconds: exercise.restSeconds,
-                      imageAsset: exercise.imageAsset,
-                    ),
-                  )
-                  .toList(),
-            );
+      WorkoutSession? session;
+      if (open.isNotEmpty) {
+        final existing = open.first;
+        final bool? resume = await _askAboutOpenSession(existing);
+        if (!mounted) return;
+        if (resume == null) return;
+        if (resume) {
+          // Continuing a workout started on an earlier day moves it to today so
+          // the history entry carries today's date.
+          final bool earlierDay = !WorkoutDailySummary.isSameDay(
+            existing.startedAt,
+            DateTime.now(),
+          );
+          session = earlierDay
+              ? existing.copyWith(startedAt: DateTime.now())
+              : existing;
+          if (earlierDay) await _repository.saveSession(session);
+        } else {
+          // Close the abandoned session so it stops counting as in progress.
+          await _repository.saveSession(
+            existing.copyWith(
+              finishedAt: DateTime.now(),
+              status: existing.completedExercises == existing.totalExercises
+                  ? WorkoutSessionStatus.completed
+                  : WorkoutSessionStatus.partiallyCompleted,
+            ),
+          );
+        }
+      }
+
+      session ??= WorkoutSession(
+        id: '${widget.plan.splitId}_${widget.day.id}_${DateTime.now().microsecondsSinceEpoch}',
+        splitId: widget.plan.splitId,
+        splitTitleEn: widget.plan.titleEn,
+        splitTitleAr: widget.plan.titleAr,
+        dayTitleEn: widget.day.titleEn,
+        dayTitleAr: widget.day.titleAr,
+        startedAt: DateTime.now(),
+        exercises: widget.day.exercises
+            .map(
+              (exercise) => WorkoutSessionExercise(
+                id: exercise.id,
+                nameEn: exercise.nameEn,
+                nameAr: exercise.nameAr,
+                muscleEn: exercise.muscleEn,
+                muscleAr: exercise.muscleAr,
+                equipmentEn: exercise.equipmentEn,
+                equipmentAr: exercise.equipmentAr,
+                sets: exercise.sets,
+                reps: exercise.reps,
+                restSeconds: exercise.restSeconds,
+                imageAsset: exercise.imageAsset,
+              ),
+            )
+            .toList(),
+      );
 
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) =>
-              WorkoutActiveScreen(session: session, repository: _repository),
+              WorkoutActiveScreen(session: session!, repository: _repository),
         ),
       );
     } catch (_) {
@@ -106,6 +136,53 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
     } finally {
       if (mounted) setState(() => _openingWorkout = false);
     }
+  }
+
+  /// Asks what to do with a workout that was started and never finished.
+  /// Returns true to continue it, false to start a new one, null to cancel.
+  Future<bool?> _askAboutOpenSession(WorkoutSession existing) {
+    final bool earlierDay = !WorkoutDailySummary.isSameDay(
+      existing.startedAt,
+      DateTime.now(),
+    );
+    final String dateLabel = workoutLocalizedDate(context, existing.startedAt);
+    final String progress = workoutExerciseProgressLabel(
+      context,
+      existing.completedExercises,
+      existing.totalExercises,
+    );
+
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          workoutText(dialogContext, 'Open workout found', 'فيه تمرين مفتوح'),
+        ),
+        content: Text(
+          earlierDay
+              ? workoutText(
+                  dialogContext,
+                  'You started this workout on $dateLabel and stopped at $progress. Continuing it dates it today. Starting a new one saves the old session as partially completed.',
+                  'فيه تمرين بدأته يوم $dateLabel ووقفت عند $progress. لو كمّلت هيتسجل بتاريخ النهارده، ولو بدأت جديد القديم هيتحفظ في السجل كمكتمل جزئيًا.',
+                )
+              : workoutText(
+                  dialogContext,
+                  'You started this workout on $dateLabel and stopped at $progress. Continue it or start a new one?',
+                  'بدأت التمرين ده يوم $dateLabel ووقفت عند $progress. تكمّل ولا تبدأ واحد جديد؟',
+                ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(workoutText(dialogContext, 'Start new', 'ابدأ من جديد')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(workoutText(dialogContext, 'Continue', 'كمّل التمرين')),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -347,8 +424,11 @@ class _ExercisePreviewCard extends StatelessWidget {
                         '${workoutNumericRange(exercise.reps)} ${workoutText(context, 'Reps', 'تكرار')}',
                   ),
                   _MiniChip(
-                    text:
-                        '${exercise.restSeconds}s ${workoutText(context, 'Rest', 'راحة')}',
+                    text: workoutText(
+                      context,
+                      'Rest ${exercise.restSeconds}s',
+                      'راحة ${exercise.restSeconds} ثانية',
+                    ),
                   ),
                 ],
               ),

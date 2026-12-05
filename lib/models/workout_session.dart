@@ -113,6 +113,7 @@ class WorkoutSession {
       totalExercises == 0 ? 0 : completedExercises / totalExercises;
 
   WorkoutSession copyWith({
+    DateTime? startedAt,
     DateTime? finishedAt,
     WorkoutSessionStatus? status,
     List<WorkoutSessionExercise>? exercises,
@@ -124,7 +125,7 @@ class WorkoutSession {
     splitTitleAr: splitTitleAr,
     dayTitleEn: dayTitleEn,
     dayTitleAr: dayTitleAr,
-    startedAt: startedAt,
+    startedAt: startedAt ?? this.startedAt,
     finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
     status: status ?? this.status,
     exercises: exercises ?? this.exercises,

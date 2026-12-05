@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
+import '../../models/workout_session.dart';
+import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_catalog.dart';
+import '../../services/workout_daily_summary.dart';
+import '../../services/workout_history_repository.dart';
 import 'cardio_training_screen.dart';
 import 'workout_history_screen.dart';
 import 'workout_split_preview_screen.dart';
@@ -9,16 +13,51 @@ import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 
 /// Main Workouts tab. The parent HomeScreen still owns the app bottom navigation.
-class WorkoutsHomeScreen extends StatelessWidget {
-  const WorkoutsHomeScreen({super.key, required this.onBack});
+class WorkoutsHomeScreen extends StatefulWidget {
+  const WorkoutsHomeScreen({super.key, required this.onBack, this.repository});
 
   final VoidCallback onBack;
+  final WorkoutHistoryRepository? repository;
+
+  @override
+  State<WorkoutsHomeScreen> createState() => _WorkoutsHomeScreenState();
+}
+
+class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
+  late final WorkoutHistoryRepository _repository;
+
+  WorkoutDailySummary _summary = WorkoutDailySummary.empty;
+  bool _loadingSummary = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = widget.repository ?? LocalWorkoutHistoryRepository();
+    _loadSummary();
+  }
+
+  /// Reads the saved sessions so "Today's Summary" shows real numbers.
+  Future<void> _loadSummary() async {
+    try {
+      final List<WorkoutSession> sessions = await _repository.getSessions();
+      if (!mounted) return;
+      setState(() {
+        _summary = WorkoutDailySummary.fromSessions(sessions);
+        _loadingSummary = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load workout summary: $error');
+      if (!mounted) return;
+      setState(() => _loadingSummary = false);
+    }
+  }
 
   // Strength Training opens the single searchable strength-plan catalogue.
-  void _openStrength(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openStrength(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const WorkoutSplitsScreen()),
     );
+    if (mounted) await _loadSummary();
   }
 
   void _openCardio(BuildContext context) {
@@ -27,24 +66,27 @@ class WorkoutsHomeScreen extends StatelessWidget {
     );
   }
 
-  void _openAllSplits(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openAllSplits(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const WorkoutSplitsScreen()),
     );
+    if (mounted) await _loadSummary();
   }
 
-  void _openHistory(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openHistory(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const WorkoutHistoryScreen()),
     );
+    if (mounted) await _loadSummary();
   }
 
-  void _openSplit(BuildContext context, WorkoutSplit split) {
-    Navigator.of(context).push(
+  Future<void> _openSplit(BuildContext context, WorkoutSplit split) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WorkoutSplitPreviewScreen(split: split),
       ),
     );
+    if (mounted) await _loadSummary();
   }
 
   @override
@@ -68,7 +110,7 @@ class WorkoutsHomeScreen extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
-                      onTap: onBack,
+                      onTap: widget.onBack,
                       borderRadius: BorderRadius.circular(14),
                       child: const SizedBox(
                         width: 42,
@@ -125,19 +167,19 @@ class WorkoutsHomeScreen extends StatelessWidget {
               Row(
                 children: <Widget>[
                   WorkoutSummaryMetric(
-                    value: '0',
+                    value: _loadingSummary ? '...' : '${_summary.workouts}',
                     label: workoutText(context, 'Workouts', 'تمارين'),
                     icon: Icons.fitness_center_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
-                    value: '0',
+                    value: _loadingSummary ? '...' : '${_summary.minutes}',
                     label: workoutText(context, 'Minutes', 'دقائق'),
                     icon: Icons.schedule_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
-                    value: '0',
+                    value: _loadingSummary ? '...' : '${_summary.exercises}',
                     label: workoutText(context, 'Exercises', 'حركات'),
                     icon: Icons.check_circle_outline_rounded,
                   ),
