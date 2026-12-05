@@ -385,15 +385,15 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                                 _TargetChip(
                                   label: workoutText(
                                     context,
-                                    '${exercise.reps} reps',
-                                    '${exercise.reps} تكرار',
+                                    '${workoutNumericRange(exercise.reps)} reps',
+                                    '${workoutNumericRange(exercise.reps)} تكرار',
                                   ),
                                 ),
                                 _TargetChip(
                                   label: workoutText(
                                     context,
                                     'Rest ${exercise.restSeconds}s',
-                                    'راحة ${exercise.restSeconds}ث',
+                                    'راحة ${exercise.restSeconds} ثانية',
                                   ),
                                 ),
                               ],

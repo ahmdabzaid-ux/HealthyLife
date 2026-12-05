@@ -216,8 +216,8 @@ class WorkoutSessionDetailsScreen extends StatelessWidget {
                             Text(
                               workoutText(
                                 context,
-                                '${exercise.sets} sets × ${exercise.reps} reps  •  Rest ${exercise.restSeconds}s',
-                                '${exercise.sets} مجموعات × ${exercise.reps} تكرار  •  راحة ${exercise.restSeconds} ثانية',
+                                '${exercise.sets} sets × ${workoutNumericRange(exercise.reps)} reps  •  Rest ${exercise.restSeconds}s',
+                                '${exercise.sets} مجموعات × ${workoutNumericRange(exercise.reps)} تكرار  •  راحة ${exercise.restSeconds} ثانية',
                               ),
                               style: const TextStyle(
                                 color: WorkoutColors.primary,

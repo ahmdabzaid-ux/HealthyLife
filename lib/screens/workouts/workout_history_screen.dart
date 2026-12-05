@@ -126,8 +126,8 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 Text(
                   workoutText(
                     context,
-                    'Your saved Bro Split sessions will appear here. In-progress workouts can be resumed.',
-                    'جلسات Bro Split المحفوظة هتظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
+                    'Your saved workout sessions will appear here. In-progress workouts can be resumed.',
+                    'جلساتك المحفوظة هتظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
                   ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(

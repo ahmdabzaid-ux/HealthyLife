@@ -35,6 +35,10 @@ String cardioActivityDescription(
   CardioActivity activity,
 ) => workoutText(context, activity.descriptionEn, activity.descriptionAr);
 
+/// Wraps a numeric range such as `6–10` in a left-to-right isolate so that
+/// Arabic text does not flip it to `10–6`.
+String workoutNumericRange(String value) => '\u2066$value\u2069';
+
 class WorkoutPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const WorkoutPageAppBar({super.key, required this.title});
 
