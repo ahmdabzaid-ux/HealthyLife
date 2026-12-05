@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +15,7 @@ Future<DateTime?> _pickNutritionDate(BuildContext context, DateTime initial) => 
       context: context,
       initialDate: initial,
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: nutritionDateOnly(DateTime.now()),
       builder: (context, child) => Theme(data: nutritionTheme(), child: child!),
     );
 
@@ -33,6 +35,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
   bool _loading = true;
   String? _error;
   List<FoodItem> _results = <FoodItem>[];
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -42,8 +45,17 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// One load per pause in typing instead of one per keystroke.
+  void _scheduleSearch() {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) _loadResults();
+    });
   }
 
   Future<void> _loadResults() async {
@@ -125,8 +137,8 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
         ),
       ));
       await _loadResults();
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not add this food. Try again.', 'تعذرت إضافة هذا الطعام. حاول مرة أخرى.'));
     }
   }
 
@@ -184,7 +196,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(widget.date)}',
+                    '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
                     style: const TextStyle(color: nutritionMuted, fontSize: 12),
                   ),
                 ),
@@ -198,7 +210,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                   child: TextField(
                     controller: _searchController,
-                    onChanged: (_) => _loadResults(),
+                    onChanged: (_) => _scheduleSearch(),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: nutritionTextFor(context, 'Search foods', 'ابحث عن الطعام'),
@@ -255,7 +267,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                                       padding: EdgeInsets.zero,
                                       child: NutritionFoodRow(
                                         food: food,
-                                        subtitle: kcal == null ? nutritionTextFor(context, '100 g · calories unavailable', '100 جم · السعرات غير متاحة') : '100 g · ${nutritionNumber(kcal)} kcal',
+                                        subtitle: kcal == null ? nutritionTextFor(context, '100 g · calories unavailable', '100 جم · السعرات غير متاحة') : nutritionFoodFactsLabel(context, food),
                                         onTap: () => _openFood(food),
                                         onAdd: () => _quickAdd(food),
                                         trailing: _tab == 3
@@ -330,8 +342,12 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
   }
 
   Future<void> _toggleFavorite() async {
-    await widget.repository.setFavorite(widget.food, !_favorite);
-    if (mounted) setState(() => _favorite = !_favorite);
+    try {
+      await widget.repository.setFavorite(widget.food, !_favorite);
+      if (mounted) setState(() => _favorite = !_favorite);
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not update favorites. Try again.', 'تعذر تحديث المفضلة. حاول مرة أخرى.'));
+    }
   }
 
   Future<void> _save() async {
@@ -343,7 +359,7 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
       } else {
         final updated = widget.entry!.copyWith(
           foodId: widget.food.id,
-          foodNameSnapshot: widget.food.name,
+          foodNameSnapshot: widget.food.nameFor(Localizations.localeOf(context).languageCode),
           mealId: _mealId,
           servingLabelSnapshot: _serving.label,
           servingGrams: _serving.grams,
@@ -354,8 +370,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
         await widget.repository.updateEntry(updated);
         if (mounted) Navigator.of(context).pop(true);
       }
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save this entry. Try again.', 'تعذر حفظ هذا السجل. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -364,13 +380,17 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
   Future<void> _delete() async {
     final entry = widget.entry;
     if (entry == null) return;
-    await widget.repository.deleteEntry(entry.id);
-    if (mounted) Navigator.of(context).pop('deleted:${entry.id}');
+    try {
+      await widget.repository.deleteEntry(entry.id);
+      if (mounted) Navigator.of(context).pop('deleted:${entry.id}');
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not remove this entry. Try again.', 'تعذر حذف هذا السجل. حاول مرة أخرى.'));
+    }
   }
 
   Widget _nutrientFact(String label, double? value, String unit) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(children: <Widget>[Expanded(child: Text(label, style: const TextStyle(color: nutritionText))), Text(value == null ? '—' : '${nutritionNumber(value, decimals: 1)} $unit', style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800))]),
+        child: Row(children: <Widget>[Expanded(child: Text(label, style: const TextStyle(color: nutritionText))), Text(value == null ? '—' : '${nutritionNumber(value, decimals: 1)} ${nutritionUnit(context, unit)}', style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800))]),
       );
 
   @override
@@ -399,13 +419,13 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                         Text(widget.food.nameFor(Localizations.localeOf(context).languageCode), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: nutritionText)),
                         const SizedBox(height: 5),
-                        Text('${nutritionNumber(_preview.caloriesKcal)} kcal · ${_serving.label} × ${nutritionNumber(_quantity, decimals: 2)}', style: const TextStyle(color: nutritionMuted)),
+                        Text('${nutritionAmount(context, _preview.caloriesKcal, 'kcal')} · ${nutritionServingWithQuantity(context, nutritionServingLabel(context, _serving.label), nutritionNumber(_quantity, decimals: 2))}', style: const TextStyle(color: nutritionMuted)),
                         const SizedBox(height: 16),
                         Row(children: <Widget>[
-                          _factPill(context, 'Calories', _preview.caloriesKcal == null ? '—' : nutritionNumber(_preview.caloriesKcal), 'kcal'),
-                          _factPill(context, 'Protein', _preview.proteinG == null ? '—' : nutritionNumber(_preview.proteinG, decimals: 1), 'g'),
-                          _factPill(context, 'Carbs', _preview.carbsG == null ? '—' : nutritionNumber(_preview.carbsG, decimals: 1), 'g'),
-                          _factPill(context, 'Fat', _preview.fatG == null ? '—' : nutritionNumber(_preview.fatG, decimals: 1), 'g'),
+                          _factPill(context, 'Calories', 'السعرات', _preview.caloriesKcal == null ? '—' : nutritionNumber(_preview.caloriesKcal), 'kcal'),
+                          _factPill(context, 'Protein', 'بروتين', _preview.proteinG == null ? '—' : nutritionNumber(_preview.proteinG, decimals: 1), 'g'),
+                          _factPill(context, 'Carbs', 'كربوهيدرات', _preview.carbsG == null ? '—' : nutritionNumber(_preview.carbsG, decimals: 1), 'g'),
+                          _factPill(context, 'Fat', 'دهون', _preview.fatG == null ? '—' : nutritionNumber(_preview.fatG, decimals: 1), 'g'),
                         ]),
                       ]),
                     ),
@@ -416,8 +436,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                   Text(nutritionTextFor(context, 'Serving Size', 'حجم الحصة'), style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
-                    value: _serving.id,
-                    items: _servings.map((serving) => DropdownMenuItem<String>(value: serving.id, child: Text('${serving.label} (${nutritionNumber(serving.grams)} g)'))).toList(),
+                    initialValue: _serving.id,
+                    items: _servings.map((serving) => DropdownMenuItem<String>(value: serving.id, child: Text('${nutritionServingLabel(context, serving.label)} (${nutritionNumber(serving.grams)} ${nutritionUnit(context, 'g')})'))).toList(),
                     onChanged: (id) { if (id == null) return; setState(() => _serving = _servings.firstWhere((item) => item.id == id)); },
                   ),
                   const SizedBox(height: 18),
@@ -430,7 +450,7 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                   ]),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
-                    value: _mealId,
+                    initialValue: _mealId,
                     decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal', 'الوجبة')),
                     items: nutritionMealIds.map((id) => DropdownMenuItem<String>(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(),
                     onChanged: (value) { if (value != null) setState(() => _mealId = value); },
@@ -442,10 +462,10 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                   title: Text(nutritionTextFor(context, 'Nutrition Facts', 'المعلومات الغذائية'), style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
                   childrenPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   children: <Widget>[
-                    _nutrientFact('Fiber', _preview.fiberG, 'g'),
-                    _nutrientFact('Sugar', _preview.sugarG, 'g'),
-                    _nutrientFact('Saturated fat', _preview.saturatedFatG, 'g'),
-                    _nutrientFact('Sodium', _preview.sodiumMg, 'mg'),
+                    _nutrientFact(nutritionTextFor(context, 'Fiber', 'ألياف'), _preview.fiberG, 'g'),
+                    _nutrientFact(nutritionTextFor(context, 'Sugar', 'سكر'), _preview.sugarG, 'g'),
+                    _nutrientFact(nutritionTextFor(context, 'Saturated fat', 'دهون مشبعة'), _preview.saturatedFatG, 'g'),
+                    _nutrientFact(nutritionTextFor(context, 'Sodium', 'صوديوم'), _preview.sodiumMg, 'mg'),
                     Text(nutritionTextFor(context, 'Values are calculated from the available food record. Missing values are not assumed to be zero.', 'القيم محسوبة من بيانات الطعام المتاحة. القيم غير المتوفرة لا تُعتبر صفرًا.'), style: const TextStyle(color: nutritionMuted, fontSize: 11)),
                   ],
                 ),
@@ -463,15 +483,15 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
         ),
       );
 
-  Widget _factPill(BuildContext context, String label, String value, String unit) => Expanded(
+  Widget _factPill(BuildContext context, String enLabel, String arLabel, String value, String unit) => Expanded(
         child: Container(
           margin: const EdgeInsetsDirectional.only(end: 5),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(color: nutritionPaleBlue, borderRadius: BorderRadius.circular(12)),
           child: Column(children: <Widget>[
             Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: nutritionText, fontWeight: FontWeight.w900)),
-            Text(unit, style: const TextStyle(fontSize: 10, color: nutritionMuted)),
-            Text(nutritionTextFor(context, label, label == 'Calories' ? 'السعرات' : label == 'Protein' ? 'بروتين' : label == 'Carbs' ? 'كربوهيدرات' : 'دهون'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: nutritionMuted)),
+            Text(nutritionUnit(context, unit), style: const TextStyle(fontSize: 10, color: nutritionMuted)),
+            Text(nutritionTextFor(context, enLabel, arLabel), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: nutritionMuted)),
           ]),
         ),
       );
@@ -488,14 +508,20 @@ class NutritionMacroDetailsScreen extends StatefulWidget {
 
 class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScreen> {
   bool _loading = true;
+  bool _failed = false;
   List<NutritionLogEntry> _entries = <NutritionLogEntry>[];
 
   @override
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
-    final entries = await widget.repository.getEntriesForDate(widget.date);
-    if (mounted) setState(() { _entries = entries; _loading = false; });
+    if (mounted) setState(() { _loading = true; _failed = false; });
+    try {
+      final entries = await widget.repository.getEntriesForDate(widget.date);
+      if (mounted) setState(() { _entries = entries; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+    }
   }
 
   double? _knownTotal(double? Function(NutritionValues) pick) {
@@ -509,7 +535,7 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
   Widget _nutrientRow(String label, double? Function(NutritionValues) pick, String unit) {
     final total = _knownTotal(pick);
     final missing = _missing(pick);
-    final value = total == null ? '—' : '${nutritionNumber(total, decimals: 1)} $unit${missing > 0 ? ' · ${nutritionTextFor(context, 'partial', 'جزئي')}' : ''}';
+    final value = total == null ? '—' : '${nutritionNumber(total, decimals: 1)} ${nutritionUnit(context, unit)}${missing > 0 ? ' · ${nutritionTextFor(context, 'partial', 'جزئي')}' : ''}';
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w700)),
@@ -523,8 +549,12 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
         data: nutritionTheme(),
         child: Scaffold(
           appBar: AppBar(title: Text(nutritionTextFor(context, 'Macro Details', 'تفاصيل العناصر الغذائية'))),
-          body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-            Text(nutritionFormatDate(widget.date), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
+          body: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _failed
+                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this day. Retry.', 'تعذر تحميل هذا اليوم. حاول مرة أخرى.'), onRetry: _load))
+                  : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+            Text(nutritionFormatDate(context, widget.date), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
             const SizedBox(height: 10),
             NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(nutritionTextFor(context, 'Macronutrients', 'العناصر الغذائية الرئيسية'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
@@ -572,6 +602,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
   String _mode = 'grams';
   bool _loading = true;
   bool _saving = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -589,19 +620,23 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
   }
 
   Future<void> _load() async {
-    final targets = await widget.repository.getTargetsForDate(widget.date);
-    _calories.text = targets.caloriesKcal == null ? '' : nutritionNumber(targets.caloriesKcal);
-    _mode = targets.macroTargetMode;
-    if (_mode == 'percent') {
-      _protein.text = targets.proteinPercent == null ? '' : nutritionNumber(targets.proteinPercent, decimals: 1);
-      _carbs.text = targets.carbsPercent == null ? '' : nutritionNumber(targets.carbsPercent, decimals: 1);
-      _fat.text = targets.fatPercent == null ? '' : nutritionNumber(targets.fatPercent, decimals: 1);
-    } else {
-      _protein.text = targets.proteinG == null ? '' : nutritionNumber(targets.proteinG);
-      _carbs.text = targets.carbsG == null ? '' : nutritionNumber(targets.carbsG);
-      _fat.text = targets.fatG == null ? '' : nutritionNumber(targets.fatG);
+    if (mounted) setState(() { _loading = true; _failed = false; });
+    try {
+      final targets = await widget.repository.getTargetsForDate(widget.date);
+      if (!mounted) return;
+      setState(() {
+        _mode = targets.macroTargetMode;
+        // Only fill a field the user has not started typing in, so a slow load
+        // cannot wipe what was already entered.
+        if (_calories.text.isEmpty) _calories.text = targets.caloriesKcal == null ? '' : nutritionNumber(targets.caloriesKcal);
+        if (_protein.text.isEmpty) _protein.text = _mode == 'percent' ? (targets.proteinPercent == null ? '' : nutritionNumber(targets.proteinPercent, decimals: 1)) : (targets.proteinG == null ? '' : nutritionNumber(targets.proteinG));
+        if (_carbs.text.isEmpty) _carbs.text = _mode == 'percent' ? (targets.carbsPercent == null ? '' : nutritionNumber(targets.carbsPercent, decimals: 1)) : (targets.carbsG == null ? '' : nutritionNumber(targets.carbsG));
+        if (_fat.text.isEmpty) _fat.text = _mode == 'percent' ? (targets.fatPercent == null ? '' : nutritionNumber(targets.fatPercent, decimals: 1)) : (targets.fatG == null ? '' : nutritionNumber(targets.fatG));
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
     }
-    if (mounted) setState(() => _loading = false);
   }
 
   double? _parse(TextEditingController controller) {
@@ -648,8 +683,8 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         _nutritionMessage(context, nutritionTextFor(context, 'Nutrition targets saved.', 'تم حفظ أهداف التغذية.'));
         Navigator.of(context).pop();
       }
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save your goals. Try again.', 'تعذر حفظ الأهداف. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -660,13 +695,17 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         data: nutritionTheme(),
         child: Scaffold(
           appBar: AppBar(title: Text(nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'))),
-          body: _loading ? const Center(child: CircularProgressIndicator()) : Form(
+          body: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _failed
+                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your goals. Retry.', 'تعذر تحميل الأهداف. حاول مرة أخرى.'), onRetry: _load))
+                  : Form(
             key: _formKey,
             child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
               NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                 Text(nutritionTextFor(context, 'Daily Calorie Goal', 'هدف السعرات اليومي'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 8),
-                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _positiveOrEmpty, decoration: const InputDecoration(labelText: 'Calories (kcal)', hintText: 'e.g. 2000')),
+                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _positiveOrEmpty, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
                 const SizedBox(height: 8),
                 Text(nutritionTextFor(context, 'Leave blank when you have not set a target. The app will not assign a universal default.', 'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
               ])),
@@ -684,22 +723,20 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                     final next = set.first;
                     setState(() {
                       if (next != _mode) {
-                        if (next == 'percent') {
-                          _protein.clear(); _carbs.clear(); _fat.clear();
-                        } else {
-                          _protein.clear(); _carbs.clear(); _fat.clear();
-                        }
+                        // Grams and percentages are different units for the same
+                        // fields, so the old numbers cannot carry over.
+                        _protein.clear(); _carbs.clear(); _fat.clear();
                         _mode = next;
                       }
                     });
                   },
                 ),
                 const SizedBox(height: 12),
-                _targetField(_protein, _mode == 'grams' ? 'Protein (g)' : 'Protein (%)'),
+                _targetField(_protein, _mode == 'grams' ? nutritionTextFor(context, 'Protein (g)', 'بروتين (جم)') : nutritionTextFor(context, 'Protein (%)', 'بروتين (٪)')),
                 const SizedBox(height: 10),
-                _targetField(_carbs, _mode == 'grams' ? 'Carbohydrates (g)' : 'Carbohydrates (%)'),
+                _targetField(_carbs, _mode == 'grams' ? nutritionTextFor(context, 'Carbohydrates (g)', 'كربوهيدرات (جم)') : nutritionTextFor(context, 'Carbohydrates (%)', 'كربوهيدرات (٪)')),
                 const SizedBox(height: 10),
-                _targetField(_fat, _mode == 'grams' ? 'Fat (g)' : 'Fat (%)'),
+                _targetField(_fat, _mode == 'grams' ? nutritionTextFor(context, 'Fat (g)', 'دهون (جم)') : nutritionTextFor(context, 'Fat (%)', 'دهون (٪)')),
                 if (_mode == 'percent') Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Percent-based targets are converted to gram targets using stored calorie goal and standard energy factors.', 'تُحوّل النسب المئوية إلى جرامات اعتمادًا على هدف السعرات وعوامل الطاقة المعتادة.'), style: const TextStyle(color: nutritionMuted, fontSize: 12))),
               ])),
               const SizedBox(height: 12),
@@ -815,13 +852,13 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
         imageUrl: _imageUrl.text.trim().isEmpty ? null : _imageUrl.text.trim(),
         source: 'user_custom',
         isCustom: true,
-        servings: <FoodServingOption>[FoodServingOption(id: 'custom_${grams.toStringAsFixed(2)}g', label: '${nutritionNumber(grams)} g', grams: grams)],
+        servings: <FoodServingOption>[FoodServingOption(id: 'custom_${grams.toStringAsFixed(2)}g', label: '${nutritionNumber(grams)} ${nutritionUnit(context, 'g')}', grams: grams)],
         nutrientsPer100g: scaledTo100,
       );
       await widget.repository.saveCustomFood(food);
       if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save this food. Try again.', 'تعذر حفظ هذا الطعام. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -861,21 +898,21 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
             NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(nutritionTextFor(context, 'Nutrition Facts for the serving above', 'المعلومات الغذائية للحصة المحددة'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               const SizedBox(height: 12),
-              _numberField(_calories, 'Calories (kcal)', required: true),
+              _numberField(_calories, nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), required: true),
               const SizedBox(height: 10),
-              _numberField(_protein, 'Protein (g)'),
+              _numberField(_protein, nutritionTextFor(context, 'Protein (g)', 'بروتين (جم)')),
               const SizedBox(height: 10),
-              _numberField(_carbs, 'Carbohydrates (g)'),
+              _numberField(_carbs, nutritionTextFor(context, 'Carbohydrates (g)', 'كربوهيدرات (جم)')),
               const SizedBox(height: 10),
-              _numberField(_fat, 'Fat (g)'),
+              _numberField(_fat, nutritionTextFor(context, 'Fat (g)', 'دهون (جم)')),
               const Divider(height: 24),
-              _numberField(_fiber, 'Fiber (g)'),
+              _numberField(_fiber, nutritionTextFor(context, 'Fiber (g)', 'ألياف (جم)')),
               const SizedBox(height: 10),
-              _numberField(_sugar, 'Sugar (g)'),
+              _numberField(_sugar, nutritionTextFor(context, 'Sugar (g)', 'سكر (جم)')),
               const SizedBox(height: 10),
-              _numberField(_saturatedFat, 'Saturated fat (g)'),
+              _numberField(_saturatedFat, nutritionTextFor(context, 'Saturated fat (g)', 'دهون مشبعة (جم)')),
               const SizedBox(height: 10),
-              _numberField(_sodium, 'Sodium (mg)'),
+              _numberField(_sodium, nutritionTextFor(context, 'Sodium (mg)', 'صوديوم (مجم)')),
               const SizedBox(height: 8),
               Text(nutritionTextFor(context, 'Optional values left blank remain unknown, not zero. The saved record is normalized to 100 g.', 'القيم الاختيارية المتروكة فارغة تظل غير معروفة وليست صفرًا. تُحفظ البيانات محسوبة لكل 100 جرام.'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
             ])),
@@ -934,8 +971,8 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
         ));
         if (mounted) Navigator.of(context).pop();
       }
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save these calories. Try again.', 'تعذر حفظ هذه السعرات. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -955,11 +992,11 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
               TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (value) {
                 final number = double.tryParse((value ?? '').replaceAll(',', '.'));
                 return number == null || number <= 0 ? nutritionTextFor(context, 'Enter calories greater than zero.', 'أدخل سعرات أكبر من صفر.') : null;
-              }, decoration: const InputDecoration(labelText: 'Calories (kcal)', hintText: 'e.g. 350')),
+              }, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 350', 'مثال 350'))),
               const SizedBox(height: 10),
               TextFormField(controller: _note, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Note (optional)', 'ملاحظة (اختيارية)'))),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(value: _mealId, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal', 'الوجبة')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _mealId = value); }),
+              DropdownButtonFormField<String>(initialValue: _mealId, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal', 'الوجبة')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _mealId = value); }),
             ])),
             const SizedBox(height: 18),
             NutritionPrimaryButton(onPressed: _saving ? null : _save, icon: Icons.bolt_rounded, label: _saving ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…') : nutritionTextFor(context, 'Save Calories', 'حفظ السعرات')),
@@ -979,23 +1016,35 @@ class NutritionWeeklySummaryScreen extends StatefulWidget {
 
 class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScreen> {
   bool _loading = true;
+  bool _failed = false;
   List<List<NutritionLogEntry>> _days = <List<NutritionLogEntry>>[];
   NutritionTargets? _targets;
 
   @override
   void initState() { super.initState(); _load(); }
 
+  /// Calendar day [indexFromOldest] of the week, counted from the end date.
+  /// Built from year/month/day so a DST change cannot shift the window.
+  DateTime _dayAt(int indexFromOldest) =>
+      DateTime(widget.endDate.year, widget.endDate.month, widget.endDate.day - (6 - indexFromOldest));
+
   Future<void> _load() async {
-    final end = nutritionDateOnly(widget.endDate).add(const Duration(days: 1));
-    final start = end.subtract(const Duration(days: 7));
-    final entries = await widget.repository.getEntriesBetween(start, end);
-    final days = <List<NutritionLogEntry>>[];
-    for (var i = 0; i < 7; i++) {
-      final date = start.add(Duration(days: i));
-      days.add(entries.where((entry) => nutritionDateKey(entry.date) == nutritionDateKey(date)).toList());
+    if (mounted) setState(() { _loading = true; _failed = false; });
+    try {
+      final end = DateTime(widget.endDate.year, widget.endDate.month, widget.endDate.day + 1);
+      final start = DateTime(end.year, end.month, end.day - 7);
+      final entries = await widget.repository.getEntriesBetween(start, end);
+      final days = <List<NutritionLogEntry>>[];
+      for (var i = 0; i < 7; i++) {
+        final date = _dayAt(i);
+        days.add(entries.where((entry) => nutritionDateKey(entry.date) == nutritionDateKey(date)).toList());
+      }
+      final targets = await widget.repository.getTargetsForDate(_dayAt(6));
+      if (!mounted) return;
+      setState(() { _days = days; _targets = targets; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
     }
-    final targets = await widget.repository.getTargetsForDate(end.subtract(const Duration(days: 1)));
-    if (mounted) setState(() { _days = days; _targets = targets; _loading = false; });
   }
 
   double _calories(List<NutritionLogEntry> entries) => entries.map((entry) => entry.nutrientsSnapshot.caloriesKcal).whereType<double>().fold<double>(0, (a, b) => a + b);
@@ -1020,13 +1069,17 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
       data: nutritionTheme(),
       child: Scaffold(
         appBar: AppBar(title: Text(nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'))),
-        body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _failed
+                ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this week. Retry.', 'تعذر تحميل هذا الأسبوع. حاول مرة أخرى.'), onRetry: _load))
+                : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
           NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text('${nutritionFormatDate(widget.endDate.subtract(const Duration(days: 6)))} – ${nutritionFormatDate(widget.endDate)}', style: const TextStyle(color: nutritionMuted, fontSize: 12)),
+            Text('${nutritionFormatDate(context, _dayAt(0))} – ${nutritionFormatDate(context, _dayAt(6))}', style: const TextStyle(color: nutritionMuted, fontSize: 12)),
             const SizedBox(height: 12),
             Row(children: <Widget>[
-              Expanded(child: _summaryValue(nutritionTextFor(context, 'Daily average', 'المتوسط اليومي'), '${nutritionNumber(average)} kcal')),
-              Expanded(child: _summaryValue(nutritionTextFor(context, 'Days logged', 'أيام مسجلة'), '$loggedDays / 7')),
+              Expanded(child: _summaryValue(nutritionTextFor(context, 'Daily average', 'المتوسط اليومي'), nutritionAmount(context, average, 'kcal'))),
+              Expanded(child: _summaryValue(nutritionTextFor(context, 'Days logged', 'أيام مسجلة'), nutritionFraction(context, loggedDays, 7))),
             ]),
             const SizedBox(height: 8),
             Text(nutritionTextFor(context, 'Average uses days with recorded entries only. A day without records is not treated as confirmed zero intake.', 'المتوسط يحسب الأيام التي بها سجلات فقط. اليوم الفارغ لا يُعتبر يومًا مؤكدًا باستهلاك صفر.'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
@@ -1034,16 +1087,15 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
           const SizedBox(height: 14),
           NutritionSectionTitle(nutritionTextFor(context, 'Calories by day', 'السعرات حسب اليوم')),
           NutritionCard(child: SizedBox(height: 220, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List<Widget>.generate(7, (index) {
-            final date = nutritionDateOnly(widget.endDate).subtract(Duration(days: 6 - index));
+            final date = _dayAt(index);
             final calories = _calories(_days[index]);
             final ratio = calories / maxValue;
-            const labels = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
             return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
               Text(_days[index].isEmpty ? '—' : nutritionNumber(calories), style: const TextStyle(fontSize: 9, color: nutritionMuted)),
               const SizedBox(height: 5),
               Container(height: 145 * ratio.clamp(0.02, 1.0), decoration: BoxDecoration(color: _days[index].isEmpty ? nutritionBorder : nutritionBlue.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(7))),
               const SizedBox(height: 8),
-              Text(labels[(date.weekday - 1) % 7], style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
+              Text(nutritionWeekdayLetter(context, date), style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
               Text(date.day.toString(), style: const TextStyle(fontSize: 10, color: nutritionMuted)),
             ])));
           })))),
@@ -1051,16 +1103,16 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
           NutritionSectionTitle(nutritionTextFor(context, 'Average Macros', 'متوسط الماكروز')),
           NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Row(children: <Widget>[
-              Expanded(child: _summaryValue(nutritionTextFor(context, 'Protein', 'بروتين'), '${nutritionNumber(_macroAverage((value) => value.proteinG), decimals: 1)} g')),
-              Expanded(child: _summaryValue(nutritionTextFor(context, 'Carbs', 'كربوهيدرات'), '${nutritionNumber(_macroAverage((value) => value.carbsG), decimals: 1)} g')),
-              Expanded(child: _summaryValue(nutritionTextFor(context, 'Fat', 'دهون'), '${nutritionNumber(_macroAverage((value) => value.fatG), decimals: 1)} g')),
+              Expanded(child: _summaryValue(nutritionTextFor(context, 'Protein', 'بروتين'), nutritionAmount(context, _macroAverage((value) => value.proteinG), 'g', decimals: 1))),
+              Expanded(child: _summaryValue(nutritionTextFor(context, 'Carbs', 'كربوهيدرات'), nutritionAmount(context, _macroAverage((value) => value.carbsG), 'g', decimals: 1))),
+              Expanded(child: _summaryValue(nutritionTextFor(context, 'Fat', 'دهون'), nutritionAmount(context, _macroAverage((value) => value.fatG), 'g', decimals: 1))),
             ]),
             const SizedBox(height: 10),
             Text(
               nutritionTextFor(
                 context,
                 'A macro average includes only logged days where every entry has that nutrient. Complete days: protein ${_completeMacroDays((value) => value.proteinG)}/7, carbs ${_completeMacroDays((value) => value.carbsG)}/7, fat ${_completeMacroDays((value) => value.fatG)}/7.',
-                'يُحسب متوسط الماكرو من الأيام المسجلة التي تتوفر فيها القيمة لكل عنصر. الأيام المكتملة: البروتين ${_completeMacroDays((value) => value.proteinG)}/7، الكربوهيدرات ${_completeMacroDays((value) => value.carbsG)}/7، الدهون ${_completeMacroDays((value) => value.fatG)}/7.',
+                'يُحسب متوسط الماكرو من الأيام المسجلة التي تتوفر فيها القيمة لكل عنصر. الأيام المكتملة: البروتين ${nutritionRatio(context, _completeMacroDays((value) => value.proteinG), 7)}، الكربوهيدرات ${nutritionRatio(context, _completeMacroDays((value) => value.carbsG), 7)}، الدهون ${nutritionRatio(context, _completeMacroDays((value) => value.fatG), 7)}.',
               ),
               style: const TextStyle(color: nutritionMuted, fontSize: 11, height: 1.4),
             ),
@@ -1068,13 +1120,13 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
           const SizedBox(height: 14),
           NutritionSectionTitle(nutritionTextFor(context, 'Daily records', 'السجلات اليومية')),
           NutritionCard(padding: EdgeInsets.zero, child: Column(children: _days.asMap().entries.map((pair) {
-            final date = nutritionDateOnly(widget.endDate).subtract(Duration(days: 6 - pair.key));
+            final date = _dayAt(pair.key);
             final entries = pair.value;
             return ListTile(
               leading: CircleAvatar(backgroundColor: nutritionPaleBlue, foregroundColor: nutritionBlue, child: Text('${date.day}')),
-              title: Text(nutritionFormatDate(date), style: const TextStyle(fontWeight: FontWeight.w700, color: nutritionText)),
-              subtitle: Text(entries.isEmpty ? nutritionTextFor(context, 'No entries recorded', 'لا توجد سجلات') : '${entries.length} ${nutritionTextFor(context, 'entries', 'سجلات')}${entries.any((item) => item.nutrientsSnapshot.proteinG == null || item.nutrientsSnapshot.carbsG == null || item.nutrientsSnapshot.fatG == null) ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات غذائية جزئية')}' : ''}'),
-              trailing: Text(entries.isEmpty ? '—' : '${nutritionNumber(_calories(entries))} kcal', style: const TextStyle(fontWeight: FontWeight.w800)),
+              title: Text(nutritionFormatDate(context, date), style: const TextStyle(fontWeight: FontWeight.w700, color: nutritionText)),
+              subtitle: Text(entries.isEmpty ? nutritionTextFor(context, 'No entries recorded', 'لا توجد سجلات') : '${nutritionCountText(context, entries.length, nutritionEntriesNoun)}${entries.any((item) => item.nutrientsSnapshot.proteinG == null || item.nutrientsSnapshot.carbsG == null || item.nutrientsSnapshot.fatG == null) ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات غذائية جزئية')}' : ''}'),
+              trailing: Text(entries.isEmpty ? '—' : nutritionAmount(context, _calories(entries), 'kcal'), style: const TextStyle(fontWeight: FontWeight.w800)),
             );
           }).toList())),
         ]),
@@ -1102,13 +1154,17 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
   String _destinationMeal = 'breakfast';
   bool _copyDay = false;
   bool _loading = false;
-  Set<String> _selectedMeals = <String>{...nutritionMealIds};
+  final Set<String> _selectedMeals = <String>{...nutritionMealIds};
 
   @override
   void initState() {
     super.initState();
     _sourceDate = nutritionDateOnly(widget.sourceDate);
-    _destinationDate = nutritionDateOnly(widget.sourceDate.add(const Duration(days: 1)));
+    // The home screen cannot open a future day, so copying into one would hide
+    // the new entries. Keep the destination on or before today.
+    final today = nutritionDateOnly(DateTime.now());
+    final next = DateTime(_sourceDate.year, _sourceDate.month, _sourceDate.day + 1);
+    _destinationDate = next.isAfter(today) ? DateTime(_sourceDate.year, _sourceDate.month, _sourceDate.day - 1) : next;
     _sourceMeal = widget.sourceMealId ?? 'breakfast';
     _copyDay = widget.sourceMealId == null;
   }
@@ -1125,16 +1181,20 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
       _nutritionMessage(context, nutritionTextFor(context, 'Choose a different destination date.', 'اختر تاريخًا مختلفًا للوجهة.'));
       return;
     }
+    if (_destinationDate.isAfter(nutritionDateOnly(DateTime.now()))) {
+      _nutritionMessage(context, nutritionTextFor(context, 'The destination date cannot be in the future.', 'لا يمكن أن يكون تاريخ الوجهة في المستقبل.'));
+      return;
+    }
     setState(() => _loading = true);
     try {
       final count = _copyDay
           ? await widget.repository.copyDay(sourceDate: _sourceDate, destinationDate: _destinationDate, mealIds: _selectedMeals)
           : await widget.repository.copyMeal(sourceDate: _sourceDate, sourceMealId: _sourceMeal, destinationDate: _destinationDate, destinationMealId: _destinationMeal);
       if (!mounted) return;
-      _nutritionMessage(context, count == 0 ? nutritionTextFor(context, 'No entries were available to copy.', 'لا توجد سجلات لنسخها.') : '$count ${nutritionTextFor(context, 'entries copied.', 'سجلات تم نسخها.')}');
+      _nutritionMessage(context, count == 0 ? nutritionTextFor(context, 'No entries were available to copy.', 'لا توجد سجلات لنسخها.') : '${nutritionCountText(context, count, nutritionEntriesNoun)} ${nutritionTextFor(context, 'copied.', 'تم نسخها.')}');
       if (count > 0) Navigator.of(context).pop();
-    } catch (error) {
-      if (mounted) _nutritionMessage(context, error.toString());
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not copy the entries. Try again.', 'تعذر نسخ السجلات. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -1144,7 +1204,7 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
         onTap: onTap,
         contentPadding: EdgeInsets.zero,
         title: Text(label, style: const TextStyle(color: nutritionMuted, fontSize: 12)),
-        subtitle: Text(nutritionFormatDate(date), style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800, fontSize: 15)),
+        subtitle: Text(nutritionFormatDate(context, date), style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800, fontSize: 15)),
         trailing: const Icon(Icons.calendar_month_rounded, color: nutritionBlue),
       );
 
@@ -1166,9 +1226,9 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
                 Text(nutritionTextFor(context, 'Select meals to copy', 'حدد الوجبات المراد نسخها'), style: const TextStyle(color: nutritionMuted)),
                 ...nutritionMealIds.map((id) => CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(nutritionFormatMeal(id, context)), value: _selectedMeals.contains(id), onChanged: (value) => setState(() { if (value == true) { _selectedMeals.add(id); } else { _selectedMeals.remove(id); } }))),
               ] else ...<Widget>[
-                DropdownButtonFormField<String>(value: _sourceMeal, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal to copy', 'الوجبة المراد نسخها')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _sourceMeal = value); }),
+                DropdownButtonFormField<String>(initialValue: _sourceMeal, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal to copy', 'الوجبة المراد نسخها')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _sourceMeal = value); }),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(value: _destinationMeal, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Destination meal', 'الوجبة المستهدفة')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _destinationMeal = value); }),
+                DropdownButtonFormField<String>(initialValue: _destinationMeal, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Destination meal', 'الوجبة المستهدفة')), items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) setState(() => _destinationMeal = value); }),
               ],
             ])),
             const SizedBox(height: 18),
@@ -1189,42 +1249,78 @@ class NutritionSavedMealsScreen extends StatefulWidget {
 
 class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
   bool _loading = true;
+  bool _failed = false;
   List<SavedNutritionMeal> _meals = <SavedNutritionMeal>[];
 
   @override
   void initState() { super.initState(); _load(); }
-  Future<void> _load() async { final meals = await widget.repository.getSavedMeals(); if (mounted) setState(() { _meals = meals; _loading = false; }); }
+
+  Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _failed = false; });
+    try {
+      final meals = await widget.repository.getSavedMeals();
+      if (mounted) setState(() { _meals = meals; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+    }
+  }
 
   Future<void> _log(SavedNutritionMeal meal) async {
     String mealId = 'breakfast';
-    final selected = await showDialog<String>(context: context, builder: (context) => AlertDialog(
-      title: Text(nutritionTextFor(context, 'Add saved meal to', 'إضافة الوجبة المحفوظة إلى')),
-      content: DropdownButtonFormField<String>(value: mealId, items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) mealId = value; }),
-      actions: <Widget>[TextButton(onPressed: () => Navigator.pop(context), child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(context, mealId), child: Text(nutritionTextFor(context, 'Add', 'إضافة')))],
-    ));
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(nutritionTextFor(dialogContext, 'Add saved meal to', 'إضافة الوجبة المحفوظة إلى')),
+          content: DropdownButtonFormField<String>(
+            initialValue: mealId,
+            items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, dialogContext)))).toList(),
+            // Without setDialogState the dropdown showed the old meal even after a pick.
+            onChanged: (value) { if (value != null) setDialogState(() => mealId = value); },
+          ),
+          actions: <Widget>[TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(nutritionTextFor(dialogContext, 'Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(dialogContext, mealId), child: Text(nutritionTextFor(dialogContext, 'Add', 'إضافة')))],
+        ),
+      ),
+    );
     if (selected == null) return;
-    await widget.repository.logSavedMeal(savedMealId: meal.id, date: widget.date, mealId: selected);
-    if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Saved meal added.', 'تمت إضافة الوجبة المحفوظة.'));
+    try {
+      await widget.repository.logSavedMeal(savedMealId: meal.id, date: widget.date, mealId: selected);
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Saved meal added.', 'تمت إضافة الوجبة المحفوظة.'));
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not add this saved meal. Try again.', 'تعذرت إضافة الوجبة المحفوظة. حاول مرة أخرى.'));
+    }
   }
 
   Future<void> _createFromToday() async {
     String mealId = 'breakfast';
-    final nameController = TextEditingController(text: 'My ${nutritionFormatMeal(mealId, context)}');
-    final result = await showDialog<Map<String, String>>(context: context, builder: (context) => AlertDialog(
-      title: Text(nutritionTextFor(context, 'Save a logged meal', 'حفظ وجبة مسجلة')),
-      content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-        TextField(controller: nameController, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Template name', 'اسم القالب'))),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(value: mealId, items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, context)))).toList(), onChanged: (value) { if (value != null) mealId = value; }),
-      ]),
-      actions: <Widget>[TextButton(onPressed: () => Navigator.pop(context), child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(context, <String, String>{'name': nameController.text.trim(), 'meal': mealId}), child: Text(nutritionTextFor(context, 'Save', 'حفظ')))],
-    ));
+    var autoName = true;
+    String defaultName(String id) => nutritionTextFor(context, 'My ${nutritionFormatMeal(id, context)}', 'وجبة ${nutritionFormatMeal(id, context)}');
+    final nameController = TextEditingController(text: defaultName(mealId));
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(nutritionTextFor(dialogContext, 'Save a logged meal', 'حفظ وجبة مسجلة')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            TextField(controller: nameController, onChanged: (_) => autoName = false, decoration: InputDecoration(labelText: nutritionTextFor(dialogContext, 'Template name', 'اسم القالب'))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: mealId,
+              items: nutritionMealIds.map((id) => DropdownMenuItem(value: id, child: Text(nutritionFormatMeal(id, dialogContext)))).toList(),
+              // Keep the default name in step with the chosen meal until the user edits it.
+              onChanged: (value) { if (value == null) return; setDialogState(() { mealId = value; if (autoName) nameController.text = defaultName(value); }); },
+            ),
+          ]),
+          actions: <Widget>[TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(nutritionTextFor(dialogContext, 'Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(dialogContext, <String, String>{'name': nameController.text.trim(), 'meal': mealId}), child: Text(nutritionTextFor(dialogContext, 'Save', 'حفظ')))],
+        ),
+      ),
+    );
     nameController.dispose();
     if (result == null || result['name']!.isEmpty) return;
     try {
       await widget.repository.saveMealTemplate(name: result['name']!, sourceDate: widget.date, sourceMealId: result['meal']!);
       await _load();
-    } catch (error) {
+    } catch (_) {
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'That meal has no entries to save.', 'لا توجد سجلات في هذه الوجبة لحفظها.'));
     }
   }
@@ -1243,7 +1339,11 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
         data: nutritionTheme(),
         child: Scaffold(
           appBar: AppBar(title: Text(nutritionTextFor(context, 'Saved Meals & Recipes', 'الوجبات والوصفات المحفوظة')), actions: <Widget>[IconButton(onPressed: _createFromToday, tooltip: nutritionTextFor(context, 'Save a logged meal', 'حفظ وجبة مسجلة'), icon: const Icon(Icons.bookmark_add_outlined))]),
-          body: _loading ? const Center(child: CircularProgressIndicator()) : _meals.isEmpty
+          body: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _failed
+              ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your saved meals. Retry.', 'تعذر تحميل الوجبات المحفوظة. حاول مرة أخرى.'), onRetry: _load))
+              : _meals.isEmpty
               ? ListView(padding: const EdgeInsets.all(16), children: <Widget>[
                   NutritionEmptyState(title: nutritionTextFor(context, 'No saved meals yet', 'لا توجد وجبات محفوظة'), message: nutritionTextFor(context, 'Save a logged meal as a reusable template, or build a recipe from foods available to your account.', 'احفظ وجبة مسجلة كقالب، أو أنشئ وصفة من الأطعمة المتاحة لحسابك.')),
                   NutritionPrimaryButton(onPressed: () async { await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionRecipeBuilderScreen(repository: widget.repository))); await _load(); }, icon: Icons.menu_book_rounded, label: nutritionTextFor(context, 'Build Recipe', 'إنشاء وصفة')),
@@ -1256,7 +1356,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                       Text(meal.name, style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
-                      Text('${meal.items.length} ${nutritionTextFor(context, 'items', 'عناصر')}', style: const TextStyle(color: nutritionMuted, fontSize: 12)),
+                      Text(nutritionCountText(context, meal.items.length, nutritionItemsNoun), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
                     ])),
                     IconButton(onPressed: () => _log(meal), icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue)),
                     PopupMenuButton<String>(onSelected: (value) { if (value == 'delete') _delete(meal); }, itemBuilder: (_) => <PopupMenuEntry<String>>[PopupMenuItem(value: 'delete', child: Text(nutritionTextFor(context, 'Delete', 'حذف')))]),
@@ -1280,14 +1380,26 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
   List<FoodItem> _results = <FoodItem>[];
   final List<SavedNutritionMealItem> _items = <SavedNutritionMealItem>[];
   bool _loading = false;
+  bool _failed = false;
+  Timer? _searchDebounce;
 
   @override
-  void dispose() { _name.dispose(); _search.dispose(); super.dispose(); }
+  void dispose() { _searchDebounce?.cancel(); _name.dispose(); _search.dispose(); super.dispose(); }
 
-  Future<void> _searchFoods(String query) async {
-    setState(() => _loading = true);
-    final results = await widget.repository.searchFoods(query);
-    if (mounted) setState(() { _results = results; _loading = false; });
+  void _searchFoods(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 250), () => _runSearch(query));
+  }
+
+  Future<void> _runSearch(String query) async {
+    if (!mounted) return;
+    setState(() { _loading = true; _failed = false; });
+    try {
+      final results = await widget.repository.searchFoods(query);
+      if (mounted) setState(() { _results = results; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _results = <FoodItem>[]; _failed = true; _loading = false; });
+    }
   }
 
   Future<void> _addItem(FoodItem food) async {
@@ -1298,7 +1410,7 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
     final accepted = await showDialog<bool>(context: context, builder: (context) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
       title: Text(food.nameFor(Localizations.localeOf(context).languageCode)),
       content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-        DropdownButtonFormField<String>(value: serving.id, items: servings.map((item) => DropdownMenuItem(value: item.id, child: Text(item.label))).toList(), onChanged: (id) { if (id != null) setDialogState(() => serving = servings.firstWhere((item) => item.id == id)); }),
+        DropdownButtonFormField<String>(initialValue: serving.id, items: servings.map((item) => DropdownMenuItem(value: item.id, child: Text(item.label))).toList(), onChanged: (id) { if (id != null) setDialogState(() => serving = servings.firstWhere((item) => item.id == id)); }),
         const SizedBox(height: 10),
         TextField(controller: quantityController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: nutritionTextFor(context, 'Quantity', 'الكمية')), onChanged: (value) => quantity = double.tryParse(value.replaceAll(',', '.')) ?? 1),
       ]),
@@ -1309,7 +1421,7 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
     if (accepted != true) return;
     final qty = double.tryParse(quantityText.replaceAll(',', '.')) ?? quantity;
     final nutrients = NutritionValues.fromPer100g(food.nutrientsPer100g, serving.grams, NutritionValues.clampQuantity(qty));
-    setState(() => _items.add(SavedNutritionMealItem(foodId: food.id, foodName: food.name, servingLabel: serving.label, servingGrams: serving.grams, quantity: NutritionValues.clampQuantity(qty), nutrients: nutrients)));
+    setState(() => _items.add(SavedNutritionMealItem(foodId: food.id, foodName: food.nameFor(Localizations.localeOf(context).languageCode), servingLabel: nutritionServingLabel(context, serving.label), servingGrams: serving.grams, quantity: NutritionValues.clampQuantity(qty), nutrients: nutrients)));
   }
 
   Future<void> _save() async {
@@ -1317,8 +1429,12 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
       _nutritionMessage(context, nutritionTextFor(context, 'Add a recipe name and at least one ingredient.', 'أدخل اسم الوصفة ومكونًا واحدًا على الأقل.'));
       return;
     }
-    await widget.repository.createSavedMeal(name: _name.text.trim(), items: _items, isRecipe: true);
-    if (mounted) Navigator.of(context).pop();
+    try {
+      await widget.repository.createSavedMeal(name: _name.text.trim(), items: _items, isRecipe: true);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save the recipe. Try again.', 'تعذر حفظ الوصفة. حاول مرة أخرى.'));
+    }
   }
 
   @override
@@ -1332,13 +1448,14 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
             TextField(controller: _search, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Find ingredients', 'البحث عن المكونات'), prefixIcon: const Icon(Icons.search_rounded)), onChanged: _searchFoods),
             const SizedBox(height: 10),
             if (_loading) const LinearProgressIndicator(),
+            if (_failed) Padding(padding: const EdgeInsets.all(12), child: Text(nutritionTextFor(context, 'Could not search foods. Type again to retry.', 'تعذر البحث في الأطعمة. اكتب مرة أخرى للمحاولة.'), style: const TextStyle(color: nutritionMuted))),
             if (_results.isEmpty && _search.text.isNotEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(nutritionTextFor(context, 'No matching foods. Connect the food source or create a Custom Food first.', 'لا توجد أطعمة مطابقة. اربط مصدر الأطعمة أو أنشئ طعامًا مخصصًا أولًا.'), style: const TextStyle(color: nutritionMuted))),
             ..._results.map((food) => Card(
                   color: Colors.white,
                   child: ListTile(
-                    title: Text(food.name),
-                    subtitle: Text(nutritionFoodFactsLabel(food)),
+                    title: Text(food.nameFor(Localizations.localeOf(context).languageCode)),
+                    subtitle: Text(nutritionFoodFactsLabel(context, food)),
                     trailing: IconButton(
                       icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue),
                       onPressed: () => _addItem(food),
@@ -1369,9 +1486,13 @@ class NutritionSettingsScreen extends StatelessWidget {
   final DateTime date;
 
   Future<void> _export(BuildContext context) async {
-    final data = await repository.exportNutritionData();
-    await Clipboard.setData(ClipboardData(text: data));
-    if (context.mounted) _nutritionMessage(context, nutritionTextFor(context, 'Nutrition data JSON copied to clipboard.', 'تم نسخ بيانات التغذية بصيغة JSON.'));
+    try {
+      final data = await repository.exportNutritionData();
+      await Clipboard.setData(ClipboardData(text: data));
+      if (context.mounted) _nutritionMessage(context, nutritionTextFor(context, 'Nutrition data JSON copied to clipboard.', 'تم نسخ بيانات التغذية بصيغة JSON.'));
+    } catch (_) {
+      if (context.mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not export Nutrition data. Try again.', 'تعذر تصدير بيانات التغذية. حاول مرة أخرى.'));
+    }
   }
 
   Future<void> _deleteAll(BuildContext context) async {

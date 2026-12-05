@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/nutrition_models.dart';
 import 'nutrition_repository.dart';
+import 'serial_queue.dart';
 
 /// Local prototype repository. It contains NO preloaded or fake foods.
 /// Foods appear in search only if returned/cached by a future API integration
@@ -13,14 +14,20 @@ import 'nutrition_repository.dart';
 /// available. The default scope is for the current local prototype only.
 class LocalNutritionRepository implements NutritionRepository {
   LocalNutritionRepository({String storageScope = 'local_demo_user'})
-      : _prefix = 'healthylife_nutrition_${_safeScope(storageScope)}_';
+    : _prefix = 'healthylife_nutrition_${_safeScope(storageScope)}_';
 
   final String _prefix;
   static const Duration _undoWindow = Duration(seconds: 30);
 
-  static String _safeScope(String scope) => scope.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+  /// Serializes writes so two quick actions cannot overwrite each other's entry.
+  /// Reads that prune expired deletes also run here, because pruning writes.
+  final SerialQueue _queue = SerialQueue();
+
+  static String _safeScope(String scope) =>
+      scope.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
   String _key(String suffix) => '$_prefix$suffix';
-  String _newId(String prefix) => '${prefix}_${DateTime.now().microsecondsSinceEpoch}';
+  String _newId(String prefix) =>
+      '${prefix}_${DateTime.now().microsecondsSinceEpoch}';
 
   Future<List<Map<String, dynamic>>> _readMapList(String key) async {
     final prefs = await SharedPreferences.getInstance();
@@ -28,13 +35,18 @@ class LocalNutritionRepository implements NutritionRepository {
     if (raw == null || raw.trim().isEmpty) return <Map<String, dynamic>>[];
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+      return decoded
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
     } catch (_) {
       return <Map<String, dynamic>>[];
     }
   }
 
-  Future<void> _writeMapList(String key, List<Map<String, dynamic>> values) async {
+  Future<void> _writeMapList(
+    String key,
+    List<Map<String, dynamic>> values,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, jsonEncode(values));
   }
@@ -56,13 +68,20 @@ class LocalNutritionRepository implements NutritionRepository {
     await _writeFoods(foods);
   }
 
-  Future<List<NutritionLogEntry>> _readEntries({bool pruneExpiredDeletes = true}) async {
+  Future<List<NutritionLogEntry>> _readEntries({
+    bool pruneExpiredDeletes = true,
+  }) async {
     final raw = await _readMapList(_key('entries'));
     var entries = raw.map(NutritionLogEntry.fromJson).toList();
     if (pruneExpiredDeletes) {
       final now = DateTime.now();
-      final keep = entries.where((entry) =>
-          !entry.isDeleted || now.difference(entry.deletedAt!) <= _undoWindow).toList();
+      final keep = entries
+          .where(
+            (entry) =>
+                !entry.isDeleted ||
+                now.difference(entry.deletedAt!) <= _undoWindow,
+          )
+          .toList();
       if (keep.length != entries.length) {
         entries = keep;
         await _writeEntries(entries);
@@ -71,20 +90,31 @@ class LocalNutritionRepository implements NutritionRepository {
     return entries;
   }
 
-  Future<void> _writeEntries(List<NutritionLogEntry> entries) =>
-      _writeMapList(_key('entries'), entries.map((entry) => entry.toJson()).toList());
+  Future<void> _writeEntries(List<NutritionLogEntry> entries) => _writeMapList(
+    _key('entries'),
+    entries.map((entry) => entry.toJson()).toList(),
+  );
 
   Future<List<NutritionTargets>> _readTargets() async =>
-      (await _readMapList(_key('targets'))).map(NutritionTargets.fromJson).toList();
+      (await _readMapList(_key('targets')))
+          .map(NutritionTargets.fromJson)
+          .toList();
 
-  Future<void> _writeTargets(List<NutritionTargets> targets) =>
-      _writeMapList(_key('targets'), targets.map((target) => target.toJson()).toList());
+  Future<void> _writeTargets(List<NutritionTargets> targets) => _writeMapList(
+    _key('targets'),
+    targets.map((target) => target.toJson()).toList(),
+  );
 
   Future<List<SavedNutritionMeal>> _readSavedMeals() async =>
-      (await _readMapList(_key('saved_meals'))).map(SavedNutritionMeal.fromJson).toList();
+      (await _readMapList(_key('saved_meals')))
+          .map(SavedNutritionMeal.fromJson)
+          .toList();
 
   Future<void> _writeSavedMeals(List<SavedNutritionMeal> meals) =>
-      _writeMapList(_key('saved_meals'), meals.map((meal) => meal.toJson()).toList());
+      _writeMapList(
+        _key('saved_meals'),
+        meals.map((meal) => meal.toJson()).toList(),
+      );
 
   Future<List<String>> _readStringList(String key) async {
     final prefs = await SharedPreferences.getInstance();
@@ -100,12 +130,16 @@ class LocalNutritionRepository implements NutritionRepository {
   Future<List<FoodItem>> searchFoods(String query) async {
     final foods = await _readFoods();
     final q = query.trim().toLowerCase();
-    final sorted = foods.where((food) {
-      if (q.isEmpty) return true;
-      return food.name.toLowerCase().contains(q) ||
-          (food.localizedName?.toLowerCase().contains(q) ?? false);
-    }).toList()
-      ..sort((a, b) => (b.updatedAt ?? DateTime(2000)).compareTo(a.updatedAt ?? DateTime(2000)));
+    final sorted =
+        foods.where((food) {
+          if (q.isEmpty) return true;
+          return food.name.toLowerCase().contains(q) ||
+              (food.localizedName?.toLowerCase().contains(q) ?? false);
+        }).toList()..sort(
+          (a, b) => (b.updatedAt ?? DateTime(2000)).compareTo(
+            a.updatedAt ?? DateTime(2000),
+          ),
+        );
     return sorted;
   }
 
@@ -118,68 +152,91 @@ class LocalNutritionRepository implements NutritionRepository {
   }
 
   @override
-  Future<List<FoodItem>> getRecentFoods({int limit = 20}) async {
-    final entries = (await _readEntries())..removeWhere((item) => item.isDeleted || item.foodId == null);
-    entries.sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
-    final foods = await _readFoods();
-    final result = <FoodItem>[];
-    final seen = <String>{};
-    for (final entry in entries) {
-      final id = entry.foodId!;
-      if (!seen.add(id)) continue;
-      final index = foods.indexWhere((food) => food.id == id);
-      if (index >= 0) result.add(foods[index]);
-      if (result.length >= limit) break;
-    }
-    return result;
-  }
+  Future<List<FoodItem>> getRecentFoods({int limit = 20}) =>
+      _queue.run(() async {
+        final entries = (await _readEntries())
+          ..removeWhere((item) => item.isDeleted || item.foodId == null);
+        entries.sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+        final foods = await _readFoods();
+        final result = <FoodItem>[];
+        final seen = <String>{};
+        for (final entry in entries) {
+          final id = entry.foodId!;
+          if (!seen.add(id)) continue;
+          final index = foods.indexWhere((food) => food.id == id);
+          if (index >= 0) result.add(foods[index]);
+          if (result.length >= limit) break;
+        }
+        return result;
+      });
 
   @override
   Future<List<FoodItem>> getFavoriteFoods() async {
     final favorites = (await _readStringList(_key('favorites'))).toSet();
-    return (await _readFoods()).where((food) => favorites.contains(food.id)).toList();
+    return (await _readFoods())
+        .where((food) => favorites.contains(food.id))
+        .toList();
   }
 
   @override
-  Future<List<FoodItem>> getCustomFoods() async => (await _readFoods()).where((food) => food.isCustom).toList();
+  Future<List<FoodItem>> getCustomFoods() async =>
+      (await _readFoods()).where((food) => food.isCustom).toList();
 
   @override
-  Future<void> setFavorite(FoodItem food, bool favorite) async {
-    await _cacheFood(food);
-    final favorites = await _readStringList(_key('favorites'));
-    if (favorite && !favorites.contains(food.id)) favorites.add(food.id);
-    if (!favorite) favorites.removeWhere((id) => id == food.id);
-    await _writeStringList(_key('favorites'), favorites);
-  }
+  Future<void> setFavorite(FoodItem food, bool favorite) =>
+      _queue.run(() async {
+        await _cacheFood(food);
+        final favorites = await _readStringList(_key('favorites'));
+        if (favorite && !favorites.contains(food.id)) favorites.add(food.id);
+        if (!favorite) favorites.removeWhere((id) => id == food.id);
+        await _writeStringList(_key('favorites'), favorites);
+      });
 
   @override
-  Future<List<NutritionLogEntry>> getEntriesForDate(DateTime date) async {
+  Future<List<NutritionLogEntry>> getEntriesForDate(DateTime date) =>
+      _queue.run(() => _entriesForDate(date));
+
+  Future<List<NutritionLogEntry>> _entriesForDate(DateTime date) async {
     final key = nutritionDateKey(date);
     final entries = await _readEntries();
-    final result = entries.where((entry) => !entry.isDeleted && nutritionDateKey(entry.date) == key).toList()
-      ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
+    final result =
+        entries
+            .where(
+              (entry) =>
+                  !entry.isDeleted && nutritionDateKey(entry.date) == key,
+            )
+            .toList()
+          ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
     return result;
   }
 
   @override
-  Future<List<NutritionLogEntry>> getEntriesBetween(DateTime startInclusive, DateTime endExclusive) async {
+  Future<List<NutritionLogEntry>> getEntriesBetween(
+    DateTime startInclusive,
+    DateTime endExclusive,
+  ) => _queue.run(() async {
     final start = nutritionDateOnly(startInclusive);
     final end = nutritionDateOnly(endExclusive);
     final entries = await _readEntries();
     return entries.where((entry) {
       final date = nutritionDateOnly(entry.date);
       return !entry.isDeleted && !date.isBefore(start) && date.isBefore(end);
-    }).toList()
-      ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
-  }
+    }).toList()..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
+  });
 
   @override
-  Future<List<NutritionLogEntry>> getRecentlyDeletedEntries() async {
-    final entries = await _readEntries();
-    final cutoff = DateTime.now().subtract(_undoWindow);
-    return entries.where((entry) => entry.deletedAt != null && entry.deletedAt!.isAfter(cutoff)).toList()
-      ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
-  }
+  Future<List<NutritionLogEntry>> getRecentlyDeletedEntries() =>
+      _queue.run(() async {
+        final entries = await _readEntries();
+        final cutoff = DateTime.now().subtract(_undoWindow);
+        return entries
+            .where(
+              (entry) =>
+                  entry.deletedAt != null && entry.deletedAt!.isAfter(cutoff),
+            )
+            .toList()
+          ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
+      });
 
   @override
   Future<NutritionLogEntry> addFoodEntry({
@@ -188,7 +245,7 @@ class LocalNutritionRepository implements NutritionRepository {
     required double quantity,
     required String mealId,
     required DateTime date,
-  }) async {
+  }) => _queue.run(() async {
     final safeQuantity = NutritionValues.clampQuantity(quantity);
     final entry = NutritionLogEntry(
       id: _newId('entry'),
@@ -200,15 +257,23 @@ class LocalNutritionRepository implements NutritionRepository {
       servingLabelSnapshot: serving.label,
       servingGrams: serving.grams,
       quantity: safeQuantity,
-      nutrientsSnapshot: NutritionValues.fromPer100g(food.nutrientsPer100g, serving.grams, safeQuantity),
+      nutrientsSnapshot: NutritionValues.fromPer100g(
+        food.nutrientsPer100g,
+        serving.grams,
+        safeQuantity,
+      ),
     );
     final entries = await _readEntries();
     entries.add(entry);
     await _writeEntries(entries);
     await _cacheFood(food);
-    await saveLastUsedSelection(foodId: food.id, servingId: serving.id, quantity: safeQuantity);
+    await _saveLastUsedSelection(
+      foodId: food.id,
+      servingId: serving.id,
+      quantity: safeQuantity,
+    );
     return entry;
-  }
+  });
 
   @override
   Future<NutritionLogEntry> addQuickCalories({
@@ -216,11 +281,14 @@ class LocalNutritionRepository implements NutritionRepository {
     required String mealId,
     required DateTime date,
     String? note,
-  }) async {
-    if (caloriesKcal <= 0) throw ArgumentError('Calories must be greater than zero.');
+  }) => _queue.run(() async {
+    if (caloriesKcal <= 0)
+      throw ArgumentError('Calories must be greater than zero.');
     final entry = NutritionLogEntry(
       id: _newId('quick_calories'),
-      foodNameSnapshot: note?.trim().isNotEmpty == true ? note!.trim() : 'Quick Add Calories',
+      foodNameSnapshot: note?.trim().isNotEmpty == true
+          ? note!.trim()
+          : 'Quick Add Calories',
       mealId: mealId,
       date: nutritionDateOnly(date),
       loggedAt: DateTime.now(),
@@ -235,34 +303,42 @@ class LocalNutritionRepository implements NutritionRepository {
     entries.add(entry);
     await _writeEntries(entries);
     return entry;
-  }
+  });
 
   @override
-  Future<void> updateEntry(NutritionLogEntry entry) async {
+  Future<void> updateEntry(NutritionLogEntry entry) => _queue.run(() async {
     final entries = await _readEntries();
     final index = entries.indexWhere((item) => item.id == entry.id);
     if (index < 0) throw StateError('Nutrition entry not found.');
-    entries[index] = entry.copyWith(date: nutritionDateOnly(entry.date), loggedAt: entries[index].loggedAt, clearDeletedAt: true);
+    entries[index] = entry.copyWith(
+      date: nutritionDateOnly(entry.date),
+      loggedAt: entries[index].loggedAt,
+      clearDeletedAt: true,
+    );
     await _writeEntries(entries);
-  }
+  });
 
   @override
-  Future<void> deleteEntry(String entryId) async {
+  Future<void> deleteEntry(String entryId) => _queue.run(() async {
     final entries = await _readEntries();
-    final index = entries.indexWhere((item) => item.id == entryId && !item.isDeleted);
+    final index = entries.indexWhere(
+      (item) => item.id == entryId && !item.isDeleted,
+    );
     if (index < 0) return;
     entries[index] = entries[index].copyWith(deletedAt: DateTime.now());
     await _writeEntries(entries);
-  }
+  });
 
   @override
-  Future<void> restoreEntry(String entryId) async {
+  Future<void> restoreEntry(String entryId) => _queue.run(() async {
     final entries = await _readEntries();
-    final index = entries.indexWhere((item) => item.id == entryId && item.isDeleted);
+    final index = entries.indexWhere(
+      (item) => item.id == entryId && item.isDeleted,
+    );
     if (index < 0) return;
     entries[index] = entries[index].copyWith(clearDeletedAt: true);
     await _writeEntries(entries);
-  }
+  });
 
   @override
   Future<NutritionTargets> getTargetsForDate(DateTime date) async {
@@ -270,28 +346,34 @@ class LocalNutritionRepository implements NutritionRepository {
     targets.sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
     NutritionTargets? selected;
     for (final target in targets) {
-      if (!nutritionDateOnly(target.effectiveFrom).isAfter(nutritionDateOnly(date))) selected = target;
+      if (!nutritionDateOnly(target.effectiveFrom)
+          .isAfter(nutritionDateOnly(date)))
+        selected = target;
     }
     return selected ?? NutritionTargets(effectiveFrom: DateTime(2000));
   }
 
   @override
-  Future<void> saveTargets(NutritionTargets targets) async {
+  Future<void> saveTargets(NutritionTargets targets) => _queue.run(() async {
     final all = await _readTargets();
     final effectiveKey = nutritionDateKey(targets.effectiveFrom);
-    all.removeWhere((item) => nutritionDateKey(item.effectiveFrom) == effectiveKey);
+    all.removeWhere(
+      (item) => nutritionDateKey(item.effectiveFrom) == effectiveKey,
+    );
     all.add(targets);
     all.sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
     await _writeTargets(all);
-  }
+  });
 
   @override
-  Future<FoodItem> saveCustomFood(FoodItem food) async {
+  Future<FoodItem> saveCustomFood(FoodItem food) => _queue.run(() async {
     final custom = FoodItem(
       id: food.id.isEmpty ? _newId('custom_food') : food.id,
       name: food.name.trim(),
       localizedName: food.localizedName?.trim(),
-      imageUrl: food.imageUrl?.trim().isEmpty == true ? null : food.imageUrl?.trim(),
+      imageUrl: food.imageUrl?.trim().isEmpty == true
+          ? null
+          : food.imageUrl?.trim(),
       source: 'user_custom',
       isCustom: true,
       servings: food.servings,
@@ -300,18 +382,19 @@ class LocalNutritionRepository implements NutritionRepository {
     );
     await _cacheFood(custom);
     return custom;
-  }
+  });
 
   @override
-  Future<void> deleteCustomFood(String foodId) async {
+  Future<void> deleteCustomFood(String foodId) => _queue.run(() async {
     final foods = await _readFoods();
     final target = foods.where((food) => food.id == foodId).toList();
     if (target.isEmpty || !target.first.isCustom) return;
     foods.removeWhere((food) => food.id == foodId);
     await _writeFoods(foods);
-    final favorites = await _readStringList(_key('favorites'))..remove(foodId);
+    final favorites = await _readStringList(_key('favorites'))
+      ..remove(foodId);
     await _writeStringList(_key('favorites'), favorites);
-  }
+  });
 
   @override
   Future<NutritionFoodSelection?> getLastUsedSelection(String foodId) async {
@@ -319,18 +402,42 @@ class LocalNutritionRepository implements NutritionRepository {
     final raw = prefs.getString('${_key('last_selection')}_$foodId');
     if (raw == null) return null;
     try {
-      return NutritionFoodSelection.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+      return NutritionFoodSelection.fromJson(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      );
     } catch (_) {
       return null;
     }
   }
 
   @override
-  Future<void> saveLastUsedSelection({required String foodId, required String servingId, required double quantity}) async {
+  Future<void> saveLastUsedSelection({
+    required String foodId,
+    required String servingId,
+    required double quantity,
+  }) => _queue.run(
+    () => _saveLastUsedSelection(
+      foodId: foodId,
+      servingId: servingId,
+      quantity: quantity,
+    ),
+  );
+
+  Future<void> _saveLastUsedSelection({
+    required String foodId,
+    required String servingId,
+    required double quantity,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('${_key('last_selection')}_$foodId', jsonEncode(
-      NutritionFoodSelection(servingId: servingId, quantity: quantity).toJson(),
-    ));
+    await prefs.setString(
+      '${_key('last_selection')}_$foodId',
+      jsonEncode(
+        NutritionFoodSelection(
+          servingId: servingId,
+          quantity: quantity,
+        ).toJson(),
+      ),
+    );
   }
 
   @override
@@ -342,27 +449,45 @@ class LocalNutritionRepository implements NutritionRepository {
     required DateTime sourceDate,
     required String sourceMealId,
     bool isRecipe = false,
-  }) async {
-    final entries = await getEntriesForDate(sourceDate);
-    final items = entries.where((entry) => entry.mealId == sourceMealId).map((entry) => SavedNutritionMealItem(
-          foodId: entry.foodId,
-          foodName: entry.foodNameSnapshot,
-          servingLabel: entry.servingLabelSnapshot,
-          servingGrams: entry.servingGrams,
-          quantity: entry.quantity,
-          nutrients: entry.nutrientsSnapshot,
-        )).toList();
+  }) => _queue.run(() async {
+    final entries = await _entriesForDate(sourceDate);
+    final items = entries
+        .where((entry) => entry.mealId == sourceMealId)
+        .map(
+          (entry) => SavedNutritionMealItem(
+            foodId: entry.foodId,
+            foodName: entry.foodNameSnapshot,
+            servingLabel: entry.servingLabelSnapshot,
+            // A quick-calories entry has no serving weight. Storing 0 g here
+            // made the re-logged copy impossible to edit (every per-100 g value
+            // divided by zero and came back empty), so a quick entry keeps its
+            // calories as one 100 g serving instead.
+            servingGrams: entry.servingGrams > 0 ? entry.servingGrams : 100,
+            quantity: entry.quantity,
+            nutrients: entry.nutrientsSnapshot,
+          ),
+        )
+        .toList();
     if (items.isEmpty) throw StateError('There are no entries to save.');
-    return createSavedMeal(name: name, items: items, isRecipe: isRecipe);
-  }
+    return _createSavedMeal(name: name, items: items, isRecipe: isRecipe);
+  });
 
   @override
   Future<SavedNutritionMeal> createSavedMeal({
     required String name,
     required List<SavedNutritionMealItem> items,
     bool isRecipe = false,
+  }) => _queue.run(
+    () => _createSavedMeal(name: name, items: items, isRecipe: isRecipe),
+  );
+
+  Future<SavedNutritionMeal> _createSavedMeal({
+    required String name,
+    required List<SavedNutritionMealItem> items,
+    bool isRecipe = false,
   }) async {
-    if (name.trim().isEmpty || items.isEmpty) throw ArgumentError('A name and at least one item are required.');
+    if (name.trim().isEmpty || items.isEmpty)
+      throw ArgumentError('A name and at least one item are required.');
     final meal = SavedNutritionMeal(
       id: _newId(isRecipe ? 'recipe' : 'saved_meal'),
       name: name.trim(),
@@ -377,35 +502,43 @@ class LocalNutritionRepository implements NutritionRepository {
   }
 
   @override
-  Future<void> deleteSavedMeal(String savedMealId) async {
+  Future<void> deleteSavedMeal(String savedMealId) => _queue.run(() async {
     final meals = await _readSavedMeals();
     meals.removeWhere((meal) => meal.id == savedMealId);
     await _writeSavedMeals(meals);
-  }
+  });
 
   @override
-  Future<void> logSavedMeal({required String savedMealId, required DateTime date, required String mealId}) async {
-    final saved = (await _readSavedMeals()).where((item) => item.id == savedMealId).toList();
+  Future<void> logSavedMeal({
+    required String savedMealId,
+    required DateTime date,
+    required String mealId,
+  }) => _queue.run(() async {
+    final saved = (await _readSavedMeals())
+        .where((item) => item.id == savedMealId)
+        .toList();
     if (saved.isEmpty) throw StateError('Saved meal not found.');
     final entries = await _readEntries();
     final now = DateTime.now();
     var offset = 0;
     for (final item in saved.first.items) {
-      entries.add(NutritionLogEntry(
-        id: _newId('entry_${offset++}'),
-        foodId: item.foodId,
-        foodNameSnapshot: item.foodName,
-        mealId: mealId,
-        date: nutritionDateOnly(date),
-        loggedAt: now.add(Duration(microseconds: offset)),
-        servingLabelSnapshot: item.servingLabel,
-        servingGrams: item.servingGrams,
-        quantity: item.quantity,
-        nutrientsSnapshot: item.nutrients,
-      ));
+      entries.add(
+        NutritionLogEntry(
+          id: _newId('entry_${offset++}'),
+          foodId: item.foodId,
+          foodNameSnapshot: item.foodName,
+          mealId: mealId,
+          date: nutritionDateOnly(date),
+          loggedAt: now.add(Duration(microseconds: offset)),
+          servingLabelSnapshot: item.servingLabel,
+          servingGrams: item.servingGrams > 0 ? item.servingGrams : 100,
+          quantity: item.quantity,
+          nutrientsSnapshot: item.nutrients,
+        ),
+      );
     }
     await _writeEntries(entries);
-  }
+  });
 
   @override
   Future<int> copyMeal({
@@ -413,63 +546,76 @@ class LocalNutritionRepository implements NutritionRepository {
     required String sourceMealId,
     required DateTime destinationDate,
     String? destinationMealId,
-  }) async {
-    final source = (await getEntriesForDate(sourceDate)).where((entry) => entry.mealId == sourceMealId).toList();
+  }) => _queue.run(() async {
+    final source = (await _entriesForDate(sourceDate))
+        .where((entry) => entry.mealId == sourceMealId)
+        .toList();
     final entries = await _readEntries();
     final now = DateTime.now();
     var offset = 0;
     for (final entry in source) {
-      entries.add(NutritionLogEntry(
-        id: _newId('entry_copy_${offset++}'),
-        foodId: entry.foodId,
-        foodNameSnapshot: entry.foodNameSnapshot,
-        mealId: destinationMealId ?? entry.mealId,
-        date: nutritionDateOnly(destinationDate),
-        loggedAt: now.add(Duration(microseconds: offset)),
-        servingLabelSnapshot: entry.servingLabelSnapshot,
-        servingGrams: entry.servingGrams,
-        quantity: entry.quantity,
-        nutrientsSnapshot: entry.nutrientsSnapshot,
-        isQuickCalories: entry.isQuickCalories,
-        note: entry.note,
-      ));
+      entries.add(
+        NutritionLogEntry(
+          id: _newId('entry_copy_${offset++}'),
+          foodId: entry.foodId,
+          foodNameSnapshot: entry.foodNameSnapshot,
+          mealId: destinationMealId ?? entry.mealId,
+          date: nutritionDateOnly(destinationDate),
+          loggedAt: now.add(Duration(microseconds: offset)),
+          servingLabelSnapshot: entry.servingLabelSnapshot,
+          servingGrams: entry.servingGrams,
+          quantity: entry.quantity,
+          nutrientsSnapshot: entry.nutrientsSnapshot,
+          isQuickCalories: entry.isQuickCalories,
+          note: entry.note,
+        ),
+      );
     }
     await _writeEntries(entries);
     return source.length;
-  }
+  });
 
   @override
-  Future<int> copyDay({required DateTime sourceDate, required DateTime destinationDate, Set<String>? mealIds}) async {
-    final source = await getEntriesForDate(sourceDate);
-    final selected = mealIds == null ? source : source.where((entry) => mealIds.contains(entry.mealId)).toList();
+  Future<int> copyDay({
+    required DateTime sourceDate,
+    required DateTime destinationDate,
+    Set<String>? mealIds,
+  }) => _queue.run(() async {
+    final source = await _entriesForDate(sourceDate);
+    final selected = mealIds == null
+        ? source
+        : source.where((entry) => mealIds.contains(entry.mealId)).toList();
     final entries = await _readEntries();
     final now = DateTime.now();
     var offset = 0;
     for (final entry in selected) {
-      entries.add(NutritionLogEntry(
-        id: _newId('entry_copy_${offset++}'),
-        foodId: entry.foodId,
-        foodNameSnapshot: entry.foodNameSnapshot,
-        mealId: entry.mealId,
-        date: nutritionDateOnly(destinationDate),
-        loggedAt: now.add(Duration(microseconds: offset)),
-        servingLabelSnapshot: entry.servingLabelSnapshot,
-        servingGrams: entry.servingGrams,
-        quantity: entry.quantity,
-        nutrientsSnapshot: entry.nutrientsSnapshot,
-        isQuickCalories: entry.isQuickCalories,
-        note: entry.note,
-      ));
+      entries.add(
+        NutritionLogEntry(
+          id: _newId('entry_copy_${offset++}'),
+          foodId: entry.foodId,
+          foodNameSnapshot: entry.foodNameSnapshot,
+          mealId: entry.mealId,
+          date: nutritionDateOnly(destinationDate),
+          loggedAt: now.add(Duration(microseconds: offset)),
+          servingLabelSnapshot: entry.servingLabelSnapshot,
+          servingGrams: entry.servingGrams,
+          quantity: entry.quantity,
+          nutrientsSnapshot: entry.nutrientsSnapshot,
+          isQuickCalories: entry.isQuickCalories,
+          note: entry.note,
+        ),
+      );
     }
     await _writeEntries(entries);
     return selected.length;
-  }
+  });
 
   @override
   Future<String> exportNutritionData() async {
     final prefs = await SharedPreferences.getInstance();
     final data = <String, dynamic>{
       'exportedAt': DateTime.now().toIso8601String(),
+
       'foods': await _readMapList(_key('foods')),
       'entries': await _readMapList(_key('entries')),
       'targets': await _readMapList(_key('targets')),
@@ -483,7 +629,10 @@ class LocalNutritionRepository implements NutritionRepository {
   @override
   Future<void> deleteAllNutritionData() async {
     final prefs = await SharedPreferences.getInstance();
-    final allKeys = prefs.getKeys().where((key) => key.startsWith(_prefix)).toList();
+    final allKeys = prefs
+        .getKeys()
+        .where((key) => key.startsWith(_prefix))
+        .toList();
     for (final key in allKeys) {
       await prefs.remove(key);
     }

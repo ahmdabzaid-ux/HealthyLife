@@ -28,11 +28,18 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
   NutritionTargets? _targets;
   bool _loading = true;
   String? _error;
+  String _languageCode = 'en';
+  bool _started = false;
+  Map<String, FoodItem> _foodsById = <String, FoodItem>{};
 
   @override
-  void initState() {
-    super.initState();
-    _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _languageCode = Localizations.localeOf(context).languageCode;
+    if (!_started) {
+      _started = true;
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -43,10 +50,22 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
     try {
       final entries = await widget.repository.getEntriesForDate(_selectedDate);
       final targets = await widget.repository.getTargetsForDate(_selectedDate);
+      // The stored entry keeps an English name snapshot; resolve the current
+      // name in the app language so the log matches the food list.
+      final foods = <String, FoodItem>{};
+      if (_languageCode == 'ar') {
+        for (final entry in entries) {
+          final foodId = entry.foodId;
+          if (foodId == null) continue;
+          final food = await widget.repository.getFoodById(foodId);
+          if (food != null) foods[entry.id] = food;
+        }
+      }
       if (!mounted) return;
       setState(() {
         _entries = entries;
         _targets = targets;
+        _foodsById = foods;
         _loading = false;
       });
     } catch (error) {
@@ -75,7 +94,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
       entries.where((entry) => pick(entry.nutrientsSnapshot) == null).length;
 
   Future<void> _changeDate(int dayDelta) async {
-    final next = _selectedDate.add(Duration(days: dayDelta));
+    // Calendar days, not 24-hour blocks: a DST change must not skip or stall a day.
+    final next = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day + dayDelta);
     if (next.isAfter(nutritionDateOnly(DateTime.now()))) return;
     setState(() => _selectedDate = nutritionDateOnly(next));
     await _load();
@@ -179,7 +199,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
   }
 
   Future<void> _saveMeal(String mealId) async {
-    final controller = TextEditingController(text: 'My ${nutritionFormatMeal(mealId, context)}');
+    final mealName = nutritionFormatMeal(mealId, context);
+    final controller = TextEditingController(text: nutritionTextFor(context, 'My $mealName', 'وجبة $mealName'));
     final name = await showDialog<String>(context: context, builder: (context) => AlertDialog(
       title: Text(nutritionTextFor(context, 'Save Meal', 'حفظ وجبة')),
       content: TextField(controller: controller, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Meal name', 'اسم الوجبة'))),
@@ -222,6 +243,24 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionWeeklySummaryScreen(repository: widget.repository, endDate: _selectedDate)));
   }
 
+  Future<void> _openCustomFood() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionCustomFoodScreen(repository: widget.repository)));
+    if (!mounted) return;
+    await _load();
+  }
+
+  Future<void> _openSavedMeals() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionSavedMealsScreen(repository: widget.repository, date: _selectedDate)));
+    if (!mounted) return;
+    await _load();
+  }
+
+  Future<void> _openCopyEntries() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionCopyEntriesScreen(repository: widget.repository, sourceDate: _selectedDate)));
+    if (!mounted) return;
+    await _load();
+  }
+
   Future<void> _openMore() async {
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionSettingsScreen(repository: widget.repository, date: _selectedDate)));
     await _load();
@@ -254,12 +293,12 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
             IconButton(tooltip: nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'), onPressed: _openWeekly, icon: const Icon(Icons.insights_rounded)),
             IconButton(tooltip: nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'), onPressed: _openGoals, icon: const Icon(Icons.flag_outlined)),
             PopupMenuButton<String>(
-              onSelected: (value) async {
-                if (value == 'quick') await _quickCalories('snacks');
-                if (value == 'custom') { await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionCustomFoodScreen(repository: widget.repository))); await _load(); }
-                if (value == 'saved') { await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionSavedMealsScreen(repository: widget.repository, date: _selectedDate))); await _load(); }
-                if (value == 'copy') { await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionCopyEntriesScreen(repository: widget.repository, sourceDate: _selectedDate))); await _load(); }
-                if (value == 'settings') await _openMore();
+              onSelected: (value) {
+                if (value == 'quick') _quickCalories('snacks');
+                if (value == 'custom') _openCustomFood();
+                if (value == 'saved') _openSavedMeals();
+                if (value == 'copy') _openCopyEntries();
+                if (value == 'settings') _openMore();
               },
               itemBuilder: (_) => <PopupMenuEntry<String>>[
                 PopupMenuItem(value: 'quick', child: Text(nutritionTextFor(context, 'Quick Add Calories', 'إضافة سعرات سريعًا'))),
@@ -289,22 +328,22 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
                               Text(nutritionTextFor(context, 'Daily Calories', 'السعرات اليومية'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: nutritionText)),
                               const SizedBox(height: 12),
                               Text(nutritionTextFor(context, 'Consumed', 'المستهلك'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
-                              Text('${nutritionNumber(calories)} kcal', style: const TextStyle(fontSize: 21, color: nutritionText, fontWeight: FontWeight.w900)),
+                              Text(nutritionAmount(context, calories, 'kcal'), style: const TextStyle(fontSize: 21, color: nutritionText, fontWeight: FontWeight.w900)),
                               const SizedBox(height: 8),
                               Text(nutritionTextFor(context, 'Remaining', 'المتبقي'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
-                              Text(calorieGoal == null ? nutritionTextFor(context, 'Set your goal', 'حدد هدفك') : '${nutritionNumber(remaining)} kcal', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: remaining != null && remaining < 0 ? const Color(0xFFCA4A4A) : nutritionBlue)),
+                              Text(calorieGoal == null ? nutritionTextFor(context, 'Set your goal', 'حدد هدفك') : nutritionAmount(context, remaining, 'kcal'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: remaining != null && remaining < 0 ? const Color(0xFFCA4A4A) : nutritionBlue)),
                               if (calorieGoal != null && remaining != null && remaining < 0)
                                 Padding(padding: const EdgeInsets.only(top: 4), child: Text(nutritionTextFor(context, 'Target exceeded', 'تم تجاوز الهدف'), style: const TextStyle(color: nutritionMuted, fontSize: 11))),
                               if (missingCalories > 0)
-                                Padding(padding: const EdgeInsets.only(top: 6), child: Text('$missingCalories ${nutritionTextFor(context, 'entries have unknown calories', 'سجلات سعراتها غير معروفة')}', style: const TextStyle(color: nutritionMuted, fontSize: 11))),
+                                Padding(padding: const EdgeInsets.only(top: 6), child: Text(nutritionMissingCaloriesLine(context, missingCalories), style: const TextStyle(color: nutritionMuted, fontSize: 11))),
                             ])),
                             NutritionProgressRing(consumed: calories, target: calorieGoal, size: 134),
                           ]),
                           const Divider(height: 24),
                           Row(children: <Widget>[
-                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Target', 'الهدف'), calorieGoal == null ? '—' : '${nutritionNumber(calorieGoal)} kcal')),
-                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Meals logged', 'وجبات مسجلة'), '${_entries.isEmpty ? 0 : nutritionMealIds.where((id) => _mealEntries(id).isNotEmpty).length} / 4')),
-                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Entries', 'عناصر'), '${_entries.length}')),
+                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Target', 'الهدف'), calorieGoal == null ? '—' : nutritionAmount(context, calorieGoal, 'kcal'))),
+                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Meals logged', 'وجبات مسجلة'), nutritionFraction(context, _entries.isEmpty ? 0 : nutritionMealIds.where((id) => _mealEntries(id).isNotEmpty).length, 4))),
+                            Expanded(child: _calorieStat(nutritionTextFor(context, 'Entries', 'السجلات'), '${_entries.length}')),
                           ]),
                           if (calorieGoal == null) Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(onPressed: _openGoals, icon: const Icon(Icons.flag_outlined), label: Text(nutritionTextFor(context, 'Set your calorie goal', 'حدد هدف السعرات')))),
                         ])),
@@ -339,6 +378,9 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
     );
   }
 
+  String _entryTitle(NutritionLogEntry entry) =>
+      nutritionEntryTitle(context, entry, foodName: _foodsById[entry.id]?.nameFor(_languageCode));
+
   Widget _dateNavigation(bool isToday) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: <Widget>[
@@ -349,7 +391,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
             child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: nutritionBorder)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
               const Icon(Icons.calendar_today_rounded, size: 16, color: nutritionBlue),
               const SizedBox(width: 8),
-              Flexible(child: Text(isToday ? nutritionTextFor(context, 'Today · ${nutritionFormatDate(_selectedDate)}', 'اليوم · ${nutritionFormatDate(_selectedDate)}') : nutritionFormatDate(_selectedDate), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText))),
+              Flexible(child: Text(isToday ? nutritionTextFor(context, 'Today · ${nutritionFormatDate(context, _selectedDate)}', 'اليوم · ${nutritionFormatDate(context, _selectedDate)}') : nutritionFormatDate(context, _selectedDate), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText))),
             ])),
           )),
           IconButton(tooltip: nutritionTextFor(context, 'Next day', 'اليوم التالي'), onPressed: isToday ? null : () => _changeDate(1), icon: const Icon(Icons.chevron_right_rounded)),
@@ -375,7 +417,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text(nutritionFormatMeal(mealId, context), style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w900)),
-            Text('${nutritionNumber(calories)} kcal · ${entries.length} ${nutritionTextFor(context, 'items', 'عناصر')}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: const TextStyle(color: nutritionMuted, fontSize: 11)),
+            Text('${nutritionAmount(context, calories, 'kcal')} · ${nutritionCountText(context, entries.length, nutritionItemsNoun)}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: const TextStyle(color: nutritionMuted, fontSize: 11)),
           ])),
           IconButton(tooltip: nutritionTextFor(context, 'Add food', 'إضافة طعام'), onPressed: () => _addFood(mealId), icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 29)),
           PopupMenuButton<String>(
@@ -399,10 +441,10 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   onTap: () => _editEntry(entry),
-                  title: Text(entry.foodNameSnapshot, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w700, fontSize: 13)),
-                  subtitle: Text('${entry.servingLabelSnapshot} × ${nutritionNumber(entry.quantity, decimals: 2)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionMuted, fontSize: 11)),
+                  title: Text(_entryTitle(entry), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w700, fontSize: 13)),
+                  subtitle: Text(nutritionServingWithQuantity(context, nutritionServingLabel(context, entry.servingLabelSnapshot), nutritionNumber(entry.quantity, decimals: 2)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionMuted, fontSize: 11)),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                    Text(entry.nutrientsSnapshot.caloriesKcal == null ? '— kcal' : '${nutritionNumber(entry.nutrientsSnapshot.caloriesKcal)} kcal', style: const TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
+                    Text(entry.nutrientsSnapshot.caloriesKcal == null ? '— ${nutritionUnit(context, 'kcal')}' : nutritionAmount(context, entry.nutrientsSnapshot.caloriesKcal, 'kcal'), style: const TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
                     const SizedBox(width: 4),
                     const Icon(Icons.chevron_right_rounded, color: nutritionMuted, size: 18),
                   ]),
