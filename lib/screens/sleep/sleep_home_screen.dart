@@ -228,10 +228,9 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              sleepTextFor(
+                                              sleepLocalizedRecordCount(
                                                 context,
-                                                '${_records.length} saved ${_records.length == 1 ? 'record' : 'records'}',
-                                                '${_records.length} سجل محفوظ',
+                                                _records.length,
                                               ),
                                               style: const TextStyle(
                                                 color: sleepMuted,
@@ -316,7 +315,7 @@ class _SleepGoalCard extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                sleepFormatDuration(goalMinutes),
+                sleepLocalizedDuration(context, goalMinutes),
                 style: const TextStyle(
                   color: sleepText,
                   fontSize: 21,
@@ -471,6 +470,20 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
   );
 }
 
+/// "Last Night's Sleep" only when the newest record really is from last
+/// night; an older record is labelled as the latest one saved.
+String _latestSleepTitle(BuildContext context, SleepRecord record) {
+  final DateTime wake = sleepDateOnly(record.wakeUpAt);
+  final DateTime today = sleepDateOnly(DateTime.now());
+  final int daysAgo = DateTime.utc(today.year, today.month, today.day)
+      .difference(DateTime.utc(wake.year, wake.month, wake.day))
+      .inDays;
+  if (daysAgo <= 1) {
+    return sleepTextFor(context, "Last Night's Sleep", 'نومك الأخير');
+  }
+  return sleepTextFor(context, 'Latest Sleep Record', 'آخر سجل نوم');
+}
+
 class _LatestSleepCard extends StatelessWidget {
   const _LatestSleepCard({required this.record});
 
@@ -488,7 +501,7 @@ class _LatestSleepCard extends StatelessWidget {
             const SizedBox(width: 11),
             Expanded(
               child: Text(
-                sleepTextFor(context, "Last Night's Sleep", 'نومك الأخير'),
+                _latestSleepTitle(context, record),
                 style: const TextStyle(
                   color: sleepText,
                   fontSize: 14,
@@ -501,7 +514,7 @@ class _LatestSleepCard extends StatelessWidget {
         ),
         const SizedBox(height: 11),
         Text(
-          sleepFormatDuration(record.durationMinutes),
+          sleepLocalizedDurationShort(context, record.durationMinutes),
           style: const TextStyle(
             color: sleepText,
             fontSize: 31,
@@ -516,7 +529,7 @@ class _LatestSleepCard extends StatelessWidget {
               child: _SleepTimeStat(
                 icon: Icons.bedtime_rounded,
                 title: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
-                value: sleepFormatTime(record.startAt),
+                value: sleepLocalizedTime(context, record.startAt),
               ),
             ),
             const SizedBox(width: 9),
@@ -524,14 +537,14 @@ class _LatestSleepCard extends StatelessWidget {
               child: _SleepTimeStat(
                 icon: Icons.alarm_rounded,
                 title: sleepTextFor(context, 'Wake Up', 'الاستيقاظ'),
-                value: sleepFormatTime(record.wakeUpAt),
+                value: sleepLocalizedTime(context, record.wakeUpAt),
               ),
             ),
           ],
         ),
         const SizedBox(height: 10),
         Text(
-          sleepLocalizedDate(context, record.startAt),
+          sleepLocalizedDate(context, record.wakeUpAt),
           style: const TextStyle(
             color: sleepMuted,
             fontSize: 11,

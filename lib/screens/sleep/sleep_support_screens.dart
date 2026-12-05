@@ -55,7 +55,13 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
     // Bedtime belongs to the previous day when it is later than wake-up.
     if (!result.isBefore(wakeUpAt)) {
-      result = result.subtract(const Duration(days: 1));
+      result = DateTime(
+        _sleepDate.year,
+        _sleepDate.month,
+        _sleepDate.day - 1,
+        bedtime.hour,
+        bedtime.minute,
+      );
     }
 
     return result;
@@ -65,10 +71,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     final start = _startAt;
     final end = _wakeUpAt;
     if (start == null || end == null) return null;
-    return end.difference(start).inMinutes;
+    return sleepWallClockMinutes(start, end);
   }
 
-  @override
   @override
   void initState() {
     super.initState();
@@ -117,8 +122,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       lastDate: today,
       builder: (context, child) => Theme(data: sleepTheme(), child: child!),
     );
-    if (picked != null && mounted)
+    if (picked != null && mounted) {
       setState(() => _sleepDate = sleepDateOnly(picked));
+    }
   }
 
   Future<void> _pickTime({required bool isBedtime}) async {
@@ -155,7 +161,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       return;
     }
 
-    final durationMinutes = end.difference(start).inMinutes;
+    final durationMinutes = sleepWallClockMinutes(start, end);
     if (!end.isAfter(start) ||
         durationMinutes <= 0 ||
         durationMinutes > 24 * 60) {
@@ -169,12 +175,38 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       return;
     }
 
-    if (end.isAfter(DateTime.now())) {
-      _showMessage(
-        sleepTextFor(
-          context,
-          'Wake-up time cannot be in the future.',
-          'لا يمكن أن يكون وقت الاستيقاظ في المستقبل.',
+    final DateTime now = DateTime.now();
+    if (end.isAfter(now)) {
+      final DateTime yesterday = DateTime(
+        _sleepDate.year,
+        _sleepDate.month,
+        _sleepDate.day - 1,
+      );
+      final DateTime yesterdayWake = DateTime(
+        yesterday.year,
+        yesterday.month,
+        yesterday.day,
+        end.hour,
+        end.minute,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            sleepTextFor(
+              context,
+              'Wake-up time is in the future. Did you mean yesterday?',
+              'وقت الاستيقاظ في المستقبل. هل تقصد أمس؟',
+            ),
+          ),
+          action: yesterdayWake.isBefore(now)
+              ? SnackBarAction(
+                  label: sleepTextFor(context, 'Use yesterday', 'استخدم أمس'),
+                  onPressed: () {
+                    setState(() => _sleepDate = yesterday);
+                    _save();
+                  },
+                )
+              : null,
         ),
       );
       return;
@@ -302,7 +334,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                                     duration <= 0 ||
                                     duration > 24 * 60
                                 ? '—'
-                                : sleepFormatDuration(duration),
+                                : sleepLocalizedDuration(context, duration),
                             style: const TextStyle(
                               color: sleepText,
                               fontSize: 22,
@@ -337,6 +369,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
               const SizedBox(height: 8),
               TextField(
                 controller: _notesController,
+                textDirection: sleepNotesDirection(_notesController.text),
                 minLines: 3,
                 maxLines: 5,
                 maxLength: 500,
@@ -392,8 +425,8 @@ class _SleepGoalProgressCard extends StatelessWidget {
     } else if (durationMinutes! < goalMinutes) {
       status = sleepTextFor(
         context,
-        '${sleepFormatDuration(goalMinutes - durationMinutes!)} left to reach your goal.',
-        'متبقي ${sleepFormatDuration(goalMinutes - durationMinutes!)} لتحقيق هدفك.',
+        '${sleepLocalizedDuration(context, goalMinutes - durationMinutes!)} left to reach your goal.',
+        'متبقي ${sleepLocalizedDuration(context, goalMinutes - durationMinutes!)} لتحقيق هدفك.',
       );
     } else {
       status = sleepTextFor(
@@ -425,7 +458,7 @@ class _SleepGoalProgressCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      sleepFormatDuration(goalMinutes),
+                      sleepLocalizedDuration(context, goalMinutes),
                       style: const TextStyle(
                         color: sleepBlue,
                         fontSize: 18,
@@ -491,11 +524,19 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
 
   DateTime _firstDayOfWeek(DateTime value) {
     final date = sleepDateOnly(value);
-    return date.subtract(Duration(days: date.weekday - DateTime.monday));
+    return DateTime(
+      date.year,
+      date.month,
+      date.day - (date.weekday - DateTime.monday),
+    );
   }
 
   void _changeWeek(int offset) {
-    final nextWeek = _weekStart.add(Duration(days: offset * 7));
+    final nextWeek = DateTime(
+      _weekStart.year,
+      _weekStart.month,
+      _weekStart.day + offset * 7,
+    );
     if (nextWeek.isAfter(_currentWeekStart)) return;
     setState(() => _weekStart = nextWeek);
   }
@@ -653,16 +694,27 @@ class _WeeklySleepChart extends StatelessWidget {
     for (final record in records) {
       // The weekly chart attributes a sleep session to the day the user woke up.
       final wakeDate = sleepDateOnly(record.wakeUpAt);
-      final dayIndex = wakeDate.difference(weekStart).inDays;
+      final dayIndex = DateTime.utc(wakeDate.year, wakeDate.month, wakeDate.day)
+          .difference(
+            DateTime.utc(weekStart.year, weekStart.month, weekStart.day),
+          )
+          .inDays;
       if (dayIndex >= 0 && dayIndex < 7) {
         minutesByDay[dayIndex] += record.durationMinutes;
       }
     }
 
-    final scaleMinutes = goalMinutes > 12 * 60 ? goalMinutes : 12 * 60;
+    var scaleMinutes = goalMinutes > 12 * 60 ? goalMinutes : 12 * 60;
+    for (final minutes in minutesByDay) {
+      if (minutes > scaleMinutes) scaleMinutes = minutes + 30;
+    }
     const plotHeight = 126.0;
     final goalLineTop = plotHeight * (1 - (goalMinutes / scaleMinutes));
-    final weekEnd = weekStart.add(const Duration(days: 6));
+    final weekEnd = DateTime(
+      weekStart.year,
+      weekStart.month,
+      weekStart.day + 6,
+    );
     final dateRange =
         '${sleepLocalizedDate(context, weekStart)} – ${sleepLocalizedDate(context, weekEnd)}';
 
@@ -690,7 +742,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${sleepTextFor(context, 'Goal', 'الهدف')}: ${sleepFormatDuration(goalMinutes)}',
+                  '${sleepTextFor(context, 'Goal', 'الهدف')}: ${sleepLocalizedDuration(context, goalMinutes)}',
                   style: const TextStyle(
                     color: sleepBlue,
                     fontSize: 10,
@@ -748,10 +800,20 @@ class _WeeklySleepChart extends StatelessWidget {
                     color: sleepBlue.withValues(alpha: 0.75),
                   ),
                 ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24,
+                  child: Container(height: 1, color: sleepBorder),
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: List<Widget>.generate(7, (index) {
-                    final day = weekStart.add(Duration(days: index));
+                    final day = DateTime(
+                      weekStart.year,
+                      weekStart.month,
+                      weekStart.day + index,
+                    );
                     final minutes = minutesByDay[index];
                     final fraction = (minutes / scaleMinutes)
                         .clamp(0.0, 1.0)
@@ -768,7 +830,7 @@ class _WeeklySleepChart extends StatelessWidget {
                         : sleepBlue;
                     final tooltip = minutes == 0
                         ? '${_weekdayLabel(context, day)}: ${sleepTextFor(context, 'No data', 'لا توجد بيانات')}'
-                        : '${_weekdayLabel(context, day)}: ${sleepFormatDuration(minutes)}';
+                        : '${_weekdayLabel(context, day)}: ${sleepLocalizedDuration(context, minutes)}';
                     return Expanded(
                       child: Tooltip(
                         message: tooltip,
@@ -893,7 +955,24 @@ class SleepRecordDetailsScreen extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
-    await repository.deleteRecord(record.id);
+    try {
+      await repository.deleteRecord(record.id);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              sleepTextFor(
+                context,
+                'Could not delete this sleep record. Please try again.',
+                'تعذر حذف سجل النوم. حاول مرة أخرى.',
+              ),
+            ),
+          ),
+        );
+      }
+      return;
+    }
     if (context.mounted) Navigator.of(context).pop(true);
   }
 
@@ -927,7 +1006,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   Text(
-                    sleepFormatDuration(record.durationMinutes),
+                    sleepLocalizedDurationShort(context, record.durationMinutes),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 31,
@@ -955,7 +1034,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   _DetailLine(
                     icon: Icons.bedtime_rounded,
                     label: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
-                    value: sleepFormatTime(record.startAt),
+                    value: sleepLocalizedTime(context, record.startAt),
                   ),
                   const Divider(height: 1, color: sleepBorder),
                   _DetailLine(
@@ -965,13 +1044,13 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                       'Wake Up Time',
                       'وقت الاستيقاظ',
                     ),
-                    value: sleepFormatTime(record.wakeUpAt),
+                    value: sleepLocalizedTime(context, record.wakeUpAt),
                   ),
                   const Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.hourglass_bottom_rounded,
                     label: sleepTextFor(context, 'Sleep Duration', 'مدة النوم'),
-                    value: sleepFormatDuration(record.durationMinutes),
+                    value: sleepLocalizedDuration(context, record.durationMinutes),
                   ),
                   const Divider(height: 1, color: sleepBorder),
                   _DetailLine(
@@ -1007,6 +1086,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       record.notes,
+                      textDirection: sleepNotesDirection(record.notes),
                       style: const TextStyle(color: sleepText, height: 1.5),
                     ),
                   ],
@@ -1252,7 +1332,7 @@ class _HistoryRecordCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  sleepFormatDuration(record.durationMinutes),
+                  sleepLocalizedDurationShort(context, record.durationMinutes),
                   style: const TextStyle(
                     color: sleepText,
                     fontSize: 19,
@@ -1266,11 +1346,11 @@ class _HistoryRecordCard extends StatelessWidget {
                   children: <Widget>[
                     _TinyTime(
                       icon: Icons.bedtime_rounded,
-                      value: sleepFormatTime(record.startAt),
+                      value: sleepLocalizedTime(context, record.startAt),
                     ),
                     _TinyTime(
                       icon: Icons.alarm_rounded,
-                      value: sleepFormatTime(record.wakeUpAt),
+                      value: sleepLocalizedTime(context, record.wakeUpAt),
                     ),
                   ],
                 ),

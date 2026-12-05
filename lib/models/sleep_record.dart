@@ -23,7 +23,7 @@ class SleepRecord {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  int get durationMinutes => wakeUpAt.difference(startAt).inMinutes;
+  int get durationMinutes => sleepWallClockMinutes(startAt, wakeUpAt);
 
   DateTime get sleepDate => DateTime(startAt.year, startAt.month, startAt.day);
 
@@ -65,6 +65,20 @@ class SleepRecord {
 DateTime sleepDateOnly(DateTime value) =>
     DateTime(value.year, value.month, value.day);
 
+/// Minutes from bedtime to wake-up on the wall clock.
+///
+/// Counting clock time instead of elapsed time keeps a night that crosses a
+/// daylight-saving change at its real length: 23:00 to 07:00 stays 8 hours on
+/// the night the clocks move, even though only 7 hours of real time passed.
+int sleepWallClockMinutes(DateTime startAt, DateTime wakeUpAt) {
+  final startMinutes = startAt.hour * 60 + startAt.minute;
+  final wakeMinutes = wakeUpAt.hour * 60 + wakeUpAt.minute;
+  final dayGap = DateTime.utc(wakeUpAt.year, wakeUpAt.month, wakeUpAt.day)
+      .difference(DateTime.utc(startAt.year, startAt.month, startAt.day))
+      .inDays;
+  return dayGap * 24 * 60 + wakeMinutes - startMinutes;
+}
+
 String sleepFormatDate(DateTime value) {
   const months = <String>[
     'Jan',
@@ -83,13 +97,6 @@ String sleepFormatDate(DateTime value) {
   return '${months[value.month - 1]} ${value.day}, ${value.year}';
 }
 
-String sleepFormatTime(DateTime value) {
-  final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
-  final minute = value.minute.toString().padLeft(2, '0');
-  final period = value.hour >= 12 ? 'PM' : 'AM';
-  return '$hour:$minute $period';
-}
-
 String sleepFormatDuration(int totalMinutes) {
   if (totalMinutes <= 0) return '0m';
   final hours = totalMinutes ~/ 60;
@@ -97,17 +104,4 @@ String sleepFormatDuration(int totalMinutes) {
   if (hours == 0) return '${minutes}m';
   if (minutes == 0) return '${hours}h';
   return '${hours}h ${minutes}m';
-}
-
-String sleepQualityLabel(SleepQuality quality) {
-  switch (quality) {
-    case SleepQuality.excellent:
-      return 'Excellent';
-    case SleepQuality.good:
-      return 'Good';
-    case SleepQuality.fair:
-      return 'Fair';
-    case SleepQuality.poor:
-      return 'Poor';
-  }
 }
