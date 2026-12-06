@@ -6,6 +6,8 @@ import '../models/nutrition_models.dart';
 import 'account_scope.dart';
 import 'nutrition_repository.dart';
 import 'serial_queue.dart';
+import 'storage/prefs_cache.dart';
+import 'storage/retention.dart';
 
 /// Local prototype repository. It contains NO preloaded or fake foods.
 /// Foods appear in search only if returned/cached by a future API integration
@@ -15,15 +17,21 @@ import 'serial_queue.dart';
 /// available. The default scope is for the current local prototype only.
 class LocalNutritionRepository implements NutritionRepository {
   LocalNutritionRepository({String? storageScope})
-    : _prefix =
-          'healthylife_nutrition_${_safeScope(storageScope ?? AccountScope.id)}_';
+    : _explicitScope = storageScope == null ? null : _safeScope(storageScope);
 
-  final String _prefix;
+  /// A scope pinned at construction, or null to follow the signed-in account.
+  final String? _explicitScope;
+
+  /// Resolved on every call, so a repository built before the account was known
+  /// can never keep writing into the previous account's namespace.
+  String get _prefix =>
+      'healthylife_nutrition_${_explicitScope ?? _safeScope(AccountScope.id)}_';
   static const Duration _undoWindow = Duration(seconds: 30);
 
   /// Serializes writes so two quick actions cannot overwrite each other's entry.
   /// Reads that prune expired deletes also run here, because pruning writes.
-  final SerialQueue _queue = SerialQueue();
+  /// Shared, because every screen builds its own repository instance.
+  final SerialQueue _queue = SerialQueue.shared('nutrition');
 
   static String _safeScope(String scope) =>
       scope.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
@@ -31,19 +39,36 @@ class LocalNutritionRepository implements NutritionRepository {
   String _newId(String prefix) =>
       '${prefix}_${DateTime.now().microsecondsSinceEpoch}';
 
+  /// The decoded list, parsed once per key. The nutrition screen reads the
+  /// food list once per logged entry, so this is what keeps that from becoming
+  /// a full JSON parse per row.
   Future<List<Map<String, dynamic>>> _readMapList(String key) async {
+    final cached = PrefsCache.get<List<Map<String, dynamic>>>(key);
+    if (cached != null) return _copy(cached);
+
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(key);
-    if (raw == null || raw.trim().isEmpty) return <Map<String, dynamic>>[];
+    if (raw == null || raw.trim().isEmpty) {
+      PrefsCache.put(key, <Map<String, dynamic>>[]);
+      return <Map<String, dynamic>>[];
+    }
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
+      final values = decoded
           .map((item) => Map<String, dynamic>.from(item as Map))
           .toList();
+      PrefsCache.put(key, values);
+      return _copy(values);
     } catch (_) {
+      PrefsCache.put(key, <Map<String, dynamic>>[]);
       return <Map<String, dynamic>>[];
     }
   }
+
+  /// A shallow copy, so a caller that mutates the list cannot change what is
+  /// cached before the write that stores it.
+  List<Map<String, dynamic>> _copy(List<Map<String, dynamic>> values) =>
+      values.map((item) => Map<String, dynamic>.of(item)).toList();
 
   Future<void> _writeMapList(
     String key,
@@ -51,6 +76,7 @@ class LocalNutritionRepository implements NutritionRepository {
   ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, jsonEncode(values));
+    PrefsCache.put(key, _copy(values));
   }
 
   Future<List<FoodItem>> _readFoods() async =>
@@ -94,7 +120,10 @@ class LocalNutritionRepository implements NutritionRepository {
 
   Future<void> _writeEntries(List<NutritionLogEntry> entries) => _writeMapList(
     _key('entries'),
-    entries.map((entry) => entry.toJson()).toList(),
+    entries
+        .where((entry) => Retention.keepsDailyLog(entry.date))
+        .map((entry) => entry.toJson())
+        .toList(),
   );
 
   Future<List<NutritionTargets>> _readTargets() async =>
@@ -284,8 +313,9 @@ class LocalNutritionRepository implements NutritionRepository {
     required DateTime date,
     String? note,
   }) => _queue.run(() async {
-    if (caloriesKcal <= 0)
+    if (caloriesKcal <= 0) {
       throw ArgumentError('Calories must be greater than zero.');
+    }
     final entry = NutritionLogEntry(
       id: _newId('quick_calories'),
       foodNameSnapshot: note?.trim().isNotEmpty == true
@@ -349,8 +379,9 @@ class LocalNutritionRepository implements NutritionRepository {
     NutritionTargets? selected;
     for (final target in targets) {
       if (!nutritionDateOnly(target.effectiveFrom)
-          .isAfter(nutritionDateOnly(date)))
+          .isAfter(nutritionDateOnly(date))) {
         selected = target;
+      }
     }
     return selected ?? NutritionTargets(effectiveFrom: DateTime(2000));
   }
@@ -367,10 +398,19 @@ class LocalNutritionRepository implements NutritionRepository {
     await _writeTargets(all);
   });
 
+  /// Creates or updates a custom food.
+  ///
+  /// Editing a food must not change how it is served. The edit form always
+  /// normalises to 100 g, so when it sends back a single 100 g serving for a
+  /// food that already has a different one, the stored serving wins and only
+  /// the nutrient values are replaced.
   @override
   Future<FoodItem> saveCustomFood(FoodItem food) => _queue.run(() async {
+    final id = food.id.isEmpty ? _newId('custom_food') : food.id;
+    final existing = id == food.id ? await getFoodById(id) : null;
+    final servings = _servingsForUpdate(existing, food.servings);
     final custom = FoodItem(
-      id: food.id.isEmpty ? _newId('custom_food') : food.id,
+      id: id,
       name: food.name.trim(),
       localizedName: food.localizedName?.trim(),
       imageUrl: food.imageUrl?.trim().isEmpty == true
@@ -378,13 +418,28 @@ class LocalNutritionRepository implements NutritionRepository {
           : food.imageUrl?.trim(),
       source: 'user_custom',
       isCustom: true,
-      servings: food.servings,
+      servings: servings,
       nutrientsPer100g: food.nutrientsPer100g,
       updatedAt: DateTime.now(),
     );
     await _cacheFood(custom);
     return custom;
   });
+
+  static List<FoodServingOption> _servingsForUpdate(
+    FoodItem? existing,
+    List<FoodServingOption> incoming,
+  ) {
+    final stored = existing?.servings ?? const <FoodServingOption>[];
+    final looksLikeFormDefault =
+        incoming.length == 1 && incoming.first.grams == 100;
+    if (looksLikeFormDefault &&
+        stored.isNotEmpty &&
+        stored.first.grams != 100) {
+      return stored;
+    }
+    return incoming;
+  }
 
   @override
   Future<void> deleteCustomFood(String foodId) => _queue.run(() async {
@@ -488,8 +543,9 @@ class LocalNutritionRepository implements NutritionRepository {
     required List<SavedNutritionMealItem> items,
     bool isRecipe = false,
   }) async {
-    if (name.trim().isEmpty || items.isEmpty)
+    if (name.trim().isEmpty || items.isEmpty) {
       throw ArgumentError('A name and at least one item are required.');
+    }
     final meal = SavedNutritionMeal(
       id: _newId(isRecipe ? 'recipe' : 'saved_meal'),
       name: name.trim(),
@@ -613,7 +669,7 @@ class LocalNutritionRepository implements NutritionRepository {
   });
 
   @override
-  Future<String> exportNutritionData() async {
+  Future<String> exportNutritionData() => _queue.run(() async {
     final prefs = await SharedPreferences.getInstance();
     final data = <String, dynamic>{
       'exportedAt': DateTime.now().toIso8601String(),
@@ -626,17 +682,19 @@ class LocalNutritionRepository implements NutritionRepository {
       'scope': _prefix,
     };
     return const JsonEncoder.withIndent('  ').convert(data);
-  }
+  });
 
   @override
-  Future<void> deleteAllNutritionData() async {
+  Future<void> deleteAllNutritionData() => _queue.run(() async {
     final prefs = await SharedPreferences.getInstance();
+    final prefix = _prefix;
     final allKeys = prefs
         .getKeys()
-        .where((key) => key.startsWith(_prefix))
+        .where((key) => key.startsWith(prefix))
         .toList();
     for (final key in allKeys) {
       await prefs.remove(key);
+      PrefsCache.invalidate(key);
     }
-  }
+  });
 }

@@ -4,6 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
 import 'auth/password_hasher.dart';
+import 'profile_photo_store.dart';
+import 'reminders/reminder_coordinator.dart';
+import 'reminders/reminder_scheduler.dart';
+import 'storage/secure_store.dart';
 
 /// One account stored on this device.
 class Account {
@@ -16,6 +20,7 @@ class Account {
     required this.salt,
     required this.passwordHash,
     required this.createdAt,
+    this.iterations = PasswordHasher.legacyIterations,
   });
 
   final String id;
@@ -27,6 +32,10 @@ class Account {
   final String passwordHash;
   final String createdAt;
 
+  /// PBKDF2 iterations this hash was derived with. Older accounts carry
+  /// [PasswordHasher.legacyIterations] and are upgraded on the next sign-in.
+  final int iterations;
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'email': email,
@@ -36,6 +45,7 @@ class Account {
     'salt': salt,
     'passwordHash': passwordHash,
     'createdAt': createdAt,
+    'iterations': iterations,
   };
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
@@ -47,17 +57,16 @@ class Account {
     salt: json['salt'] as String? ?? '',
     passwordHash: json['passwordHash'] as String? ?? '',
     createdAt: json['createdAt'] as String? ?? '',
+    iterations:
+        (json['iterations'] as num?)?.toInt() ??
+        PasswordHasher.legacyIterations,
   );
 }
 
 enum AuthError { none, invalidCredentials, emailExists, weakPassword, unknown }
 
 class AuthResult {
-  const AuthResult({
-    required this.ok,
-    this.error = AuthError.none,
-    this.account,
-  });
+  const AuthResult({required this.ok, this.error = AuthError.none, this.account});
 
   final bool ok;
   final AuthError error;
@@ -66,33 +75,28 @@ class AuthResult {
 
 /// Authentication seam.
 ///
-/// Every screen and repository talks only to [AuthService.instance]. Today
-/// that is [LocalAuthService], which keeps accounts and salted password
-/// hashes on the device. The local version is temporary: the plan is to
-/// connect a backend and a server.
+/// Every screen talks only to [AuthService.instance]. Today that is
+/// [LocalAuthService], which keeps accounts and salted password hashes on the
+/// device, encrypted (see [SecureStore]). The local version is temporary.
 ///
-/// TO CONNECT THE BACKEND (one file changes, no screen does):
-/// 1. Write an `ApiAuthService implements AuthService` and assign it to
+/// THE BACKEND CONTRACT (see also `services/api/api_routes.dart`):
+/// - `POST /auth/register` -> `{account, accessToken, refreshToken}`
+/// - `POST /auth/login` -> `{account, accessToken, refreshToken}`; the access
+///   token is a JWT and is sent as `Authorization: Bearer <token>` afterwards
+/// - `POST /auth/forgot-password` `{email}` -> 202
+/// - `POST /auth/verify-otp` `{email, code}` -> `{resetToken}`
+/// - `POST /auth/reset-password` `{resetToken, newPassword}` -> 204
+/// - `POST /auth/sign-out`, `POST /auth/password`, `DELETE /auth/account`
+///
+/// TO CONNECT THE BACKEND (no screen changes):
+/// 1. Write `ApiAuthService implements AuthService` and assign it to
 ///    [AuthService.instance] in `main()` before the first frame.
-/// 2. Endpoints the local implementation stands in for:
-///    - POST /auth/sign-up   {firstName, lastName, email, phoneNumber,
-///      dateOfBirth, password} -> {account, accessToken, refreshToken}
-///    - POST /auth/sign-in   {email, password} -> {account, accessToken,
-///      refreshToken}
-///    - POST /auth/sign-out  (authenticated) -> 204
-///    - POST /auth/password  {currentPassword, newPassword} (authenticated)
-///    - GET  /auth/session   (authenticated) -> {account}
-///    - DELETE /auth/account (authenticated) -> 204
-///    - POST /auth/password-reset {email} -> 202  (enables the reset screen)
-/// 3. Account shape returned by the API (same fields as [Account], minus the
-///    password fields): {id, email, fullName, phoneNumber, dateOfBirth,
-///    createdAt}.
-/// 4. Keep the access/refresh tokens in secure storage in that
-///    implementation, not in SharedPreferences.
-/// 5. Flip [AuthService.isServerConnected] to true so email reset and Google
-///    sign-in stop saying "not available yet".
-/// 6. `account.id` stays the storage scope for health data (see
-///    AccountScope), so local data must be migrated to the server account id
+/// 2. Keep the JWT and the refresh token in [SecureStore], never in
+///    SharedPreferences.
+/// 3. Flip [isServerConnected] to true so email reset and Google sign-in stop
+///    saying "not available yet".
+/// 4. `account.id` stays the storage scope for health data (see
+///    [AccountScope]), so local data must be migrated to the server account id
 ///    when the API starts returning real ids.
 abstract class AuthService {
   static AuthService instance = LocalAuthService();
@@ -125,9 +129,30 @@ abstract class AuthService {
 }
 
 /// On-device accounts with salted PBKDF2-HMAC-SHA256 password hashes.
+///
+/// Account records live in [SecureStore] because they carry the hash and the
+/// salt; the session that keeps a user signed in lives there too. Records
+/// written by older builds are moved out of SharedPreferences the first time
+/// they are read.
 class LocalAuthService implements AuthService {
-  static const String _accountsKey = 'healthylife.accounts.v1';
-  static const String _sessionKey = 'healthylife.session.v1';
+  LocalAuthService({this.iterations = PasswordHasher.defaultIterations});
+
+  /// Iterations used for new hashes and for the upgrade of old ones.
+  final int iterations;
+
+  /// Preference keys older builds wrote. They are migrated, then removed.
+  static const String _legacyAccountsKey = 'healthylife.accounts.v1';
+  static const String _legacySessionKey = 'healthylife.session.v1';
+
+  static const String _accountsKey = 'healthylife.accounts.v2';
+  static const String _sessionKey = 'healthylife.session.v2';
+
+  /// Failed sign-ins before a pause is applied, and the longest pause.
+  static const int _failuresBeforePause = 5;
+  static const Duration _maxPause = Duration(seconds: 30);
+
+  final Map<String, int> _failures = <String, int>{};
+  DateTime? _pausedUntil;
 
   Account? _active;
 
@@ -139,28 +164,40 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<Account?> restoreSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_sessionKey);
+    final store = SecureStore.instance;
+    String? raw;
+    try {
+      raw = await store.read(_sessionKey);
+      if (raw == null || raw.isEmpty) {
+        raw = await _migrateLegacySession(store);
+      }
+    } catch (_) {
+      // An unreadable keystore (restored backup, cleared credentials) must not
+      // trap the user: fall through to the sign-in screen.
+      return null;
+    }
     if (raw == null || raw.isEmpty) return null;
+
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final accountId = data['accountId'] as String?;
       if (accountId == null) return null;
+      final accounts = await _loadAccounts();
       Account? account;
-      for (final candidate in await _loadAccounts()) {
+      for (final candidate in accounts) {
         if (candidate.id == accountId) {
           account = candidate;
           break;
         }
       }
       if (account == null) {
-        await prefs.remove(_sessionKey);
+        await store.delete(_sessionKey);
         return null;
       }
-      await _activate(account);
+      _activate(account);
       return account;
     } catch (_) {
-      await prefs.remove(_sessionKey);
+      await store.delete(_sessionKey);
       return null;
     }
   }
@@ -171,8 +208,12 @@ class LocalAuthService implements AuthService {
     required String password,
     required bool rememberMe,
   }) async {
-    final accounts = await _loadAccounts();
     final normalized = _normalizeEmail(email);
+    if (_isPaused()) {
+      return const AuthResult(ok: false, error: AuthError.invalidCredentials);
+    }
+
+    final accounts = await _loadAccounts();
     Account? match;
     for (final account in accounts) {
       if (_normalizeEmail(account.email) == normalized) {
@@ -181,22 +222,30 @@ class LocalAuthService implements AuthService {
       }
     }
     if (match == null) {
+      _recordFailure(normalized);
       return const AuthResult(ok: false, error: AuthError.invalidCredentials);
     }
-    if (!PasswordHasher.verify(password, match.salt, match.passwordHash)) {
+    if (!await _verify(password, match)) {
+      _recordFailure(normalized);
       return const AuthResult(ok: false, error: AuthError.invalidCredentials);
     }
+    _clearFailures(normalized);
 
-    await _activate(match);
-    await AccountScope.claimLegacyData(match.id);
+    final upgraded = await _upgradeHashIfNeeded(match, password);
+    _activate(upgraded);
+    await AccountScope.claimLegacyData(upgraded.id);
 
-    final prefs = await SharedPreferences.getInstance();
+    final store = SecureStore.instance;
     if (rememberMe) {
-      await prefs.setString(_sessionKey, jsonEncode({'accountId': match.id}));
+      await store.write(
+        _sessionKey,
+        jsonEncode(<String, String>{'accountId': upgraded.id}),
+      );
     } else {
-      await prefs.remove(_sessionKey);
+      await store.delete(_sessionKey);
     }
-    return AuthResult(ok: true, account: match);
+    await _syncReminders();
+    return AuthResult(ok: true, account: upgraded);
   }
 
   @override
@@ -224,16 +273,24 @@ class LocalAuthService implements AuthService {
       phoneNumber: phoneNumber.trim(),
       dateOfBirth: dateOfBirth.trim(),
       salt: salt,
-      passwordHash: PasswordHasher.hash(password, salt),
+      passwordHash: await PasswordHasher.hashInBackground(
+        password,
+        salt,
+        iterations: iterations,
+      ),
       createdAt: DateTime.now().toIso8601String(),
+      iterations: iterations,
     );
 
     await _saveAccounts(<Account>[...accounts, account]);
-    await _activate(account);
+    _activate(account);
     await AccountScope.claimLegacyData(account.id);
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_sessionKey, jsonEncode({'accountId': account.id}));
+    await SecureStore.instance.write(
+      _sessionKey,
+      jsonEncode(<String, String>{'accountId': account.id}),
+    );
+    await _syncReminders();
     return AuthResult(ok: true, account: account);
   }
 
@@ -244,13 +301,7 @@ class LocalAuthService implements AuthService {
   }) async {
     final active = _active;
     if (active == null) return false;
-    if (!PasswordHasher.verify(
-      currentPassword,
-      active.salt,
-      active.passwordHash,
-    )) {
-      return false;
-    }
+    if (!await _verify(currentPassword, active)) return false;
 
     final salt = PasswordHasher.newSalt();
     final updated = Account(
@@ -260,8 +311,13 @@ class LocalAuthService implements AuthService {
       phoneNumber: active.phoneNumber,
       dateOfBirth: active.dateOfBirth,
       salt: salt,
-      passwordHash: PasswordHasher.hash(newPassword, salt),
+      passwordHash: await PasswordHasher.hashInBackground(
+        newPassword,
+        salt,
+        iterations: iterations,
+      ),
       createdAt: active.createdAt,
+      iterations: iterations,
     );
 
     final accounts = await _loadAccounts();
@@ -277,8 +333,10 @@ class LocalAuthService implements AuthService {
   Future<void> signOut() async {
     _active = null;
     AccountScope.set(null);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_sessionKey);
+    // Reminders belong to the account that scheduled them; leaving them behind
+    // would make the phone wake up for someone who is no longer signed in.
+    await _cancelReminders();
+    await SecureStore.instance.delete(_sessionKey);
   }
 
   @override
@@ -290,26 +348,135 @@ class LocalAuthService implements AuthService {
     await _saveAccounts(
       accounts.where((account) => account.id != active.id).toList(),
     );
+    // Removes every preference this account owns and its profile photo.
     await AccountScope.deleteAccountData(active.id);
+    await ProfilePhotoStore.deleteLegacySharedFiles();
+    await _cancelReminders();
 
     _active = null;
     AccountScope.set(null);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_sessionKey);
+    await SecureStore.instance.delete(_sessionKey);
     return true;
   }
 
-  Future<void> _activate(Account account) async {
+  void _activate(Account account) {
     _active = account;
     AccountScope.set(account.id);
   }
 
+  Future<bool> _verify(String password, Account account) async {
+    // Off the UI thread: a wrong password on a real device costs seconds.
+    final candidate = await PasswordHasher.hashInBackground(
+      password,
+      account.salt,
+      iterations: account.iterations,
+    );
+    return _constantTimeEquals(candidate, account.passwordHash);
+  }
+
+  bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
+  /// Re-hashes [account] with the current iteration count after a successful
+  /// sign-in, so old accounts get stronger without asking for a new password.
+  Future<Account> _upgradeHashIfNeeded(Account account, String password) async {
+    if (account.iterations >= iterations) return account;
+    final salt = PasswordHasher.newSalt();
+    final upgraded = Account(
+      id: account.id,
+      email: account.email,
+      fullName: account.fullName,
+      phoneNumber: account.phoneNumber,
+      dateOfBirth: account.dateOfBirth,
+      salt: salt,
+      passwordHash: await PasswordHasher.hashInBackground(
+        password,
+        salt,
+        iterations: iterations,
+      ),
+      createdAt: account.createdAt,
+      iterations: iterations,
+    );
+    final accounts = await _loadAccounts();
+    await _saveAccounts(<Account>[
+      for (final other in accounts)
+        if (other.id == upgraded.id) upgraded else other,
+    ]);
+    return upgraded;
+  }
+
+  bool _isPaused() {
+    final until = _pausedUntil;
+    if (until == null) return false;
+    if (DateTime.now().isBefore(until)) return true;
+    _pausedUntil = null;
+    return false;
+  }
+
+  void _recordFailure(String email) {
+    final count = (_failures[email] ?? 0) + 1;
+    _failures[email] = count;
+    if (count >= _failuresBeforePause) {
+      final seconds = 1 << (count - _failuresBeforePause).clamp(0, 5);
+      final pause = Duration(seconds: seconds);
+      _pausedUntil = DateTime.now().add(
+        pause > _maxPause ? _maxPause : pause,
+      );
+    }
+  }
+
+  void _clearFailures(String email) {
+    _failures.remove(email);
+    _pausedUntil = null;
+  }
+
+  Future<void> _syncReminders() async {
+    try {
+      await ReminderCoordinator.sync();
+    } catch (_) {
+      // Reminders are not worth failing a sign-in over; the coordinator is
+      // retried from the notifications screen and at the next launch.
+    }
+  }
+
+  Future<void> _cancelReminders() async {
+    try {
+      await ReminderScheduler.instance.cancelAll();
+    } catch (_) {
+      // Same reasoning as _syncReminders.
+    }
+  }
+
   String _normalizeEmail(String email) => email.trim().toLowerCase();
 
-  Future<List<Account>> _loadAccounts() async {
+  Future<String?> _migrateLegacySession(SecureStore store) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_accountsKey);
+    final raw = prefs.getString(_legacySessionKey);
+    if (raw == null || raw.isEmpty) return null;
+    await store.write(_sessionKey, raw);
+    await prefs.remove(_legacySessionKey);
+    return raw;
+  }
+
+  Future<List<Account>> _loadAccounts() async {
+    final store = SecureStore.instance;
+    String? raw;
+    try {
+      raw = await store.read(_accountsKey);
+    } catch (_) {
+      raw = null;
+    }
+    if (raw == null || raw.isEmpty) {
+      raw = await _migrateLegacyAccounts(store);
+    }
     if (raw == null || raw.isEmpty) return <Account>[];
+
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return <Account>[];
@@ -323,9 +490,19 @@ class LocalAuthService implements AuthService {
     }
   }
 
-  Future<void> _saveAccounts(List<Account> accounts) async {
+  /// Moves accounts written by older builds out of the plain SharedPreferences
+  /// file, so the password hashes stop being readable there.
+  Future<String?> _migrateLegacyAccounts(SecureStore store) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
+    final raw = prefs.getString(_legacyAccountsKey);
+    if (raw == null || raw.isEmpty) return null;
+    await store.write(_accountsKey, raw);
+    await prefs.remove(_legacyAccountsKey);
+    return raw;
+  }
+
+  Future<void> _saveAccounts(List<Account> accounts) async {
+    await SecureStore.instance.write(
       _accountsKey,
       jsonEncode(accounts.map((account) => account.toJson()).toList()),
     );

@@ -1,0 +1,6 @@
+# Copy to android/key.properties and fill in the release keystore.
+# The file is ignored by git; never commit the real values.
+storeFile=/absolute/path/to/healthylife-release.jks
+storePassword=CHANGE_ME
+keyAlias=healthylife
+keyPassword=CHANGE_ME

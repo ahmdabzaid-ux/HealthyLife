@@ -8,6 +8,11 @@ import 'reminder_scheduler.dart';
 ///
 /// Both the Settings screen and the water module call this after a change, so
 /// there is one place that decides what gets scheduled.
+///
+/// It reads preferences through the current account scope, so it must only run
+/// while an account is signed in. `main()` and the auth service call it that
+/// way; running it with no account would read the guest defaults and cancel the
+/// reminders of the account that owns them.
 class ReminderCoordinator {
   ReminderCoordinator._();
 

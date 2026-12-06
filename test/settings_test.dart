@@ -8,6 +8,7 @@ import 'package:healthylife/services/reminders/reminder_coordinator.dart';
 import 'package:healthylife/services/reminders/reminder_scheduler.dart';
 import 'package:healthylife/services/settings/unit_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:healthylife/services/storage/prefs_cache.dart';
 
 /// Records what the app asked the OS to schedule.
 class FakeScheduler implements ReminderScheduler {
@@ -26,6 +27,14 @@ class FakeScheduler implements ReminderScheduler {
   Future<void> replaceAll(List<DailyReminder> reminders) async {
     calls.add(List<DailyReminder>.of(reminders));
   }
+
+  @override
+  Future<void> cancelAll() async {
+    calls.add(<DailyReminder>[]);
+  }
+
+  @override
+  bool get isAvailable => true;
 }
 
 void main() {
@@ -33,6 +42,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    PrefsCache.clear();
     scheduler = FakeScheduler();
     ReminderScheduler.instance = scheduler;
     AccountScope.set(null);

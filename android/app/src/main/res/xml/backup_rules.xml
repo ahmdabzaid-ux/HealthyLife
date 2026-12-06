@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Nothing this app stores is backed up. The shared-preference file holds health
+    records, the profile and the account data; the files directory holds the
+    profile photo. Both stay on the device, so neither a cloud backup nor a
+    restore onto another phone can leak them.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+</full-backup-content>

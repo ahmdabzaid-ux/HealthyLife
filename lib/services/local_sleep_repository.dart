@@ -3,15 +3,21 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/sleep_record.dart';
+import 'account_scope.dart';
 import 'serial_queue.dart';
 import 'sleep_repository.dart';
-import 'account_scope.dart';
+import 'storage/prefs_cache.dart';
+import 'storage/retention.dart';
 
 /// Local prototype storage for Sleep records and the user's sleep goal.
 ///
 /// Records and settings are saved on this device only. There is no automatic
 /// sleep detection, sensor integration, cloud sync, or medical sleep-stage
 /// analysis.
+///
+/// Records older than [Retention.dailyLogs] are dropped when the store is
+/// written, and the decoded list is cached so a screen that reads twice does
+/// not parse the JSON twice.
 class LocalSleepRepository implements SleepRepository {
   static String get _recordsKey =>
       AccountScope.key('healthylife.sleep.records.v1');
@@ -19,19 +25,34 @@ class LocalSleepRepository implements SleepRepository {
       AccountScope.key('healthylife.sleep.goal_minutes.v1');
   static const int _defaultGoalMinutes = 8 * 60;
 
-  final SerialQueue _queue = SerialQueue();
+  /// Shared, because every screen builds its own repository instance.
+  final SerialQueue _queue = SerialQueue.shared('sleep');
+
+  /// Shared with every other instance, because the screens each build one.
+  static String _cacheKey(String key) => 'sleep.records|$key';
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
   @override
   Future<List<SleepRecord>> getRecords() async {
+    final key = _recordsKey;
+    final cacheKey = _cacheKey(key);
+    final cached = PrefsCache.get<List<SleepRecord>>(cacheKey);
+    if (cached != null) return List<SleepRecord>.of(cached);
+
     final prefs = await _prefs;
-    final raw = prefs.getString(_recordsKey);
-    if (raw == null || raw.isEmpty) return <SleepRecord>[];
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) {
+      PrefsCache.put(cacheKey, <SleepRecord>[]);
+      return <SleepRecord>[];
+    }
 
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! List) return <SleepRecord>[];
+      if (decoded is! List) {
+        PrefsCache.put(cacheKey, <SleepRecord>[]);
+        return <SleepRecord>[];
+      }
 
       final records = <SleepRecord>[];
       for (final item in decoded) {
@@ -49,19 +70,27 @@ class LocalSleepRepository implements SleepRepository {
       }
 
       records.sort((a, b) => b.startAt.compareTo(a.startAt));
-      return records;
+      PrefsCache.put(cacheKey, records);
+      return List<SleepRecord>.of(records);
     } catch (_) {
       // Invalid JSON should not crash the Sleep screen.
+      PrefsCache.put(cacheKey, <SleepRecord>[]);
       return <SleepRecord>[];
     }
   }
 
   Future<void> _saveRecords(List<SleepRecord> records) async {
+    final kept = records
+        .where((record) => Retention.keepsDailyLog(record.wakeUpAt))
+        .toList()
+      ..sort((a, b) => b.startAt.compareTo(a.startAt));
     final prefs = await _prefs;
+    final key = _recordsKey;
     await prefs.setString(
-      _recordsKey,
-      jsonEncode(records.map((record) => record.toJson()).toList()),
+      key,
+      jsonEncode(kept.map((record) => record.toJson()).toList()),
     );
+    PrefsCache.put(_cacheKey(key), kept);
   }
 
   @override
@@ -147,7 +176,9 @@ class LocalSleepRepository implements SleepRepository {
   Future<int> getSleepGoalMinutes() async {
     final prefs = await _prefs;
     final savedGoal = prefs.getInt(_goalMinutesKey);
-    if (savedGoal == null || savedGoal < 1 || savedGoal > 24 * 60) {
+    // The same window [saveSleepGoalMinutes] enforces, so a stored value can
+    // never be one the app refuses to save again.
+    if (savedGoal == null || savedGoal < _minGoalMinutes || savedGoal > _maxGoalMinutes) {
       return _defaultGoalMinutes;
     }
     return savedGoal;
@@ -161,12 +192,15 @@ class LocalSleepRepository implements SleepRepository {
 
   @override
   Future<void> saveSleepGoalMinutes(int minutes) async {
-    if (minutes < 60 || minutes > 24 * 60) {
+    if (minutes < _minGoalMinutes || minutes > _maxGoalMinutes) {
       throw ArgumentError('Sleep goal must be between 1 and 24 hours.');
     }
     final prefs = await _prefs;
     await prefs.setInt(_goalMinutesKey, minutes);
   }
+
+  static const int _minGoalMinutes = 60;
+  static const int _maxGoalMinutes = 24 * 60;
 
   void _validateTimes(DateTime startAt, DateTime wakeUpAt) {
     if (!wakeUpAt.isAfter(startAt)) {

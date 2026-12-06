@@ -1,11 +1,16 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'profile_photo_store.dart';
+
 /// Keeps every locally stored value tied to one account.
 ///
 /// Storage keys are namespaced with `@<accountId>` while someone is signed in.
 /// Before the first sign-in (and in widget tests) keys keep their old,
 /// unscoped form so existing prototype data can be claimed by the first
 /// account created on the device.
+///
+/// Nothing may write while no account is set: those writes land in the shared
+/// unscoped namespace, which no account owns and no deletion reaches.
 class AccountScope {
   AccountScope._();
 
@@ -41,6 +46,10 @@ class AccountScope {
 
   static const String _legacyNutritionPrefix =
       'healthylife_nutrition_local_demo_user_';
+
+  /// The namespace used when no account is set. Nothing should write there, and
+  /// deleting an account clears it so it can never leak into the next one.
+  static const String guestNutritionPrefix = 'healthylife_nutrition_guest_';
 
   static Future<void> claimLegacyData(String accountId) async {
     final prefs = await SharedPreferences.getInstance();
@@ -91,12 +100,19 @@ class AccountScope {
   }
 
   /// Removes every value this account owns, and nothing else.
+  ///
+  /// That includes the profile photo file: the path lives in the account's own
+  /// preferences, and the picture must not outlive the account.
   static Future<void> deleteAccountData(String accountId) async {
+    await ProfilePhotoStore.deleteForAccount(accountId);
+
     final prefs = await SharedPreferences.getInstance();
     final suffix = '@$accountId';
     final nutrition = nutritionPrefix(accountId);
     for (final key in prefs.getKeys().toList()) {
-      if (key.endsWith(suffix) || key.startsWith(nutrition)) {
+      if (key.endsWith(suffix) ||
+          key.startsWith(nutrition) ||
+          key.startsWith(guestNutritionPrefix)) {
         await prefs.remove(key);
       }
     }

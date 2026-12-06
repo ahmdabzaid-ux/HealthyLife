@@ -28,10 +28,14 @@ class DailyReminder {
 /// Reminder delivery seam.
 ///
 /// Today [LocalReminderScheduler] delivers reminders on the device with
-/// flutter_local_notifications, fully offline. When the backend exists and
-/// reminders come from the server, add a `PushReminderScheduler implements
-/// ReminderScheduler`, assign it to [ReminderScheduler.instance] in `main()`,
-/// and send the server's schedule to it; nothing else changes.
+/// flutter_local_notifications, fully offline.
+///
+/// THE BACKEND CONTRACT (see `services/api/api_routes.dart`): reminders that
+/// need the server arrive over the SignalR hub at `/hubs/notifications`,
+/// authenticated with the same JWT as the rest of the API. To use it, write
+/// `PushReminderScheduler implements ReminderScheduler`, assign it to
+/// [ReminderScheduler.instance] in `main()`, and forward the hub's events to
+/// it; nothing else changes.
 abstract class ReminderScheduler {
   static ReminderScheduler instance = LocalReminderScheduler();
 
@@ -40,19 +44,42 @@ abstract class ReminderScheduler {
   /// Replaces every scheduled reminder with [reminders].
   Future<void> replaceAll(List<DailyReminder> reminders);
 
+  /// Cancels everything this app scheduled, for sign-out and account deletion.
+  Future<void> cancelAll();
+
   /// Asks the OS for permission. Returns false when it is refused or
   /// unsupported (web, tests).
   Future<bool> requestPermission();
+
+  /// False when the platform refused to initialise (no plugin, bad timezone
+  /// database). Callers can then tell the user instead of silently scheduling
+  /// nothing.
+  bool get isAvailable;
 }
 
 class LocalReminderScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+
+  /// Notification ids this app owns. The scheduler only ever cancels inside
+  /// this range, so it cannot wipe notifications posted by anything else.
+  static const int _firstId = 100;
+  static const int _lastId = 199;
+
+  Future<void>? _initializing;
   bool _ready = false;
   bool _permissionRequested = false;
 
   @override
-  Future<void> init() async {
+  bool get isAvailable => _ready;
+
+  @override
+  Future<void> init() {
+    if (_ready) return Future<void>.value();
+    return _initializing ??= _init();
+  }
+
+  Future<void> _init() async {
     if (kIsWeb) return;
     try {
       tz_data.initializeTimeZones();
@@ -75,20 +102,26 @@ class LocalReminderScheduler implements ReminderScheduler {
       _ready = true;
     } catch (error) {
       debugPrint('Reminder scheduler unavailable: $error');
+      _initializing = null;
     }
   }
 
   @override
   Future<bool> requestPermission() async {
+    await init();
     if (!_ready) return false;
-    if (_permissionRequested) return true;
-    _permissionRequested = true;
     try {
       final android = _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
       if (android != null) {
+        if (_permissionRequested) {
+          // Re-read the state: the user can revoke the permission in the
+          // system settings after granting it here.
+          return await android.areNotificationsEnabled() ?? false;
+        }
+        _permissionRequested = true;
         return await android.requestNotificationsPermission() ?? false;
       }
       final ios = _plugin
@@ -96,6 +129,7 @@ class LocalReminderScheduler implements ReminderScheduler {
             IOSFlutterLocalNotificationsPlugin
           >();
       if (ios != null) {
+        _permissionRequested = true;
         return await ios.requestPermissions(alert: true, sound: true) ?? false;
       }
     } catch (error) {
@@ -105,12 +139,23 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> replaceAll(List<DailyReminder> reminders) async {
+  Future<void> cancelAll() async {
+    await init();
     if (!_ready) return;
     await _plugin.cancelAll();
-    var notificationId = 100;
+  }
+
+  @override
+  Future<void> replaceAll(List<DailyReminder> reminders) async {
+    await init();
+    if (!_ready) return;
+    for (var id = _firstId; id <= _lastId; id++) {
+      await _plugin.cancel(id: id);
+    }
+    var notificationId = _firstId;
     for (final reminder in reminders) {
       for (final time in reminder.times) {
+        if (notificationId > _lastId) break;
         final parts = time.split(':');
         final hour = int.tryParse(parts.first) ?? 9;
         final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
@@ -131,7 +176,7 @@ class LocalReminderScheduler implements ReminderScheduler {
         );
         try {
           await _plugin.zonedSchedule(
-            id: notificationId++,
+            id: notificationId,
             title: reminder.title,
             body: reminder.body,
             scheduledDate: _nextInstanceOf(hour, minute),
@@ -139,6 +184,7 @@ class LocalReminderScheduler implements ReminderScheduler {
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             matchDateTimeComponents: DateTimeComponents.time,
           );
+          notificationId++;
         } catch (error) {
           debugPrint('Could not schedule reminder $notificationId: $error');
         }
