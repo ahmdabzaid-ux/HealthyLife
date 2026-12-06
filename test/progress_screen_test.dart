@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/models/workout_session.dart';
 import 'package:healthylife/screens/home/home_screen.dart';
+import 'package:healthylife/screens/progress/analytics_screen.dart';
 import 'package:healthylife/screens/progress/progress_screen.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
@@ -155,6 +156,26 @@ void main() {
     expect(find.text('1 day'), findsNWidgets(2));
     expect(find.text('7:00 h'), findsOneWidget);
     expect(find.text('no data yet'), findsNothing);
+  });
+
+  testWidgets('the overview opens the analytics page', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(ProgressScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open analytics'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AnalyticsScreen), findsOneWidget);
+    expect(find.text('Workouts'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('Sleep'), findsOneWidget);
   });
 
   testWidgets('the period filter changes which records count', (

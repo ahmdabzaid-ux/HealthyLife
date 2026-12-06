@@ -15,6 +15,7 @@ import '../../services/sleep_repository.dart';
 import '../../services/water_repository.dart';
 import '../../services/weight_repository.dart';
 import '../../services/workout_history_repository.dart';
+import 'analytics_screen.dart';
 import 'progress_format.dart';
 import 'progress_widgets.dart';
 import 'weight_tracking_screen.dart';
@@ -434,6 +435,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 14),
         _buildWeightLink(),
+        const SizedBox(height: 10),
+        ProgressLinkTile(
+          icon: Icons.insights_rounded,
+          label: _text('Open analytics', 'افتح التحليلات'),
+          isArabic: _isArabic,
+          onTap: _openAnalytics,
+        ),
         const SizedBox(height: 14),
         Text(
           _text(
@@ -998,6 +1006,27 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
       ),
     );
+  }
+
+  /// The analytics page returns where a link wants to go instead of switching
+  /// tabs itself, so the tab change happens here where the tabs live.
+  Future<void> _openAnalytics() async {
+    final destination = await Navigator.of(context).push<ProgressDestination>(
+      MaterialPageRoute<ProgressDestination>(
+        builder: (_) => AnalyticsScreen(
+          onOpenTab: widget.onOpenTab,
+          onOpenWater: widget.onOpenWater,
+        ),
+      ),
+    );
+    if (destination != null) {
+      if (destination.openWater) {
+        widget.onOpenWater?.call();
+      } else if (destination.tabIndex != null) {
+        widget.onOpenTab?.call(destination.tabIndex!);
+      }
+    }
+    if (mounted) await _load();
   }
 
   Widget _buildWeightLink() {
