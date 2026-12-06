@@ -98,7 +98,10 @@ void main() {
 
     expect(find.text('Your goals'), findsOneWidget);
     expect(find.text('Not set'), findsNWidgets(4));
-    expect(find.text('Below goal'), findsOneWidget);
+    // The weekly target is real but nothing is logged, so the row is neutral
+    // instead of a red missed goal on a brand new account.
+    expect(find.text('No workouts yet'), findsOneWidget);
+    expect(find.text('Below goal'), findsNothing);
     expect(find.text('No measurement yet'), findsOneWidget);
     expect(find.textContaining('No records this month yet'), findsOneWidget);
     expect(find.textContaining('Two months of records'), findsOneWidget);

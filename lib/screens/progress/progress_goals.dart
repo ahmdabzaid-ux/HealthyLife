@@ -22,6 +22,11 @@ enum GoalStatus {
 
   /// The app has no number to measure against.
   notSet,
+
+  /// A target exists but nothing has been logged toward it yet, so there is
+  /// no verdict to give. A brand new account is not behind on a goal it has
+  /// not started.
+  notStarted,
 }
 
 class GoalReading {
@@ -82,13 +87,13 @@ GoalReading countGoalReading({required int done, required int? target}) {
     return GoalReading(status: GoalStatus.notSet, ratio: 0, value: done.toDouble());
   }
   final ratio = (done / target).clamp(0.0, 1.0).toDouble();
-  final status = done >= target
+  final status = done <= 0
+      ? GoalStatus.notStarted
+      : done >= target
       ? GoalStatus.reached
       : ratio >= 0.66
       ? GoalStatus.onTrack
-      : done > 0
-      ? GoalStatus.close
-      : GoalStatus.below;
+      : GoalStatus.close;
   return GoalReading(
     status: status,
     ratio: ratio,

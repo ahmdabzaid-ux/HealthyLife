@@ -37,7 +37,8 @@ WorkoutSession _session(String id, DateTime startedAt) => WorkoutSession(
 void main() {
   group('goal readings', () {
     test('a counted goal moves from below to reached', () {
-      expect(countGoalReading(done: 0, target: 4).status, GoalStatus.below);
+      // Nothing logged yet is not a missed goal.
+      expect(countGoalReading(done: 0, target: 4).status, GoalStatus.notStarted);
       expect(countGoalReading(done: 1, target: 4).status, GoalStatus.close);
       expect(countGoalReading(done: 3, target: 4).status, GoalStatus.onTrack);
       expect(countGoalReading(done: 4, target: 4).status, GoalStatus.reached);

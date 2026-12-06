@@ -811,6 +811,14 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         AppColors.mutedText,
         _softFill,
       ),
+      // Only the weekly workout count reaches this state: the target is real
+      // but nothing has been logged toward it, so the row stays neutral
+      // instead of reading as a missed goal.
+      GoalStatus.notStarted => (
+        _text('No workouts yet', 'لسه مفيش تمارين'),
+        AppColors.mutedText,
+        _softFill,
+      ),
     };
   }
 
