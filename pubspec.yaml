@@ -1,5 +1,5 @@
 name: healthylife
-description: "A new Flutter project."
+description: "HealthyLife - daily water, sleep, nutrition and workout tracking with Arabic and English UI."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,12 +31,12 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-
   flutter_localizations:
     sdk: flutter
 
   shared_preferences: ^2.3.2
+  crypto: ^3.0.8
+  flutter_secure_storage: ^11.2.0
   image_picker: ^1.2.4
   path_provider: ^2.1.6
   flutter_local_notifications: ^23.0.4

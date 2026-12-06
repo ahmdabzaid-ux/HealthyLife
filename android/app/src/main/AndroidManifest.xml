@@ -2,10 +2,20 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!--
+        The app keeps health records and account data on the device only.
+        Auto-backup and device-to-device transfer are off so that data never
+        leaves the phone through Google's backup service: the exclusions below
+        are a second line of defence for the shared-preference file and the
+        profile photo.
+    -->
     <application
-        android:label="healthylife"
+        android:label="HealthyLife"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
