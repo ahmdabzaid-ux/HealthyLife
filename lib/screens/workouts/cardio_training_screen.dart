@@ -37,8 +37,8 @@ class CardioTrainingScreen extends StatelessWidget {
           Text(
             workoutText(
               context,
-              'Explore cardio activities. Session logging will be added in a separate step.',
-              'استكشف أنشطة الكارديو. سيتم إضافة تسجيل الجلسات في خطوة مستقلة.',
+              'Cardio session logging needs the account server. The activities below are listed, and logging will work here once the server is connected.',
+              'تسجيل جلسات الكارديو محتاج السيرفر. الأنشطة تحت معروضة، والتسجيل هيشتغل هنا لما السيرفر يتوصل.',
             ),
             style: const TextStyle(
               color: WorkoutColors.muted,
@@ -66,8 +66,8 @@ class CardioTrainingScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   onTap: () => showWorkoutComingSoon(
                     context,
-                    'Cardio session logging will be added in the next step.',
-                    'سيتم إضافة تسجيل جلسات الكارديو في الخطوة التالية.',
+                    'Cardio session logging needs the account server. It will work here once the server is connected.',
+                    'تسجيل جلسات الكارديو محتاج السيرفر. هيشتغل هنا لما السيرفر يتوصل.',
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(13),

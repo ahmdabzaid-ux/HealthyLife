@@ -5,6 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/profile_data_store.dart';
 import '../../app/app_theme.dart';
+import '../home/home_tabs.dart';
+import '../nutrition/nutrition_support_screens.dart';
+import '../../services/local_nutrition_repository.dart';
+import 'legal_screen.dart';
 import 'settings_screen.dart';
 import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
@@ -13,9 +17,9 @@ import '../../services/account_scope.dart';
 
 /// HealthyLife profile hub.
 ///
-/// The avatar can be changed from the device photo gallery. Menu destinations
-/// currently open styled placeholder pages until their full designs are ready.
-/// Authentication/backend integration is intentionally not implemented here.
+/// Every menu entry opens a real screen: profile details, saved meals, the
+/// privacy text, settings, help, and the home tabs. The avatar is changed from
+/// Profile details > Edit.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -82,6 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
 
       await _loadProfileName();
+      await _loadSavedProfileImage();
 
       return;
     }
@@ -92,6 +97,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+      return;
+    }
+
+    // Saved meals are the closest thing the app has to favourites, and they
+    // are real records, so the entry opens them instead of a placeholder.
+    if (destination == _ProfileDestination.favorites) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => NutritionSavedMealsScreen(
+            repository: LocalNutritionRepository(),
+            date: DateTime.now(),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (destination == _ProfileDestination.privacyPolicy) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const LegalScreen()),
+      );
+      return;
+    }
+
+    // Nutrition, Workouts, Sleep and Progress are tabs of the home shell.
+    final tab = destination.homeTab;
+    if (tab != null) {
+      HomeTabController.request(tab);
+      Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
 
@@ -199,7 +233,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               _buildMenuTile(
                 icon: Icons.favorite_border_rounded,
-                title: _text('Favorite', 'المفضلة'),
+                title: _text('Saved meals', 'الوجبات المحفوظة'),
                 destination: _ProfileDestination.favorites,
               ),
               _buildMenuTile(
@@ -455,7 +489,16 @@ enum _ProfileDestination {
   nutrition,
   workouts,
   sleep,
-  progress,
+  progress;
+
+  /// The home shell tab this destination shows, when it is a tab.
+  int? get homeTab => switch (this) {
+    _ProfileDestination.nutrition => HomeTabController.nutrition,
+    _ProfileDestination.workouts => HomeTabController.workouts,
+    _ProfileDestination.sleep => HomeTabController.sleep,
+    _ProfileDestination.progress => HomeTabController.progress,
+    _ => null,
+  };
 }
 
 class _BottomNavItem {
@@ -540,8 +583,17 @@ class _ProfileDestinationScreen extends StatelessWidget {
             : 'Language, account, and app preferences will be available here.';
       case _ProfileDestination.help:
         return isArabic
-            ? 'مركز المساعدة وطرق التواصل سيتم إضافتهم هنا.'
-            : 'Help resources and contact options will be added here.';
+            ? 'كل بياناتك (الملف الشخصي، المياه، التغذية، النوم، التمارين) محفوظة على '
+                  'جهازك بس، ومفيش نسخة على أي سيرفر، فمفيش نسخ احتياطي تلقائي. '
+                  'تقدر تحذف حسابك وكل بياناته من الإعدادات > الحساب. '
+                  'التذكيرات بتتجدول على الجهاز، ولازم إذن الإشعارات من النظام عشان توصل. '
+                  'الأكل والكارديو وتحليل التمارين هتشتغل لما السيرفر يتوصل.'
+            : 'All your data (profile, water, nutrition, sleep, workouts) is stored '
+                  'on this device only. There is no server copy, so there is no '
+                  'automatic backup. You can delete your account and everything it '
+                  'stored from Settings > Account. Reminders are scheduled on the '
+                  'device and need the system notification permission to arrive. '
+                  'Food search, cardio and the exercise assistant need the server.';
       case _ProfileDestination.nutrition:
         return isArabic
             ? 'شاشة التغذية سيتم تنفيذها لاحقًا.'

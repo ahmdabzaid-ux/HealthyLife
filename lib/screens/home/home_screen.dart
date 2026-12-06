@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../water/water_home_screen.dart';
 import '../../app/app_locale.dart';
 import '../../app/app_theme.dart';
+import '../common/day_watcher.dart';
+import '../profile/notification_settings_screen.dart';
 import '../profile/profile_screen.dart';
+import '../progress/progress_screen.dart';
+import 'home_tabs.dart';
 import '../../services/local_water_repository.dart';
 import '../../services/profile_data_store.dart';
 import '../nutrition/nutrition_home_screen.dart';
@@ -18,9 +22,9 @@ import '../workouts/workouts_home_screen.dart';
 
 /// HealthyLife Home Page.
 ///
-/// UI values in this prototype (steps, calories, water, sleep, and weight) are
-/// illustrative placeholders. Replace them with the backend/device data when
-/// the corresponding services are ready.
+/// The nutrition, water, sleep and workout cards read the same local storage
+/// their tabs write to. Steps have no data source yet, so that card says so
+/// instead of showing a number.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -28,8 +32,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
+
+  // Reloads the dashboard when the calendar day changes under an open app.
+  late final DayWatcher _dayWatcher = DayWatcher((_) => _reloadAll());
 
   // Water repository and daily summary
   final LocalWaterRepository _waterRepository = LocalWaterRepository();
@@ -69,11 +76,44 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+    HomeTabController.requested.addListener(_handleTabRequest);
+
+    _reloadAll();
+  }
+
+  @override
+  void dispose() {
+    HomeTabController.requested.removeListener(_handleTabRequest);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the app is the usual way an overnight day change shows up.
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+  }
+
+  void _reloadAll() {
     _loadWaterSummary();
     _loadProfileName();
     _loadNutritionSummary();
     _loadTodaySleepSummary();
     _loadWorkoutSummary();
+  }
+
+  // A pushed screen (Profile) asks the shell to show one of its tabs.
+  void _handleTabRequest() {
+    final index = HomeTabController.requested.value;
+    if (index == null) return;
+
+    HomeTabController.consume();
+    if (!mounted) return;
+
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => _selectedIndex = index);
+    _reloadAll();
   }
 
   // Load today's workout summary from the saved sessions
@@ -281,72 +321,82 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _dayWatcher.scheduleCheck();
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
-      body: _selectedIndex == 2
-          ? WorkoutsHomeScreen(
-              onBack: () {
-                setState(() => _selectedIndex = 0);
-
-                _loadWaterSummary();
-                _loadProfileName();
-                _loadNutritionSummary();
-                _loadTodaySleepSummary();
-                _loadWorkoutSummary();
-              },
-            )
-          : _selectedIndex == 3
-          ? SleepHomeScreen(
-              onBack: () {
-                setState(() => _selectedIndex = 0);
-
-                _loadTodaySleepSummary();
-              },
-            )
-          : _selectedIndex == 1
-          ? NutritionHomeScreen(
-              onBack: () {
-                setState(() => _selectedIndex = 0);
-                _loadNutritionSummary();
-              },
-            )
-          : SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHeader(),
-                    const SizedBox(height: 16),
-                    _buildDateRow(),
-                    const SizedBox(height: 14),
-                    _StepsProgressCard(
-                      isArabic: _isArabic,
-                      onTap: _openActivityDetails,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      _homeText(context, 'healthSummary'),
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildHealthGrid(),
-                    const SizedBox(height: 16),
-                    _buildAiAssistantCard(),
-                    const SizedBox(height: 10),
-                  ],
-                ),
-              ),
-            ),
+      body: _buildBody(),
       bottomNavigationBar: _buildBottomNavigation(),
     );
+  }
+
+  Widget _buildBody() {
+    switch (_selectedIndex) {
+      case 1:
+        return NutritionHomeScreen(
+          onBack: () {
+            setState(() => _selectedIndex = 0);
+            _loadNutritionSummary();
+          },
+        );
+      case 2:
+        return WorkoutsHomeScreen(
+          onBack: () {
+            setState(() => _selectedIndex = 0);
+            _reloadAll();
+          },
+        );
+      case 3:
+        return SleepHomeScreen(
+          onBack: () {
+            setState(() => _selectedIndex = 0);
+            _loadTodaySleepSummary();
+          },
+        );
+      case 4:
+        return ProgressScreen(
+          onBack: () {
+            setState(() => _selectedIndex = 0);
+            _reloadAll();
+          },
+        );
+      default:
+        return SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(),
+                const SizedBox(height: 16),
+                _buildDateRow(),
+                const SizedBox(height: 14),
+                _StepsProgressCard(
+                  isArabic: _isArabic,
+                  onTap: _openActivityDetails,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  _homeText(context, 'healthSummary'),
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _buildHealthGrid(),
+                const SizedBox(height: 16),
+                _buildAiAssistantCard(),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        );
+    }
   }
 
   Widget _buildHeader() {
@@ -431,34 +481,22 @@ class _HomeScreenState extends State<HomeScreen> {
         // Language Selector
         _LanguageToggle(isArabic: _isArabic),
 
-        // Notifications
+        // Notifications: opens the real settings screen; there is no unread
+        // badge because the app has no notification inbox.
         IconButton(
           tooltip: _homeText(context, 'notifications'),
-          onPressed: () {
-            _showMessage(_homeText(context, 'notificationsLater'));
+          onPressed: () async {
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const NotificationSettingsScreen(),
+              ),
+            );
           },
           visualDensity: VisualDensity.compact,
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: AppColors.text,
-                size: 27,
-              ),
-              PositionedDirectional(
-                top: -2,
-                end: -2,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFF554F),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
+          icon: const Icon(
+            Icons.notifications_none_rounded,
+            color: AppColors.text,
+            size: 27,
           ),
         ),
       ],
@@ -729,21 +767,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: (index) {
-            if (index == 0 || index == 1 || index == 2 || index == 3) {
-              setState(() => _selectedIndex = index);
+            setState(() => _selectedIndex = index);
 
-              if (index == 0) {
-                _loadNutritionSummary();
-                _loadTodaySleepSummary();
-                _loadWorkoutSummary();
-              }
-
-              return;
-            }
-
-            // Keep Workouts and Progress as placeholders for now.
-            setState(() => _selectedIndex = 0);
-            _showMessage(_homeText(context, 'sectionLater'));
+            // Every tab reloads its own data; the dashboard refreshes here so
+            // it never shows numbers from an earlier visit.
+            if (index == 0) _reloadAll();
           },
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
@@ -942,7 +970,7 @@ class _StepsProgressCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.all(3),
                           child: CircularProgressIndicator(
-                            value: 7250 / 10000,
+                            value: 0,
                             strokeWidth: 9,
                             backgroundColor: const Color(0x667DB6FF),
                             valueColor: const AlwaysStoppedAnimation<Color>(
@@ -959,9 +987,9 @@ class _StepsProgressCard extends StatelessWidget {
                               color: Colors.white,
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              '73%',
-                              style: TextStyle(
+                            Text(
+                              _homeText(context, 'stepsNoValue'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
@@ -977,12 +1005,12 @@ class _StepsProgressCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const FittedBox(
+                        FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            '7,250',
-                            style: TextStyle(
+                            _homeText(context, 'stepsNoValue'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 31,
                               fontWeight: FontWeight.w800,
@@ -1004,8 +1032,8 @@ class _StepsProgressCard extends StatelessWidget {
                         Container(height: 1, color: const Color(0x55FFFFFF)),
                         const SizedBox(height: 8),
                         Text(
-                          _homeText(context, 'stepsMotivation'),
-                          maxLines: 2,
+                          _homeText(context, 'stepsNotConnected'),
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
@@ -1384,17 +1412,14 @@ const Map<String, List<String>> _homeStrings = {
   'greeting': ['Good morning, Ahmed!', 'صباح الخير، أحمد!'],
   'greetingSubtitle': ["Let's make today healthier.", 'لنجعل اليوم أكثر صحة.'],
   'notifications': ['Notifications', 'الإشعارات'],
-  'notificationsLater': [
-    'Notifications will be connected later.',
-    'سيتم ربط الإشعارات لاحقًا.',
-  ],
   'healthSummary': ["Today's Health Summary", 'ملخص صحتك اليوم'],
   'stepsProgress': ['Steps Progress', 'تقدم الخطوات'],
   'viewActivity': ['View Activity', 'عرض النشاط'],
   'stepGoal': ['of 10,000 steps', 'من 10,000 خطوة'],
-  'stepsMotivation': [
-    "You're getting closer to your daily goal!",
-    'أنت تقترب من هدفك اليومي!',
+  'stepsNoValue': ['—', '—'],
+  'stepsNotConnected': [
+    'Step counting is not connected yet. Your daily total will appear here once a step source is added.',
+    'عدّ الخطوات مش متوصل لحد الآن. مجموعك اليومي هيظهر هنا لما يتوصل مصدر للخطوات.',
   ],
   'nutrition': ['Nutrition', 'التغذية'],
   'nutritionGoal': ['Consumed of 2,500 kcal', 'المستهلك من 2,500 سعرة'],
@@ -1414,26 +1439,22 @@ const Map<String, List<String>> _homeStrings = {
   ],
   'startAnalysis': ['Start Analysis', 'ابدأ التحليل'],
   'aiLater': [
-    'AI exercise analysis will be connected in a later step.',
-    'سيتم ربط تحليل التمارين بالذكاء الاصطناعي في خطوة لاحقة.',
+    'The exercise assistant needs the account server. It will work here once the server is connected.',
+    'المساعد الذكي للتمارين محتاج السيرفر. هيشتغل هنا لما السيرفر يتوصل.',
   ],
   'navHome': ['Home', 'الرئيسية'],
   'workouts': ['Workouts', 'التمارين'],
   'progress': ['Progress', 'التقدم'],
-  'sectionLater': [
-    'This section will be implemented in a later step.',
-    'سيتم تنفيذ هذا القسم في خطوة لاحقة.',
-  ],
   'activityDetails': ['Activity Details', 'تفاصيل النشاط'],
   'activityBreakdown': ['Activity Overview', 'ملخص النشاط'],
   'distance': ['Distance', 'المسافة'],
-  'distanceValue': ['5.8 km', '5.8 كم'],
+  'distanceValue': ['—', '—'],
   'activeTime': ['Active Time', 'مدة النشاط'],
-  'activeTimeValue': ['30 min', '30 دقيقة'],
+  'activeTimeValue': ['—', '—'],
   'activeCalories': ['Active Calories', 'السعرات المحروقة بالنشاط'],
-  'activeCaloriesValue': ['420 kcal', '420 سعرة'],
+  'activeCaloriesValue': ['—', '—'],
   'sampleDataNotice': [
-    'Sample values for UI preview only. They are not connected to real health data.',
-    'هذه قيم تجريبية لمعاينة الواجهة فقط، وليست مرتبطة ببيانات صحية حقيقية.',
+    'Step and activity data is not connected yet. These numbers will fill in when a step source is added.',
+    'بيانات الخطوات والنشاط مش متوصلة لحد الآن. الأرقام دي هتتعبأ لما يتوصل مصدر للخطوات.',
   ],
 };

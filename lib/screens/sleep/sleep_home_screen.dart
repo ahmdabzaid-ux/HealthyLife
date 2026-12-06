@@ -470,15 +470,18 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
   );
 }
 
-/// "Last Night's Sleep" only when the newest record really is from last
-/// night; an older record is labelled as the latest one saved.
+/// "Last Night's Sleep" only for a record that ended today and lasted a
+/// night, so an afternoon nap is not called last night; anything else is
+/// labelled as the latest record saved.
 String _latestSleepTitle(BuildContext context, SleepRecord record) {
   final DateTime wake = sleepDateOnly(record.wakeUpAt);
   final DateTime today = sleepDateOnly(DateTime.now());
   final int daysAgo = DateTime.utc(today.year, today.month, today.day)
       .difference(DateTime.utc(wake.year, wake.month, wake.day))
       .inDays;
-  if (daysAgo <= 1) {
+  final bool endedToday = daysAgo == 0;
+  final bool lastedANight = record.durationMinutes >= 180;
+  if (endedToday && lastedANight) {
     return sleepTextFor(context, "Last Night's Sleep", 'نومك الأخير');
   }
   return sleepTextFor(context, 'Latest Sleep Record', 'آخر سجل نوم');
