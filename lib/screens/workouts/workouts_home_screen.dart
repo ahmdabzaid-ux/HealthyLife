@@ -167,19 +167,19 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
               Row(
                 children: <Widget>[
                   WorkoutSummaryMetric(
-                    value: _loadingSummary ? '...' : '${_summary.workouts}',
+                    value: _loadingSummary ? '—' : '${_summary.workouts}',
                     label: workoutText(context, 'Workouts', 'تمارين'),
                     icon: Icons.fitness_center_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
-                    value: _loadingSummary ? '...' : '${_summary.minutes}',
+                    value: _loadingSummary ? '—' : '${_summary.minutes}',
                     label: workoutText(context, 'Minutes', 'دقائق'),
                     icon: Icons.schedule_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
-                    value: _loadingSummary ? '...' : '${_summary.exercises}',
+                    value: _loadingSummary ? '—' : '${_summary.exercises}',
                     label: workoutText(context, 'Exercises', 'حركات'),
                     icon: Icons.check_circle_outline_rounded,
                   ),

@@ -293,11 +293,13 @@ class _NotificationSettingsScreenState
               ),
             ),
             const SizedBox(width: 10),
-            Transform.scale(
-              scale: 0.86,
+            Transform(
+              transform: Matrix4.diagonal3Values(0.86, 0.86, 1),
               alignment: _isArabic
                   ? Alignment.centerLeft
                   : Alignment.centerRight,
+              // Paint smaller, but keep a full-size touch target.
+              transformHitTests: false,
               child: Switch(
                 value: value,
                 onChanged: active ? (newValue) => onChanged(newValue) : null,
@@ -312,7 +314,6 @@ class _NotificationSettingsScreenState
                 trackOutlineColor: const WidgetStatePropertyAll<Color>(
                   Colors.transparent,
                 ),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
           ],

@@ -99,7 +99,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
             tooltip: _text('Back', 'رجوع'),
             onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(
-              _isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
               size: 20,
             ),

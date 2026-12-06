@@ -8,6 +8,7 @@ import '../../services/profile_store.dart';
 import '../../services/settings/unit_preferences.dart';
 import '../../widgets/app_widgets.dart';
 import '../home/home_screen.dart';
+import '../common/app_format.dart';
 
 class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({super.key});
@@ -50,7 +51,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   }
 
   String? _validatePositiveNumber(String? value) {
-    final number = double.tryParse((value ?? '').trim());
+    final number = appParseNumber(value);
     if (number == null || number <= 0 || !number.isFinite) {
       return tr(context, 'invalidNumber');
     }
@@ -104,7 +105,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   }
 
   double _number(TextEditingController controller) =>
-      double.parse(controller.text.trim().replaceAll(',', '.'));
+      appParseNumber(controller.text) ?? 0;
 
   /// Fills the profile's name, phone and date of birth from the account the
   /// user created a moment ago, without overwriting anything already there.

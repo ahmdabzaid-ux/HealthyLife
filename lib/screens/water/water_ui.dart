@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../common/app_format.dart';
+
 const Color waterBlue = Color(0xFF245BFF);
 const Color waterBackground = Color(0xFFF7F9FC);
 const Color waterText = Color(0xFF172033);
@@ -85,59 +87,15 @@ String waterProgressText(BuildContext context, int consumedMl, int? goalMl) {
   return waterLtr('${_litersValue(consumedMl)} / $goal $literUnit');
 }
 
-const List<String> _waterArabicMonths = <String>[
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-];
-
-const List<String> _waterEnglishMonths = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-String waterDateText(BuildContext context, DateTime date) {
-  if (waterIsArabic(context)) {
-    return '${date.day} ${_waterArabicMonths[date.month - 1]} ${date.year}';
-  }
-  return '${_waterEnglishMonths[date.month - 1]} ${date.day}, ${date.year}';
-}
+String waterDateText(BuildContext context, DateTime date) =>
+    appFormatDate(context, date);
 
 /// Month + year for the history header, e.g. "ديسمبر 2026" or "Dec 2026".
-String waterMonthText(BuildContext context, DateTime month) {
-  final String name = waterIsArabic(context)
-      ? _waterArabicMonths[month.month - 1]
-      : _waterEnglishMonths[month.month - 1];
-  return '$name ${month.year}';
-}
+String waterMonthText(BuildContext context, DateTime month) =>
+    '${appMonthName(context, month.month)} ${month.year}';
 
-String waterTimeText(BuildContext context, DateTime dateTime) {
-  final int hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-  final String minute = dateTime.minute.toString().padLeft(2, '0');
-  final String period = waterIsArabic(context)
-      ? (dateTime.hour >= 12 ? 'م' : 'ص')
-      : (dateTime.hour >= 12 ? 'PM' : 'AM');
-  return waterLtr('$hour:$minute $period');
-}
+String waterTimeText(BuildContext context, DateTime dateTime) =>
+    appTimeText(context, dateTime);
 
 /// Short weekday labels, Sunday first.
 List<String> waterWeekdayLabels(BuildContext context, {bool singleLetter = false}) {

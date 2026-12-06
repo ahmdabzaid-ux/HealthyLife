@@ -66,6 +66,12 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
         'يجب أن تحتوي على رمز خاص واحد على الأقل.',
       );
     }
+    if (RegExp(r'\s').hasMatch(password)) {
+      return _text(
+        'Your password cannot contain spaces.',
+        'لا يمكن أن تحتوي كلمة المرور على مسافات.',
+      );
+    }
     if (password == _currentPasswordController.text) {
       return _text(
         'The new password must differ from the current password.',

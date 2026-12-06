@@ -56,6 +56,7 @@ const Map<String, List<String>> _strings = {
     'At least one special character (e.g. @, #, !)',
     'رمز خاص واحد على الأقل (مثل @ أو # أو !)',
   ],
+  'passwordNoSpace': ['No spaces', 'بدون مسافات'],
   'alreadyAccount': ['Already have an account?', 'لديك حساب بالفعل؟'],
   'resetPassword': ['Reset Password', 'إعادة تعيين كلمة المرور'],
   'resetDescription': [

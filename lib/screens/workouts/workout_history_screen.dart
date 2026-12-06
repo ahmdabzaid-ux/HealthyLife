@@ -6,6 +6,7 @@ import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_session_details_screen.dart';
 import 'workout_ui.dart';
+import '../common/app_format.dart';
 
 class WorkoutHistoryScreen extends StatefulWidget {
   const WorkoutHistoryScreen({super.key, this.repository});
@@ -246,7 +247,7 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: onRetry,
-            child: Text(workoutText(context, 'Try again', 'حاول مرة أخرى')),
+            child: Text(appRetryLabel(context)),
           ),
         ],
       ),
