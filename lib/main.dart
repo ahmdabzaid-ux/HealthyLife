@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -21,8 +23,6 @@ Future<void> main() async {
   final account = await AuthService.instance.restoreSession();
   await AppLocale.load();
 
-  await ReminderScheduler.instance.init();
-  await ReminderCoordinator.sync();
   Widget start = const LoginScreen();
   if (account != null) {
     start = await ProfileStore.isComplete()
@@ -31,6 +31,19 @@ Future<void> main() async {
   }
 
   runApp(HealthyLifeApp(home: start));
+
+  // Reminders are not needed for the first frame. Loading the timezone database
+  // and rescheduling every reminder used to hold the launch for hundreds of
+  // milliseconds, so it now runs once the first frame is on screen.
+  unawaited(_startReminders(signedIn: account != null));
+}
+
+Future<void> _startReminders({required bool signedIn}) async {
+  await ReminderScheduler.instance.init();
+  // Only a signed-in account owns reminders. Syncing without one would read the
+  // guest defaults and cancel the reminders the account still wants.
+  if (!signedIn) return;
+  await ReminderCoordinator.sync();
 }
 
 class HealthyLifeApp extends StatelessWidget {
