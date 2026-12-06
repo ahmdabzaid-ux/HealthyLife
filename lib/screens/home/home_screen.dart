@@ -300,6 +300,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// The Water page has no bottom-navigation entry, so Progress opens it the
+  /// same way the home dashboard does.
+  Future<void> _openWaterPage() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => WaterHomeScreen(repository: _waterRepository),
+      ),
+    );
+    await _loadWaterSummary();
+  }
+
   Widget _buildBody() {
     switch (_selectedIndex) {
       case 1:
@@ -329,6 +340,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             setState(() => _selectedIndex = 0);
             _reloadAll();
           },
+          // The Progress indicators jump to the tab that owns the number.
+          onOpenTab: (index) => setState(() => _selectedIndex = index),
+          onOpenWater: _openWaterPage,
         );
       default:
         return SafeArea(
