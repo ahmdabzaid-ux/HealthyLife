@@ -8,8 +8,8 @@ import 'water_repository.dart';
 import 'account_scope.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
-/// Reminder preferences are stored here, but this class does not schedule OS
-/// notifications. Add a notification service when that feature is implemented.
+/// Reminder preferences are stored here; scheduling them is ReminderCoordinator's
+/// job, so this class stays a plain data store.
 class LocalWaterRepository implements WaterRepository {
   static String get _entriesKey =>
       AccountScope.key('healthylife.water.entries.v1');

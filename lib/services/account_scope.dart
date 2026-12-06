@@ -34,6 +34,8 @@ class AccountScope {
     'healthylife.sleep.',
     'healthylife.workouts.',
     'healthylife_profile_',
+    'healthylife_notification_',
+    'healthylife_settings_',
     'demo_profile_complete',
   ];
 

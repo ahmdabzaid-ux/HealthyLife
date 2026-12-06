@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
+import '../../services/local_water_repository.dart';
+import '../../services/reminders/notification_preferences.dart';
+import '../../services/reminders/reminder_coordinator.dart';
+import '../../services/reminders/reminder_scheduler.dart';
 
 /// HealthyLife notification preferences.
 ///
-/// This screen persists the eight preference switches locally. Actual delivery
-/// of reminders (scheduling notifications, sound, and vibration) must later be
-/// connected to the app's notification service and OS permission flow.
+/// Water reminders are delivered on the device: the switch here and the one in
+/// the water module write the same stored value, and [ReminderCoordinator]
+/// schedules or cancels the notifications.
+///
+/// Activity, workout, sleep and meal reminders need content from the account
+/// server (which workout day, which meal plan, the sleep goal), so they are
+/// shown as unavailable instead of pretending to work.
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -18,29 +25,11 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState
     extends State<NotificationSettingsScreen> {
-  static const String _generalKey =
-      'healthylife_notification_general_enabled';
-  static const String _soundKey = 'healthylife_notification_sound_enabled';
-  static const String _vibrationKey =
-      'healthylife_notification_vibration_enabled';
-  static const String _waterKey = 'healthylife_water_reminders_enabled';
-  static const String _activityKey = 'healthylife_activity_reminders_enabled';
-  static const String _workoutKey = 'healthylife_workout_reminders_enabled';
-  static const String _sleepKey = 'healthylife_sleep_reminders_enabled';
-  static const String _mealKey = 'healthylife_meal_reminders_enabled';
+  final LocalWaterRepository _water = LocalWaterRepository();
 
-  static const Map<String, bool> _defaultSettings = <String, bool>{
-    _generalKey: true,
-    _soundKey: true,
-    _vibrationKey: false,
-    _waterKey: false,
-    _activityKey: false,
-    _workoutKey: false,
-    _sleepKey: false,
-    _mealKey: false,
-  };
-
-  Map<String, bool> _settings = Map<String, bool>.from(_defaultSettings);
+  NotificationPreferences _preferences = NotificationPreferences.defaults;
+  bool _waterEnabled = false;
+  List<String> _waterTimes = const <String>[];
   bool _isLoading = true;
 
   bool get _isArabic =>
@@ -51,67 +40,20 @@ class _NotificationSettingsScreenState
   @override
   void initState() {
     super.initState();
-    _loadSettings();
+    _load();
   }
 
-  Future<void> _loadSettings() async {
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      final loadedSettings = <String, bool>{
-        for (final entry in _defaultSettings.entries)
-          entry.key: preferences.getBool(entry.key) ?? entry.value,
-      };
-
-      if (!mounted) return;
-      setState(() {
-        _settings = loadedSettings;
-        _isLoading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-      _showMessage(
-        _text(
-          'Could not load notification preferences. Default values are shown.',
-          'تعذر تحميل تفضيلات الإشعارات. يتم عرض القيم الافتراضية.',
-        ),
-      );
-    }
-  }
-
-  Future<void> _updateSetting(String key, bool value) async {
-    final generalEnabled = _settings[_generalKey] ?? true;
-    if (key != _generalKey && !generalEnabled) return;
-
-    final previousValue = _settings[key] ?? false;
-    if (previousValue == value) return;
-
+  Future<void> _load() async {
+    final preferences = await NotificationPreferences.load();
+    final waterEnabled = await _water.getRemindersEnabled();
+    final waterTimes = await _water.getReminderTimes();
+    if (!mounted) return;
     setState(() {
-      _settings[key] = value;
+      _preferences = preferences;
+      _waterEnabled = waterEnabled;
+      _waterTimes = waterTimes;
+      _isLoading = false;
     });
-
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      final saved = await preferences.setBool(key, value);
-      if (!saved && mounted) {
-        setState(() => _settings[key] = previousValue);
-        _showMessage(
-          _text(
-            'Could not save this preference. Please try again.',
-            'تعذر حفظ هذا الاختيار. حاول مرة أخرى.',
-          ),
-        );
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _settings[key] = previousValue);
-      _showMessage(
-        _text(
-          'Could not save this preference. Please try again.',
-          'تعذر حفظ هذا الاختيار. حاول مرة أخرى.',
-        ),
-      );
-    }
   }
 
   void _showMessage(String message) {
@@ -119,76 +61,69 @@ class _NotificationSettingsScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
-  Widget _buildToggleRow({
-    required String key,
-    required String titleEn,
-    required String titleAr,
-    bool enabled = true,
-  }) {
-    final isEnabled = enabled &&
-        (key == _generalKey || (_settings[_generalKey] ?? true));
-    final value = _settings[key] ?? _defaultSettings[key] ?? false;
+  Future<void> _afterChange({bool askedForPermission = false}) async {
+    if (askedForPermission) {
+      final granted = await ReminderScheduler.instance.requestPermission();
+      if (!granted && mounted) {
+        _showMessage(
+          _text(
+            'Notifications are turned off for this app in the system settings.',
+            'الإشعارات مقفولة للتطبيق من إعدادات النظام.',
+          ),
+        );
+      }
+    }
+    await ReminderCoordinator.sync(waterRepository: _water);
+    await _load();
+  }
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 38),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                _text(titleEn, titleAr),
-                style: TextStyle(
-                  color: isEnabled ? AppColors.text : AppColors.mutedText,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Transform.scale(
-              scale: 0.86,
-              alignment: _isArabic
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
-              child: Switch(
-                value: value,
-                onChanged: isEnabled
-                    ? (newValue) => _updateSetting(key, newValue)
-                    : null,
-                thumbColor: WidgetStateProperty.resolveWith<Color?>(
-                  (states) => Colors.white,
-                ),
-                trackColor: WidgetStateProperty.resolveWith<Color?>(
-                  (states) {
-                    if (!isEnabled) return const Color(0xFFDDE4FA);
-                    if (states.contains(WidgetState.selected)) {
-                      return AppColors.primary;
-                    }
-                    return const Color(0xFFD0D7E8);
-                  },
-                ),
-                trackOutlineColor:
-                    const WidgetStatePropertyAll<Color>(Colors.transparent),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ],
-        ),
-      ),
+  Future<void> _setGeneral(bool value) async {
+    await NotificationPreferences.setGeneral(value);
+    await _afterChange(askedForPermission: value);
+  }
+
+  Future<void> _setSound(bool value) async {
+    await NotificationPreferences.setSound(value);
+    await _afterChange();
+  }
+
+  Future<void> _setVibration(bool value) async {
+    await NotificationPreferences.setVibration(value);
+    await _afterChange();
+  }
+
+  Future<void> _setWater(bool value) async {
+    await _water.setRemindersEnabled(value);
+    await _afterChange(askedForPermission: value);
+  }
+
+  String get _waterSubtitle {
+    if (!_preferences.generalEnabled) {
+      return _text(
+        'Paused until general notifications are on.',
+        'موقوفة لحد ما الإشعارات العامة تتفتح.',
+      );
+    }
+    if (!_waterEnabled) {
+      return _text('Off', 'مقفولة');
+    }
+    if (_waterTimes.isEmpty) {
+      return _text('On', 'مفتوحة');
+    }
+    return _text(
+      'Every day at ${_waterTimes.join(', ')}',
+      'كل يوم الساعة ${_waterTimes.join('، ')}',
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final isArabic = _isArabic;
+    final generalEnabled = _preferences.generalEnabled;
 
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -203,16 +138,14 @@ class _NotificationSettingsScreenState
           leading: IconButton(
             tooltip: _text('Back', 'رجوع'),
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              isArabic
-                  ? Icons.arrow_forward_ios_rounded
-                  : Icons.arrow_back_ios_new_rounded,
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
               size: 20,
             ),
           ),
           title: Text(
-            _text('Notification Setting', 'إعدادات الإشعارات'),
+            _text('Notification Settings', 'إعدادات الإشعارات'),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 16,
@@ -234,55 +167,155 @@ class _NotificationSettingsScreenState
                   ),
                 )
               : ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    14,
-                    10,
-                    14,
-                    20,
-                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 20),
                   children: [
-                    _buildToggleRow(
-                      key: _generalKey,
-                      titleEn: 'General Notification',
-                      titleAr: 'الإشعارات العامة',
+                    _toggleRow(
+                      title: _text('General Notification', 'الإشعارات العامة'),
+                      subtitle: _text(
+                        'Turn all reminders on or off.',
+                        'تشغيل أو إيقاف كل التذكيرات.',
+                      ),
+                      value: generalEnabled,
+                      onChanged: _setGeneral,
                     ),
-                    _buildToggleRow(
-                      key: _soundKey,
-                      titleEn: 'Sound',
-                      titleAr: 'الصوت',
+                    _toggleRow(
+                      title: _text('Sound', 'الصوت'),
+                      subtitle: _text(
+                        'Play a sound with each reminder.',
+                        'نغمة مع كل تذكير.',
+                      ),
+                      value: _preferences.soundEnabled,
+                      enabled: generalEnabled,
+                      onChanged: _setSound,
                     ),
-                    _buildToggleRow(
-                      key: _vibrationKey,
-                      titleEn: 'Vibration',
-                      titleAr: 'الاهتزاز',
+                    _toggleRow(
+                      title: _text('Vibration', 'الاهتزاز'),
+                      subtitle: _text(
+                        'Vibrate with each reminder.',
+                        'اهتزاز مع كل تذكير.',
+                      ),
+                      value: _preferences.vibrationEnabled,
+                      enabled: generalEnabled,
+                      onChanged: _setVibration,
                     ),
-                    _buildToggleRow(
-                      key: _waterKey,
-                      titleEn: 'Water Reminders',
-                      titleAr: 'تذكيرات شرب المياه',
+                    const SizedBox(height: 10),
+                    _toggleRow(
+                      title: _text('Water Reminders', 'تذكيرات شرب المياه'),
+                      subtitle: _waterSubtitle,
+                      value: _waterEnabled,
+                      enabled: generalEnabled,
+                      onChanged: _setWater,
                     ),
-                    _buildToggleRow(
-                      key: _activityKey,
-                      titleEn: 'Activity Reminders',
-                      titleAr: 'تذكيرات النشاط',
+                    _unavailableRow(
+                      title: _text('Activity Reminders', 'تذكيرات النشاط'),
                     ),
-                    _buildToggleRow(
-                      key: _workoutKey,
-                      titleEn: 'Workout Reminders',
-                      titleAr: 'تذكيرات التمارين',
+                    _unavailableRow(
+                      title: _text('Workout Reminders', 'تذكيرات التمارين'),
                     ),
-                    _buildToggleRow(
-                      key: _sleepKey,
-                      titleEn: 'Sleep Reminders',
-                      titleAr: 'تذكيرات النوم',
+                    _unavailableRow(
+                      title: _text('Sleep Reminders', 'تذكيرات النوم'),
                     ),
-                    _buildToggleRow(
-                      key: _mealKey,
-                      titleEn: 'Meal Reminders',
-                      titleAr: 'تذكيرات الوجبات',
+                    _unavailableRow(
+                      title: _text('Meal Reminders', 'تذكيرات الوجبات'),
                     ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+
+  Widget _toggleRow({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required Future<void> Function(bool) onChanged,
+    bool enabled = true,
+  }) {
+    return _row(
+      title: title,
+      subtitle: subtitle,
+      value: value,
+      isEnabled: enabled,
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _unavailableRow({required String title}) {
+    return _row(
+      title: title,
+      subtitle: _text(
+        'Needs the account server. Turns on once accounts are connected.',
+        'محتاج السيرفر. هيتفعّل لما نربط الحساب.',
+      ),
+      value: false,
+      isEnabled: false,
+      onChanged: null,
+    );
+  }
+
+  Widget _row({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required bool isEnabled,
+    required Future<void> Function(bool)? onChanged,
+  }) {
+    final active = isEnabled && onChanged != null;
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 38),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: active ? AppColors.text : AppColors.mutedText,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.mutedText,
+                      fontSize: 11.5,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Transform.scale(
+              scale: 0.86,
+              alignment: _isArabic
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              child: Switch(
+                value: value,
+                onChanged: active ? (newValue) => onChanged(newValue) : null,
+                thumbColor: const WidgetStatePropertyAll<Color>(Colors.white),
+                trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                  if (!active) return const Color(0xFFDDE4FA);
+                  if (states.contains(WidgetState.selected)) {
+                    return AppColors.primary;
+                  }
+                  return const Color(0xFFD0D7E8);
+                }),
+                trackOutlineColor: const WidgetStatePropertyAll<Color>(
+                  Colors.transparent,
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
         ),
       ),
     );
