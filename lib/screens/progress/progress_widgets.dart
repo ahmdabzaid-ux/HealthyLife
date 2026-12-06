@@ -221,6 +221,64 @@ class ProgressIconBadge extends StatelessWidget {
   }
 }
 
+/// A full-width row that opens another page, with the chevron pointing in the
+/// reading direction.
+class ProgressLinkTile extends StatelessWidget {
+  const ProgressLinkTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.isArabic,
+    this.onTap,
+    this.color = AppColors.primary,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isArabic;
+  final VoidCallback? onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: progressCardDecoration(),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(
+                isArabic
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.mutedText,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A small tinted label, used for a change or a goal state.
 class ProgressPill extends StatelessWidget {
   const ProgressPill({
