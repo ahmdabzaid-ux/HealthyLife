@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
+import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
@@ -17,7 +18,10 @@ class ProfileDetailsScreen extends StatefulWidget {
 }
 
 class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
-  static const _profileImagePathKey = 'healthylife_profile_image_path';
+  // Same account-scoped key Edit Profile writes, so the photo picked there
+  // shows up here.
+  static String get _profileImagePathKey =>
+      AccountScope.key('healthylife_profile_image_path');
 
   ProfileData _profile = ProfileDataStore.defaultProfile;
   File? _profileImage;

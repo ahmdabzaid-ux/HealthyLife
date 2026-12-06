@@ -76,10 +76,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (picked == null || !mounted) return;
       final dir = await getApplicationDocumentsDirectory();
       final extension = _safeExtension(picked.path);
-      final file = File('${dir.path}${Platform.pathSeparator}healthylife_profile.$extension');
+      // One file per account, so two accounts on the same device cannot
+      // overwrite each other's photo.
+      final file = File(
+        '${dir.path}${Platform.pathSeparator}healthylife_profile_${_accountSlug()}.$extension',
+      );
+      final prefs = await SharedPreferences.getInstance();
+      final previousPath = prefs.getString(_profileImagePathKey);
       if (await file.exists()) await file.delete();
       final saved = await File(picked.path).copy(file.path);
-      final prefs = await SharedPreferences.getInstance();
+      if (previousPath != null && previousPath != saved.path) {
+        final previous = File(previousPath);
+        if (await previous.exists()) await previous.delete();
+      }
       await prefs.setString(_profileImagePathKey, saved.path);
       if (mounted) setState(() => _profileImage = saved);
     } catch (_) {
@@ -88,6 +97,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) setState(() => _isPickingImage = false);
     }
   }
+
+  String _accountSlug() =>
+      AccountScope.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
 
   String _safeExtension(String path) {
     final i = path.lastIndexOf('.');
@@ -128,11 +140,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final month = int.tryParse(parts[1]);
     final year = int.tryParse(parts[2]);
     if (day == null || month == null || year == null) return null;
-    try {
-      return DateTime(year, month, day);
-    } catch (_) {
+    if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900) {
       return null;
     }
+    final parsed = DateTime(year, month, day);
+    // DateTime rolls 31/02 over into March, so compare the parts back.
+    if (parsed.year != year || parsed.month != month || parsed.day != day) {
+      return null;
+    }
+    return parsed;
   }
 
   Future<void> _saveProfile() async {
@@ -319,6 +335,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     }
                     return null;
                   },
+                ),
+                // The sign-in email lives in the account record, which this
+                // screen cannot change yet, so say so instead of letting the
+                // user expect the login to follow.
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 18, top: 6),
+                  child: Text(
+                    _text(
+                      'This is the email shown in your profile. It does not change the email you sign in with.',
+                      'ده البريد اللي بيظهر في ملفك الشخصي، ومش بيغيّر البريد اللي بتسجل الدخول بيه.',
+                    ),
+                    style: const TextStyle(color: AppColors.mutedText, fontSize: 11, height: 1.4),
+                  ),
                 ),
                 _formField(
                   label: _text('Date Of Birth', 'تاريخ الميلاد'),

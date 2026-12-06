@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/water_entry.dart';
+import '../../services/reminders/notification_preferences.dart';
+import '../../services/reminders/reminder_scheduler.dart';
 import '../../services/water_repository.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import 'water_ui.dart';
@@ -203,9 +205,17 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
       );
       return;
     }
+    final updatedDate = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+    // A future time today would count as intake that has not happened yet.
+    if (updatedDate.isAfter(DateTime.now())) {
+      showWaterInfo(
+        context,
+        waterTextFor(context, 'The entry time cannot be in the future.', 'وقت التسجيل لا يمكن أن يكون في المستقبل.'),
+      );
+      return;
+    }
     setState(() => _saving = true);
     try {
-      final updatedDate = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
       await widget.repository.updateEntry(widget.entry.copyWith(amountMl: amount, dateTime: updatedDate));
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
@@ -620,14 +630,14 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
                                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: waterBlue),
                                   ),
                                 ),
-                                if (_goalMl != null)
+                                if (_goalMl != null && _goalMl! > 0)
                                   Text(
                                     waterLtr('${(selectedTotal / _goalMl! * 100).round()}%'),
                                     style: const TextStyle(fontWeight: FontWeight.w800, color: waterMuted),
                                   ),
                               ],
                             ),
-                            if (_goalMl != null) ...<Widget>[
+                            if (_goalMl != null && _goalMl! > 0) ...<Widget>[
                               const SizedBox(height: 6),
                               ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (selectedTotal / _goalMl!).clamp(0.0, 1.0).toDouble(), minHeight: 8, color: waterBlue, backgroundColor: waterPaleBlue)),
                             ],
@@ -874,9 +884,15 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final totals = _dailyTotals;
-    final average = totals.fold<int>(0, (sum, value) => sum + value) ~/ 7;
-    final daysOnTrack = _goalMl == null ? null : totals.where((total) => total >= _goalMl!).length;
-    final maxValue = <int>[...totals, if (_goalMl != null) _goalMl!].fold<int>(1000, (a, b) => a > b ? a : b);
+    final loggedDays = totals.where((value) => value > 0).length;
+    final loggedTotal = totals.fold<int>(0, (sum, value) => sum + value);
+    // Averaging over the days that have records, not over all seven, so a day
+    // with nothing logged does not read as "drank nothing".
+    final average = loggedDays == 0 ? 0 : loggedTotal ~/ loggedDays;
+    final daysOnTrack = _goalMl == null || _goalMl! <= 0
+        ? null
+        : totals.where((total) => total >= _goalMl!).length;
+    final maxValue = <int>[...totals, if (_goalMl != null && _goalMl! > 0) _goalMl!].fold<int>(1000, (a, b) => a > b ? a : b);
     final labels = waterWeekdayLabels(context);
 
     return Theme(
@@ -900,7 +916,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                           Expanded(
                             child: _InsightMetric(
                               icon: Icons.water_drop_rounded,
-                              title: waterLitersText(context, average),
+                              title: loggedDays == 0 ? waterLtr('—') : waterLitersText(context, average),
                               subtitle: waterTextFor(context, 'Daily average', 'المتوسط اليومي'),
                               color: waterBlue,
                             ),
@@ -915,6 +931,21 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                             ),
                           ),
                         ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, left: 2, right: 2),
+                        child: Text(
+                          waterTextFor(
+                            context,
+                            loggedDays == 0
+                                ? 'Log water on a day to see an average.'
+                                : 'The average uses the $loggedDays ${loggedDays == 1 ? 'day' : 'days'} you logged water on.',
+                            loggedDays == 0
+                                ? 'سجّل المياه في يوم لعرض المتوسط.'
+                                : 'المتوسط محسوب على $loggedDays ${loggedDays == 1 ? 'يوم' : 'أيام'} سجلت فيها مياه.',
+                          ),
+                          style: const TextStyle(color: waterMuted, fontSize: 11.5, height: 1.4),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       WaterCard(
@@ -934,7 +965,10 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                                   final total = totals[index];
                                   final height = total == 0 ? 5.0 : (total / maxValue * 125).clamp(5.0, 125.0).toDouble();
                                   final now = DateTime.now();
-                                  final weekdayIndex = (now.weekday - 1 + index - 6 + 7) % 7;
+                                  // The bar at index 0 is six days ago, so the
+                                  // label comes from that bar's own date.
+                                  final weekdayIndex =
+                                      DateTime(now.year, now.month, now.day - (6 - index)).weekday % 7;
                                   return Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1036,6 +1070,7 @@ class WaterRemindersScreen extends StatefulWidget {
 
 class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   bool _enabled = false;
+  bool _generalEnabled = true;
   List<String> _times = <String>['09:00', '13:00', '18:00'];
   bool _loading = true;
   bool _failed = false;
@@ -1048,8 +1083,14 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     try {
       final enabled = await widget.repository.getRemindersEnabled();
       final times = await widget.repository.getReminderTimes();
+      final preferences = await NotificationPreferences.load();
       if (!mounted) return;
-      setState(() { _enabled = enabled; _times = times; _loading = false; });
+      setState(() {
+        _enabled = enabled;
+        _times = times;
+        _generalEnabled = preferences.generalEnabled;
+        _loading = false;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
@@ -1064,6 +1105,38 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   String _storeTime(TimeOfDay time) => '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
   Future<void> _toggle(bool value) async {
+    // Turning reminders on only means something if the system will deliver
+    // them: general notifications must be on and the permission must be
+    // granted. Otherwise the switch would promise reminders that never arrive.
+    if (value) {
+      final preferences = await NotificationPreferences.load();
+      if (!mounted) return;
+      setState(() => _generalEnabled = preferences.generalEnabled);
+      if (!preferences.generalEnabled) {
+        showWaterInfo(
+          context,
+          waterTextFor(
+            context,
+            'General notifications are off, so water reminders stay paused. Turn them on from Settings › Notifications.',
+            'الإشعارات العامة مقفولة، فتذكيرات المياه هتفضل موقوفة. افتحها من الإعدادات › الإشعارات.',
+          ),
+        );
+        return;
+      }
+      final granted = await ReminderScheduler.instance.requestPermission();
+      if (!granted) {
+        if (!mounted) return;
+        showWaterInfo(
+          context,
+          waterTextFor(
+            context,
+            'Notifications are turned off for this app in the system settings, so reminders cannot arrive. Allow them for HealthyLife and try again.',
+            'الإشعارات مقفولة للتطبيق من إعدادات النظام، فالتذكيرات مش هتوصل. اسمح بيها لـ HealthyLife وحاول تاني.',
+          ),
+        );
+        return;
+      }
+    }
     setState(() => _enabled = value);
     await widget.repository.setRemindersEnabled(value);
     await ReminderCoordinator.sync(waterRepository: widget.repository);
@@ -1082,7 +1155,17 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Future<void> _editTime(int index) async {
     final selected = await showTimePicker(context: context, initialTime: _parseTime(_times[index]), builder: (context, child) => Theme(data: waterTheme(), child: child!));
     if (selected == null) return;
-    final updated = List<String>.from(_times)..[index] = _storeTime(selected);
+    final value = _storeTime(selected);
+    // Two identical times would schedule the same reminder twice.
+    final unchanged = _times[index] == value;
+    final alreadyUsed = _times.contains(value);
+    if (!unchanged && alreadyUsed) {
+      if (mounted) {
+        showWaterInfo(context, waterTextFor(context, 'That reminder time already exists.', 'هذا الوقت موجود بالفعل.'));
+      }
+      return;
+    }
+    final updated = List<String>.from(_times)..[index] = value;
     updated.sort();
     setState(() => _times = updated);
     await widget.repository.setReminderTimes(_times);
@@ -1139,7 +1222,13 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                               style: const TextStyle(fontWeight: FontWeight.w800, color: waterText),
                             ),
                             subtitle: Text(
-                              waterTextFor(context, 'Choose times that work for your day.', 'اختر أوقاتًا مناسبة ليومك.'),
+                              !_generalEnabled
+                                  ? waterTextFor(
+                                      context,
+                                      'Paused until general notifications are on.',
+                                      'موقوفة لحد ما الإشعارات العامة تتفتح.',
+                                    )
+                                  : waterTextFor(context, 'Choose times that work for your day.', 'اختر أوقاتًا مناسبة ليومك.'),
                               style: const TextStyle(color: waterMuted, fontSize: 12),
                             ),
                             activeColor: waterBlue,

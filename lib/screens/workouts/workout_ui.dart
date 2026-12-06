@@ -299,7 +299,10 @@ class WorkoutPrimaryButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null shows the button disabled instead of looking tappable and doing
+  /// nothing.
+  final VoidCallback? onPressed;
   final IconData icon;
 
   @override

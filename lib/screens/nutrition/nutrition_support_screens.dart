@@ -652,6 +652,35 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
     return null;
   }
 
+  // A calorie goal of 0 is not a goal; the field accepts blank for "none".
+  String? _calorieValidator(String? value) {
+    final base = _positiveOrEmpty(value);
+    if (base != null) return base;
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final parsed = double.tryParse(text.replaceAll(',', '.'));
+    if (parsed != null && parsed <= 0) {
+      return nutritionTextFor(
+        context,
+        'Enter a calorie goal above 0, or leave it blank for no goal.',
+        'اكتب هدف سعرات أكبر من صفر، أو اتركه فاضي لو مش عايز هدف.',
+      );
+    }
+    return null;
+  }
+
+  // Grams and percentages are two units for the same targets, so switching
+  // converts what is already there instead of clearing it.
+  String _toPercentText(double? grams, double? calories, int kcalPerGram) {
+    if (grams == null || calories == null || calories <= 0) return '';
+    return nutritionNumber(grams * kcalPerGram / calories * 100, decimals: 1);
+  }
+
+  String _toGramsText(double? percent, double? calories, int kcalPerGram) {
+    if (percent == null || calories == null || calories <= 0) return '';
+    return nutritionNumber(calories * percent / 100 / kcalPerGram, decimals: 0);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final calories = _parse(_calories);
@@ -705,7 +734,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
               NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                 Text(nutritionTextFor(context, 'Daily Calorie Goal', 'هدف السعرات اليومي'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 8),
-                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _positiveOrEmpty, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
+                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _calorieValidator, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
                 const SizedBox(height: 8),
                 Text(nutritionTextFor(context, 'Leave blank when you have not set a target. The app will not assign a universal default.', 'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
               ])),
@@ -721,13 +750,23 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                   selected: <String>{_mode},
                   onSelectionChanged: (set) {
                     final next = set.first;
+                    if (next == _mode) return;
+                    final calories = _parse(_calories);
+                    if (next == 'percent' && (calories == null || calories <= 0)) {
+                      _nutritionMessage(context, nutritionTextFor(context, 'Set a calorie target first: percentages are a share of it.', 'حدد هدف السعرات الأول: النسب بتتحسب منه.'));
+                      return;
+                    }
                     setState(() {
-                      if (next != _mode) {
-                        // Grams and percentages are different units for the same
-                        // fields, so the old numbers cannot carry over.
-                        _protein.clear(); _carbs.clear(); _fat.clear();
-                        _mode = next;
+                      if (next == 'percent') {
+                        _protein.text = _toPercentText(_parse(_protein), calories, 4);
+                        _carbs.text = _toPercentText(_parse(_carbs), calories, 4);
+                        _fat.text = _toPercentText(_parse(_fat), calories, 9);
+                      } else {
+                        _protein.text = _toGramsText(_parse(_protein), calories, 4);
+                        _carbs.text = _toGramsText(_parse(_carbs), calories, 4);
+                        _fat.text = _toGramsText(_parse(_fat), calories, 9);
                       }
+                      _mode = next;
                     });
                   },
                 ),
