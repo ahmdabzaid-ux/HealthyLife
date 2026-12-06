@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../models/workout_models.dart';
 import '../../models/workout_session.dart';
 import '../../services/cardio_workout_history_repository.dart';
 import '../../services/workout_catalog.dart';
 import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import 'cardio_training_screen.dart';
+import 'workout_active_plan.dart';
 import 'workout_history_screen.dart';
-import 'workout_split_preview_screen.dart';
-import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 
 /// Main Workouts tab. The parent HomeScreen still owns the app bottom navigation.
+///
+/// The page has one place to start a workout (the current plan card) and one
+/// place to change the plan (Explore), so nothing on it leads to the same list
+/// twice.
 class WorkoutsHomeScreen extends StatefulWidget {
   const WorkoutsHomeScreen({super.key, required this.onBack, this.repository});
 
@@ -27,73 +29,79 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
   late final WorkoutHistoryRepository _repository;
 
   WorkoutDailySummary _summary = WorkoutDailySummary.empty;
+  List<WorkoutSession> _recent = <WorkoutSession>[];
+  ActivePlanDay? _activePlan;
   bool _loadingSummary = true;
+
+  /// How many of the newest sessions the page shows before "all history".
+  static const int _recentLimit = 5;
 
   @override
   void initState() {
     super.initState();
     _repository = widget.repository ?? CardioMergedWorkoutHistoryRepository();
-    _loadSummary();
+    _load();
   }
 
-  /// Reads the saved sessions so "Today's Summary" shows real numbers.
-  Future<void> _loadSummary() async {
+  /// Reads the saved sessions so the summary and the recent list show real
+  /// numbers, and the plan the user picked so the card can name it.
+  Future<void> _load() async {
+    ActivePlanDay? plan;
+    try {
+      plan = await loadActivePlanDay();
+    } catch (_) {
+      plan = null;
+    }
     try {
       final List<WorkoutSession> sessions = await _repository.getSessions();
       if (!mounted) return;
       setState(() {
         _summary = WorkoutDailySummary.fromSessions(sessions);
+        _recent = sessions.take(_recentLimit).toList();
+        _activePlan = plan;
         _loadingSummary = false;
       });
     } catch (error) {
       debugPrint('Failed to load workout summary: $error');
       if (!mounted) return;
-      setState(() => _loadingSummary = false);
+      setState(() {
+        _activePlan = plan;
+        _loadingSummary = false;
+      });
     }
   }
 
-  // Strength Training opens the single searchable strength-plan catalogue.
   Future<void> _openStrength(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const WorkoutSplitsScreen()),
-    );
-    if (mounted) await _loadSummary();
+    await openPlanCatalogue(context);
+    if (mounted) await _load();
   }
 
-  void _openCardio(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openCardio(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const CardioTrainingScreen()),
     );
-  }
-
-  Future<void> _openAllSplits(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const WorkoutSplitsScreen()),
-    );
-    if (mounted) await _loadSummary();
+    if (mounted) await _load();
   }
 
   Future<void> _openHistory(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const WorkoutHistoryScreen()),
     );
-    if (mounted) await _loadSummary();
+    if (mounted) await _load();
   }
 
-  Future<void> _openSplit(BuildContext context, WorkoutSplit split) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WorkoutSplitPreviewScreen(split: split),
-      ),
-    );
-    if (mounted) await _loadSummary();
+  Future<void> _startPlan(BuildContext context) async {
+    final plan = _activePlan;
+    if (plan == null) {
+      await _openStrength(context);
+      return;
+    }
+    await openActivePlanDay(context, plan);
+    if (mounted) await _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
-    final splits = WorkoutCatalog.splits;
-
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       body: SafeArea(
@@ -158,7 +166,10 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              _BuildPlanBanner(onPressed: () => _openStrength(context)),
+              _CurrentPlanCard(
+                active: _activePlan,
+                onStart: () => _startPlan(context),
+              ),
               const SizedBox(height: 17),
               WorkoutSectionTitle(
                 title: workoutText(context, "Today's Summary", 'ملخص اليوم'),
@@ -185,8 +196,6 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              _WorkoutHistoryShortcut(onPressed: () => _openHistory(context)),
               const SizedBox(height: 18),
               WorkoutSectionTitle(
                 title: workoutText(
@@ -208,8 +217,8 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                       ),
                       subtitle: workoutText(
                         context,
-                        'Explore training splits',
-                        'استكشف تقسيمات التدريب',
+                        'All training splits',
+                        'كل تقسيمات التدريب',
                       ),
                       icon: Icons.fitness_center_rounded,
                       imageAsset: WorkoutCatalog.strengthImage,
@@ -238,59 +247,346 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              WorkoutSectionTitle(
-                title: workoutText(
-                  context,
-                  'Featured Workout Splits',
-                  'تقسيمات التمرين المميزة',
-                ),
-                actionLabel: workoutText(context, 'View All', 'عرض الكل'),
-                onAction: () => _openAllSplits(context),
-              ),
-              const SizedBox(height: 9),
-              SizedBox(
-                height: 205,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: splits.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) => SizedBox(
-                    width: 164,
-                    child: WorkoutSplitCard(
-                      compact: true,
-                      split: splits[index],
-                      onTap: () => _openSplit(context, splits[index]),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: WorkoutSectionTitle(
+                      title: workoutText(
+                        context,
+                        'Workout History',
+                        'سجل التمارين',
+                      ),
                     ),
                   ),
-                ),
+                  TextButton(
+                    onPressed: () => _openHistory(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: WorkoutColors.primary,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      minimumSize: const Size(0, 44),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      workoutText(context, 'All history', 'كل السجل'),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
-              WorkoutGlassCard(
-                padding: const EdgeInsets.all(13),
-                child: Row(
+              const SizedBox(height: 4),
+              if (_loadingSummary)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 18),
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: WorkoutColors.primary,
+                      ),
+                    ),
+                  ),
+                )
+              else if (_recent.isEmpty)
+                _EmptyHistory(onOpen: () => _openHistory(context))
+              else
+                ..._groupedRecent(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The recent sessions, with one date header per day.
+  List<Widget> _groupedRecent(BuildContext context) {
+    final widgets = <Widget>[];
+    String? lastDay;
+    for (final session in _recent) {
+      final day = workoutLocalizedDate(context, session.startedAt);
+      if (day != lastDay) {
+        widgets.add(
+          Padding(
+            padding: EdgeInsets.only(
+              top: widgets.isEmpty ? 4 : 12,
+              bottom: 6,
+            ),
+            child: Text(
+              day,
+              style: const TextStyle(
+                color: WorkoutColors.muted,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        );
+        lastDay = day;
+      }
+      widgets.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _RecentSessionRow(
+            session: session,
+            onTap: () => _openHistory(context),
+          ),
+        ),
+      );
+    }
+    return widgets;
+  }
+}
+
+/// The blue card: the plan the user picked, what it holds for today, and the
+/// one button that starts it.
+class _CurrentPlanCard extends StatelessWidget {
+  const _CurrentPlanCard({required this.active, required this.onStart});
+
+  final ActivePlanDay? active;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = active;
+    final String title;
+    final String subtitle;
+    final String action;
+    final IconData icon;
+
+    if (plan == null) {
+      title = workoutText(context, 'Choose a plan', 'اختار خطة');
+      subtitle = workoutText(
+        context,
+        'Pick the training split that fits your week.',
+        'اختار التقسيمة اللي تناسب أسبوعك.',
+      );
+      action = workoutText(context, 'Explore plans', 'استكشف الخطط');
+      icon = Icons.explore_rounded;
+    } else {
+      title = workoutText(context, plan.titleEn, plan.titleAr);
+      final dayTitle = workoutText(
+        context,
+        plan.dayTitleEn,
+        plan.dayTitleAr,
+      );
+      if (plan.isRestDay) {
+        subtitle = workoutText(
+          context,
+          'Today: $dayTitle',
+          'النهاردة: $dayTitle',
+        );
+        action = workoutText(context, 'Open the plan', 'افتح الخطة');
+      } else {
+        subtitle = workoutText(
+          context,
+          'Today: $dayTitle · ${plan.exerciseCount} exercises',
+          'النهاردة: $dayTitle · ${plan.exerciseCount} تمارين',
+        );
+        action = workoutText(context, 'Start a workout', 'ابدأ تمرين');
+      }
+      icon = plan.isRestDay
+          ? Icons.bedtime_rounded
+          : Icons.play_arrow_rounded;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF347EFF), Color(0xFF174FE4)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x29245BFF),
+            blurRadius: 16,
+            offset: Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            workoutText(context, 'Your current plan', 'خطتك الحالية'),
+            style: const TextStyle(
+              color: Color(0xFFD9E3FF),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: WorkoutColors.primary,
-                      size: 19,
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        isArabic
-                            ? 'اختر التقسيمة اللي تناسبك. كل تقسيمة عندها جدولها الأسبوعي وقائمة تمارينها كاملة.'
-                            : 'Explore the split that suits you. Every split now has its full weekly schedule and exercise list.',
-                        style: const TextStyle(
-                          color: WorkoutColors.muted,
-                          fontSize: 10.5,
-                          height: 1.45,
-                        ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: Color(0xFFEAF1FF),
+                        fontSize: 11.5,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 55,
+                height: 55,
+                decoration: BoxDecoration(
+                  color: const Color(0x2EFFFFFF),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: Colors.white, size: 31),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 44,
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: onStart,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: WorkoutColors.primary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+              ),
+              // The style sits on the label so the app's own font family still
+              // applies instead of falling back to the system default.
+              child: Text(
+                action,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row of the recent history list: a strength session or a cardio session.
+class _RecentSessionRow extends StatelessWidget {
+  const _RecentSessionRow({required this.session, required this.onTap});
+
+  final WorkoutSession session;
+  final VoidCallback onTap;
+
+  bool get _isCardio => session.splitId == 'cardio';
+
+  @override
+  Widget build(BuildContext context) {
+    final end = session.finishedAt ?? DateTime.now();
+    final minutes = end.difference(session.startedAt).inMinutes;
+    final parts = <String>[
+      if (minutes > 0) workoutMinutesLabel(context, minutes),
+      if (!_isCardio && session.totalExercises > 0)
+        workoutText(
+          context,
+          '${session.completedExercises} of ${session.totalExercises} exercises',
+          '${session.completedExercises} من ${session.totalExercises} تمارين',
+        ),
+    ];
+    final title = _isCardio
+        ? workoutText(context, session.dayTitleEn, session.dayTitleAr)
+        : '${workoutText(context, session.splitTitleEn, session.splitTitleAr)}'
+              ' · ${workoutText(context, session.dayTitleEn, session.dayTitleAr)}';
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: WorkoutColors.border),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: _isCardio
+                      ? const Color(0xFFE7F3FF)
+                      : WorkoutColors.paleBlue,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  _isCardio
+                      ? Icons.directions_run_rounded
+                      : Icons.fitness_center_rounded,
+                  size: 18,
+                  color: _isCardio
+                      ? const Color(0xFF1687FF)
+                      : WorkoutColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: WorkoutColors.text,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (parts.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        parts.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: WorkoutColors.muted,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: WorkoutColors.muted,
               ),
             ],
           ),
@@ -300,183 +596,53 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
   }
 }
 
-class _WorkoutHistoryShortcut extends StatelessWidget {
-  const _WorkoutHistoryShortcut({required this.onPressed});
+class _EmptyHistory extends StatelessWidget {
+  const _EmptyHistory({required this.onOpen});
 
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(17),
-    child: InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(17),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: WorkoutColors.border),
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: WorkoutColors.paleBlue,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: const Icon(
-                Icons.history_rounded,
-                color: WorkoutColors.primary,
-              ),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    workoutText(context, 'Workout History', 'سجل التمارين'),
-                    style: const TextStyle(
-                      color: WorkoutColors.text,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    workoutText(
-                      context,
-                      'Review previous workout sessions',
-                      'راجع جلسات التمرين السابقة',
-                    ),
-                    style: const TextStyle(
-                      color: WorkoutColors.muted,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: WorkoutColors.muted,
-              size: 22,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _BuildPlanBanner extends StatelessWidget {
-  const _BuildPlanBanner({required this.onPressed});
-
-  final VoidCallback onPressed;
+  final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: <Color>[Color(0xFF347EFF), Color(0xFF174FE4)],
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: WorkoutColors.border),
       ),
-      borderRadius: BorderRadius.circular(22),
-      boxShadow: const <BoxShadow>[
-        BoxShadow(
-          color: Color(0x29245BFF),
-          blurRadius: 16,
-          offset: Offset(0, 7),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    workoutText(
-                      context,
-                      'Build Your Training Plan',
-                      'أنشئ خطتك التدريبية',
-                    ),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    workoutText(
-                      context,
-                      'Choose a training style that matches your goals.',
-                      'اختر نظام تدريب يناسب أهدافك.',
-                    ),
-                    style: const TextStyle(
-                      color: Color(0xFFEAF1FF),
-                      fontSize: 11.5,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: WorkoutColors.paleBlue,
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 8),
-            Container(
-              width: 55,
-              height: 55,
-              decoration: BoxDecoration(
-                color: const Color(0x2EFFFFFF),
-                borderRadius: BorderRadius.circular(17),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.event_available_rounded,
-                color: Colors.white,
-                size: 31,
-              ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.history_rounded,
+              color: WorkoutColors.primary,
+              size: 19,
             ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 40,
-          child: ElevatedButton.icon(
-            onPressed: onPressed,
-            icon: const Icon(Icons.explore_rounded, size: 17),
-            label: Text(
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
               workoutText(
                 context,
-                'Explore Training Plans',
-                'استكشف الخطط التدريبية',
+                'No workouts saved yet. Your first session shows up here.',
+                'لسه مفيش تمارين محفوظة. أول جلسة هتظهر هنا.',
               ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: WorkoutColors.primary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w900,
+              style: const TextStyle(
+                color: WorkoutColors.muted,
+                fontSize: 11,
+                height: 1.45,
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

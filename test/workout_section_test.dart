@@ -381,7 +381,9 @@ void main() {
 
   group('workouts home', () {
     testWidgets('today summary shows the real numbers', (tester) async {
-      tester.view.physicalSize = const Size(1170, 2532);
+      // Tall enough that the whole page builds: the plan card now sits above
+      // the summary, so a phone-height view would leave the numbers unbuilt.
+      tester.view.physicalSize = const Size(1170, 4200);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
 
@@ -394,11 +396,18 @@ void main() {
       };
       addTearDown(() => FlutterError.onError = originalOnError);
 
+      // Stay inside today even when the suite runs just after midnight.
+      final DateTime now = DateTime.now();
+      final DateTime start = now.hour == 0 && now.minute < 50
+          ? DateTime(now.year, now.month, now.day)
+          : now.subtract(const Duration(minutes: 50));
+      final int expectedMinutes = now.difference(start).inMinutes;
+
       final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
         _session(
           id: 'today',
-          startedAt: DateTime.now().subtract(const Duration(minutes: 50)),
-          finishedAt: DateTime.now(),
+          startedAt: start,
+          finishedAt: now,
           completed: 4,
         ),
       ]);
@@ -412,8 +421,114 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('1'), findsWidgets);
-      expect(find.text('50'), findsWidgets);
+      expect(find.text('$expectedMinutes'), findsWidgets);
       expect(find.text('4'), findsWidgets);
+    });
+
+    testWidgets('sections sit in the approved order with no featured splits',
+        (tester) async {
+      tester.view.physicalSize = const Size(1170, 4200);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutsHomeScreen(
+            onBack: () {},
+            repository: _FakeRepository(<WorkoutSession>[_session(id: 'a')]),
+          ),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final double card = tester.getTopLeft(find.text('اختار خطة')).dy;
+      final double summary = tester.getTopLeft(find.text('ملخص اليوم')).dy;
+      final double explore = tester.getTopLeft(find.text('استكشف التمارين')).dy;
+      final double history = tester.getTopLeft(find.text('سجل التمارين')).dy;
+
+      expect(card, lessThan(summary));
+      expect(summary, lessThan(explore));
+      expect(explore, lessThan(history));
+
+      // Featured splits are gone, and Explore offers exactly two ways in.
+      expect(find.textContaining('Featured'), findsNothing);
+      expect(find.textContaining('مميزة'), findsNothing);
+      expect(find.text('تمارين الحديد'), findsOneWidget);
+      expect(find.text('تمارين الكارديو'), findsOneWidget);
+    });
+
+    testWidgets('no active plan asks the user to choose one', (tester) async {
+      tester.view.physicalSize = const Size(1170, 4200);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutsHomeScreen(onBack: () {}, repository: _FakeRepository()),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('اختار خطة'), findsOneWidget);
+      expect(find.text('ابدأ تمرين'), findsNothing);
+    });
+
+    testWidgets('recent history shows the newest sessions with an all link',
+        (tester) async {
+      tester.view.physicalSize = const Size(1170, 4600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      final DateTime today = DateTime.now();
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        for (int i = 0; i < 7; i++)
+          _session(
+            id: 's$i',
+            startedAt: today.subtract(Duration(days: i)),
+            finishedAt: today.subtract(Duration(days: i, hours: -1)),
+          ),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutsHomeScreen(onBack: () {}, repository: repository),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Five rows at most, and one way to see the rest.
+      expect(find.text('كل السجل'), findsOneWidget);
+      expect(find.textContaining('علوي / سفلي'), findsNWidgets(5));
+    });
+  });
+
+  group('history period filter', () {
+    testWidgets('defaults to all and narrows to the current month',
+        (tester) async {
+      final DateTime now = DateTime.now();
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _session(id: 'this_month', startedAt: now),
+        _session(
+          id: 'older',
+          startedAt: DateTime(now.year - 1, 3, 4, 7),
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(WorkoutHistoryScreen(repository: repository), const Locale('ar')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('الكل'), findsOneWidget);
+      expect(find.text('جلستان محفوظتان'), findsOneWidget);
+
+      await tester.tap(find.text('الشهر ده'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('جلسة واحدة محفوظة'), findsOneWidget);
     });
   });
 }

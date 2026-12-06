@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/bro_split_plan.dart';
 import '../../services/workout_plan_selection_repository.dart';
 import 'bro_split_schedule_screen.dart';
+import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 
 class BroSplitOverviewScreen extends StatefulWidget {
@@ -224,6 +225,29 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                 ? Icons.check_circle_rounded
                 : Icons.add_task_rounded,
             onPressed: _loading ? () {} : _choosePlan,
+          ),
+
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const WorkoutSplitsScreen(),
+                ),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: WorkoutColors.primary,
+                minimumSize: const Size(0, 44),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                workoutText(context, 'Change plan', 'تغيير الخطة'),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
         ],
       ),

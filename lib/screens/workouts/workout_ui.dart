@@ -311,13 +311,17 @@ class WorkoutPrimaryButton extends StatelessWidget {
     child: ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
-      label: Text(label),
+      // The style sits on the label so the app's own font family still applies
+      // instead of the label falling back to the platform default.
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: WorkoutColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
       ),
     ),
   );
@@ -613,6 +617,9 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
     required this.onTap,
     this.actionLabel,
     this.onAction,
+    this.icon = Icons.fitness_center_rounded,
+    this.iconColor = WorkoutColors.primary,
+    this.iconBackground = WorkoutColors.paleBlue,
   });
 
   final String title;
@@ -623,6 +630,11 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
   final VoidCallback onTap;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Cardio rows get a running icon so the list reads like the home one.
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -646,13 +658,10 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: WorkoutColors.paleBlue,
+                    color: iconBackground,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(
-                    Icons.fitness_center_rounded,
-                    color: WorkoutColors.primary,
-                  ),
+                  child: Icon(icon, color: iconColor),
                 ),
                 const SizedBox(width: 11),
                 Expanded(

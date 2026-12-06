@@ -17,9 +17,15 @@ class WorkoutHistoryScreen extends StatefulWidget {
   State<WorkoutHistoryScreen> createState() => _WorkoutHistoryScreenState();
 }
 
+/// Which stretch of history the screen shows.
+enum HistoryPeriod { all, month, year }
+
 class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
   late final WorkoutHistoryRepository _repository;
   late Future<List<WorkoutSession>> _sessionsFuture;
+
+  /// The whole history by default; the other two narrow it.
+  HistoryPeriod _period = HistoryPeriod.all;
 
   @override
   void initState() {
@@ -53,6 +59,19 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
       ),
     );
     if (mounted) await _refresh();
+  }
+
+  /// True when [session] falls inside the selected period.
+  bool _inPeriod(WorkoutSession session, DateTime now) {
+    final DateTime started = session.startedAt;
+    switch (_period) {
+      case HistoryPeriod.all:
+        return true;
+      case HistoryPeriod.month:
+        return started.year == now.year && started.month == now.month;
+      case HistoryPeriod.year:
+        return started.year == now.year;
+    }
   }
 
   String _statusLabel(BuildContext context, WorkoutSession session) {
@@ -144,12 +163,22 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
             );
           }
 
+          final DateTime now = DateTime.now();
+          final List<WorkoutSession> shown = sessions
+              .where((session) => _inPeriod(session, now))
+              .toList();
+
           return RefreshIndicator(
             color: WorkoutColors.primary,
             onRefresh: _refresh,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: <Widget>[
+                _PeriodChips(
+                  period: _period,
+                  onChanged: (period) => setState(() => _period = period),
+                ),
+                const SizedBox(height: 12),
                 WorkoutGlassCard(
                   child: Row(
                     children: <Widget>[
@@ -161,7 +190,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       const SizedBox(width: 11),
                       Expanded(
                         child: Text(
-                          workoutSessionCountLabel(context, sessions.length),
+                          workoutSessionCountLabel(context, shown.length),
                           style: const TextStyle(
                             color: WorkoutColors.text,
                             fontWeight: FontWeight.w900,
@@ -173,10 +202,28 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                ...sessions.map(
+                if (shown.isEmpty)
+                  WorkoutGlassCard(
+                    child: Text(
+                      workoutText(
+                        context,
+                        'Nothing in this period. Switch to All to see everything.',
+                        'مفيش حاجة في الفترة دي. اختار الكل عشان تشوف كل السجل.',
+                      ),
+                      style: const TextStyle(
+                        color: WorkoutColors.muted,
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ...shown.map(
                   (session) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: WorkoutHistoryEntryCard(
+                      icon: session.splitId == 'cardio'
+                          ? Icons.directions_run_rounded
+                          : Icons.fitness_center_rounded,
                       title: workoutText(
                         context,
                         session.splitTitleEn,
@@ -212,6 +259,88 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _PeriodChips extends StatelessWidget {
+  const _PeriodChips({required this.period, required this.onChanged});
+
+  final HistoryPeriod period;
+  final ValueChanged<HistoryPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = <List<String>>[
+      <String>['الكل', 'All'],
+      <String>['الشهر ده', 'This month'],
+      <String>['السنة دي', 'This year'],
+    ];
+    final isArabic = workoutIsArabic(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < HistoryPeriod.values.length; i++)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: i == HistoryPeriod.values.length - 1 ? 0 : 8,
+              ),
+              child: _PeriodChip(
+                label: labels[i][isArabic ? 0 : 1],
+                active: period == HistoryPeriod.values[i],
+                onTap: () => onChanged(HistoryPeriod.values[i]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PeriodChip extends StatelessWidget {
+  const _PeriodChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: active,
+      child: Material(
+        color: active ? WorkoutColors.primary : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: active ? WorkoutColors.primary : WorkoutColors.border,
+              ),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: active ? Colors.white : WorkoutColors.text,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
