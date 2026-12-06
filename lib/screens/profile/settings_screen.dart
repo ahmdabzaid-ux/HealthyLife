@@ -1,22 +1,38 @@
-import 'notification_settings_screen.dart';
-
 import 'package:flutter/material.dart';
 
-import 'password_manager_screen.dart';
+import '../../app/app_info.dart';
+import '../../app/app_locale.dart';
 import '../../app/app_theme.dart';
 import '../../services/auth_service.dart';
+import '../../services/reminders/notification_preferences.dart';
+import '../../services/reminders/reminder_coordinator.dart';
+import '../../services/settings/unit_preferences.dart';
 import '../auth/login_screen.dart';
+import 'about_screen.dart';
+import 'legal_screen.dart';
+import 'notification_settings_screen.dart';
+import 'password_manager_screen.dart';
 
 /// Shared Settings screen used by the Settings row in My Profile and the
 /// settings icon on Profile Details.
 ///
-/// Notifications and Password & Security intentionally show a placeholder
-/// message until their dedicated screens are implemented.
-///
-/// Account deletion currently removes profile data stored locally on this
-/// device. Permanent server-side deletion must be connected to the backend.
-class SettingsScreen extends StatelessWidget {
+/// Everything here is real: the language and units are stored per account, the
+/// notification switches are the ones the reminder scheduler reads, sign out
+/// ends the session, and deleting the account removes everything it owns on
+/// this device. Server-only actions (email reset, Google sign-in, the reminder
+/// types that need server content) are labelled as unavailable instead of
+/// pretending to work.
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  NotificationPreferences _notifications = NotificationPreferences.defaults;
+  UnitPreferences _units = UnitPreferences.defaults;
+  bool _isLoading = true;
 
   bool _isArabic(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar';
@@ -24,12 +40,194 @@ class SettingsScreen extends StatelessWidget {
   String _text(BuildContext context, String en, String ar) =>
       _isArabic(context) ? ar : en;
 
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final notifications = await NotificationPreferences.load();
+    final units = await UnitPreferences.load();
+    if (!mounted) return;
+    setState(() {
+      _notifications = notifications;
+      _units = units;
+      _isLoading = false;
+    });
+  }
+
   void _showMessage(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
+  }
+
+  Future<void> _chooseLanguage(BuildContext context) async {
+    final isArabic = AppLocale.current.value.languageCode == 'ar';
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          _text(context, 'Language', 'اللغة'),
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _choiceTile(
+              dialogContext,
+              label: 'العربية',
+              selected: isArabic,
+              onTap: () => Navigator.of(dialogContext).pop('ar'),
+            ),
+            _choiceTile(
+              dialogContext,
+              label: 'English',
+              selected: !isArabic,
+              onTap: () => Navigator.of(dialogContext).pop('en'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(_text(context, 'Cancel', 'إلغاء')),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+    await AppLocale.set(Locale(choice));
+    await _load();
+  }
+
+  Future<void> _chooseUnits(BuildContext context) async {
+    final metric = _units.metric;
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          _text(context, 'Units', 'وحدات القياس'),
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _choiceTile(
+              dialogContext,
+              label: _text(context, 'kg and cm', 'كجم وسم'),
+              selected: metric,
+              onTap: () => Navigator.of(dialogContext).pop(true),
+            ),
+            _choiceTile(
+              dialogContext,
+              label: _text(context, 'lb and in', 'رطل وبوصة'),
+              selected: !metric,
+              onTap: () => Navigator.of(dialogContext).pop(false),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(_text(context, 'Cancel', 'إلغاء')),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+    await UnitPreferences.setMetric(choice);
+    await _load();
+  }
+
+  Widget _choiceTile(
+    BuildContext dialogContext, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? AppColors.primary : AppColors.text,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+            if (selected)
+              const Icon(Icons.check, color: AppColors.primary, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          _text(context, 'Log out?', 'تسجيل الخروج؟'),
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          _text(
+            context,
+            'You can sign in again with your email and password.',
+            'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
+          ),
+          style: const TextStyle(color: AppColors.mutedText, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              _text(context, 'Cancel', 'إلغاء'),
+              style: const TextStyle(color: AppColors.mutedText),
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: const StadiumBorder(),
+            ),
+            child: Text(_text(context, 'Log out', 'تسجيل الخروج')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await AuthService.instance.signOut();
+    await ReminderCoordinator.sync();
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
@@ -55,8 +253,8 @@ class SettingsScreen extends StatelessWidget {
           content: Text(
             _text(
               context,
-              'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep and nutrition. This action cannot be undone. Do you want to continue?',
-              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمية والنوم والتغذية. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
+              'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep, nutrition and settings. This action cannot be undone. Do you want to continue?',
+              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمية والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
             ),
             style: const TextStyle(color: AppColors.mutedText, height: 1.45),
           ),
@@ -85,6 +283,7 @@ class SettingsScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
 
     final deleted = await AuthService.instance.deleteCurrentAccount();
+    await ReminderCoordinator.sync();
     if (!context.mounted) return;
     if (!deleted) {
       _showMessage(
@@ -106,11 +305,24 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = _isArabic(context);
+    final languageName = AppLocale.current.value.languageCode == 'ar'
+        ? 'العربية'
+        : 'English';
+    final notificationsOn = _notifications.generalEnabled;
 
     final options = <_SettingsOption>[
       _SettingsOption(
+        icon: Icons.language_rounded,
+        title: _text(context, 'Language', 'اللغة'),
+        subtitle: languageName,
+        onTap: () => _chooseLanguage(context),
+      ),
+      _SettingsOption(
         icon: Icons.notifications_none_rounded,
         title: _text(context, 'Notifications', 'الإشعارات'),
+        subtitle: notificationsOn
+            ? _text(context, 'On', 'مفتوحة')
+            : _text(context, 'Off', 'مقفولة'),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -120,8 +332,16 @@ class SettingsScreen extends StatelessWidget {
         },
       ),
       _SettingsOption(
+        icon: Icons.straighten_rounded,
+        title: _text(context, 'Units', 'وحدات القياس'),
+        subtitle: _units.metric
+            ? _text(context, 'kg and cm', 'كجم وسم')
+            : _text(context, 'lb and in', 'رطل وبوصة'),
+        onTap: () => _chooseUnits(context),
+      ),
+      _SettingsOption(
         icon: Icons.lock_outline_rounded,
-        title: _text(context, 'Password Manager', 'كلمة المرور'),
+        title: _text(context, 'Password Manager', 'إدارة كلمة المرور'),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -129,6 +349,30 @@ class SettingsScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+      _SettingsOption(
+        icon: Icons.info_outline_rounded,
+        title: _text(context, 'About', 'عن التطبيق'),
+        subtitle: '${AppInfo.name} ${AppInfo.version}',
+        onTap: () {
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
+        },
+      ),
+      _SettingsOption(
+        icon: Icons.privacy_tip_outlined,
+        title: _text(context, 'Privacy & Terms', 'الخصوصية والشروط'),
+        onTap: () {
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const LegalScreen()));
+        },
+      ),
+      _SettingsOption(
+        icon: Icons.logout_rounded,
+        title: _text(context, 'Log out', 'تسجيل الخروج'),
+        onTap: () => _confirmSignOut(context),
       ),
       _SettingsOption(
         icon: Icons.delete_outline_rounded,
@@ -157,72 +401,102 @@ class SettingsScreen extends StatelessWidget {
           leading: IconButton(
             tooltip: _text(context, 'Back', 'رجوع'),
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              isArabic
-                  ? Icons.arrow_forward_ios_rounded
-                  : Icons.arrow_back_ios_new_rounded,
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
             ),
           ),
         ),
-        body: ListView.separated(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 24),
-          itemCount: options.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final option = options[index];
-            final color = option.isDestructive
-                ? const Color(0xFFD93636)
-                : AppColors.primary;
-
-            return Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                onTap: option.onTap,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: option.isDestructive
-                          ? const Color(0xFFF6DADA)
-                          : const Color(0xFFE8EDF5),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(option.icon, color: color, size: 23),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          option.title,
-                          style: TextStyle(
-                            color: option.isDestructive
-                                ? const Color(0xFFD93636)
-                                : AppColors.text,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        isArabic
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
-                        color: color,
-                        size: 23,
-                      ),
-                    ],
+        body: _isLoading
+            ? const Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColors.primary,
                   ),
                 ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 24),
+                itemCount: options.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final option = options[index];
+                  final color = option.isDestructive
+                      ? const Color(0xFFD93636)
+                      : AppColors.primary;
+
+                  return Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      onTap: option.onTap,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 64),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          14,
+                          10,
+                          14,
+                          10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: option.isDestructive
+                                ? const Color(0xFFF6DADA)
+                                : const Color(0xFFE8EDF5),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(option.icon, color: color, size: 23),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    option.title,
+                                    style: TextStyle(
+                                      color: option.isDestructive
+                                          ? const Color(0xFFD93636)
+                                          : AppColors.text,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  if (option.subtitle != null) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      option.subtitle!,
+                                      style: const TextStyle(
+                                        color: AppColors.mutedText,
+                                        fontSize: 11.5,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            // chevron_right is mirrored by Flutter in RTL, so
+                            // it already points the right way in Arabic.
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: color,
+                              size: 23,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }
@@ -233,11 +507,13 @@ class _SettingsOption {
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
     this.isDestructive = false,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
   final bool isDestructive;
 }

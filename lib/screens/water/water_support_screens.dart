@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/water_entry.dart';
 import '../../services/water_repository.dart';
+import '../../services/reminders/reminder_coordinator.dart';
 import 'water_ui.dart';
 
 class WaterAddSheet extends StatefulWidget {
@@ -812,7 +813,7 @@ class _WaterDayDetailsScreenState extends State<WaterDayDetailsScreen> {
                                               ),
                                               subtitle: Text(waterTimeText(context, entry.dateTime), style: const TextStyle(color: waterMuted)),
                                               trailing: Icon(
-                                                waterIsArabic(context) ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                                                Icons.chevron_right_rounded, // Flutter mirrors this in RTL
                                                 color: waterMuted,
                                               ),
                                             ),
@@ -1065,13 +1066,14 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Future<void> _toggle(bool value) async {
     setState(() => _enabled = value);
     await widget.repository.setRemindersEnabled(value);
+    await ReminderCoordinator.sync(waterRepository: widget.repository);
     if (mounted && value) {
       showWaterInfo(
         context,
         waterTextFor(
           context,
-          'Reminder preferences saved. Notification scheduling still needs to be connected.',
-          'تم حفظ تفضيلات التذكير. ربط الإشعارات لسه محتاج تفعيل.',
+          'Water reminders are on. You will get one at each time below.',
+          'تذكيرات المياه اتفتحت. هتوصلك تذكيرات في الأوقات اللي تحت.',
         ),
       );
     }
@@ -1084,6 +1086,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     updated.sort();
     setState(() => _times = updated);
     await widget.repository.setReminderTimes(_times);
+    await ReminderCoordinator.sync(waterRepository: widget.repository);
   }
 
   Future<void> _addTime() async {
@@ -1099,12 +1102,14 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     final updated = <String>[..._times, value]..sort();
     setState(() => _times = updated);
     await widget.repository.setReminderTimes(_times);
+    await ReminderCoordinator.sync(waterRepository: widget.repository);
   }
 
   Future<void> _removeTime(int index) async {
     final updated = List<String>.from(_times)..removeAt(index);
     setState(() => _times = updated);
     await widget.repository.setReminderTimes(_times);
+    await ReminderCoordinator.sync(waterRepository: widget.repository);
   }
 
   String _displayTime(String value) {
@@ -1202,8 +1207,8 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                                 child: Text(
                                   waterTextFor(
                                     context,
-                                    'These settings are saved locally. Device notifications will work after the app’s notification scheduling and permissions are integrated.',
-                                    'تُحفظ هذه الإعدادات على جهازك. إشعارات الجهاز ستعمل بعد ربط التنبيهات والأذونات.',
+                                    'Reminders are scheduled on your device. You can change the same switch from Settings › Notifications.',
+                                    'التذكيرات بتتجدول على جهازك. نفس المفتاح موجود في الإعدادات › الإشعارات.',
                                   ),
                                   style: const TextStyle(color: waterText, fontSize: 12.5, height: 1.45),
                                 ),
@@ -1335,7 +1340,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                                 style: const TextStyle(color: waterText, fontWeight: FontWeight.w800),
                               ),
                               subtitle: Text(
-                                waterTextFor(context, 'Manage optional reminder preferences', 'إدارة تفضيلات التذكير الاختيارية'),
+                                waterTextFor(context, 'Same setting as Settings › Notifications', 'نفس الإعداد اللي في الإعدادات › الإشعارات'),
                                 style: const TextStyle(color: waterMuted, fontSize: 12),
                               ),
                               trailing: Icon(

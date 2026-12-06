@@ -8,14 +8,21 @@ import 'screens/home/home_screen.dart';
 import 'screens/profile/personal_information_screen.dart';
 import 'services/auth_service.dart';
 import 'services/profile_store.dart';
+import 'services/reminders/reminder_coordinator.dart';
+import 'services/reminders/reminder_scheduler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppLocale.load();
 
   // Restore the saved session (only when "remember me" was checked) before the
   // first frame, so a signed-in user does not land on the login screen again.
+  // The account comes first because its language and its data scope are needed
+  // before anything reads preferences.
   final account = await AuthService.instance.restoreSession();
+  await AppLocale.load();
+
+  await ReminderScheduler.instance.init();
+  await ReminderCoordinator.sync();
   Widget start = const LoginScreen();
   if (account != null) {
     start = await ProfileStore.isComplete()

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../services/profile_store.dart';
+import '../../services/settings/unit_preferences.dart';
 import '../../widgets/app_widgets.dart';
 import '../home/home_screen.dart';
 
@@ -24,6 +25,19 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   String? _goal;
   bool _genderError = false;
   bool _isSaving = false;
+  UnitPreferences _units = UnitPreferences.defaults;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUnits();
+  }
+
+  Future<void> _loadUnits() async {
+    final units = await UnitPreferences.load();
+    if (!mounted) return;
+    setState(() => _units = units);
+  }
 
   @override
   void dispose() {
@@ -107,7 +121,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               hint: tr(context, 'heightHint'),
               controller: _heightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              suffixText: tr(context, 'cm'),
+              suffixText: _units.heightUnit,
               validator: _validatePositiveNumber,
             ),
             const SizedBox(height: 16),
@@ -116,7 +130,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               hint: tr(context, 'currentWeightHint'),
               controller: _currentWeightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              suffixText: tr(context, 'kg'),
+              suffixText: _units.weightUnit,
               validator: _validatePositiveNumber,
             ),
             const SizedBox(height: 16),
@@ -125,7 +139,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               hint: tr(context, 'targetWeightHint'),
               controller: _targetWeightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              suffixText: tr(context, 'kg'),
+              suffixText: _units.weightUnit,
               validator: _validatePositiveNumber,
             ),
             const SizedBox(height: 18),
