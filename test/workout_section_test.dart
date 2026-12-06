@@ -98,6 +98,30 @@ WorkoutSession _session({
   ),
 );
 
+/// A cardio session the way the app stores one: no exercises, just minutes and
+/// the calories the estimate produced.
+WorkoutSession _cardioSession({
+  String id = 'cardio_1',
+  DateTime? startedAt,
+  int minutes = 25,
+  int? calories = 180,
+}) {
+  final DateTime start = startedAt ?? DateTime(2026, 12, 6, 9);
+  return WorkoutSession(
+    id: 'cardio:$id',
+    splitId: 'cardio',
+    splitTitleEn: 'Cardio',
+    splitTitleAr: 'كارديو',
+    dayTitleEn: 'Treadmill',
+    dayTitleAr: 'مشاية',
+    startedAt: start,
+    finishedAt: start.add(Duration(minutes: minutes)),
+    status: WorkoutSessionStatus.completed,
+    exercises: const <WorkoutSessionExercise>[],
+    calories: calories,
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -502,6 +526,48 @@ void main() {
       // Five rows at most, and one way to see the rest.
       expect(find.text('كل السجل'), findsOneWidget);
       expect(find.textContaining('علوي / سفلي'), findsNWidgets(5));
+    });
+  });
+
+  group('cardio rows', () {
+    testWidgets('history shows the duration instead of an exercise count',
+        (tester) async {
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _cardioSession(),
+        _session(id: 'strength'),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(WorkoutHistoryScreen(repository: repository), const Locale('ar')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('25 دقيقة'), findsOneWidget);
+      expect(find.textContaining('180 سعرة'), findsOneWidget);
+      expect(find.textContaining('من 0'), findsNothing);
+      // One bar for the strength row, none for the cardio row.
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('the home row lists the minutes and calories', (tester) async {
+      tester.view.physicalSize = const Size(1170, 4600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        _cardioSession(startedAt: DateTime.now().subtract(const Duration(hours: 2))),
+      ]);
+
+      await tester.pumpWidget(
+        _wrap(
+          WorkoutsHomeScreen(onBack: () {}, repository: repository),
+          const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('25 دقيقة'), findsOneWidget);
+      expect(find.textContaining('180 سعرة'), findsOneWidget);
     });
   });
 

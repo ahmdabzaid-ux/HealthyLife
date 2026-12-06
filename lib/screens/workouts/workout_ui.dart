@@ -613,8 +613,8 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
     required this.subtitle,
     required this.status,
     required this.progressLabel,
-    required this.progress,
     required this.onTap,
+    this.progress,
     this.actionLabel,
     this.onAction,
     this.icon = Icons.fitness_center_rounded,
@@ -626,7 +626,10 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
   final String subtitle;
   final String status;
   final String progressLabel;
-  final double progress;
+
+  /// Null for sessions that have nothing to complete, such as cardio, which
+  /// then show no bar at all.
+  final double? progress;
   final VoidCallback onTap;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -716,18 +719,20 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 7),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: LinearProgressIndicator(
-                value: progress.clamp(0.0, 1.0).toDouble(),
-                minHeight: 7,
-                backgroundColor: WorkoutColors.paleBlue,
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  WorkoutColors.primary,
+            if (progress != null) ...<Widget>[
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: progress!.clamp(0.0, 1.0).toDouble(),
+                  minHeight: 7,
+                  backgroundColor: WorkoutColors.paleBlue,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    WorkoutColors.primary,
+                  ),
                 ),
               ),
-            ),
+            ],
             if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: 7),
               Align(

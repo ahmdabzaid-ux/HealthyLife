@@ -91,6 +91,7 @@ class WorkoutSession {
     required this.exercises,
     this.finishedAt,
     this.status = WorkoutSessionStatus.inProgress,
+    this.calories,
   });
 
   final String id;
@@ -103,6 +104,10 @@ class WorkoutSession {
   final DateTime? finishedAt;
   final WorkoutSessionStatus status;
   final List<WorkoutSessionExercise> exercises;
+
+  /// Calories a cardio session burned, when the user's weight was known.
+  /// Strength sessions leave it null.
+  final int? calories;
 
   int get completedExercises =>
       exercises.where((exercise) => exercise.isCompleted).length;
@@ -118,6 +123,7 @@ class WorkoutSession {
     WorkoutSessionStatus? status,
     List<WorkoutSessionExercise>? exercises,
     bool clearFinishedAt = false,
+    int? calories,
   }) => WorkoutSession(
     id: id,
     splitId: splitId,
@@ -129,6 +135,7 @@ class WorkoutSession {
     finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
     status: status ?? this.status,
     exercises: exercises ?? this.exercises,
+    calories: calories ?? this.calories,
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -142,6 +149,7 @@ class WorkoutSession {
     'finishedAt': finishedAt?.toIso8601String(),
     'status': status.name,
     'exercises': exercises.map((exercise) => exercise.toJson()).toList(),
+    if (calories != null) 'calories': calories,
   };
 
   factory WorkoutSession.fromJson(Map<String, dynamic> json) {
@@ -175,6 +183,7 @@ class WorkoutSession {
       finishedAt: DateTime.tryParse(json['finishedAt'] as String? ?? ''),
       status: parsedStatus,
       exercises: exercises,
+      calories: json['calories'] as int?,
     );
   }
 }

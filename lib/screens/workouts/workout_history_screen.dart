@@ -61,6 +61,27 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     if (mounted) await _refresh();
   }
 
+  bool _isCardio(WorkoutSession session) => session.splitId == 'cardio';
+
+  /// "25 min · 180 kcal" for a cardio row, with the calories only when the
+  /// session recorded them.
+  String _cardioSummary(BuildContext context, WorkoutSession session) {
+    final DateTime end = session.finishedAt ?? session.startedAt;
+    final int minutes = end.difference(session.startedAt).inMinutes;
+    final List<String> parts = <String>[
+      if (minutes > 0) workoutMinutesLabel(context, minutes),
+      if (session.calories != null)
+        workoutText(
+          context,
+          '${session.calories} kcal',
+          '${session.calories} سعرة',
+        ),
+    ];
+    return parts.isEmpty
+        ? workoutText(context, 'Cardio session', 'جلسة كارديو')
+        : parts.join(' · ');
+  }
+
   /// True when [session] falls inside the selected period.
   bool _inPeriod(WorkoutSession session, DateTime now) {
     final DateTime started = session.startedAt;
@@ -233,12 +254,18 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                           '${workoutText(context, session.dayTitleEn, session.dayTitleAr)} • '
                           '${workoutLocalizedDate(context, session.startedAt)}',
                       status: _statusLabel(context, session),
-                      progressLabel: workoutExerciseProgressLabel(
-                        context,
-                        session.completedExercises,
-                        session.totalExercises,
-                      ),
-                      progress: session.completionRatio,
+                      // Cardio has no exercises to complete, so the row shows
+                      // how long it lasted instead of a progress bar.
+                      progressLabel: _isCardio(session)
+                          ? _cardioSummary(context, session)
+                          : workoutExerciseProgressLabel(
+                              context,
+                              session.completedExercises,
+                              session.totalExercises,
+                            ),
+                      progress: _isCardio(session)
+                          ? null
+                          : session.completionRatio,
                       onTap: () => _openDetails(session),
                       actionLabel:
                           session.status == WorkoutSessionStatus.inProgress

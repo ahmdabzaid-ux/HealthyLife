@@ -507,6 +507,12 @@ class _RecentSessionRow extends StatelessWidget {
     final minutes = end.difference(session.startedAt).inMinutes;
     final parts = <String>[
       if (minutes > 0) workoutMinutesLabel(context, minutes),
+      if (_isCardio && session.calories != null)
+        workoutText(
+          context,
+          '${session.calories} kcal',
+          '${session.calories} سعرة',
+        ),
       if (!_isCardio && session.totalExercises > 0)
         workoutText(
           context,
