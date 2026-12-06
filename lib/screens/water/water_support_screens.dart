@@ -6,6 +6,8 @@ import '../../services/reminders/reminder_scheduler.dart';
 import '../../services/water_repository.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import 'water_ui.dart';
+import '../common/app_format.dart';
+import '../common/app_dialogs.dart';
 
 class WaterAddSheet extends StatefulWidget {
   const WaterAddSheet({super.key, required this.quickAddAmountsMl});
@@ -34,7 +36,7 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
 
   void _add() {
     final customText = _customController.text.trim();
-    final custom = customText.isEmpty ? null : int.tryParse(customText);
+    final custom = customText.isEmpty ? null : appParseInt(customText);
     if (customText.isNotEmpty && (custom == null || custom <= 0 || custom > 10000)) {
       showWaterInfo(
         context,
@@ -81,7 +83,7 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
                         style: const TextStyle(color: waterText, fontSize: 20, fontWeight: FontWeight.w800),
                       ),
                     ),
-                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                    IconButton(tooltip: waterTextFor(context, 'Close', 'إغلاق'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
                 Text(
@@ -197,7 +199,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
   }
 
   Future<void> _save() async {
-    final amount = int.tryParse(_amountController.text.trim());
+    final amount = appParseInt(_amountController.text);
     if (amount == null || amount <= 0 || amount > 10000) {
       showWaterInfo(
         context,
@@ -399,7 +401,7 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        IconButton.filledTonal(onPressed: () => _adjust(-250), icon: const Icon(Icons.remove_rounded)),
+                        IconButton.filledTonal(tooltip: waterTextFor(context, 'Decrease by 250 ml', 'تقليل ٢٥٠ مل'), onPressed: () => _adjust(-250), icon: const Icon(Icons.remove_rounded)),
                         const SizedBox(width: 16),
                         Column(
                           children: <Widget>[
@@ -416,7 +418,7 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
                           ],
                         ),
                         const SizedBox(width: 16),
-                        IconButton.filledTonal(onPressed: () => _adjust(250), icon: const Icon(Icons.add_rounded)),
+                        IconButton.filledTonal(tooltip: waterTextFor(context, 'Increase by 250 ml', 'زيادة ٢٥٠ مل'), onPressed: () => _adjust(250), icon: const Icon(Icons.add_rounded)),
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -471,6 +473,21 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () async {
+                    final confirmed = await appConfirm(
+                      context,
+                      title: waterTextFor(
+                        context,
+                        'Remove daily goal?',
+                        'إزالة الهدف اليومي؟',
+                      ),
+                      message: waterTextFor(
+                        context,
+                        'Your daily water goal will be cleared. Your logged water stays.',
+                        'هدف المياه اليومي هيتشال. السجلات اللي سجلتها هتفضل موجودة.',
+                      ),
+                      confirmLabel: waterTextFor(context, 'Remove', 'إزالة'),
+                    );
+                    if (!confirmed) return;
                     await widget.repository.setDailyGoalMl(null);
                     if (context.mounted) Navigator.pop(context, true);
                   },
@@ -534,7 +551,6 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
     final selectedEntries = _entriesFor(_selectedDate);
     final selectedTotal = selectedEntries.fold<int>(0, (sum, entry) => sum + entry.amountMl);
     final weekdays = waterWeekdayLabels(context, singleLetter: true);
-    final bool arabic = waterIsArabic(context);
 
     return Theme(
       data: waterTheme(),
@@ -555,7 +571,7 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
                                 IconButton(
                                   onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
                                   tooltip: waterTextFor(context, 'Previous month', 'الشهر السابق'),
-                                  icon: Icon(arabic ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
+                                  icon: const Icon(Icons.chevron_left_rounded),
                                 ),
                                 Expanded(
                                   child: Text(
@@ -571,7 +587,7 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
                                   },
                                   tooltip: waterTextFor(context, 'Next month', 'الشهر التالي'),
                                   icon: Icon(
-                                    arabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                                    Icons.chevron_right_rounded,
                                     color: DateTime(_month.year, _month.month + 1).isAfter(DateTime.now())
                                         ? waterMuted.withValues(alpha: 0.35)
                                         : waterText,
@@ -1189,6 +1205,17 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   }
 
   Future<void> _removeTime(int index) async {
+    final confirmed = await appConfirm(
+      context,
+      title: waterTextFor(context, 'Remove this reminder?', 'إزالة التذكير ده؟'),
+      message: waterTextFor(
+        context,
+        'Water reminders will stop at this time.',
+        'تذكيرات المياه هتتوقف في الوقت ده.',
+      ),
+      confirmLabel: waterTextFor(context, 'Remove', 'إزالة'),
+    );
+    if (!confirmed) return;
     final updated = List<String>.from(_times)..removeAt(index);
     setState(() => _times = updated);
     await widget.repository.setReminderTimes(_times);
@@ -1268,7 +1295,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                                       waterTextFor(context, 'Reminder time', 'وقت التذكير'),
                                       style: const TextStyle(color: waterMuted, fontSize: 12),
                                     ),
-                                    trailing: IconButton(
+                                    trailing: IconButton(tooltip: waterTextFor(context, 'Remove reminder', 'حذف التذكير'), 
                                       onPressed: _enabled ? () => _removeTime(i) : null,
                                       icon: const Icon(Icons.delete_outline_rounded),
                                     ),
@@ -1356,7 +1383,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
   }
 
   Future<void> _save() async {
-    final values = _controllers.map((controller) => int.tryParse(controller.text.trim()) ?? 0).toList();
+    final values = _controllers.map((controller) => appParseInt(controller.text) ?? 0).toList();
     if (values.any((value) => value <= 0 || value > 5000) || values.toSet().length != 3) {
       showWaterInfo(
         context,
@@ -1476,7 +1503,7 @@ class _WaterLoadError extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => onRetry(),
-                child: Text(waterTextFor(context, 'Retry', 'إعادة المحاولة')),
+                child: Text(appRetryLabel(context)),
               ),
             ],
           ),

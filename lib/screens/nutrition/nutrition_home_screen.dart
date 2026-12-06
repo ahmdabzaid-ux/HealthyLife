@@ -355,7 +355,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load Nutrition records. Retry.', 'تعذر تحميل سجلات التغذية. حاول مرة أخرى.'), onRetry: _load)
+                ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load your nutrition records.', 'تعذر تحميل سجلات التغذية.'), onRetry: _load)
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(

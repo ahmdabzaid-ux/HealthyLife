@@ -5,6 +5,7 @@ import '../../services/local_sleep_repository.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_support_screens.dart';
 import 'sleep_ui.dart';
+import '../common/app_format.dart';
 
 /// Sleep tab for HealthyLife. The parent app owns the bottom navigation.
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
@@ -379,8 +380,8 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
   }
 
   void _save() {
-    final hours = int.tryParse(_hoursController.text.trim());
-    final minutes = int.tryParse(_minutesController.text.trim());
+    final hours = appParseInt(_hoursController.text);
+    final minutes = appParseInt(_minutesController.text);
     if (hours == null ||
         minutes == null ||
         hours < 0 ||
@@ -635,7 +636,7 @@ class _SleepHomeError extends StatelessWidget {
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: onRetry,
-          child: Text(sleepTextFor(context, 'Try again', 'حاول مرة أخرى')),
+          child: Text(appRetryLabel(context)),
         ),
       ],
     ),

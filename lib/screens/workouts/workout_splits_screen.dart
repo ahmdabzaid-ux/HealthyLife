@@ -86,7 +86,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.isEmpty
                   ? null
-                  : IconButton(
+                  : IconButton(tooltip: workoutText(context, 'Clear search', 'مسح البحث'), 
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _query = '');

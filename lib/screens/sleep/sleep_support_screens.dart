@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/sleep_record.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_ui.dart';
+import '../common/app_format.dart';
 
 class SleepLogScreen extends StatefulWidget {
   const SleepLogScreen({super.key, required this.repository, this.record});
@@ -370,6 +371,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
               TextField(
                 controller: _notesController,
                 textDirection: sleepNotesDirection(_notesController.text),
+                onChanged: (_) => setState(() {}),
                 minLines: 3,
                 maxLines: 5,
                 maxLength: 500,
@@ -1460,7 +1462,7 @@ class _SleepErrorState extends StatelessWidget {
           const SizedBox(height: 10),
           OutlinedButton(
             onPressed: onRetry,
-            child: Text(sleepTextFor(context, 'Try again', 'حاول مرة أخرى')),
+            child: Text(appRetryLabel(context)),
           ),
         ],
       ),

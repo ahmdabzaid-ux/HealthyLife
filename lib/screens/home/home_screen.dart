@@ -19,6 +19,10 @@ import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import '../workouts/workout_ui.dart';
 import '../workouts/workouts_home_screen.dart';
+import '../common/app_format.dart';
+import '../nutrition/nutrition_ui.dart';
+import '../sleep/sleep_ui.dart';
+import '../water/water_ui.dart';
 
 /// HealthyLife Home Page.
 ///
@@ -47,9 +51,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   WorkoutDailySummary _workoutSummary = WorkoutDailySummary.empty;
   bool _workoutSummaryLoading = true;
+  bool _workoutSummaryFailed = false;
 
   int _waterConsumedMl = 0;
   int? _waterGoalMl;
+  bool _waterSummaryLoading = true;
+  bool _waterSummaryFailed = false;
 
   // Profile information
   String _profileFullName = ProfileDataStore.defaultProfile.fullName;
@@ -60,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   double _nutritionConsumedKcal = 0;
   double? _nutritionGoalKcal;
   bool _nutritionSummaryLoading = true;
+  bool _nutritionSummaryFailed = false;
 
   // Sleep repository and today's summary
   final LocalSleepRepository _sleepRepository = LocalSleepRepository();
@@ -69,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   bool _hasTodaySleepRecord = false;
   bool _sleepSummaryLoading = true;
+  bool _sleepSummaryFailed = false;
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
@@ -134,6 +143,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       setState(() {
         _workoutSummaryLoading = false;
+        _workoutSummaryFailed = true;
       });
     }
   }
@@ -166,6 +176,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       setState(() {
         _nutritionSummaryLoading = false;
+        _nutritionSummaryFailed = true;
       });
     }
   }
@@ -209,44 +220,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       setState(() {
         _sleepSummaryLoading = false;
+        _sleepSummaryFailed = true;
       });
     }
-  }
-
-  // Format calorie values
-  String _formatNutritionCalories(double calories) {
-    return calories.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => ',',
-    );
-  }
-
-  // Format sleep duration
-  String _formatSleepDuration(int totalMinutes) {
-    final hours = totalMinutes ~/ 60;
-    final minutes = totalMinutes % 60;
-
-    if (_isArabic) {
-      if (minutes == 0) return '$hours ساعات';
-      return '$hours ساعات و$minutes دقيقة';
-    }
-
-    return '${hours} h ${minutes.toString().padLeft(2, '0')} min';
-  }
-
-  // Format sleep goal
-  String _formatSleepGoal(int totalMinutes) {
-    final hours = totalMinutes ~/ 60;
-    final minutes = totalMinutes % 60;
-
-    if (_isArabic) {
-      if (minutes == 0) return '$hours ساعات';
-      return '$hours ساعات و$minutes دقيقة';
-    }
-
-    if (minutes == 0) return '${hours} h';
-
-    return '${hours} h ${minutes} min';
   }
 
   // Load today's water consumption and daily goal
@@ -271,9 +247,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       setState(() {
         _waterConsumedMl = consumed;
         _waterGoalMl = goal;
+        _waterSummaryLoading = false;
       });
     } catch (error) {
       debugPrint('Failed to load water summary: $error');
+
+      if (!mounted) return;
+
+      setState(() {
+        _waterSummaryLoading = false;
+        _waterSummaryFailed = true;
+      });
     }
   }
 
@@ -292,20 +276,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } catch (error) {
       debugPrint('Failed to load profile name: $error');
     }
-  }
-
-  // Format water amounts
-  String _formatWaterVolume(int amountMl) {
-    if (amountMl < 1000) {
-      return '$amountMl ml';
-    }
-
-    final liters = (amountMl / 1000)
-        .toStringAsFixed(2)
-        .replaceFirst(RegExp(r'0+$'), '')
-        .replaceFirst(RegExp(r'\.$'), '');
-
-    return '$liters L';
   }
 
   // Get the user's first name
@@ -373,10 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 16),
                 _buildDateRow(),
                 const SizedBox(height: 14),
-                _StepsProgressCard(
-                  isArabic: _isArabic,
-                  onTap: _openActivityDetails,
-                ),
+                _StepsProgressCard(onTap: _openActivityDetails),
                 const SizedBox(height: 20),
                 Text(
                   _homeText(context, 'healthSummary'),
@@ -446,7 +413,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         children: [
                           Text(
                             _isArabic
-                                ? 'أهلًا ، ${_getGreetingName()}!'
+                                ? 'أهلًا، ${_getGreetingName()}!'
                                 : 'Hello, ${_getGreetingName()}!',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -514,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            _formattedDate(_isArabic),
+            appFormatDate(context, DateTime.now()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -532,18 +499,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final metrics = <_MetricData>[
       _MetricData(
         title: _homeText(context, 'nutrition'),
-        value: _nutritionSummaryLoading
-            ? '...'
-            : '${_formatNutritionCalories(_nutritionConsumedKcal)} kcal',
-        subtitle: _nutritionGoalKcal == null || _nutritionGoalKcal! <= 0
-            ? (_isArabic ? 'حدد هدف السعرات' : 'Set calorie goal')
-            : (_isArabic
-                  ? 'المستهلك من ${_formatNutritionCalories(_nutritionGoalKcal!)} كالوري'
-                  : 'Consumed of ${_formatNutritionCalories(_nutritionGoalKcal!)} kcal'),
+        loading: _nutritionSummaryLoading,
+        value: nutritionAmount(context, _nutritionConsumedKcal, 'kcal'),
+        subtitle: _nutritionSummaryFailed
+            ? appLoadFailedLabel(context)
+            : _nutritionGoalKcal == null || _nutritionGoalKcal! <= 0
+            ? appText(context, 'Set calorie goal', 'حدد هدف السعرات')
+            : appText(
+                context,
+                'Consumed of ${nutritionAmount(context, _nutritionGoalKcal, 'kcal')}',
+                'المستهلك من ${nutritionAmount(context, _nutritionGoalKcal, 'kcal')}',
+              ),
         icon: Icons.restaurant_rounded,
         iconColor: const Color(0xFFFF8B25),
         iconBackground: const Color(0xFFFFF0E4),
-        progress: _nutritionGoalKcal == null || _nutritionGoalKcal! <= 0
+        progress:
+            _nutritionSummaryFailed ||
+                _nutritionGoalKcal == null ||
+                _nutritionGoalKcal! <= 0
             ? 0.0
             : (_nutritionConsumedKcal / _nutritionGoalKcal!)
                   .clamp(0.0, 1.0)
@@ -555,48 +528,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       _MetricData(
         title: _homeText(context, 'sleep'),
-
-        value: _sleepSummaryLoading
-            ? '...'
-            : _hasTodaySleepRecord
-            ? _formatSleepDuration(_todaySleepMinutes)
-            : (_isArabic ? 'لم تسجل نوم اليوم' : 'Not logged today'),
-
-        subtitle: _sleepSummaryLoading
-            ? '...'
-            : (_isArabic
-                  ? 'هدف النوم: ${_formatSleepGoal(_sleepGoalMinutes)}'
-                  : 'Sleep goal: ${_formatSleepGoal(_sleepGoalMinutes)}'),
-
+        loading: _sleepSummaryLoading,
+        value: _hasTodaySleepRecord
+            ? sleepLocalizedDuration(context, _todaySleepMinutes)
+            : appText(context, 'Not logged today', 'لم تسجل نوم اليوم'),
+        subtitle: _sleepSummaryFailed
+            ? appLoadFailedLabel(context)
+            : appText(
+                context,
+                'Sleep goal: ${sleepLocalizedDuration(context, _sleepGoalMinutes)}',
+                'هدف النوم: ${sleepLocalizedDuration(context, _sleepGoalMinutes)}',
+              ),
         icon: Icons.bedtime_rounded,
         iconColor: const Color(0xFF8158F5),
         iconBackground: const Color(0xFFF0EAFE),
-
         progress:
-            _sleepSummaryLoading ||
+            _sleepSummaryFailed ||
                 !_hasTodaySleepRecord ||
                 _sleepGoalMinutes <= 0
             ? 0.0
             : (_todaySleepMinutes / _sleepGoalMinutes)
                   .clamp(0.0, 1.0)
                   .toDouble(),
-
         progressColor: const Color(0xFF8A61F6),
-
         onTap: () => setState(() => _selectedIndex = 3),
       ),
       _MetricData(
         title: _homeText(context, 'water'),
-        value: _formatWaterVolume(_waterConsumedMl),
-        subtitle: _waterGoalMl == null || _waterGoalMl! <= 0
-            ? (_isArabic ? 'حدد هدفك اليومي' : 'Set your daily goal')
-            : (_isArabic
-                  ? 'الهدف اليومي ${_formatWaterVolume(_waterGoalMl!)}'
-                  : 'of ${_formatWaterVolume(_waterGoalMl!)} daily goal'),
+        loading: _waterSummaryLoading,
+        value: waterAmountText(context, _waterConsumedMl),
+        subtitle: _waterSummaryFailed
+            ? appLoadFailedLabel(context)
+            : _waterGoalMl == null || _waterGoalMl! <= 0
+            ? appText(context, 'Set your daily goal', 'حدد هدفك اليومي')
+            : appText(
+                context,
+                'of ${waterAmountText(context, _waterGoalMl!)} daily goal',
+                'الهدف اليومي ${waterAmountText(context, _waterGoalMl!)}',
+              ),
         icon: Icons.water_drop_rounded,
         iconColor: const Color(0xFF1687FF),
         iconBackground: const Color(0xFFE7F3FF),
-        progress: _waterGoalMl == null || _waterGoalMl! <= 0
+        progress: _waterSummaryFailed ||
+                _waterGoalMl == null ||
+                _waterGoalMl! <= 0
             ? 0.0
             : (_waterConsumedMl / _waterGoalMl!).clamp(0.0, 1.0).toDouble(),
         progressColor: const Color(0xFF1687FF),
@@ -611,11 +586,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       _MetricData(
         title: _homeText(context, 'workouts'),
-        value: _workoutSummaryLoading
-            ? '...'
-            : workoutTodayWorkoutsLabel(context, _workoutSummary.workouts),
-        subtitle: _workoutSummaryLoading
-            ? '...'
+        loading: _workoutSummaryLoading,
+        value: workoutTodayWorkoutsLabel(context, _workoutSummary.workouts),
+        subtitle: _workoutSummaryFailed
+            ? appLoadFailedLabel(context)
             : workoutTodayDetailLabel(
                 context,
                 _workoutSummary.minutes,
@@ -725,9 +699,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: ElevatedButton.icon(
               onPressed: () => _showMessage(_homeText(context, 'aiLater')),
               icon: Icon(
-                _isArabic
-                    ? Icons.arrow_back_rounded
-                    : Icons.arrow_forward_rounded,
+                Icons.arrow_forward_rounded,
                 size: 19,
               ),
               label: Text(_homeText(context, 'startAnalysis')),
@@ -863,12 +835,10 @@ class _LanguageToggle extends StatelessWidget {
 
 class _StepsProgressCard extends StatelessWidget {
   const _StepsProgressCard({
-    required this.isArabic,
     required this.onTap,
     this.showAction = true,
   });
 
-  final bool isArabic;
   final VoidCallback? onTap;
   final bool showAction;
 
@@ -945,9 +915,7 @@ class _StepsProgressCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 3),
                             Icon(
-                              isArabic
-                                  ? Icons.chevron_left_rounded
-                                  : Icons.chevron_right_rounded,
+                              Icons.chevron_right_rounded,
                               size: 17,
                               color: Colors.white,
                             ),
@@ -1057,6 +1025,7 @@ class _StepsProgressCard extends StatelessWidget {
 class _MetricData {
   const _MetricData({
     required this.title,
+    required this.loading,
     required this.value,
     required this.subtitle,
     required this.icon,
@@ -1068,6 +1037,7 @@ class _MetricData {
   });
 
   final String title;
+  final bool loading;
   final String value;
   final String subtitle;
   final IconData icon;
@@ -1085,7 +1055,6 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
@@ -1134,9 +1103,7 @@ class _MetricCard extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    isArabic
-                        ? Icons.chevron_left_rounded
-                        : Icons.chevron_right_rounded,
+                    Icons.chevron_right_rounded,
                     color: const Color(0xFF52678D),
                     size: 18,
                   ),
@@ -1146,19 +1113,25 @@ class _MetricCard extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  data.value,
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                  ),
-                ),
+                child: data.loading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        data.value,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
               ),
               const SizedBox(height: 4),
               Text(
-                data.subtitle,
+                data.loading ? '' : data.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -1212,8 +1185,7 @@ class ActivityDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _StepsProgressCard(
-                isArabic: Localizations.localeOf(context).languageCode == 'ar',
+              const _StepsProgressCard(
                 onTap: null,
                 showAction: false,
               ),
@@ -1353,54 +1325,6 @@ class _ActivityStatCard extends StatelessWidget {
   }
 }
 
-String _formattedDate(bool isArabic) {
-  final now = DateTime.now();
-  const englishWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const arabicWeekdays = [
-    'الاثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-  const englishMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  const arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-  final weekday = now.weekday - 1;
-  final month = now.month - 1;
-  if (isArabic) {
-    return '${arabicWeekdays[weekday]}، ${now.day} ${arabicMonths[month]} ${now.year}';
-  }
-  return '${englishWeekdays[weekday]}, ${englishMonths[month]} ${now.day}, ${now.year}';
-}
-
 String _homeText(BuildContext context, String key) {
   final isArabic = Localizations.localeOf(context).languageCode == 'ar';
   final pair = _homeStrings[key];
@@ -1409,7 +1333,6 @@ String _homeText(BuildContext context, String key) {
 }
 
 const Map<String, List<String>> _homeStrings = {
-  'greeting': ['Good morning, Ahmed!', 'صباح الخير، أحمد!'],
   'greetingSubtitle': ["Let's make today healthier.", 'لنجعل اليوم أكثر صحة.'],
   'notifications': ['Notifications', 'الإشعارات'],
   'healthSummary': ["Today's Health Summary", 'ملخص صحتك اليوم'],
@@ -1422,16 +1345,8 @@ const Map<String, List<String>> _homeStrings = {
     'عدّ الخطوات مش متوصل لحد الآن. مجموعك اليومي هيظهر هنا لما يتوصل مصدر للخطوات.',
   ],
   'nutrition': ['Nutrition', 'التغذية'],
-  'nutritionGoal': ['Consumed of 2,500 kcal', 'المستهلك من 2,500 سعرة'],
   'sleep': ['Sleep', 'النوم'],
-  'sleepValue': ['7 h 20 min', '7 ساعات و20 دقيقة'],
-  'sleepGoal': ['Sleep goal: 8 h', 'الهدف: 8 ساعات'],
   'water': ['Water', 'المياه'],
-  'waterValue': ['1.8 L', '1.8 لتر'],
-  'waterGoal': ['of 2.5 L daily goal', 'من هدف يومي 2.5 لتر'],
-  'weight': ['Weight', 'الوزن'],
-  'weightValue': ['82 kg', '82 كجم'],
-  'weightGoal': ['Target: 78 kg', 'الهدف: 78 كجم'],
   'aiTitle': ['AI Exercise Assistant', 'المساعد الذكي للتمارين'],
   'aiDescription': [
     'Analyze your exercise and get personalized feedback.',

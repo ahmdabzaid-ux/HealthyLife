@@ -6,6 +6,7 @@ import '../../services/water_repository.dart';
 import '../common/day_watcher.dart';
 import 'water_support_screens.dart';
 import 'water_ui.dart';
+import '../common/app_format.dart';
 
 /// Main Water page. Open this screen from the existing HealthyLife dashboard.
 /// It intentionally does not create a sixth global bottom-navigation tab.
@@ -471,7 +472,7 @@ class _DateNavigator extends StatelessWidget {
         IconButton.filledTonal(
           onPressed: onPrevious,
           tooltip: waterTextFor(context, 'Previous day', 'اليوم السابق'),
-          icon: Icon(arabic ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
+          icon: const Icon(Icons.chevron_left_rounded),
           style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: waterText),
         ),
         const SizedBox(width: 6),
@@ -602,7 +603,7 @@ class _ErrorState extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: onRetry,
-                child: Text(waterTextFor(context, 'Retry', 'إعادة المحاولة')),
+                child: Text(appRetryLabel(context)),
               ),
             ],
           ),

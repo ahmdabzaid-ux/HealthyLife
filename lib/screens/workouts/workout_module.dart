@@ -1,5 +1,4 @@
 export 'cardio_training_screen.dart';
-export 'strength_training_screen.dart';
 export 'workout_active_screen.dart';
 export 'workout_history_screen.dart';
 export 'workout_session_details_screen.dart';
