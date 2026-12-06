@@ -465,12 +465,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
       children: <Widget>[
         _buildGoalCard(),
         const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            Expanded(child: _buildCurrentWeightCard()),
-            const SizedBox(width: 10),
-            Expanded(child: _buildWeightChangeCard()),
-          ],
+        // Both cards take the height of the taller one so the pair reads as
+        // one row in Arabic and English alike.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(child: _buildCurrentWeightCard()),
+              const SizedBox(width: 10),
+              Expanded(child: _buildWeightChangeCard()),
+            ],
+          ),
         ),
       ],
     );
@@ -708,8 +713,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          if (latestDate != null)
+          if (latestDate != null) ...<Widget>[
+            const Spacer(),
             Text(
               weightFormatShortDate(latestDate, isArabic: _isArabic),
               style: const TextStyle(
@@ -717,8 +722,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 fontSize: 10,
               ),
             ),
+          ],
           if (_weightPoints.length >= 2) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             SizedBox(
               height: 30,
               width: double.infinity,
@@ -793,7 +799,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const Spacer(),
           Text(
             change == null || from == null
                 ? _text(

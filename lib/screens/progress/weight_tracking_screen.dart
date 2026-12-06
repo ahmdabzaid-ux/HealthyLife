@@ -983,6 +983,15 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                 ),
               ),
               const SizedBox(height: 14),
+              Text(
+                _text('Weight in kg', 'الوزن بالكجم'),
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _controller,
                 autofocus: true,
@@ -993,7 +1002,6 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 ],
                 decoration: InputDecoration(
-                  labelText: _text('Weight in kg', 'الوزن بالكجم'),
                   hintText: '86.4',
                   errorText: _error,
                 ),
@@ -1201,6 +1209,15 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                 ),
               ),
               const SizedBox(height: 14),
+              Text(
+                _text('Target in kg', 'الهدف بالكجم'),
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _controller,
                 autofocus: true,
@@ -1211,7 +1228,6 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 ],
                 decoration: InputDecoration(
-                  labelText: _text('Target in kg', 'الهدف بالكجم'),
                   hintText: '80.0',
                   errorText: _error,
                 ),
