@@ -14,7 +14,7 @@ import '../nutrition/nutrition_home_screen.dart';
 import '../sleep/sleep_home_screen.dart';
 import '../../services/local_nutrition_repository.dart';
 import '../../services/local_sleep_repository.dart';
-import '../../services/local_workout_history_repository.dart';
+import '../../services/cardio_workout_history_repository.dart';
 import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import '../workouts/workout_ui.dart';
@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // Workout repository and today's summary
   final WorkoutHistoryRepository _workoutRepository =
-      LocalWorkoutHistoryRepository();
+      CardioMergedWorkoutHistoryRepository();
 
   WorkoutDailySummary _workoutSummary = WorkoutDailySummary.empty;
   bool _workoutSummaryLoading = true;

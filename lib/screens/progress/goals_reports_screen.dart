@@ -15,7 +15,7 @@ import '../../services/local_sleep_repository.dart';
 import '../../services/local_water_repository.dart';
 import '../../services/local_weight_repository.dart';
 import '../../services/local_workout_goal_repository.dart';
-import '../../services/local_workout_history_repository.dart';
+import '../../services/cardio_workout_history_repository.dart';
 import '../../services/nutrition_repository.dart';
 import '../../services/sleep_repository.dart';
 import '../../services/water_repository.dart';
@@ -94,7 +94,7 @@ class GoalsReportsScreen extends StatefulWidget {
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
        sleepRepository = sleepRepository ?? LocalSleepRepository(),
-       workoutRepository = workoutRepository ?? LocalWorkoutHistoryRepository(),
+       workoutRepository = workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
        weightRepository = weightRepository ?? LocalWeightRepository(),
        workoutGoalRepository =
            workoutGoalRepository ?? LocalWorkoutGoalRepository();

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
 import '../../models/workout_session.dart';
-import '../../services/local_workout_history_repository.dart';
+import '../../services/cardio_workout_history_repository.dart';
 import '../../services/workout_catalog.dart';
 import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
@@ -32,7 +32,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? LocalWorkoutHistoryRepository();
+    _repository = widget.repository ?? CardioMergedWorkoutHistoryRepository();
     _loadSummary();
   }
 

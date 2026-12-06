@@ -16,6 +16,9 @@ class Retention {
   /// Workout history keeps this many of the most recent sessions.
   static const int workoutSessions = 500;
 
+  /// Cardio history keeps this many of the most recent sessions.
+  static const int cardioSessions = 500;
+
   /// True when [when] is still inside the daily-log window.
   static bool keepsDailyLog(DateTime when, {DateTime? now}) {
     final reference = now ?? DateTime.now();

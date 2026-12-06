@@ -7,7 +7,7 @@ import '../../models/weight_entry.dart';
 import '../../services/local_nutrition_repository.dart';
 import '../../services/local_sleep_repository.dart';
 import '../../services/local_water_repository.dart';
-import '../../services/local_workout_history_repository.dart';
+import '../../services/cardio_workout_history_repository.dart';
 import '../../services/nutrition_repository.dart';
 import '../../services/sleep_repository.dart';
 import '../../services/water_repository.dart';
@@ -77,7 +77,7 @@ class AnalyticsScreen extends StatefulWidget {
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
        sleepRepository = sleepRepository ?? LocalSleepRepository(),
-       workoutRepository = workoutRepository ?? LocalWorkoutHistoryRepository();
+       workoutRepository = workoutRepository ?? CardioMergedWorkoutHistoryRepository();
 
   /// Used only to know which links can be offered; the page returns a
   /// [ProgressDestination] for the caller to act on.

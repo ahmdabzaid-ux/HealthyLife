@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/workout_session.dart';
-import '../../services/local_workout_history_repository.dart';
+import '../../services/cardio_workout_history_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_session_details_screen.dart';
@@ -24,7 +24,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? LocalWorkoutHistoryRepository();
+    _repository = widget.repository ?? CardioMergedWorkoutHistoryRepository();
     _sessionsFuture = _repository.getSessions();
   }
 
