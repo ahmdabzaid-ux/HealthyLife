@@ -16,6 +16,7 @@ import '../../services/water_repository.dart';
 import '../../services/weight_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'analytics_screen.dart';
+import 'goals_reports_screen.dart';
 import 'progress_format.dart';
 import 'progress_widgets.dart';
 import 'weight_tracking_screen.dart';
@@ -403,7 +404,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
+  /// True before the user has recorded anything at all. The whole page then
+  /// becomes the "start here" state instead of a wall of empty cards.
+  bool get _hasNothing =>
+      _weights.isEmpty &&
+      _workouts == 0 &&
+      _nutritionDays == 0 &&
+      _waterDays == 0 &&
+      _sleepNights == 0;
+
   Widget _buildBody() {
+    if (_hasNothing) return _buildEmptyProgress();
     final range = _range;
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 26),
@@ -441,6 +452,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
           label: _text('Open analytics', 'افتح التحليلات'),
           isArabic: _isArabic,
           onTap: _openAnalytics,
+        ),
+        const SizedBox(height: 10),
+        ProgressLinkTile(
+          icon: Icons.flag_rounded,
+          label: _text('Goals & reports', 'الأهداف والتقارير'),
+          isArabic: _isArabic,
+          onTap: _openGoalsReports,
         ),
         const SizedBox(height: 14),
         Text(
@@ -1022,11 +1040,243 @@ class _ProgressScreenState extends State<ProgressScreen> {
     if (destination != null) {
       if (destination.openWater) {
         widget.onOpenWater?.call();
+      } else if (destination.openWeight) {
+        await _openWeightTracking();
       } else if (destination.tabIndex != null) {
         widget.onOpenTab?.call(destination.tabIndex!);
       }
     }
     if (mounted) await _load();
+  }
+
+  Future<void> _openGoalsReports() async {
+    final destination = await Navigator.of(context).push<ProgressDestination>(
+      MaterialPageRoute<ProgressDestination>(
+        builder: (_) => GoalsReportsScreen(
+          onOpenTab: widget.onOpenTab,
+          onOpenWater: widget.onOpenWater,
+        ),
+      ),
+    );
+    if (destination != null) {
+      if (destination.openWater) {
+        widget.onOpenWater?.call();
+      } else if (destination.openWeight) {
+        await _openWeightTracking();
+      } else if (destination.tabIndex != null) {
+        widget.onOpenTab?.call(destination.tabIndex!);
+      }
+    }
+    if (mounted) await _load();
+  }
+
+  Widget _buildEmptyProgress() {
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 26),
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEEF4FF),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFDCE7FF)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.flag_rounded,
+                      size: 19,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _text('Start with a goal', 'ابدأ بتحديد هدفك'),
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _text(
+                  'Pick a weight goal (lose, gain or maintain) and log your '
+                      'first measurement. The rest builds itself from '
+                      'nutrition, workouts, water and sleep.',
+                  'حدد هدف الوزن (خسارة، زيادة، أو تثبيت) وسجّل أول قياس. '
+                      'باقي الأرقام هتتجمع لوحدها من التغذية والتمارين '
+                      'والمياه والنوم.',
+                ),
+                style: const TextStyle(
+                  color: AppColors.mutedText,
+                  fontSize: 11.5,
+                  height: 1.55,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 46,
+                child: FilledButton(
+                  onPressed: _setTarget,
+                  child: Text(_text('Set goal', 'تحديد الهدف')),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _emptyMiniCard(
+          icon: Icons.monitor_weight_outlined,
+          color: AppColors.primary,
+          background: const Color(0xFFE8F0FF),
+          title: _text('Weight', 'الوزن'),
+          message: _text('Start tracking your weight', 'ابدأ بتسجيل وزنك'),
+          action: _text('Add weight', 'إضافة وزن'),
+          onTap: _addWeight,
+        ),
+        if (widget.onOpenTab != null) ...<Widget>[
+          const SizedBox(height: 10),
+          _emptyMiniCard(
+            icon: Icons.fitness_center_rounded,
+            color: const Color(0xFF245BFF),
+            background: const Color(0xFFE8F0FF),
+            title: _text('Workouts', 'التمارين'),
+            message: _text(
+              'Complete your first workout to see your progress',
+              'أكمل أول تمرين عشان تشوف تقدمك',
+            ),
+            action: _text('Open workouts', 'افتح التمارين'),
+            onTap: () => widget.onOpenTab!(2),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          decoration: progressCardDecoration(),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 15,
+                color: AppColors.mutedText,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _text(
+                    'Nutrition, water and sleep appear here once you log them.',
+                    'التغذية والمياه والنوم هتظهر هنا لما تسجل أول بيانات فيها.',
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.mutedText,
+                    fontSize: 10.5,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _emptyMiniCard({
+    required IconData icon,
+    required Color color,
+    required Color background,
+    required String title,
+    required String message,
+    required String action,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(13),
+          decoration: progressCardDecoration(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  ProgressIconBadge(
+                    icon: icon,
+                    color: color,
+                    background: background,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.mutedText,
+                  fontSize: 10.5,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Row(
+                children: <Widget>[
+                  Text(
+                    action,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Icon(
+                    _isArabic
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    size: 14,
+                    color: color,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildWeightLink() {

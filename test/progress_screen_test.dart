@@ -9,6 +9,7 @@ import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/models/workout_session.dart';
 import 'package:healthylife/screens/home/home_screen.dart';
 import 'package:healthylife/screens/progress/analytics_screen.dart';
+import 'package:healthylife/screens/progress/goals_reports_screen.dart';
 import 'package:healthylife/screens/progress/progress_screen.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
@@ -71,7 +72,7 @@ void main() {
     SerialQueue.resetForTesting();
   });
 
-  testWidgets('a new account is asked for its first weight, not shown zeros', (
+  testWidgets('a new account gets the start-here page, not zeros', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 3200);
@@ -81,11 +82,15 @@ void main() {
     await tester.pumpWidget(_app(ProgressScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Start tracking your weight'), findsOneWidget);
-    expect(find.textContaining('Add your first weight'), findsOneWidget);
-    // The four indicators have nothing to report yet.
-    expect(find.text('—'), findsNWidgets(4));
-    expect(find.text('no data yet'), findsNWidgets(4));
+    expect(find.text('Start with a goal'), findsOneWidget);
+    expect(find.text('Set goal'), findsOneWidget);
+    expect(find.text('Add weight'), findsOneWidget);
+    expect(find.text('Start tracking your weight'), findsOneWidget);
+    // Nothing is invented: the weight card carries no number at all, and no
+    // indicator claims "no data yet" because the page has no indicators yet.
+    expect(find.text('—'), findsNothing);
+    expect(find.textContaining('kg'), findsNothing);
+    expect(find.text('no data yet'), findsNothing);
   });
 
   testWidgets('the overview reads the records the other tabs wrote', (
@@ -165,7 +170,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(ProgressScreen()));
+    final weights = LocalWeightRepository();
+    await weights.addEntry(
+      weightKg: 86.4,
+      recordedAt: DateTime.now().subtract(const Duration(days: 2)),
+    );
+
+    await tester.pumpWidget(_app(ProgressScreen(weightRepository: weights)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Open analytics'));
@@ -176,6 +187,31 @@ void main() {
     expect(find.text('Nutrition'), findsOneWidget);
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Sleep'), findsOneWidget);
+  });
+
+  testWidgets('the overview opens goals and reports', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final weights = LocalWeightRepository();
+    await weights.addEntry(
+      weightKg: 86.4,
+      recordedAt: DateTime.now().subtract(const Duration(days: 2)),
+    );
+
+    await tester.pumpWidget(_app(ProgressScreen(weightRepository: weights)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Goals & reports'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GoalsReportsScreen), findsOneWidget);
+    expect(find.text('Your goals'), findsOneWidget);
+    expect(find.text('Monthly report'), findsOneWidget);
+    expect(find.text('Your insights'), findsOneWidget);
   });
 
   testWidgets('the period filter changes which records count', (
@@ -206,8 +242,10 @@ void main() {
     await tester.tap(find.text('Week'));
     await tester.pumpAndSettle();
 
-    expect(find.text('—'), findsWidgets);
+    // The only record left the window, so the page drops back to the
+    // start-here state instead of showing an empty week of zeros.
     expect(find.text('1 session'), findsNothing);
+    expect(find.text('Start with a goal'), findsOneWidget);
   });
 
   testWidgets('a target weight turns the goal card into real progress', (

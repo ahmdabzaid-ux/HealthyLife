@@ -38,14 +38,22 @@ const Color _softFill = Color(0xFFF4F7FE);
 class ProgressDestination {
   const ProgressDestination.tab(int index)
     : tabIndex = index,
-      openWater = false;
+      openWater = false,
+      openWeight = false;
 
   const ProgressDestination.water()
     : tabIndex = null,
-      openWater = true;
+      openWater = true,
+      openWeight = false;
+
+  const ProgressDestination.weight()
+    : tabIndex = null,
+      openWater = false,
+      openWeight = true;
 
   final int? tabIndex;
   final bool openWater;
+  final bool openWeight;
 }
 
 enum _Period { week, month, threeMonths, custom }
