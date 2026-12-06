@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:healthylife/services/serial_queue.dart';
+import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthylife/models/nutrition_models.dart';
@@ -26,6 +28,8 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    PrefsCache.clear();
+    SerialQueue.resetForTesting();
   });
 
   testWidgets('switching to percentages converts the gram targets', (
