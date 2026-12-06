@@ -12,6 +12,7 @@ import 'package:healthylife/screens/progress/progress_screen.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
 import 'package:healthylife/services/local_water_repository.dart';
+import 'package:healthylife/services/local_weight_repository.dart';
 import 'package:healthylife/services/local_workout_history_repository.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
@@ -69,10 +70,9 @@ void main() {
     SerialQueue.resetForTesting();
   });
 
-  testWidgets('a week with no records shows an empty state, not zeros', (
+  testWidgets('a new account is asked for its first weight, not shown zeros', (
     WidgetTester tester,
   ) async {
-    // Tall enough that every card is built, not just the ones on screen.
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -80,16 +80,14 @@ void main() {
     await tester.pumpWidget(_app(ProgressScreen()));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('No records in the last 7 days yet'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('No sessions'), findsOneWidget);
-    expect(find.textContaining('No days logged'), findsNWidgets(2));
-    expect(find.textContaining('No nights logged'), findsOneWidget);
+    expect(find.textContaining('Start tracking your weight'), findsOneWidget);
+    expect(find.textContaining('Add your first weight'), findsOneWidget);
+    // The four indicators have nothing to report yet.
+    expect(find.text('—'), findsNWidgets(4));
+    expect(find.text('no data yet'), findsNWidgets(4));
   });
 
-  testWidgets('totals come from the records the other tabs wrote', (
+  testWidgets('the overview reads the records the other tabs wrote', (
     WidgetTester tester,
   ) async {
     final now = DateTime.now();
@@ -122,6 +120,16 @@ void main() {
       ),
     );
 
+    final weights = LocalWeightRepository();
+    await weights.addEntry(
+      weightKg: 86.0,
+      recordedAt: DateTime(now.year, now.month, now.day - 5, 8),
+    );
+    await weights.addEntry(
+      weightKg: 86.4,
+      recordedAt: DateTime(now.year, now.month, now.day, 8),
+    );
+
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -133,17 +141,82 @@ void main() {
           nutritionRepository: nutrition,
           sleepRepository: sleep,
           workoutRepository: workouts,
+          weightRepository: weights,
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('1 session'), findsOneWidget);
-    expect(find.textContaining('45 min total, 2 exercises'), findsOneWidget);
-    expect(find.textContaining('300 kcal'), findsOneWidget);
-    // 1500 ml over the one day that has water, not over seven days.
-    expect(find.textContaining('1.5 L'), findsOneWidget);
-    expect(find.textContaining('7 h'), findsOneWidget);
+    expect(find.text('86.4'), findsOneWidget);
+    // The change card compares the newest measurement with the older one.
+    expect(find.textContaining('+0.4'), findsOneWidget);
+    expect(find.text('1 session'), findsOneWidget);
+    // One day with food and one day with water.
+    expect(find.text('1 day'), findsNWidgets(2));
+    expect(find.text('7:00 h'), findsOneWidget);
+    expect(find.text('no data yet'), findsNothing);
+  });
+
+  testWidgets('the period filter changes which records count', (
+    WidgetTester tester,
+  ) async {
+    final now = DateTime.now();
+    final workouts = LocalWorkoutHistoryRepository();
+    // Ten days back: inside the month, outside the week.
+    await workouts.saveSession(
+      _session(
+        startedAt: DateTime(now.year, now.month, now.day - 10, 18),
+        minutes: 40,
+        completedExercises: 3,
+      ),
+    );
+
+    tester.view.physicalSize = const Size(1200, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _app(ProgressScreen(workoutRepository: workouts)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 session'), findsOneWidget);
+
+    await tester.tap(find.text('Week'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('—'), findsWidgets);
+    expect(find.text('1 session'), findsNothing);
+  });
+
+  testWidgets('a target weight turns the goal card into real progress', (
+    WidgetTester tester,
+  ) async {
+    final now = DateTime.now();
+    final weights = LocalWeightRepository();
+    await weights.addEntry(
+      weightKg: 92,
+      recordedAt: DateTime(now.year, now.month, now.day - 30, 8),
+    );
+    await weights.addEntry(
+      weightKg: 86.4,
+      recordedAt: DateTime(now.year, now.month, now.day, 8),
+    );
+    await weights.setTargetWeightKg(80);
+
+    tester.view.physicalSize = const Size(1200, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _app(ProgressScreen(weightRepository: weights)),
+    );
+    await tester.pumpAndSettle();
+
+    // (92 - 86.4) / (92 - 80) = 47%.
+    expect(find.text('47%'), findsOneWidget);
+    expect(find.textContaining('ناقصك'), findsNothing);
+    expect(find.textContaining('6.4 kg to go'), findsOneWidget);
   });
 
   testWidgets('the dashboard steps card shows no invented step count', (
@@ -160,8 +233,8 @@ void main() {
     );
   });
 
-  // The new copy is longer than the numbers it replaced, so check it still
-  // fits a phone in both languages.
+  // The copy is longer than the numbers it replaced, so check it still fits a
+  // phone in both languages.
   for (final locale in <Locale>[const Locale('en'), const Locale('ar')]) {
     testWidgets('the dashboard fits a phone screen (${locale.languageCode})', (
       WidgetTester tester,
@@ -177,30 +250,45 @@ void main() {
     });
   }
 
-  testWidgets('the progress tab fits a phone screen', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  for (final locale in <Locale>[const Locale('en'), const Locale('ar')]) {
+    testWidgets(
+      'the progress overview fits a phone screen (${locale.languageCode})',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
 
-    final now = DateTime.now();
-    final water = LocalWaterRepository();
-    await water.addEntry(amountMl: 1000, dateTime: now);
-    final nutrition = LocalNutritionRepository();
-    await nutrition.addQuickCalories(
-      caloriesKcal: 2100,
-      mealId: 'lunch',
-      date: now,
+        final now = DateTime.now();
+        final water = LocalWaterRepository();
+        await water.addEntry(amountMl: 1000, dateTime: now);
+        final nutrition = LocalNutritionRepository();
+        await nutrition.addQuickCalories(
+          caloriesKcal: 2100,
+          mealId: 'lunch',
+          date: now,
+        );
+        final weights = LocalWeightRepository();
+        await weights.addEntry(
+          weightKg: 92,
+          recordedAt: DateTime(now.year, now.month, now.day - 20, 8),
+        );
+        await weights.addEntry(weightKg: 86.4, recordedAt: now);
+        await weights.setTargetWeightKg(80);
+
+        await tester.pumpWidget(
+          _app(
+            ProgressScreen(
+              waterRepository: water,
+              nutritionRepository: nutrition,
+              weightRepository: weights,
+            ),
+            locale: locale,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+      },
     );
-
-    await tester.pumpWidget(
-      _app(
-        ProgressScreen(waterRepository: water, nutritionRepository: nutrition),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-  });
+  }
 }
