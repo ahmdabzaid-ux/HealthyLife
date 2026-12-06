@@ -2,6 +2,16 @@ import '../models/nutrition_models.dart';
 
 /// Data boundary for Nutrition. Screens depend on this contract, never on
 /// SharedPreferences or a particular database implementation.
+///
+/// The backend contract (see `services/api/api_routes.dart`):
+/// - `GET  /foodsearch?query=` and `GET /foods/{id}` for the catalogue
+/// - `POST /nutrition/meal-plan/generate`, `GET /nutrition/meal-plan`
+/// - `PUT  /nutrition/meal-plan/items/{id}/eaten` `{eaten}`
+///
+/// The AI service (`aiBaseUrl` in [ApiRoutes]) adds `POST /food/predict`, which
+/// takes a photo with `portion_multiplier` (0.25 - 4) and an optional
+/// `dish_id_override` and returns `{dish, confidence, grams, calories}`. A
+/// remote implementation of this interface is where that call belongs.
 abstract class NutritionRepository {
   Future<List<FoodItem>> searchFoods(String query);
   Future<FoodItem?> getFoodById(String foodId);

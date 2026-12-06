@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:healthylife/services/storage/prefs_cache.dart';
 
 import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/screens/sleep/sleep_home_screen.dart';
@@ -126,7 +127,10 @@ void main() {
   });
 
   group('LocalSleepRepository', () {
-    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      PrefsCache.clear();
+    });
 
     test('keeps every record when several are saved at once', () async {
       final LocalSleepRepository repository = LocalSleepRepository();

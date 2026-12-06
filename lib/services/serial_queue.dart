@@ -10,7 +10,21 @@ import 'dart:async';
 ///
 /// The queue never fails as a whole: an error from one action goes back to
 /// that action's caller and the next queued action still runs.
+///
+/// Use [SerialQueue.shared] for a queue that must cover every instance working
+/// on the same stored data. The repositories are created per screen, so a queue
+/// held as an instance field only serializes the writes made through that one
+/// object.
 class SerialQueue {
+  SerialQueue();
+
+  static final Map<String, SerialQueue> _shared = <String, SerialQueue>{};
+
+  /// The one queue for [key]. Callers that touch the same stored list must ask
+  /// for the same key.
+  factory SerialQueue.shared(String key) =>
+      _shared.putIfAbsent(key, SerialQueue.new);
+
   Future<void> _tail = Future<void>.value();
 
   Future<T> run<T>(Future<T> Function() action) {

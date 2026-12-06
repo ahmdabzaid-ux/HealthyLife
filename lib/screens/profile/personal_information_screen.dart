@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
+import '../../services/auth_service.dart';
+import '../../services/profile_data_store.dart';
 import '../../services/profile_store.dart';
 import '../../services/settings/unit_preferences.dart';
 import '../../widgets/app_widgets.dart';
@@ -63,17 +65,70 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
 
     setState(() => _isSaving = true);
     try {
-      // TEMP: remember only completion locally so onboarding navigation can be tested.
-      // The actual profile values must be sent to the backend when its API is ready.
+      // The values the user just typed are the point of this screen: they are
+      // stored in metric (the units above only change what the form asks for),
+      // and the name typed at sign-up is copied into the profile so the
+      // dashboard can greet the user.
+      await ProfileDataStore.saveBodyMetrics(
+        heightCm: _units.toCentimeters(_number(_heightController)),
+        currentWeightKg: _units.toKilograms(_number(_currentWeightController)),
+        targetWeightKg: _units.toKilograms(_number(_targetWeightController)),
+        gender: _gender!,
+        activityLevel: _activityLevel,
+        goal: _goal,
+      );
+      await _copyAccountDetailsIntoProfile();
       await ProfileStore.setComplete(true);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              _text(
+                'Could not save your information. Please try again.',
+                'تعذر حفظ بياناتك. حاول مرة أخرى.',
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
   }
+
+  double _number(TextEditingController controller) =>
+      double.parse(controller.text.trim().replaceAll(',', '.'));
+
+  /// Fills the profile's name, phone and date of birth from the account the
+  /// user created a moment ago, without overwriting anything already there.
+  Future<void> _copyAccountDetailsIntoProfile() async {
+    final account = AuthService.instance.currentAccount;
+    if (account == null) return;
+    final profile = await ProfileDataStore.load();
+    final updated = profile.copyWith(
+      fullName: profile.fullName.trim().isEmpty ? account.fullName : null,
+      phoneNumber: profile.phoneNumber.trim().isEmpty
+          ? account.phoneNumber
+          : null,
+      emailAddress: profile.emailAddress.trim().isEmpty
+          ? account.email
+          : null,
+      dateOfBirth: profile.dateOfBirth.trim().isEmpty
+          ? account.dateOfBirth
+          : null,
+    );
+    await ProfileDataStore.save(updated);
+  }
+
+  String _text(String en, String ar) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
   @override
   Widget build(BuildContext context) {

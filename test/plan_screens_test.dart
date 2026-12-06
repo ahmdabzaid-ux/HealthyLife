@@ -9,6 +9,7 @@ import 'package:healthylife/screens/workouts/workout_ui.dart';
 import 'package:healthylife/services/workout_catalog.dart';
 import 'package:healthylife/services/workout_plan_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:healthylife/services/storage/prefs_cache.dart';
 
 Widget _wrap(Widget child, Locale locale) => MaterialApp(
   locale: locale,
@@ -26,6 +27,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    PrefsCache.clear();
   });
 
   group('plan data', () {

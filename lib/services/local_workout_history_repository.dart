@@ -3,31 +3,51 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/workout_session.dart';
-import 'serial_queue.dart';
-import 'workout_history_repository.dart';
 import 'account_scope.dart';
+import 'serial_queue.dart';
+import 'storage/prefs_cache.dart';
+import 'storage/retention.dart';
+import 'workout_history_repository.dart';
 
 /// Stores workout-history snapshots locally on this device.
+///
+/// The newest [Retention.workoutSessions] sessions are kept, and the decoded
+/// list is cached so repeated reads on the same screen do not re-parse it.
 class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
   static String get _storageKey =>
       AccountScope.key('healthylife.workouts.sessions.v1');
 
   /// Every write reads the whole list, changes it and writes it back. Two
   /// writes fired close together would both read the same list and the last
-  /// one would win, so writes run one at a time through this queue.
-  final SerialQueue _writeQueue = SerialQueue();
+  /// one would win, so writes run one at a time through this queue. The queue is
+  /// shared, because every screen builds its own repository instance.
+  final SerialQueue _writeQueue = SerialQueue.shared('workouts');
+
+  /// Shared with every other instance, because the screens each build one.
+  static String _cacheKey(String key) => 'workouts.sessions|$key';
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
   @override
   Future<List<WorkoutSession>> getSessions() async {
+    final key = _storageKey;
+    final cacheKey = _cacheKey(key);
+    final cached = PrefsCache.get<List<WorkoutSession>>(cacheKey);
+    if (cached != null) return List<WorkoutSession>.of(cached);
+
     final prefs = await _prefs;
-    final raw = prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return <WorkoutSession>[];
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) {
+      PrefsCache.put(cacheKey, <WorkoutSession>[]);
+      return <WorkoutSession>[];
+    }
 
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! List) return <WorkoutSession>[];
+      if (decoded is! List) {
+        PrefsCache.put(cacheKey, <WorkoutSession>[]);
+        return <WorkoutSession>[];
+      }
 
       final sessions = <WorkoutSession>[];
       for (final item in decoded) {
@@ -42,18 +62,27 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
         }
       }
       sessions.sort((a, b) => b.startedAt.compareTo(a.startedAt));
-      return sessions;
+      PrefsCache.put(cacheKey, sessions);
+      return List<WorkoutSession>.of(sessions);
     } catch (_) {
+      PrefsCache.put(cacheKey, <WorkoutSession>[]);
       return <WorkoutSession>[];
     }
   }
 
   Future<void> _write(List<WorkoutSession> sessions) async {
+    final sorted = List<WorkoutSession>.of(sessions)
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final kept = sorted.length > Retention.workoutSessions
+        ? sorted.sublist(0, Retention.workoutSessions)
+        : sorted;
     final prefs = await _prefs;
+    final key = _storageKey;
     await prefs.setString(
-      _storageKey,
-      jsonEncode(sessions.map((session) => session.toJson()).toList()),
+      key,
+      jsonEncode(kept.map((session) => session.toJson()).toList()),
     );
+    PrefsCache.put(_cacheKey(key), kept);
   }
 
   @override

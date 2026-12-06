@@ -3,17 +3,28 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/water_entry.dart';
-import 'serial_queue.dart';
-import 'water_repository.dart';
 import 'account_scope.dart';
+import 'serial_queue.dart';
+import 'storage/prefs_cache.dart';
+import 'storage/retention.dart';
+import 'water_repository.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
 /// Reminder preferences are stored here; scheduling them is ReminderCoordinator's
 /// job, so this class stays a plain data store.
+///
+/// The goal is stored as history (see [WaterGoal]) so that changing it today
+/// does not change what the app shows for last week. Entries older than
+/// [Retention.dailyLogs] are dropped when the store is written, and the decoded
+/// list is kept in memory so repeated reads do not re-parse the whole JSON.
 class LocalWaterRepository implements WaterRepository {
   static String get _entriesKey =>
       AccountScope.key('healthylife.water.entries.v1');
-  static String get _goalKey => AccountScope.key('healthylife.water.goalMl.v1');
+  static String get _goalsKey => AccountScope.key('healthylife.water.goals.v1');
+
+  /// Single goal written by older builds, migrated on first read.
+  static String get _legacyGoalKey =>
+      AccountScope.key('healthylife.water.goalMl.v1');
   static String get _quickAddKey =>
       AccountScope.key('healthylife.water.quickAddMl.v1');
   static String get _remindersEnabledKey =>
@@ -22,53 +33,144 @@ class LocalWaterRepository implements WaterRepository {
       AccountScope.key('healthylife.water.reminderTimes.v1');
 
   /// Serializes writes so two quick taps cannot overwrite each other's entry.
-  final SerialQueue _queue = SerialQueue();
+  /// Shared, because every screen builds its own repository instance.
+  final SerialQueue _queue = SerialQueue.shared('water');
+
+  /// Shared with every other instance, because the screens each build one.
+  static String _entriesCacheKey(String key) => 'water.entries|$key';
+  static String _goalsCacheKey(String key) => 'water.goals|$key';
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
   @override
   Future<List<WaterEntry>> getEntries() async {
+    final key = _entriesKey;
+    final cacheKey = _entriesCacheKey(key);
+    final cached = PrefsCache.get<List<WaterEntry>>(cacheKey);
+    if (cached != null) return List<WaterEntry>.of(cached);
+
     final prefs = await _prefs;
-    final raw = prefs.getString(_entriesKey);
-    if (raw == null || raw.isEmpty) return <WaterEntry>[];
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) {
+      PrefsCache.put(cacheKey, <WaterEntry>[]);
+      return <WaterEntry>[];
+    }
 
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
-          .map(
-            (item) =>
-                WaterEntry.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList()
-        ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+      final entries =
+          decoded
+              .map(
+                (item) => WaterEntry.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+              )
+              .toList()
+            ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+      PrefsCache.put(cacheKey, entries);
+      return List<WaterEntry>.of(entries);
     } catch (_) {
       // Corrupted local data should not crash the Water screen.
+      PrefsCache.put(cacheKey, <WaterEntry>[]);
       return <WaterEntry>[];
     }
   }
 
   Future<void> _saveEntries(List<WaterEntry> entries) async {
+    final kept = entries
+        .where((entry) => Retention.keepsDailyLog(entry.dateTime))
+        .toList()
+      ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
     final prefs = await _prefs;
+    final key = _entriesKey;
     await prefs.setString(
-      _entriesKey,
-      jsonEncode(entries.map((entry) => entry.toJson()).toList()),
+      key,
+      jsonEncode(kept.map((entry) => entry.toJson()).toList()),
     );
+    PrefsCache.put(_entriesCacheKey(key), kept);
   }
 
   @override
-  Future<int?> getDailyGoalMl() async {
-    final prefs = await _prefs;
-    return prefs.getInt(_goalKey);
+  Future<int?> getDailyGoalMl() => getDailyGoalMlFor(DateTime.now());
+
+  @override
+  Future<int?> getDailyGoalMlFor(DateTime date) async {
+    final goals = await _readGoals();
+    return WaterGoal.effectiveFor(goals, date);
   }
 
   @override
-  Future<void> setDailyGoalMl(int? goalMl) async {
+  Future<void> setDailyGoalMl(int? goalMl, {DateTime? effectiveFrom}) =>
+      _queue.run(() async {
+        final prefs = await _prefs;
+        if (goalMl == null || goalMl <= 0) {
+          await prefs.remove(_goalsKey);
+          await prefs.remove(_legacyGoalKey);
+          PrefsCache.put(_goalsCacheKey(_goalsKey), <WaterGoal>[]);
+          return;
+        }
+
+        final from = effectiveFrom ?? DateTime.now();
+        final goals = (await _readGoals())
+            .where((goal) => goal.dayKey != waterDayKey(from))
+            .toList()
+          ..add(WaterGoal(effectiveFrom: from, goalMl: goalMl))
+          ..sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
+        await _writeGoals(goals);
+        await prefs.remove(_legacyGoalKey);
+      });
+
+  /// Goals in force over time, oldest first.
+  Future<List<WaterGoal>> _readGoals() async {
+    final key = _goalsKey;
+    final cacheKey = _goalsCacheKey(key);
+    final cached = PrefsCache.get<List<WaterGoal>>(cacheKey);
+    if (cached != null) return List<WaterGoal>.of(cached);
+
     final prefs = await _prefs;
-    if (goalMl == null || goalMl <= 0) {
-      await prefs.remove(_goalKey);
-    } else {
-      await prefs.setInt(_goalKey, goalMl);
+    final goals = <WaterGoal>[];
+    final raw = prefs.getString(key);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          for (final item in decoded) {
+            if (item is! Map) continue;
+            try {
+              goals.add(
+                WaterGoal.fromJson(Map<String, dynamic>.from(item)),
+              );
+            } catch (_) {
+              // Skip one unreadable goal instead of losing the rest.
+            }
+          }
+        }
+      } catch (_) {
+        goals.clear();
+      }
     }
+
+    // A single goal written before goals had a start date applies to every day.
+    final legacy = prefs.getInt(_legacyGoalKey);
+    if (goals.isEmpty && legacy != null && legacy > 0) {
+      goals.add(
+        WaterGoal(effectiveFrom: DateTime(2000), goalMl: legacy),
+      );
+    }
+
+    goals.sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
+    PrefsCache.put(cacheKey, goals);
+    return List<WaterGoal>.of(goals);
+  }
+
+  Future<void> _writeGoals(List<WaterGoal> goals) async {
+    final prefs = await _prefs;
+    final key = _goalsKey;
+    await prefs.setString(
+      key,
+      jsonEncode(goals.map((goal) => goal.toJson()).toList()),
+    );
+    PrefsCache.put(_goalsCacheKey(key), goals);
   }
 
   @override
@@ -81,11 +183,12 @@ class LocalWaterRepository implements WaterRepository {
     required int amountMl,
     required DateTime dateTime,
   }) async {
-    if (amountMl <= 0)
+    if (amountMl <= 0) {
       throw ArgumentError.value(amountMl, 'amountMl', 'Must be positive.');
+    }
     final entries = await getEntries();
     final entry = WaterEntry(
-      id: '${DateTime.now().microsecondsSinceEpoch}-${amountMl}',
+      id: '${DateTime.now().microsecondsSinceEpoch}-$amountMl',
       amountMl: amountMl,
       dateTime: dateTime,
     );

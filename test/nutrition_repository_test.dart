@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/models/nutrition_models.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:healthylife/services/storage/prefs_cache.dart';
 
 FoodItem _food({String id = 'food_1'}) => FoodItem(
       id: id,
@@ -17,6 +18,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    PrefsCache.clear();
   });
 
   test('two entries saved at the same moment both survive', () async {
@@ -61,5 +63,92 @@ void main() {
     final factor = logged.servingGrams * logged.quantity / 100;
     expect(factor, greaterThan(0));
     expect(logged.nutrientsSnapshot.caloriesKcal! / factor, 300);
+  });
+
+  test('editing a custom food keeps the serving already stored', () async {
+    final repository = LocalNutritionRepository(storageScope: 'custom_edit');
+    const NutritionValues nutrients =
+        NutritionValues(caloriesKcal: 380, proteinG: 13, carbsG: 60, fatG: 7);
+    final FoodItem original = FoodItem(
+      id: 'custom_food_1',
+      name: 'Oats bowl',
+      nutrientsPer100g: nutrients,
+      servings: const <FoodServingOption>[
+        FoodServingOption(id: 's250', label: '1 bowl', grams: 250),
+      ],
+      isCustom: true,
+      source: 'user_custom',
+    );
+    await repository.saveCustomFood(original);
+
+    // The edit form opens without the stored serving and saves its 100 g default.
+    final FoodItem edited = await repository.saveCustomFood(FoodItem(
+      id: original.id,
+      name: 'Oats bowl (edited)',
+      nutrientsPer100g: nutrients,
+      servings: const <FoodServingOption>[
+        FoodServingOption(id: 's100', label: '100 g', grams: 100),
+      ],
+      isCustom: true,
+      source: 'user_custom',
+    ));
+
+    expect(edited.servings.single.grams, 250);
+    final FoodItem? stored = await repository.getFoodById(original.id);
+    expect(stored, isNotNull);
+    expect(stored!.servings.single.grams, 250);
+    expect(stored.name, 'Oats bowl (edited)');
+  });
+
+  test('a serving the user really changed is saved', () async {
+    final repository = LocalNutritionRepository(storageScope: 'custom_edit_2');
+    const NutritionValues nutrients =
+        NutritionValues(caloriesKcal: 120, proteinG: 2, carbsG: 25, fatG: 1);
+    final FoodItem original = FoodItem(
+      id: 'custom_food_2',
+      name: 'Rice',
+      nutrientsPer100g: nutrients,
+      servings: const <FoodServingOption>[
+        FoodServingOption(id: 's250', label: '1 cup', grams: 250),
+      ],
+      isCustom: true,
+      source: 'user_custom',
+    );
+    await repository.saveCustomFood(original);
+
+    final FoodItem edited = await repository.saveCustomFood(FoodItem(
+      id: original.id,
+      name: 'Rice',
+      nutrientsPer100g: nutrients,
+      servings: const <FoodServingOption>[
+        FoodServingOption(id: 's80', label: 'small cup', grams: 80),
+      ],
+      isCustom: true,
+      source: 'user_custom',
+    ));
+
+    expect(edited.servings.single.grams, 80);
+  });
+
+  test('a new custom food keeps the serving it was created with', () async {
+    final repository = LocalNutritionRepository(storageScope: 'custom_edit_3');
+    final FoodItem created = await repository.saveCustomFood(FoodItem(
+      id: '',
+      name: 'Yoghurt',
+      nutrientsPer100g: const NutritionValues(
+        caloriesKcal: 60,
+        proteinG: 4,
+        carbsG: 6,
+        fatG: 2,
+      ),
+      servings: const <FoodServingOption>[
+        FoodServingOption(id: 's100', label: '100 g', grams: 100),
+      ],
+      isCustom: true,
+      source: 'user_custom',
+    ));
+
+    expect(created.servings.single.grams, 100);
+    expect(created.id, isNotEmpty);
   });
 }

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/workout_models.dart';
 
-/// Static metadata for the Workouts library. Training-day content will be
-/// supplied and added as a separate plan phase; no default split is selected.
+/// Static metadata for the Workouts library: the four plans that ship with the
+/// app, plus the bro split, and the images they use.
 class WorkoutCatalog {
   WorkoutCatalog._();
 
