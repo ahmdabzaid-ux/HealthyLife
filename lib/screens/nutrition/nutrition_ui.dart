@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/nutrition_models.dart';
+import '../common/app_format.dart';
 
 const Color nutritionBlue = Color(0xFF245BFF);
 const Color nutritionBackground = Color(0xFFF7F9FC);
@@ -17,25 +18,16 @@ String nutritionTextFor(BuildContext context, String en, String ar) =>
 
 bool nutritionIsArabic(BuildContext context) => Localizations.localeOf(context).languageCode == 'ar';
 
-String nutritionNumber(double? value, {int decimals = 0}) {
-  if (value == null) return '—';
-  final rounded = value.toStringAsFixed(decimals);
-  if (decimals == 0) return rounded;
-  return rounded.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-}
+String nutritionNumber(double? value, {int decimals = 0}) =>
+    appNumber(value, decimals: decimals);
 
-const List<String> _nutritionMonthsEn = <String>['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const List<String> _nutritionMonthsAr = <String>[
-  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
-];
+/// Same number for a text field the user edits: no thousands separator.
+String nutritionFieldNumber(double? value, {int decimals = 0}) =>
+    appFieldNumber(value, decimals: decimals);
 
 /// Dates follow the app language: "Dec 6, 2026" / "6 ديسمبر 2026".
-String nutritionFormatDate(BuildContext context, DateTime date) {
-  if (nutritionIsArabic(context)) {
-    return '${date.day} ${_nutritionMonthsAr[date.month - 1]} ${date.year}';
-  }
-  return '${_nutritionMonthsEn[date.month - 1]} ${date.day}, ${date.year}';
-}
+String nutritionFormatDate(BuildContext context, DateTime date) =>
+    appFormatDate(context, date);
 
 /// Short weekday labels used by the weekly chart, Monday first.
 const List<String> _nutritionWeekdaysEn = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -270,7 +262,26 @@ class NutritionSectionTitle extends StatelessWidget {
         children: <Widget>[
           Expanded(child: Text(title, style: const TextStyle(color: nutritionText, fontSize: 16, fontWeight: FontWeight.w800))),
           if (actionLabel != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!, style: const TextStyle(color: nutritionBlue, fontWeight: FontWeight.w800))),
+            if (onAction != null)
+              TextButton(
+                onPressed: onAction,
+                child: Text(
+                  actionLabel!,
+                  style: const TextStyle(
+                    color: nutritionBlue,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              )
+            else
+              // A label with no action must not look like a button.
+              Text(
+                actionLabel!,
+                style: const TextStyle(
+                  color: nutritionMuted,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
         ],
       );
 }
@@ -425,7 +436,7 @@ class NutritionErrorState extends StatelessWidget {
           const Icon(Icons.cloud_off_rounded, size: 34, color: nutritionMuted),
           const SizedBox(height: 8),
           Text(message, textAlign: TextAlign.center, style: const TextStyle(color: nutritionMuted)),
-          TextButton(onPressed: onRetry, child: Text(nutritionTextFor(context, 'Retry', 'إعادة المحاولة'))),
+          TextButton(onPressed: onRetry, child: Text(appRetryLabel(context))),
         ]),
       );
 }

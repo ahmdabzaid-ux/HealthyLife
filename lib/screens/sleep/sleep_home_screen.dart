@@ -5,6 +5,7 @@ import '../../services/local_sleep_repository.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_support_screens.dart';
 import 'sleep_ui.dart';
+import '../common/app_format.dart';
 
 /// Sleep tab for HealthyLife. The parent app owns the bottom navigation.
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
@@ -379,8 +380,8 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
   }
 
   void _save() {
-    final hours = int.tryParse(_hoursController.text.trim());
-    final minutes = int.tryParse(_minutesController.text.trim());
+    final hours = appParseInt(_hoursController.text);
+    final minutes = appParseInt(_minutesController.text);
     if (hours == null ||
         minutes == null ||
         hours < 0 ||
@@ -470,15 +471,18 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
   );
 }
 
-/// "Last Night's Sleep" only when the newest record really is from last
-/// night; an older record is labelled as the latest one saved.
+/// "Last Night's Sleep" only for a record that ended today and lasted a
+/// night, so an afternoon nap is not called last night; anything else is
+/// labelled as the latest record saved.
 String _latestSleepTitle(BuildContext context, SleepRecord record) {
   final DateTime wake = sleepDateOnly(record.wakeUpAt);
   final DateTime today = sleepDateOnly(DateTime.now());
   final int daysAgo = DateTime.utc(today.year, today.month, today.day)
       .difference(DateTime.utc(wake.year, wake.month, wake.day))
       .inDays;
-  if (daysAgo <= 1) {
+  final bool endedToday = daysAgo == 0;
+  final bool lastedANight = record.durationMinutes >= 180;
+  if (endedToday && lastedANight) {
     return sleepTextFor(context, "Last Night's Sleep", 'نومك الأخير');
   }
   return sleepTextFor(context, 'Latest Sleep Record', 'آخر سجل نوم');
@@ -632,7 +636,7 @@ class _SleepHomeError extends StatelessWidget {
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: onRetry,
-          child: Text(sleepTextFor(context, 'Try again', 'حاول مرة أخرى')),
+          child: Text(appRetryLabel(context)),
         ),
       ],
     ),

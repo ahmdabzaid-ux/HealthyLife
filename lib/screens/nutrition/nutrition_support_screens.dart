@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../models/nutrition_models.dart';
 import '../../services/nutrition_repository.dart';
 import 'nutrition_ui.dart';
+import '../common/app_format.dart';
 
 void _nutritionMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -215,7 +216,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                     decoration: InputDecoration(
                       hintText: nutritionTextFor(context, 'Search foods', 'ابحث عن الطعام'),
                       prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: IconButton(icon: const Icon(Icons.clear_rounded), onPressed: () { _searchController.clear(); _loadResults(); }),
+                      suffixIcon: IconButton(tooltip: nutritionTextFor(context, 'Clear search', 'مسح البحث'), icon: const Icon(Icons.clear_rounded), onPressed: () { _searchController.clear(); _loadResults(); }),
                     ),
                   ),
                 ),
@@ -244,7 +245,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                   child: _loading
                       ? const Center(child: CircularProgressIndicator())
                       : _error != null
-                          ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load foods. Retry.', 'تعذر تحميل الأطعمة. حاول مرة أخرى.'), onRetry: _loadResults)
+                          ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load foods.', 'تعذر تحميل الأطعمة. حاول مرة أخرى.'), onRetry: _loadResults)
                           : _results.isEmpty
                               ? ListView(padding: const EdgeInsets.all(16), children: <Widget>[
                                   NutritionEmptyState(
@@ -444,9 +445,9 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                   Text(nutritionTextFor(context, 'Quantity', 'الكمية'), style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Row(children: <Widget>[
-                    IconButton.filledTonal(onPressed: _quantity > 0.25 ? () => setState(() => _quantity = double.parse((_quantity - 0.25).toStringAsFixed(2))) : null, icon: const Icon(Icons.remove_rounded)),
+                    IconButton.filledTonal(tooltip: nutritionTextFor(context, 'Decrease amount', 'تقليل الكمية'), onPressed: _quantity > 0.25 ? () => setState(() => _quantity = double.parse((_quantity - 0.25).toStringAsFixed(2))) : null, icon: const Icon(Icons.remove_rounded)),
                     Expanded(child: Center(child: Text(nutritionNumber(_quantity, decimals: 2), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)))),
-                    IconButton.filledTonal(onPressed: () => setState(() => _quantity = double.parse((_quantity + 0.25).toStringAsFixed(2))), icon: const Icon(Icons.add_rounded)),
+                    IconButton.filledTonal(tooltip: nutritionTextFor(context, 'Increase amount', 'زيادة الكمية'), onPressed: () => setState(() => _quantity = double.parse((_quantity + 0.25).toStringAsFixed(2))), icon: const Icon(Icons.add_rounded)),
                   ]),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -552,7 +553,7 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
-                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this day. Retry.', 'تعذر تحميل هذا اليوم. حاول مرة أخرى.'), onRetry: _load))
+                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this day.', 'تعذر تحميل هذا اليوم. حاول مرة أخرى.'), onRetry: _load))
                   : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             Text(nutritionFormatDate(context, widget.date), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
             const SizedBox(height: 10),
@@ -628,10 +629,10 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         _mode = targets.macroTargetMode;
         // Only fill a field the user has not started typing in, so a slow load
         // cannot wipe what was already entered.
-        if (_calories.text.isEmpty) _calories.text = targets.caloriesKcal == null ? '' : nutritionNumber(targets.caloriesKcal);
-        if (_protein.text.isEmpty) _protein.text = _mode == 'percent' ? (targets.proteinPercent == null ? '' : nutritionNumber(targets.proteinPercent, decimals: 1)) : (targets.proteinG == null ? '' : nutritionNumber(targets.proteinG));
-        if (_carbs.text.isEmpty) _carbs.text = _mode == 'percent' ? (targets.carbsPercent == null ? '' : nutritionNumber(targets.carbsPercent, decimals: 1)) : (targets.carbsG == null ? '' : nutritionNumber(targets.carbsG));
-        if (_fat.text.isEmpty) _fat.text = _mode == 'percent' ? (targets.fatPercent == null ? '' : nutritionNumber(targets.fatPercent, decimals: 1)) : (targets.fatG == null ? '' : nutritionNumber(targets.fatG));
+        if (_calories.text.isEmpty) _calories.text = targets.caloriesKcal == null ? '' : nutritionFieldNumber(targets.caloriesKcal);
+        if (_protein.text.isEmpty) _protein.text = _mode == 'percent' ? (targets.proteinPercent == null ? '' : nutritionFieldNumber(targets.proteinPercent, decimals: 1)) : (targets.proteinG == null ? '' : nutritionFieldNumber(targets.proteinG));
+        if (_carbs.text.isEmpty) _carbs.text = _mode == 'percent' ? (targets.carbsPercent == null ? '' : nutritionFieldNumber(targets.carbsPercent, decimals: 1)) : (targets.carbsG == null ? '' : nutritionFieldNumber(targets.carbsG));
+        if (_fat.text.isEmpty) _fat.text = _mode == 'percent' ? (targets.fatPercent == null ? '' : nutritionFieldNumber(targets.fatPercent, decimals: 1)) : (targets.fatG == null ? '' : nutritionFieldNumber(targets.fatG));
         _loading = false;
       });
     } catch (_) {
@@ -642,14 +643,43 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
   double? _parse(TextEditingController controller) {
     final text = controller.text.trim();
     if (text.isEmpty) return null;
-    return double.tryParse(text.replaceAll(',', '.'));
+    return appParseNumber(text);
   }
 
   String? _positiveOrEmpty(String? value) {
     if (value == null || value.trim().isEmpty) return null;
-    final parsed = double.tryParse(value.replaceAll(',', '.'));
+    final parsed = appParseNumber(value);
     if (parsed == null || parsed < 0) return nutritionTextFor(context, 'Enter a valid non-negative number.', 'أدخل رقمًا صحيحًا غير سالب.');
     return null;
+  }
+
+  // A calorie goal of 0 is not a goal; the field accepts blank for "none".
+  String? _calorieValidator(String? value) {
+    final base = _positiveOrEmpty(value);
+    if (base != null) return base;
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final parsed = appParseNumber(text);
+    if (parsed != null && parsed <= 0) {
+      return nutritionTextFor(
+        context,
+        'Enter a calorie goal above 0, or leave it blank for no goal.',
+        'اكتب هدف سعرات أكبر من صفر، أو اتركه فاضي لو مش عايز هدف.',
+      );
+    }
+    return null;
+  }
+
+  // Grams and percentages are two units for the same targets, so switching
+  // converts what is already there instead of clearing it.
+  String _toPercentText(double? grams, double? calories, int kcalPerGram) {
+    if (grams == null || calories == null || calories <= 0) return '';
+    return nutritionFieldNumber(grams * kcalPerGram / calories * 100, decimals: 1);
+  }
+
+  String _toGramsText(double? percent, double? calories, int kcalPerGram) {
+    if (percent == null || calories == null || calories <= 0) return '';
+    return nutritionFieldNumber(calories * percent / 100 / kcalPerGram, decimals: 0);
   }
 
   Future<void> _save() async {
@@ -698,14 +728,14 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
-                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your goals. Retry.', 'تعذر تحميل الأهداف. حاول مرة أخرى.'), onRetry: _load))
+                  ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your goals.', 'تعذر تحميل الأهداف. حاول مرة أخرى.'), onRetry: _load))
                   : Form(
             key: _formKey,
             child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
               NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                 Text(nutritionTextFor(context, 'Daily Calorie Goal', 'هدف السعرات اليومي'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 8),
-                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _positiveOrEmpty, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
+                TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _calorieValidator, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
                 const SizedBox(height: 8),
                 Text(nutritionTextFor(context, 'Leave blank when you have not set a target. The app will not assign a universal default.', 'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.'), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
               ])),
@@ -721,13 +751,23 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                   selected: <String>{_mode},
                   onSelectionChanged: (set) {
                     final next = set.first;
+                    if (next == _mode) return;
+                    final calories = _parse(_calories);
+                    if (next == 'percent' && (calories == null || calories <= 0)) {
+                      _nutritionMessage(context, nutritionTextFor(context, 'Set a calorie target first: percentages are a share of it.', 'حدد هدف السعرات الأول: النسب بتتحسب منه.'));
+                      return;
+                    }
                     setState(() {
-                      if (next != _mode) {
-                        // Grams and percentages are different units for the same
-                        // fields, so the old numbers cannot carry over.
-                        _protein.clear(); _carbs.clear(); _fat.clear();
-                        _mode = next;
+                      if (next == 'percent') {
+                        _protein.text = _toPercentText(_parse(_protein), calories, 4);
+                        _carbs.text = _toPercentText(_parse(_carbs), calories, 4);
+                        _fat.text = _toPercentText(_parse(_fat), calories, 9);
+                      } else {
+                        _protein.text = _toGramsText(_parse(_protein), calories, 4);
+                        _carbs.text = _toGramsText(_parse(_carbs), calories, 4);
+                        _fat.text = _toGramsText(_parse(_fat), calories, 9);
                       }
+                      _mode = next;
                     });
                   },
                 ),
@@ -755,7 +795,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
           final base = _positiveOrEmpty(value);
           if (base != null) return base;
           if (_mode == 'percent' && value != null && value.trim().isNotEmpty) {
-            final number = double.tryParse(value.replaceAll(',', '.')) ?? -1;
+            final number = appParseNumber(value) ?? -1;
             if (number > 100) return nutritionTextFor(context, 'Maximum is 100%.', 'الحد الأقصى 100٪.');
           }
           return null;
@@ -808,7 +848,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
   }
 
   String _value(double? value) => value == null ? '' : nutritionNumber(value, decimals: 2);
-  double? _number(TextEditingController controller) => controller.text.trim().isEmpty ? null : double.tryParse(controller.text.replaceAll(',', '.'));
+  double? _number(TextEditingController controller) => controller.text.trim().isEmpty ? null : appParseNumber(controller.text);
 
   @override
   void dispose() {
@@ -820,7 +860,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
 
   String? _validateNumber(String? value, {bool required = false}) {
     if (value == null || value.trim().isEmpty) return required ? nutritionTextFor(context, 'Required', 'مطلوب') : null;
-    final number = double.tryParse(value.replaceAll(',', '.'));
+    final number = appParseNumber(value);
     if (number == null || number < 0) return nutritionTextFor(context, 'Enter a valid non-negative number.', 'أدخل رقمًا صحيحًا غير سالب.');
     return null;
   }
@@ -954,7 +994,7 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final calories = double.parse(_calories.text.replaceAll(',', '.'));
+    final calories = appParseNumber(_calories.text) ?? 0;
     setState(() => _saving = true);
     try {
       if (widget.entry == null) {
@@ -990,7 +1030,7 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
               Text(nutritionTextFor(context, 'Macros will remain unknown for this entry. No protein, carbs, or fat values will be invented.', 'ستظل الماكروز غير معروفة لهذا السجل، ولن يتم اختراع قيم للبروتين أو الكربوهيدرات أو الدهون.'), style: const TextStyle(color: nutritionMuted)),
               const SizedBox(height: 14),
               TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (value) {
-                final number = double.tryParse((value ?? '').replaceAll(',', '.'));
+                final number = appParseNumber(value);
                 return number == null || number <= 0 ? nutritionTextFor(context, 'Enter calories greater than zero.', 'أدخل سعرات أكبر من صفر.') : null;
               }, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 350', 'مثال 350'))),
               const SizedBox(height: 10),
@@ -1072,7 +1112,7 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _failed
-                ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this week. Retry.', 'تعذر تحميل هذا الأسبوع. حاول مرة أخرى.'), onRetry: _load))
+                ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this week.', 'تعذر تحميل هذا الأسبوع. حاول مرة أخرى.'), onRetry: _load))
                 : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
           NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text('${nutritionFormatDate(context, _dayAt(0))} – ${nutritionFormatDate(context, _dayAt(6))}', style: const TextStyle(color: nutritionMuted, fontSize: 12)),
@@ -1342,7 +1382,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
-              ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your saved meals. Retry.', 'تعذر تحميل الوجبات المحفوظة. حاول مرة أخرى.'), onRetry: _load))
+              ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load your saved meals.', 'تعذر تحميل الوجبات المحفوظة. حاول مرة أخرى.'), onRetry: _load))
               : _meals.isEmpty
               ? ListView(padding: const EdgeInsets.all(16), children: <Widget>[
                   NutritionEmptyState(title: nutritionTextFor(context, 'No saved meals yet', 'لا توجد وجبات محفوظة'), message: nutritionTextFor(context, 'Save a logged meal as a reusable template, or build a recipe from foods available to your account.', 'احفظ وجبة مسجلة كقالب، أو أنشئ وصفة من الأطعمة المتاحة لحسابك.')),
@@ -1358,7 +1398,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                       Text(meal.name, style: const TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
                       Text(nutritionCountText(context, meal.items.length, nutritionItemsNoun), style: const TextStyle(color: nutritionMuted, fontSize: 12)),
                     ])),
-                    IconButton(onPressed: () => _log(meal), icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue)),
+                    IconButton(tooltip: nutritionTextFor(context, 'Add this food', 'إضافة هذا الطعام'), onPressed: () => _log(meal), icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue)),
                     PopupMenuButton<String>(onSelected: (value) { if (value == 'delete') _delete(meal); }, itemBuilder: (_) => <PopupMenuEntry<String>>[PopupMenuItem(value: 'delete', child: Text(nutritionTextFor(context, 'Delete', 'حذف')))]),
                   ])))),
                 ]),
@@ -1412,14 +1452,14 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
       content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
         DropdownButtonFormField<String>(initialValue: serving.id, items: servings.map((item) => DropdownMenuItem(value: item.id, child: Text(item.label))).toList(), onChanged: (id) { if (id != null) setDialogState(() => serving = servings.firstWhere((item) => item.id == id)); }),
         const SizedBox(height: 10),
-        TextField(controller: quantityController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: nutritionTextFor(context, 'Quantity', 'الكمية')), onChanged: (value) => quantity = double.tryParse(value.replaceAll(',', '.')) ?? 1),
+        TextField(controller: quantityController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: nutritionTextFor(context, 'Quantity', 'الكمية')), onChanged: (value) => quantity = appParseNumber(value) ?? 1),
       ]),
       actions: <Widget>[TextButton(onPressed: () => Navigator.pop(context, false), child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(nutritionTextFor(context, 'Add Ingredient', 'إضافة مكون')))],
     )));
     final quantityText = quantityController.text;
     quantityController.dispose();
     if (accepted != true) return;
-    final qty = double.tryParse(quantityText.replaceAll(',', '.')) ?? quantity;
+    final qty = appParseNumber(quantityText) ?? quantity;
     final nutrients = NutritionValues.fromPer100g(food.nutrientsPer100g, serving.grams, NutritionValues.clampQuantity(qty));
     setState(() => _items.add(SavedNutritionMealItem(foodId: food.id, foodName: food.nameFor(Localizations.localeOf(context).languageCode), servingLabel: nutritionServingLabel(context, serving.label), servingGrams: serving.grams, quantity: NutritionValues.clampQuantity(qty), nutrients: nutrients)));
   }
@@ -1456,7 +1496,7 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
                   child: ListTile(
                     title: Text(food.nameFor(Localizations.localeOf(context).languageCode)),
                     subtitle: Text(nutritionFoodFactsLabel(context, food)),
-                    trailing: IconButton(
+                    trailing: IconButton(tooltip: nutritionTextFor(context, 'Add to recipe', 'إضافة إلى الوصفة'), 
                       icon: const Icon(Icons.add_circle_rounded, color: nutritionBlue),
                       onPressed: () => _addItem(food),
                     ),
@@ -1468,7 +1508,7 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
             ..._items.asMap().entries.map((pair) => ListTile(
                   title: Text(pair.value.foodName),
                   subtitle: Text('${pair.value.servingLabel} × ${nutritionNumber(pair.value.quantity)}'),
-                  trailing: IconButton(
+                  trailing: IconButton(tooltip: nutritionTextFor(context, 'Remove ingredient', 'حذف المكوّن'), 
                     icon: const Icon(Icons.delete_outline_rounded),
                     onPressed: () => setState(() => _items.removeAt(pair.key)),
                   ),

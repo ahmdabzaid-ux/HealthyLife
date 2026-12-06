@@ -413,7 +413,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
             label: workoutText(context, 'Finish Workout', 'إنهاء التمرين'),
             icon: Icons.check_circle_outline_rounded,
             onPressed: (_saving || _finishing || _session.exercises.isEmpty)
-                ? () {}
+                ? null
                 : _finishWorkout,
           ),
           const SizedBox(height: 8),

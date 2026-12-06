@@ -40,7 +40,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: tr(context, 'forgotPassword'),
       showBrand: true,
       child: Form(
         key: _formKey,

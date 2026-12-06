@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/sleep_record.dart';
+import '../common/app_format.dart';
 
 const Color sleepBlue = Color(0xFF245BFF);
 const Color sleepBackground = Color(0xFFF7F9FC);
@@ -12,26 +13,8 @@ const Color sleepPaleBlue = Color(0xFFEDF3FF);
 String sleepTextFor(BuildContext context, String en, String ar) =>
     Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
-String sleepLocalizedDate(BuildContext context, DateTime value) {
-  if (Localizations.localeOf(context).languageCode != 'ar') {
-    return sleepFormatDate(value);
-  }
-  const months = <String>[
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-  return '${value.day} ${months[value.month - 1]} ${value.year}';
-}
+String sleepLocalizedDate(BuildContext context, DateTime value) =>
+    appFormatDate(context, value);
 
 /// Clock time in the current language, so Arabic reads "7:00 ص" instead of
 /// "7:00 AM".

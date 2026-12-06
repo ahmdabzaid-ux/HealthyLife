@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app/app_locale.dart';
 import '../app/app_strings.dart';
+import '../screens/common/app_format.dart';
 import '../app/app_theme.dart';
 
 class AppPageLayout extends StatelessWidget {
@@ -45,8 +46,8 @@ class AppPageLayout extends StatelessWidget {
                                   .backButtonTooltip,
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(
-                                minWidth: 42,
-                                minHeight: 42,
+                                minWidth: 48,
+                                minHeight: 48,
                               ),
                               onPressed: () {
                                 if (Navigator.of(context).canPop()) {
@@ -71,18 +72,21 @@ class AppPageLayout extends StatelessWidget {
                             )
                           else
                             const Spacer(),
-                          TextButton(
-                            onPressed: AppLocale.toggle,
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                          Tooltip(
+                            message: tr(context, 'language'),
+                            child: TextButton(
+                              onPressed: AppLocale.toggle,
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              tr(context, 'language'),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                              child: Text(
+                                appIsArabic(context) ? 'ع | EN' : 'EN | ع',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),

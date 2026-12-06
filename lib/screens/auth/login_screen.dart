@@ -136,9 +136,15 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 10),
-                Text(
-                  _errorMessage!,
-                  style: const TextStyle(color: AppColors.error, fontSize: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _errorMessage!,
+                    style: const TextStyle(
+                      color: AppColors.error,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
               ],
               const SizedBox(height: 7),

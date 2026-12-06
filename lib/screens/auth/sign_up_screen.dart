@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_strings.dart';
+import '../common/app_format.dart';
 import '../../app/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
@@ -74,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _validatePhone(String? value) {
     final phone = (value ?? '').trim();
     if (phone.isEmpty) return tr(context, 'enterPhone');
-    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    final digits = appLatinDigits(phone).replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length < 7 || digits.length > 15)
       return tr(context, 'enterPhone');
     return null;
@@ -163,7 +164,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: tr(context, 'newAccount'),
       showBrand: true,
       child: Form(
         key: _formKey,
@@ -218,7 +218,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 autofillHints: const [AutofillHints.telephoneNumber],
                 textInputAction: TextInputAction.next,
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-()]')),
+                  FilteringTextInputFormatter.allow(
+                    RegExp(r'[0-9\u0660-\u0669+\s\-()]'),
+                  ),
                 ],
                 validator: _validatePhone,
               ),
@@ -287,14 +289,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     _RequirementRow(text: tr(context, 'passwordMin')),
                     _RequirementRow(text: tr(context, 'passwordUpper')),
                     _RequirementRow(text: tr(context, 'passwordSpecial')),
+                    _RequirementRow(text: tr(context, 'passwordNoSpace')),
                   ],
                 ),
               ),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _errorMessage!,
-                  style: const TextStyle(color: AppColors.error, fontSize: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _errorMessage!,
+                    style: const TextStyle(
+                      color: AppColors.error,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
               ],
               const SizedBox(height: 20),

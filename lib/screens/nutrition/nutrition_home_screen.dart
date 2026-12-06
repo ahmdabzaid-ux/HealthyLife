@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/nutrition_models.dart';
 import '../../services/local_nutrition_repository.dart';
 import '../../services/nutrition_repository.dart';
+import '../common/day_watcher.dart';
 import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 
@@ -22,7 +23,8 @@ final VoidCallback? onBack;
   State<NutritionHomeScreen> createState() => _NutritionHomeScreenState();
 }
 
-class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
+class _NutritionHomeScreenState extends State<NutritionHomeScreen>
+    with WidgetsBindingObserver {
   DateTime _selectedDate = nutritionDateOnly(DateTime.now());
   List<NutritionLogEntry> _entries = <NutritionLogEntry>[];
   NutritionTargets? _targets;
@@ -33,6 +35,18 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
   Map<String, FoodItem> _foodsById = <String, FoodItem>{};
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _languageCode = Localizations.localeOf(context).languageCode;
@@ -41,6 +55,33 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
       _load();
     }
   }
+
+  // Keeps the screen on "today" when the day changes under an open app.
+  late final DayWatcher _dayWatcher = DayWatcher(_handleNewDay);
+
+  void _handleNewDay(DateTime day) {
+    if (!mounted) return;
+    final today = nutritionDateOnly(day);
+    final yesterday = DateTime(day.year, day.month, day.day - 1);
+    // A day the user picked deliberately is left alone.
+    if (!_sameDate(_selectedDate, today) && !_sameDate(_selectedDate, yesterday)) {
+      return;
+    }
+    setState(() => _selectedDate = today);
+    _load();
+  }
+
+  static bool _sameDate(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+  }
+
+  /// A stored zero means "no goal", so it is not used as a target.
+  static double? _positiveOrNull(double? value) =>
+      value == null || value <= 0 ? null : value;
 
   Future<void> _load() async {
     setState(() {
@@ -270,8 +311,9 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _dayWatcher.scheduleCheck();
     final calories = _sumCalories(_entries);
-    final calorieGoal = _targets?.caloriesKcal;
+    final calorieGoal = _positiveOrNull(_targets?.caloriesKcal);
     final remaining = calorieGoal == null ? null : calorieGoal - calories;
     final isToday = nutritionDateKey(_selectedDate) == nutritionDateKey(DateTime.now());
     final missingCalories = _missing(_entries, (values) => values.caloriesKcal);
@@ -313,7 +355,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load Nutrition records. Retry.', 'تعذر تحميل سجلات التغذية. حاول مرة أخرى.'), onRetry: _load)
+                ? NutritionErrorState(message: nutritionTextFor(context, 'Could not load your nutrition records.', 'تعذر تحميل سجلات التغذية.'), onRetry: _load)
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(
@@ -352,9 +394,9 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen> {
                           NutritionSectionTitle(nutritionTextFor(context, 'Macronutrients', 'العناصر الغذائية'), actionLabel: nutritionTextFor(context, 'See Details', 'عرض التفاصيل'), onAction: _openMacroDetails),
                           const SizedBox(height: 8),
                           Row(children: <Widget>[
-                            NutritionMacroTile(label: nutritionTextFor(context, 'Protein', 'بروتين'), consumed: _sumMacro(_entries, (value) => value.proteinG), target: _targets?.effectiveProteinG, unit: 'g', color: nutritionProtein),
-                            NutritionMacroTile(label: nutritionTextFor(context, 'Carbs', 'كربوهيدرات'), consumed: _sumMacro(_entries, (value) => value.carbsG), target: _targets?.effectiveCarbsG, unit: 'g', color: nutritionCarbs),
-                            NutritionMacroTile(label: nutritionTextFor(context, 'Fat', 'دهون'), consumed: _sumMacro(_entries, (value) => value.fatG), target: _targets?.effectiveFatG, unit: 'g', color: nutritionFat),
+                            NutritionMacroTile(label: nutritionTextFor(context, 'Protein', 'بروتين'), consumed: _sumMacro(_entries, (value) => value.proteinG), target: _positiveOrNull(_targets?.effectiveProteinG), unit: 'g', color: nutritionProtein),
+                            NutritionMacroTile(label: nutritionTextFor(context, 'Carbs', 'كربوهيدرات'), consumed: _sumMacro(_entries, (value) => value.carbsG), target: _positiveOrNull(_targets?.effectiveCarbsG), unit: 'g', color: nutritionCarbs),
+                            NutritionMacroTile(label: nutritionTextFor(context, 'Fat', 'دهون'), consumed: _sumMacro(_entries, (value) => value.fatG), target: _positiveOrNull(_targets?.effectiveFatG), unit: 'g', color: nutritionFat),
                           ]),
                           if (_missing(_entries, (value) => value.proteinG) > 0 || _missing(_entries, (value) => value.carbsG) > 0 || _missing(_entries, (value) => value.fatG) > 0)
                             Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Some entries have missing macro values. Known totals may be partial.', 'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.'), style: const TextStyle(color: nutritionMuted, fontSize: 11))),

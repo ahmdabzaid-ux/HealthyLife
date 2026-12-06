@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../models/water_entry.dart';
 import '../../services/local_water_repository.dart';
 import '../../services/water_repository.dart';
+import '../common/day_watcher.dart';
 import 'water_support_screens.dart';
 import 'water_ui.dart';
+import '../common/app_format.dart';
 
 /// Main Water page. Open this screen from the existing HealthyLife dashboard.
 /// It intentionally does not create a sixth global bottom-navigation tab.
@@ -18,7 +20,8 @@ class WaterHomeScreen extends StatefulWidget {
   State<WaterHomeScreen> createState() => _WaterHomeScreenState();
 }
 
-class _WaterHomeScreenState extends State<WaterHomeScreen> {
+class _WaterHomeScreenState extends State<WaterHomeScreen>
+    with WidgetsBindingObserver {
   DateTime _selectedDate = DateTime.now();
   List<WaterEntry> _entries = <WaterEntry>[];
   List<int> _quickAddAmounts = <int>[250, 500, 1000];
@@ -37,9 +40,34 @@ class _WaterHomeScreenState extends State<WaterHomeScreen> {
 
   int get _consumedMl => _dayEntries.fold<int>(0, (sum, entry) => sum + entry.amountMl);
 
+  // Keeps the screen on "today" when the day changes under an open app.
+  late final DayWatcher _dayWatcher = DayWatcher(_handleNewDay);
+
+  void _handleNewDay(DateTime day) {
+    if (!mounted) return;
+    final yesterday = DateTime(day.year, day.month, day.day - 1);
+    final wasShowingToday = waterSameDay(_selectedDate, yesterday) ||
+        waterSameDay(_selectedDate, day);
+    if (!wasShowingToday) return;
+    setState(() => _selectedDate = day);
+    _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
@@ -229,6 +257,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _dayWatcher.scheduleCheck();
     return Theme(
       data: waterTheme(),
       child: Scaffold(
@@ -443,7 +472,7 @@ class _DateNavigator extends StatelessWidget {
         IconButton.filledTonal(
           onPressed: onPrevious,
           tooltip: waterTextFor(context, 'Previous day', 'اليوم السابق'),
-          icon: Icon(arabic ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
+          icon: const Icon(Icons.chevron_left_rounded),
           style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: waterText),
         ),
         const SizedBox(width: 6),
@@ -574,7 +603,7 @@ class _ErrorState extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: onRetry,
-                child: Text(waterTextFor(context, 'Retry', 'إعادة المحاولة')),
+                child: Text(appRetryLabel(context)),
               ),
             ],
           ),

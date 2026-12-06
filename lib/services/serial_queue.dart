@@ -27,6 +27,12 @@ class SerialQueue {
 
   Future<void> _tail = Future<void>.value();
 
+  /// Drops every shared queue. Tests call it so a queue that one test left
+  /// running cannot hold up the next test in the same file.
+  static void resetForTesting() {
+    _shared.clear();
+  }
+
   Future<T> run<T>(Future<T> Function() action) {
     final Completer<T> completer = Completer<T>();
     _tail = _tail.then((_) async {
