@@ -154,6 +154,7 @@ WorkoutSession cardioAsWorkoutSession(CardioSession session) {
     finishedAt: start.add(Duration(minutes: session.minutes)),
     status: WorkoutSessionStatus.completed,
     exercises: const <WorkoutSessionExercise>[],
+    calories: session.calories,
   );
 }
 

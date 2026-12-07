@@ -311,13 +311,17 @@ class WorkoutPrimaryButton extends StatelessWidget {
     child: ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
-      label: Text(label),
+      // The style sits on the label so the app's own font family still applies
+      // instead of the label falling back to the platform default.
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: WorkoutColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
       ),
     ),
   );
@@ -609,20 +613,31 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
     required this.subtitle,
     required this.status,
     required this.progressLabel,
-    required this.progress,
     required this.onTap,
+    this.progress,
     this.actionLabel,
     this.onAction,
+    this.icon = Icons.fitness_center_rounded,
+    this.iconColor = WorkoutColors.primary,
+    this.iconBackground = WorkoutColors.paleBlue,
   });
 
   final String title;
   final String subtitle;
   final String status;
   final String progressLabel;
-  final double progress;
+
+  /// Null for sessions that have nothing to complete, such as cardio, which
+  /// then show no bar at all.
+  final double? progress;
   final VoidCallback onTap;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Cardio rows get a running icon so the list reads like the home one.
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -646,13 +661,10 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: WorkoutColors.paleBlue,
+                    color: iconBackground,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(
-                    Icons.fitness_center_rounded,
-                    color: WorkoutColors.primary,
-                  ),
+                  child: Icon(icon, color: iconColor),
                 ),
                 const SizedBox(width: 11),
                 Expanded(
@@ -707,18 +719,20 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 7),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: LinearProgressIndicator(
-                value: progress.clamp(0.0, 1.0).toDouble(),
-                minHeight: 7,
-                backgroundColor: WorkoutColors.paleBlue,
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  WorkoutColors.primary,
+            if (progress != null) ...<Widget>[
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: progress!.clamp(0.0, 1.0).toDouble(),
+                  minHeight: 7,
+                  backgroundColor: WorkoutColors.paleBlue,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    WorkoutColors.primary,
+                  ),
                 ),
               ),
-            ),
+            ],
             if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: 7),
               Align(
