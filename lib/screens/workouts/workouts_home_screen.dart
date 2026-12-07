@@ -416,8 +416,8 @@ class _CurrentPlanCard extends StatelessWidget {
         children: <Widget>[
           Text(
             workoutText(context, 'Your current plan', 'خطتك الحالية'),
-            style: const TextStyle(
-              color: Color(0xFFD9E3FF),
+            style: TextStyle(
+              color: appPalette.tintBlue,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -431,8 +431,8 @@ class _CurrentPlanCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: appPalette.surface,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                       ),
@@ -440,8 +440,8 @@ class _CurrentPlanCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFFEAF1FF),
+                      style: TextStyle(
+                        color: appPalette.tintBlue,
                         fontSize: 11.5,
                         height: 1.4,
                       ),
@@ -458,7 +458,7 @@ class _CurrentPlanCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(17),
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, color: Colors.white, size: 31),
+                child: Icon(icon, color: appPalette.surface, size: 31),
               ),
             ],
           ),

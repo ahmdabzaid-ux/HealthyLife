@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../auth/forgot_password_screen.dart';
+import '../../app/app_palette.dart';
 
 /// Password Manager screen UI.
 ///
@@ -154,15 +155,15 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.3),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.3),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.3),
+        borderSide: BorderSide(color: AppColors.error, width: 1.3),
       ),
       suffixIcon: IconButton(
         tooltip: isHidden
@@ -183,7 +184,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.text,
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -199,16 +200,16 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: appPalette.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: appPalette.surface,
           foregroundColor: AppColors.primary,
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: true,
           title: Text(
             _text('Password Manager', 'إدارة كلمة المرور'),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 17,
               fontWeight: FontWeight.w800,
@@ -327,7 +328,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                     onPressed: _isSubmitting ? null : _changePassword,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: appPalette.onPrimary,
                       disabledBackgroundColor: AppColors.primary.withValues(
                         alpha: 0.6,
                       ),
@@ -335,13 +336,13 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                       shape: const StadiumBorder(),
                     ),
                     child: _isSubmitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
+                                appPalette.surface,
                               ),
                             ),
                           )

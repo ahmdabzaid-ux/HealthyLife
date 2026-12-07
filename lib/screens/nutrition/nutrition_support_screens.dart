@@ -403,7 +403,7 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
           appBar: AppBar(
             title: Text(widget.entry == null ? nutritionTextFor(context, 'Food Details', 'تفاصيل الطعام') : nutritionTextFor(context, 'Edit Entry', 'تعديل السجل')),
             actions: <Widget>[
-              IconButton(onPressed: _toggleFavorite, tooltip: nutritionTextFor(context, 'Toggle favorite', 'تغيير المفضلة'), icon: Icon(_favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: _favorite ? Colors.pinkAccent : nutritionText,)),
+              IconButton(onPressed: _toggleFavorite, tooltip: nutritionTextFor(context, 'Toggle favorite', 'تغيير المفضلة'), icon: Icon(_favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: _favorite ? appPalette.purple : nutritionText,)),
             ],
           ),
           body: SafeArea(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_info.dart';
 import '../../app/app_theme.dart';
+import '../../app/app_palette.dart';
 
 /// Settings > About: what the app is and which version is installed.
 class AboutScreen extends StatelessWidget {
@@ -15,9 +16,9 @@ class AboutScreen extends StatelessWidget {
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: appPalette.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: appPalette.surface,
           foregroundColor: AppColors.primary,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -39,7 +40,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               Text(
                 AppInfo.name,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.text,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -48,7 +49,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${text('Version', 'الإصدار')} ${AppInfo.version}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.mutedText,
                   fontSize: 13,
                 ),
@@ -56,7 +57,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 text(AppInfo.descriptionEn, AppInfo.descriptionAr),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.text,
                   fontSize: 14,
                   height: 1.5,
@@ -70,7 +71,7 @@ class AboutScreen extends StatelessWidget {
                   'الحساب وبياناتك الصحية محفوظين على هذا الجهاز. '
                       'الخطوة الجاية ربط السيرفر.',
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.mutedText,
                   fontSize: 12.5,
                   height: 1.5,

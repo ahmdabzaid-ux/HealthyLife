@@ -10,6 +10,7 @@ import '../../services/profile_store.dart';
 import '../../widgets/app_widgets.dart';
 import '../profile/personal_information_screen.dart';
 import 'login_screen.dart';
+import '../../app/app_palette.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -271,7 +272,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F9FF),
+                  color: appPalette.background,
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: AppColors.border),
                 ),
@@ -299,7 +300,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   liveRegion: true,
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.error,
                       fontSize: 12,
                     ),
@@ -319,7 +320,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   Text(
                     tr(context, 'alreadyAccount'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.mutedText,
                       fontSize: 12,
                     ),
@@ -358,7 +359,7 @@ class _RequirementRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             '•  ',
             style: TextStyle(
               color: AppColors.primary,
@@ -368,7 +369,7 @@ class _RequirementRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.mutedText,
                 fontSize: 11.5,
                 height: 1.35,

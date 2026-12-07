@@ -8,6 +8,7 @@ import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
+import '../../app/app_palette.dart';
 
 /// Read-only profile details. The user edits these fields on EditProfileScreen.
 class ProfileDetailsScreen extends StatefulWidget {
@@ -106,7 +107,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
           ),
           title: Text(
             _text('Profile', 'الملف الشخصي'),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 20,
               fontWeight: FontWeight.w800,
@@ -116,7 +117,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
             IconButton(
               tooltip: _text('Settings', 'الإعدادات'),
               onPressed: _openSettings,
-              icon: const Icon(Icons.settings_outlined, color: AppColors.primary),
+              icon: Icon(Icons.settings_outlined, color: AppColors.primary),
             ),
           ],
         ),
@@ -132,13 +133,13 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                       child: Container(
                         width: 104,
                         height: 104,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFDDEBFF),
+                          color: appPalette.tintBlue,
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: _profileImage == null
-                            ? const Icon(Icons.person_rounded, size: 64, color: AppColors.primary)
+                            ? Icon(Icons.person_rounded, size: 64, color: AppColors.primary)
                             : Image.file(_profileImage!, fit: BoxFit.cover),
                       ),
                     ),
@@ -148,7 +149,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.text,
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
@@ -182,7 +183,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                         onPressed: _editProfile,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: appPalette.onPrimary,
                           shape: const StadiumBorder(),
                           elevation: 0,
                         ),
@@ -220,7 +221,7 @@ class _ReadOnlyProfileField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.text,
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -232,7 +233,7 @@ class _ReadOnlyProfileField extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF0FF),
+              color: appPalette.tintBlue,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -242,7 +243,7 @@ class _ReadOnlyProfileField extends StatelessWidget {
                 Expanded(
                   child: Text(
                     value,
-                    style: const TextStyle(color: AppColors.text, fontSize: 14),
+                    style: TextStyle(color: AppColors.text, fontSize: 14),
                   ),
                 ),
               ],

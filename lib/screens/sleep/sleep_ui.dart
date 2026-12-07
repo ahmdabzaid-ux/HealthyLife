@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_palette.dart';
 import '../../models/sleep_record.dart';
 import '../common/app_format.dart';
 
-const Color sleepBlue = Color(0xFF245BFF);
-const Color sleepBackground = Color(0xFFF7F9FC);
-const Color sleepText = Color(0xFF172033);
-const Color sleepMuted = Color(0xFF75819A);
-const Color sleepBorder = Color(0xFFE4EBF7);
-const Color sleepPaleBlue = Color(0xFFEDF3FF);
+/// The sleep section reads its colours from the theme's palette.
+Color get sleepBlue => appPalette.accent;
+Color get sleepBackground => appPalette.background;
+Color get sleepText => appPalette.text;
+Color get sleepMuted => appPalette.muted;
+Color get sleepBorder => appPalette.border;
+Color get sleepPaleBlue => appPalette.tintBlue;
 
 String sleepTextFor(BuildContext context, String en, String ar) =>
     Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
@@ -100,13 +102,13 @@ String sleepQualityText(BuildContext context, SleepQuality quality) {
 Color sleepQualityColor(SleepQuality quality) {
   switch (quality) {
     case SleepQuality.excellent:
-      return const Color(0xFF168A4A);
+      return appPalette.green;
     case SleepQuality.good:
-      return const Color(0xFF28A85A);
+      return appPalette.green;
     case SleepQuality.fair:
-      return const Color(0xFFE89A16);
+      return appPalette.warning;
     case SleepQuality.poor:
-      return const Color(0xFFE34242);
+      return appPalette.red;
   }
 }
 
@@ -123,42 +125,6 @@ IconData sleepQualityIcon(SleepQuality quality) {
   }
 }
 
-ThemeData sleepTheme() => ThemeData(
-  useMaterial3: true,
-  scaffoldBackgroundColor: sleepBackground,
-  colorScheme: ColorScheme.fromSeed(seedColor: sleepBlue)
-      .copyWith(primary: sleepBlue, surface: Colors.white),
-  appBarTheme: const AppBarTheme(
-    backgroundColor: sleepBackground,
-    foregroundColor: sleepText,
-    elevation: 0,
-    centerTitle: false,
-    titleTextStyle: TextStyle(
-      color: sleepText,
-      fontSize: 20,
-      fontWeight: FontWeight.w800,
-    ),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: sleepBorder),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: sleepBorder),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: sleepBlue, width: 1.5),
-    ),
-  ),
-  snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-);
-
 class SleepCard extends StatelessWidget {
   const SleepCard({
     super.key,
@@ -174,12 +140,12 @@ class SleepCard extends StatelessWidget {
     width: double.infinity,
     padding: padding,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: sleepBorder.withValues(alpha: 0.8)),
-      boxShadow: const <BoxShadow>[
+      boxShadow: <BoxShadow>[
         BoxShadow(
-          color: Color(0x080E2B5C),
+          color: appPalette.shadow,
           blurRadius: 18,
           offset: Offset(0, 5),
         ),
@@ -210,8 +176,8 @@ class SleepPrimaryButton extends StatelessWidget {
       icon: icon == null ? const SizedBox.shrink() : Icon(icon),
       label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
       style: FilledButton.styleFrom(
-        backgroundColor: sleepBlue,
-        foregroundColor: Colors.white,
+        backgroundColor: appPalette.primary,
+        foregroundColor: appPalette.onPrimary,
         disabledBackgroundColor: sleepBlue.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
@@ -237,7 +203,7 @@ class SleepSectionTitle extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             color: sleepText,
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -249,7 +215,7 @@ class SleepSectionTitle extends StatelessWidget {
           onPressed: onAction,
           child: Text(
             actionLabel!,
-            style: const TextStyle(
+            style: TextStyle(
               color: sleepBlue,
               fontWeight: FontWeight.w800,
             ),
@@ -321,9 +287,9 @@ class SleepHeroHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(12, topInset + 4, 20, 26),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: <Color>[Color(0xFF438DEB), Color(0xFF245BFF)],
+          colors: <Color>[appPalette.waterBlue, appPalette.accent],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -337,7 +303,7 @@ class SleepHeroHeader extends StatelessWidget {
             child: Icon(
               Icons.nights_stay_rounded,
               size: 88,
-              color: Colors.white.withValues(alpha: 0.17),
+              color: appPalette.surface.withValues(alpha: 0.17),
             ),
           ),
           Column(
@@ -352,16 +318,16 @@ class SleepHeroHeader extends StatelessWidget {
     'العودة للرئيسية',
   ),
   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-  icon: const Icon(
+  icon: Icon(
     Icons.arrow_back,
-    color: Colors.white,
+    color: appPalette.surface,
     size: 24,
   ),
 ),
                   const Spacer(),
                   Icon(
                     Icons.nightlight_round,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: appPalette.surface.withValues(alpha: 0.9),
                     size: 21,
                   ),
                 ],
@@ -370,9 +336,9 @@ class SleepHeroHeader extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.nights_stay_rounded,
-                    color: Colors.white,
+                    color: appPalette.surface,
                     size: 53,
                   ),
                   const SizedBox(width: 13),
@@ -382,8 +348,8 @@ class SleepHeroHeader extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           sleepTextFor(context, 'Sleep', 'النوم'),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
                           ),
@@ -396,7 +362,7 @@ class SleepHeroHeader extends StatelessWidget {
                             'تابع نومك وابنِ عادات صحية أفضل',
                           ),
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.94),
+                            color: appPalette.surface.withValues(alpha: 0.94),
                             fontSize: 12,
                             height: 1.4,
                             fontWeight: FontWeight.w500,
@@ -435,11 +401,11 @@ class SleepEmptyState extends StatelessWidget {
       Container(
         width: 62,
         height: 62,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: sleepPaleBlue,
           shape: BoxShape.circle,
         ),
-        child: const Icon(
+        child: Icon(
           Icons.nights_stay_rounded,
           color: sleepBlue,
           size: 31,
@@ -449,7 +415,7 @@ class SleepEmptyState extends StatelessWidget {
       Text(
         title,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           color: sleepText,
           fontSize: 15,
           fontWeight: FontWeight.w800,
@@ -459,7 +425,7 @@ class SleepEmptyState extends StatelessWidget {
       Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: sleepMuted, fontSize: 12, height: 1.5),
+        style: TextStyle(color: sleepMuted, fontSize: 12, height: 1.5),
       ),
       if (actionLabel != null) ...<Widget>[
         const SizedBox(height: 14),

@@ -205,7 +205,7 @@ class NutritionCard extends StatelessWidget {
           color: appPalette.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: nutritionBorder.withValues(alpha: 0.8)),
-          boxShadow: <BoxShadow>[BoxShadow(color: appPalette.shadow, blurRadius: 18, offset: const Offset(0, 5))],
+          boxShadow: <BoxShadow>[BoxShadow(color: appPalette.shadow, blurRadius: 18, offset: Offset(0, 5))],
         ),
         child: child,
       );
@@ -226,7 +226,7 @@ class NutritionPrimaryButton extends StatelessWidget {
           icon: icon == null ? const SizedBox.shrink() : Icon(icon),
           label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
           style: FilledButton.styleFrom(
-            backgroundColor: nutritionBlue,
+            backgroundColor: appPalette.primary,
             foregroundColor: appPalette.onPrimary,
             disabledBackgroundColor: nutritionBlue.withValues(alpha: 0.4),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
@@ -443,6 +443,6 @@ class NutritionFoodRow extends StatelessWidget {
         subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 12)),
         trailing: trailing ?? (onAdd != null
             ? IconButton(onPressed: onAdd, tooltip: nutritionTextFor(context, 'Add food', 'إضافة الطعام'), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 28))
-            : Icon(isFavorite ? Icons.favorite_rounded : Icons.chevron_right_rounded, color: isFavorite ? Colors.pinkAccent : nutritionMuted)),
+            : Icon(isFavorite ? Icons.favorite_rounded : Icons.chevron_right_rounded, color: isFavorite ? appPalette.purple : nutritionMuted)),
       );
 }

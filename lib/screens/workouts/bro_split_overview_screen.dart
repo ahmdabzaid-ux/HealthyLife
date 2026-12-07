@@ -107,8 +107,8 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                       children: <Widget>[
                         Text(
                           workoutText(context, 'Bro Split', 'Bro Split'),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 25,
                             fontWeight: FontWeight.w900,
                           ),
@@ -120,8 +120,8 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                             'One main muscle group per training day',
                             'مجموعة عضلية أساسية واحدة في كل يوم تدريب',
                           ),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),

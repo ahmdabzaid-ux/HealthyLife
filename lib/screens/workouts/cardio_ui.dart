@@ -146,7 +146,7 @@ class _CardioChip extends StatelessWidget {
       button: true,
       selected: active,
       child: Material(
-        color: active ? WorkoutColors.primary : Colors.white,
+        color: active ? WorkoutColors.primary : appPalette.surface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -164,7 +164,7 @@ class _CardioChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? Colors.white : WorkoutColors.text,
+                color: active ? appPalette.surface : WorkoutColors.text,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
               ),

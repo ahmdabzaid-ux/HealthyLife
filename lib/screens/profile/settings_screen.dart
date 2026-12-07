@@ -222,7 +222,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: appPalette.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: appPalette.onPrimary,
               shape: const StadiumBorder(),
             ),
             child: Text(_text(context, 'Log out', 'تسجيل الخروج')),
@@ -280,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: FilledButton.styleFrom(
                 backgroundColor: appPalette.red,
-                foregroundColor: Colors.white,
+                foregroundColor: appPalette.onPrimary,
                 shape: const StadiumBorder(),
               ),
               child: Text(_text(context, 'Delete My Account', 'حذف حسابي')),

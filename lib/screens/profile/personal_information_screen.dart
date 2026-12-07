@@ -9,6 +9,7 @@ import '../../services/settings/unit_preferences.dart';
 import '../../widgets/app_widgets.dart';
 import '../home/home_screen.dart';
 import '../common/app_format.dart';
+import '../../app/app_palette.dart';
 
 class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({super.key});
@@ -145,12 +146,12 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF3FF),
+                  color: appPalette.tintBlue,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
                   tr(context, 'yourHealthJourney'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -169,7 +170,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             Text(
               tr(context, 'personalInfoDescription'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.mutedText, fontSize: 12.5, height: 1.45),
+              style: TextStyle(color: AppColors.mutedText, fontSize: 12.5, height: 1.45),
             ),
             const SizedBox(height: 25),
             FormInput(
@@ -210,7 +211,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             ),
             if (_genderError) ...[
               const SizedBox(height: 6),
-              Text(tr(context, 'selectGender'), style: const TextStyle(color: AppColors.error, fontSize: 12)),
+              Text(tr(context, 'selectGender'), style: TextStyle(color: AppColors.error, fontSize: 12)),
             ],
             const SizedBox(height: 17),
             _buildDropdown(
@@ -249,13 +250,13 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.lock_outline, size: 13, color: AppColors.mutedText),
+                Icon(Icons.lock_outline, size: 13, color: AppColors.mutedText),
                 const SizedBox(width: 5),
                 Flexible(
                   child: Text(
                     tr(context, 'privateInfo'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
                   ),
                 ),
               ],
@@ -312,7 +313,7 @@ class _GenderButton extends StatelessWidget {
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
-        backgroundColor: selected ? const Color(0xFFEFF3FF) : Colors.white,
+        backgroundColor: selected ? appPalette.tintBlue : appPalette.surface,
         foregroundColor: selected ? AppColors.primary : AppColors.text,
         side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

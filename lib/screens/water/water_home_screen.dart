@@ -7,6 +7,8 @@ import '../common/day_watcher.dart';
 import 'water_support_screens.dart';
 import 'water_ui.dart';
 import '../common/app_format.dart';
+import '../../app/app_palette.dart';
+import '../../app/app_theme.dart';
 
 /// Main Water page. Open this screen from the existing HealthyLife dashboard.
 /// It intentionally does not create a sixth global bottom-navigation tab.
@@ -192,7 +194,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(waterTextFor(context, 'Delete', 'حذف'), style: const TextStyle(color: Colors.red)),
+            child: Text(waterTextFor(context, 'Delete', 'حذف'), style: TextStyle(color: appPalette.red)),
           ),
         ],
       ),
@@ -230,7 +232,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(today.year, today.month, today.day),
-      builder: (context, child) => Theme(data: waterTheme(), child: child!),
+      builder: (context, child) => child!,
     );
     if (picked != null) await _selectDate(picked);
   }
@@ -259,7 +261,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
   Widget build(BuildContext context) {
     _dayWatcher.scheduleCheck();
     return Theme(
-      data: waterTheme(),
+      data: AppTheme.of(appPalette),
       child: Scaffold(
         appBar: AppBar(
           title: Column(
@@ -269,7 +271,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
               const SizedBox(height: 2),
               Text(
                 waterTextFor(context, 'Stay hydrated for a healthier you', 'اشرب مياه كفاية لصحة أفضل'),
-                style: const TextStyle(color: waterMuted, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(color: waterMuted, fontSize: 12, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -292,7 +294,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
           ],
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: waterBlue))
+            ? Center(child: CircularProgressIndicator(color: waterBlue))
             : _error != null
                 ? _ErrorState(message: _error!, onRetry: _load)
                 : RefreshIndicator(
@@ -325,7 +327,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                       children: <Widget>[
                                         Text(
                                           waterTextFor(context, 'Daily Goal', 'الهدف اليومي'),
-                                          style: const TextStyle(fontWeight: FontWeight.w800, color: waterText),
+                                          style: TextStyle(fontWeight: FontWeight.w800, color: waterText),
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
@@ -336,7 +338,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                                   '${waterLitersText(context, _goalMl!)} per day',
                                                   '${waterLitersText(context, _goalMl!)} يوميًا',
                                                 ),
-                                          style: const TextStyle(color: waterMuted, fontSize: 13),
+                                          style: TextStyle(color: waterMuted, fontSize: 13),
                                         ),
                                       ],
                                     ),
@@ -396,13 +398,13 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                               children: <Widget>[
                                 Container(
                                   padding: const EdgeInsets.all(15),
-                                  decoration: const BoxDecoration(color: waterPaleBlue, shape: BoxShape.circle),
-                                  child: const Icon(Icons.water_drop_outlined, size: 34, color: waterBlue),
+                                  decoration: BoxDecoration(color: waterPaleBlue, shape: BoxShape.circle),
+                                  child: Icon(Icons.water_drop_outlined, size: 34, color: waterBlue),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
                                   waterTextFor(context, 'No water logged yet', 'لم يتم تسجيل مياه بعد'),
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: waterText),
+                                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: waterText),
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
@@ -412,7 +414,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                     'ابدأ بتسجيل شرب المياه لمتابعة تقدمك.',
                                   ),
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: waterMuted, height: 1.4),
+                                  style: TextStyle(color: waterMuted, height: 1.4),
                                 ),
                                 const SizedBox(height: 14),
                                 WaterPrimaryButton(
@@ -429,7 +431,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                             child: Column(
                               children: <Widget>[
                                 for (int i = 0; i < _dayEntries.length; i++) ...<Widget>[
-                                  if (i > 0) const Divider(height: 1, color: waterLine),
+                                  if (i > 0) Divider(height: 1, color: waterLine),
                                   _WaterEntryRow(
                                     entry: _dayEntries[i],
                                     onTap: () => _editEntry(_dayEntries[i]),
@@ -473,7 +475,7 @@ class _DateNavigator extends StatelessWidget {
           onPressed: onPrevious,
           tooltip: waterTextFor(context, 'Previous day', 'اليوم السابق'),
           icon: const Icon(Icons.chevron_left_rounded),
-          style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: waterText),
+          style: IconButton.styleFrom(backgroundColor: appPalette.surface, foregroundColor: waterText),
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -483,11 +485,11 @@ class _DateNavigator extends StatelessWidget {
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: waterLine)),
+              decoration: BoxDecoration(color: appPalette.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: waterLine)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const Icon(Icons.calendar_month_outlined, size: 18, color: waterBlue),
+                  Icon(Icons.calendar_month_outlined, size: 18, color: waterBlue),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -499,7 +501,7 @@ class _DateNavigator extends StatelessWidget {
                             )
                           : waterDateText(context, date),
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: waterText, fontSize: 12.5),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: waterText, fontSize: 12.5),
                     ),
                   ),
                 ],
@@ -513,7 +515,7 @@ class _DateNavigator extends StatelessWidget {
           tooltip: waterTextFor(context, 'Next day', 'اليوم التالي'),
           icon: Icon(arabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
           style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
+            backgroundColor: appPalette.surface,
             foregroundColor: onNext == null ? waterMuted.withValues(alpha: 0.5) : waterText,
           ),
         ),
@@ -521,7 +523,7 @@ class _DateNavigator extends StatelessWidget {
           IconButton(
             tooltip: waterTextFor(context, 'Back to today', 'العودة لليوم'),
             onPressed: onToday,
-            icon: const Icon(Icons.today_outlined, color: waterBlue),
+            icon: Icon(Icons.today_outlined, color: waterBlue),
           ),
       ],
     );
@@ -535,7 +537,7 @@ class _QuickAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
@@ -546,11 +548,11 @@ class _QuickAddButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                const Icon(Icons.water_drop_outlined, color: waterBlue, size: 24),
+                Icon(Icons.water_drop_outlined, color: waterBlue, size: 24),
                 const SizedBox(height: 7),
                 Text(
                   waterAmountText(context, amountMl),
-                  style: const TextStyle(color: waterBlue, fontWeight: FontWeight.w800, fontSize: 13),
+                  style: TextStyle(color: waterBlue, fontWeight: FontWeight.w800, fontSize: 13),
                 ),
               ],
             ),
@@ -572,14 +574,14 @@ class _WaterEntryRow extends StatelessWidget {
           leading: const WaterEntryIcon(size: 40),
           title: Text(
             waterAmountText(context, entry.amountMl),
-            style: const TextStyle(fontWeight: FontWeight.w800, color: waterText, fontSize: 14),
+            style: TextStyle(fontWeight: FontWeight.w800, color: waterText, fontSize: 14),
           ),
-          subtitle: Text(waterTimeText(context, entry.dateTime), style: const TextStyle(color: waterMuted, fontSize: 12)),
+          subtitle: Text(waterTimeText(context, entry.dateTime), style: TextStyle(color: waterMuted, fontSize: 12)),
           onTap: onTap,
           trailing: IconButton(
             tooltip: waterTextFor(context, 'Delete entry', 'حذف التسجيل'),
             onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline_rounded, size: 21, color: waterMuted),
+            icon: Icon(Icons.delete_outline_rounded, size: 21, color: waterMuted),
           ),
         ),
       );
@@ -597,9 +599,9 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(Icons.cloud_off_outlined, size: 48, color: waterMuted),
+              Icon(Icons.cloud_off_outlined, size: 48, color: waterMuted),
               const SizedBox(height: 12),
-              Text(message, textAlign: TextAlign.center, style: const TextStyle(color: waterText)),
+              Text(message, textAlign: TextAlign.center, style: TextStyle(color: waterText)),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: onRetry,

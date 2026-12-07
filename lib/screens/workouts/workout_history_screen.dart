@@ -7,6 +7,7 @@ import 'workout_active_screen.dart';
 import 'workout_session_details_screen.dart';
 import 'workout_ui.dart';
 import '../common/app_format.dart';
+import '../../app/app_palette.dart';
 
 class WorkoutHistoryScreen extends StatefulWidget {
   const WorkoutHistoryScreen({super.key, this.repository});
@@ -343,7 +344,7 @@ class _PeriodChip extends StatelessWidget {
       button: true,
       selected: active,
       child: Material(
-        color: active ? WorkoutColors.primary : Colors.white,
+        color: active ? WorkoutColors.primary : appPalette.surface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -361,7 +362,7 @@ class _PeriodChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? Colors.white : WorkoutColors.text,
+                color: active ? appPalette.surface : WorkoutColors.text,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
               ),

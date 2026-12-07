@@ -15,6 +15,7 @@ import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
 import 'profile_details_screen.dart';
 import '../../services/account_scope.dart';
+import '../../app/app_palette.dart';
 
 /// HealthyLife profile hub.
 ///
@@ -143,10 +144,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: appPalette.surface,
         title: Text(
           _text('Log out?', 'تسجيل الخروج؟'),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.text,
             fontWeight: FontWeight.w800,
           ),
@@ -156,7 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'You can sign in again with your email and password.',
             'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
           ),
-          style: const TextStyle(color: AppColors.mutedText),
+          style: TextStyle(color: AppColors.mutedText),
         ),
         actions: [
           TextButton(
@@ -167,7 +168,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: appPalette.onPrimary,
             ),
             child: Text(_text('Continue', 'متابعة')),
           ),
@@ -208,7 +209,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           title: Text(
             _text('My Profile', 'ملفي الشخصي'),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w800,
               fontSize: 20,
@@ -274,12 +275,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 104,
             child: CircleAvatar(
               radius: 52,
-              backgroundColor: const Color(0xFFDDEBFF),
+              backgroundColor: appPalette.tintBlue,
               backgroundImage: _profileImage == null
                   ? null
                   : FileImage(_profileImage!),
               child: _profileImage == null
-                  ? const Icon(
+                  ? Icon(
                       Icons.person_rounded,
                       color: AppColors.primary,
                       size: 62,
@@ -292,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           _profileFullName,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.text,
             fontSize: 22,
             fontWeight: FontWeight.w800,
@@ -302,7 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           _text('HealthyLife member', 'عضو في HealthyLife'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 12),
         ),
       ],
     );
@@ -315,12 +316,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     VoidCallback? onTap,
     bool isDestructive = false,
   }) {
-    final color = isDestructive ? const Color(0xFFD94A4A) : AppColors.primary;
+    final color = isDestructive ? appPalette.red : AppColors.primary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           borderRadius: BorderRadius.circular(17),
@@ -334,15 +335,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 14, 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFE8EDF5)),
+              border: Border.all(color: appPalette.border),
             ),
             child: Row(
               children: [
                 Container(
                   width: 42,
                   height: 42,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEAF1FF),
+                  decoration: BoxDecoration(
+                    color: appPalette.tintBlue,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: color, size: 23),
@@ -360,7 +361,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFFB9CCFF),
+                  color: appPalette.tintBlue,
                   size: 25,
                 ),
               ],
@@ -389,9 +390,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         margin: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 8),
         padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: appPalette.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFE8EDF5)),
+          border: Border.all(color: appPalette.border),
           boxShadow: const [
             BoxShadow(
               color: Color(0x0A1A3D78),

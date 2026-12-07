@@ -117,8 +117,8 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                       children: <Widget>[
                         Text(
                           workoutText(context, plan.titleEn, plan.titleAr),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 25,
                             fontWeight: FontWeight.w900,
                           ),
@@ -126,8 +126,8 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                         const SizedBox(height: 4),
                         Text(
                           workoutText(context, plan.taglineEn, plan.taglineAr),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),

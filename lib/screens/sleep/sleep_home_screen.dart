@@ -6,6 +6,8 @@ import '../../services/sleep_repository.dart';
 import 'sleep_support_screens.dart';
 import 'sleep_ui.dart';
 import '../common/app_format.dart';
+import '../../app/app_palette.dart';
+import '../../app/app_theme.dart';
 
 /// Sleep tab for HealthyLife. The parent app owns the bottom navigation.
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
@@ -127,7 +129,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: sleepTheme(),
+      data: AppTheme.of(appPalette),
       child: Scaffold(
         body: SafeArea(
           top: false,
@@ -143,7 +145,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                     child: _loading
-                        ? const Padding(
+                        ? Padding(
                             padding: EdgeInsets.symmetric(vertical: 70),
                             child: Center(
                               child: CircularProgressIndicator(
@@ -222,7 +224,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                                 'Sleep History',
                                                 'سجل النوم',
                                               ),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: sleepText,
                                                 fontWeight: FontWeight.w900,
                                               ),
@@ -233,7 +235,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                                 context,
                                                 _records.length,
                                               ),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: sleepMuted,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
@@ -242,7 +244,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                           ],
                                         ),
                                       ),
-                                      const Icon(
+                                      Icon(
                                         Icons.chevron_right_rounded,
                                         color: sleepMuted,
                                       ),
@@ -308,7 +310,7 @@ class _SleepGoalCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 sleepTextFor(context, 'Sleep Goal', 'هدف النوم'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepText,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -317,7 +319,7 @@ class _SleepGoalCard extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 sleepLocalizedDuration(context, goalMinutes),
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepText,
                   fontSize: 21,
                   fontWeight: FontWeight.w900,
@@ -328,7 +330,7 @@ class _SleepGoalCard extends StatelessWidget {
                 isCustom
                     ? sleepTextFor(context, 'Custom Goal', 'هدف مخصص')
                     : sleepTextFor(context, 'Recommended', 'مقترح'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepMuted,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -453,7 +455,7 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
           const SizedBox(height: 9),
           Text(
             _error!,
-            style: const TextStyle(color: Color(0xFFE34242), fontSize: 12),
+            style: TextStyle(color: appPalette.red, fontSize: 12),
           ),
         ],
       ],
@@ -506,7 +508,7 @@ class _LatestSleepCard extends StatelessWidget {
             Expanded(
               child: Text(
                 _latestSleepTitle(context, record),
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepText,
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
@@ -519,7 +521,7 @@ class _LatestSleepCard extends StatelessWidget {
         const SizedBox(height: 11),
         Text(
           sleepLocalizedDurationShort(context, record.durationMinutes),
-          style: const TextStyle(
+          style: TextStyle(
             color: sleepText,
             fontSize: 31,
             fontWeight: FontWeight.w900,
@@ -549,7 +551,7 @@ class _LatestSleepCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           sleepLocalizedDate(context, record.wakeUpAt),
-          style: const TextStyle(
+          style: TextStyle(
             color: sleepMuted,
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -575,7 +577,7 @@ class _SleepTimeStat extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
     decoration: BoxDecoration(
-      color: const Color(0xFFFAFBFE),
+      color: appPalette.background,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: sleepBorder),
     ),
@@ -591,7 +593,7 @@ class _SleepTimeStat extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -602,7 +604,7 @@ class _SleepTimeStat extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepText,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -626,12 +628,12 @@ class _SleepHomeError extends StatelessWidget {
   Widget build(BuildContext context) => SleepCard(
     child: Column(
       children: <Widget>[
-        const Icon(Icons.cloud_off_rounded, color: sleepMuted, size: 35),
+        Icon(Icons.cloud_off_rounded, color: sleepMuted, size: 35),
         const SizedBox(height: 9),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: sleepMuted),
+          style: TextStyle(color: sleepMuted),
         ),
         const SizedBox(height: 10),
         OutlinedButton(

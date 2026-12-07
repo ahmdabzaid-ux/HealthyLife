@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'progress_analytics.dart';
+import '../../app/app_palette.dart';
 
 /// A plain bar chart for the Analytics page.
 ///
@@ -20,7 +21,7 @@ class AnalyticsBarChart extends StatelessWidget {
     this.goalLabel,
     this.maxLabel,
     this.height = 96,
-    this.emptyTrackColor = const Color(0xFFEFF3FB),
+    this.emptyTrackColor,
   });
 
   final List<AnalyticsBucket> buckets;
@@ -37,7 +38,7 @@ class AnalyticsBarChart extends StatelessWidget {
   final String? maxLabel;
 
   final double height;
-  final Color emptyTrackColor;
+  final Color? emptyTrackColor;
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +74,8 @@ class AnalyticsBarChart extends StatelessWidget {
                   Expanded(
                     child: Text(
                       maxLabel!,
-                      style: const TextStyle(
-                        color: Color(0xFF68748B),
+                      style: TextStyle(
+                        color: appPalette.muted,
                         fontSize: 9.5,
                       ),
                     ),
@@ -84,8 +85,8 @@ class AnalyticsBarChart extends StatelessWidget {
                 if (goalLabel != null)
                   Text(
                     goalLabel!,
-                    style: const TextStyle(
-                      color: Color(0xFF68748B),
+                    style: TextStyle(
+                      color: appPalette.muted,
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -103,7 +104,7 @@ class AnalyticsBarChart extends StatelessWidget {
               goalValue: goalValue,
               maxValue: maxValue,
               isArabic: isArabic,
-              emptyTrackColor: emptyTrackColor,
+              emptyTrackColor: emptyTrackColor ?? appPalette.track,
             ),
           ),
         ),
@@ -116,8 +117,8 @@ class AnalyticsBarChart extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Color(0xFF8A97AF),
+                    style: TextStyle(
+                      color: appPalette.muted,
                       fontSize: 9,
                     ),
                   ),
@@ -131,8 +132,8 @@ class AnalyticsBarChart extends StatelessWidget {
               for (final label in labels)
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Color(0xFF8A97AF),
+                  style: TextStyle(
+                    color: appPalette.muted,
                     fontSize: 9,
                   ),
                 ),
@@ -204,7 +205,7 @@ class _AnalyticsBarPainter extends CustomPainter {
           size.height -
           (goal / maxValue).clamp(0.0, 1.0) * (size.height - 2);
       final dashPaint = Paint()
-        ..color = const Color(0xFFB9C6E4)
+        ..color = appPalette.muted
         ..strokeWidth = 1.2
         ..strokeCap = StrokeCap.round;
       double x = 0;

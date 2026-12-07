@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 7),
               Text(
                 tr(context, 'welcomeMessage'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.mutedText,
                   height: 1.35,
                 ),
@@ -140,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   liveRegion: true,
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.error,
                       fontSize: 12,
                     ),
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 activeColor: AppColors.primary,
                 title: Text(
                   tr(context, 'rememberMe'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 13,
                   ),
@@ -196,7 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 22),
               Row(
                 children: [
-                  const Expanded(child: Divider(color: AppColors.border)),
+                  Expanded(child: Divider(color: AppColors.border)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 13),
                     child: Text(
@@ -208,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const Expanded(child: Divider(color: AppColors.border)),
+                  Expanded(child: Divider(color: AppColors.border)),
                 ],
               ),
               const SizedBox(height: 19),
@@ -227,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(47),
                   foregroundColor: AppColors.text,
-                  side: const BorderSide(color: AppColors.border),
+                  side: BorderSide(color: AppColors.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -240,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     tr(context, 'noAccount'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.mutedText,
                     ),

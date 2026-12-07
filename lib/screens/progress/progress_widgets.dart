@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/app_palette.dart';
 
 /// The white rounded card every Progress section sits in.
-BoxDecoration progressCardDecoration({Color color = Colors.white}) =>
+BoxDecoration progressCardDecoration({Color? color}) =>
     BoxDecoration(
-      color: color,
+      color: color ?? appPalette.surface,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: AppColors.border),
     );
@@ -16,15 +17,15 @@ class ProgressTrack extends StatelessWidget {
   const ProgressTrack({
     super.key,
     required this.ratio,
-    this.color = AppColors.primary,
+    this.color,
     this.height = 9,
-    this.background = const Color(0xFFEFF3FB),
+    this.background,
   });
 
   final double ratio;
-  final Color color;
+  final Color? color;
   final double height;
-  final Color background;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +36,14 @@ class ProgressTrack extends StatelessWidget {
         height: height,
         child: Stack(
           children: <Widget>[
-            Positioned.fill(child: ColoredBox(color: background)),
+            Positioned.fill(child: ColoredBox(color: background ?? appPalette.track)),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: value,
                 child: SizedBox(
                   height: height,
-                  child: ColoredBox(color: color),
+                  child: ColoredBox(color: color ?? appPalette.primary),
                 ),
               ),
             ),
@@ -108,7 +109,7 @@ class _Chip extends StatelessWidget {
       button: true,
       selected: active,
       child: Material(
-        color: active ? AppColors.primary : Colors.white,
+        color: active ? AppColors.primary : appPalette.surface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -126,7 +127,7 @@ class _Chip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? Colors.white : AppColors.mutedText,
+                color: active ? appPalette.surface : AppColors.mutedText,
                 fontSize: 12,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w600,
               ),
@@ -166,7 +167,7 @@ class ProgressSectionTitle extends StatelessWidget {
         const SizedBox(width: 7),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.text,
             fontSize: 14.5,
             fontWeight: FontWeight.w800,
@@ -230,14 +231,14 @@ class ProgressLinkTile extends StatelessWidget {
     required this.label,
     required this.isArabic,
     this.onTap,
-    this.color = AppColors.primary,
+    this.color,
   });
 
   final IconData icon;
   final String label;
   final bool isArabic;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -252,12 +253,12 @@ class ProgressLinkTile extends StatelessWidget {
           decoration: progressCardDecoration(),
           child: Row(
             children: <Widget>[
-              Icon(icon, size: 18, color: color),
+              Icon(icon, size: 18, color: color ?? appPalette.accent),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.text,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,

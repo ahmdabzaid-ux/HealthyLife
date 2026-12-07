@@ -5,6 +5,7 @@ import '../app/app_locale.dart';
 import '../app/app_strings.dart';
 import '../screens/common/app_format.dart';
 import '../app/app_theme.dart';
+import '../app/app_palette.dart';
 
 class AppPageLayout extends StatelessWidget {
   const AppPageLayout({
@@ -25,7 +26,7 @@ class AppPageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: appPalette.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -54,7 +55,7 @@ class AppPageLayout extends StatelessWidget {
                                   Navigator.of(context).pop();
                                 }
                               },
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.arrow_back,
                                 color: AppColors.primary,
                               ),
@@ -63,7 +64,7 @@ class AppPageLayout extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -127,10 +128,10 @@ class AppBrand extends StatelessWidget {
               width: 39,
               height: 39,
               decoration: BoxDecoration(
-                color: const Color(0xFFE8EEFF),
+                color: appPalette.tintBlue,
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.add,
                 size: 31,
                 color: AppColors.primary,
@@ -139,7 +140,7 @@ class AppBrand extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             RichText(
-              text: const TextSpan(
+              text: TextSpan(
                 style: TextStyle(
                   fontSize: 23,
                   fontWeight: FontWeight.w800,
@@ -164,7 +165,7 @@ class AppBrand extends StatelessWidget {
           Text(
             tr(context, 'tagline'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 12),
           ),
         ],
       ],
@@ -215,7 +216,7 @@ class FormInput extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.text,
@@ -237,7 +238,7 @@ class FormInput extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             suffixText: suffixText,
-            suffixStyle: const TextStyle(
+            suffixStyle: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
               fontSize: 12,
@@ -286,12 +287,12 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 21,
                 height: 21,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: appPalette.surface,
                 ),
               )
             : Row(
@@ -331,7 +332,7 @@ class SectionHeading extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,

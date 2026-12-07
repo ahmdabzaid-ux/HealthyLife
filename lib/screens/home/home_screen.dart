@@ -723,7 +723,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               label: Text(_homeText(context, 'startAnalysis')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: appPalette.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: appPalette.onPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(28),
@@ -890,9 +890,9 @@ class _StepsProgressCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.directions_walk_rounded,
-                    color: Colors.white,
+                    color: appPalette.surface,
                     size: 27,
                   ),
                   const SizedBox(width: 8),
@@ -901,8 +901,8 @@ class _StepsProgressCard extends StatelessWidget {
                       _homeText(context, 'stepsProgress'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: appPalette.surface,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -925,8 +925,8 @@ class _StepsProgressCard extends StatelessWidget {
                           children: [
                             Text(
                               _homeText(context, 'viewActivity'),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: appPalette.surface,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -935,7 +935,7 @@ class _StepsProgressCard extends StatelessWidget {
                             Icon(
                               Icons.chevron_right_rounded,
                               size: 17,
-                              color: Colors.white,
+                              color: appPalette.surface,
                             ),
                           ],
                         ),
@@ -959,24 +959,24 @@ class _StepsProgressCard extends StatelessWidget {
                             value: 0,
                             strokeWidth: 9,
                             backgroundColor: const Color(0x667DB6FF),
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              appPalette.surface,
                             ),
                           ),
                         ),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.directions_walk_rounded,
                               size: 28,
-                              color: Colors.white,
+                              color: appPalette.surface,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               _homeText(context, 'stepsNoValue'),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: appPalette.surface,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -996,8 +996,8 @@ class _StepsProgressCard extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             _homeText(context, 'stepsNoValue'),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: appPalette.surface,
                               fontSize: 31,
                               fontWeight: FontWeight.w800,
                               height: 1.0,
@@ -1009,8 +1009,8 @@ class _StepsProgressCard extends StatelessWidget {
                           _homeText(context, 'stepGoal'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 12.5,
                           ),
                         ),
@@ -1021,8 +1021,8 @@ class _StepsProgressCard extends StatelessWidget {
                           _homeText(context, 'stepsNotConnected'),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: appPalette.surface,
                             fontSize: 12,
                             height: 1.3,
                           ),
