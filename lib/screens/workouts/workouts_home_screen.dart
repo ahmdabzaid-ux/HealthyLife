@@ -9,6 +9,7 @@ import 'cardio_training_screen.dart';
 import 'workout_active_plan.dart';
 import 'workout_history_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// Main Workouts tab. The parent HomeScreen still owns the app bottom navigation.
 ///
@@ -115,12 +116,12 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
               Row(
                 children: <Widget>[
                   Material(
-                    color: Colors.white,
+                    color: appPalette.surface,
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       onTap: widget.onBack,
                       borderRadius: BorderRadius.circular(14),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 42,
                         height: 42,
                         child: Center(
@@ -139,7 +140,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                   Expanded(
                     child: Text(
                       workoutText(context, 'Workouts', 'التمارين'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 25,
                         fontWeight: FontWeight.w900,
@@ -158,7 +159,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                     'Plan your training and keep track of your activity.',
                     'نظّم تدريباتك وتابع نشاطك الرياضي.',
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 12,
                     height: 1.4,
@@ -240,7 +241,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                       ),
                       icon: Icons.directions_run_rounded,
                       imageAsset: WorkoutCatalog.cardioImage,
-                      accent: const Color(0xFF1687FF),
+                      accent: appPalette.waterBlue,
                       onTap: () => _openCardio(context),
                     ),
                   ),
@@ -278,7 +279,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
               ),
               const SizedBox(height: 4),
               if (_loadingSummary)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 18),
                   child: Center(
                     child: SizedBox(
@@ -317,7 +318,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
             ),
             child: Text(
               day,
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -396,10 +397,10 @@ class _CurrentPlanCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF347EFF), Color(0xFF174FE4)],
+          colors: <Color>[appPalette.waterBlue, appPalette.primary],
         ),
         borderRadius: BorderRadius.circular(22),
         boxShadow: const <BoxShadow>[
@@ -468,7 +469,7 @@ class _CurrentPlanCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onStart,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: appPalette.surface,
                 foregroundColor: WorkoutColors.primary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -526,7 +527,7 @@ class _RecentSessionRow extends StatelessWidget {
               ' · ${workoutText(context, session.dayTitleEn, session.dayTitleAr)}';
 
     return Material(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -544,7 +545,7 @@ class _RecentSessionRow extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   color: _isCardio
-                      ? const Color(0xFFE7F3FF)
+                      ? appPalette.tint(appPalette.waterBlue)
                       : WorkoutColors.paleBlue,
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -555,7 +556,7 @@ class _RecentSessionRow extends StatelessWidget {
                       : Icons.fitness_center_rounded,
                   size: 18,
                   color: _isCardio
-                      ? const Color(0xFF1687FF)
+                      ? appPalette.waterBlue
                       : WorkoutColors.primary,
                 ),
               ),
@@ -568,7 +569,7 @@ class _RecentSessionRow extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -580,7 +581,7 @@ class _RecentSessionRow extends StatelessWidget {
                         parts.join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 10.5,
                         ),
@@ -589,7 +590,7 @@ class _RecentSessionRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
                 color: WorkoutColors.muted,
@@ -612,7 +613,7 @@ class _EmptyHistory extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: WorkoutColors.border),
       ),
@@ -626,7 +627,7 @@ class _EmptyHistory extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
-            child: const Icon(
+            child: Icon(
               Icons.history_rounded,
               color: WorkoutColors.primary,
               size: 19,
@@ -640,7 +641,7 @@ class _EmptyHistory extends StatelessWidget {
                 'No workouts saved yet. Your first session shows up here.',
                 'لسه مفيش تمارين محفوظة. أول جلسة هتظهر هنا.',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 11,
                 height: 1.45,

@@ -152,7 +152,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          icon: const Icon(
+          icon: Icon(
             Icons.emoji_events_rounded,
             color: WorkoutColors.primary,
             size: 38,
@@ -222,7 +222,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
               children: <Widget>[
                 Text(
                   splitTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -231,7 +231,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                 const SizedBox(height: 4),
                 Text(
                   dayTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
@@ -247,7 +247,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                           'Exercise progress',
                           'تقدم التمارين',
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.muted,
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
@@ -258,7 +258,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                       workoutIsArabic(context)
                           ? '${_session.completedExercises} من ${_session.totalExercises}'
                           : '${_session.completedExercises}/${_session.totalExercises}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
@@ -273,7 +273,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                     value: _session.completionRatio,
                     minHeight: 8,
                     backgroundColor: WorkoutColors.paleBlue,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
+                    valueColor: AlwaysStoppedAnimation<Color>(
                       WorkoutColors.primary,
                     ),
                   ),
@@ -294,7 +294,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                   'This training day has no exercises yet.',
                   'يوم التدريب ده لسه مفيهوش تمارين مضافة.',
                 ),
-                style: const TextStyle(color: WorkoutColors.muted),
+                style: TextStyle(color: WorkoutColors.muted),
               ),
             )
           else
@@ -315,7 +315,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                           child: exercise.imageAsset == null
                               ? Container(
                                   color: WorkoutColors.paleBlue,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.fitness_center_rounded,
                                     color: WorkoutColors.primary,
                                   ),
@@ -325,7 +325,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Container(
                                     color: WorkoutColors.paleBlue,
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.fitness_center_rounded,
                                       color: WorkoutColors.primary,
                                     ),
@@ -367,7 +367,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                             const SizedBox(height: 4),
                             Text(
                               '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: WorkoutColors.muted,
                                 fontSize: 10.5,
                               ),
@@ -424,7 +424,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
               'علّم على التمرين بعد ما تخلص كل مجموعاته وتكراراته. وقت الراحة معلومة إرشادية فقط.',
             ),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 10.5,
               height: 1.45,
@@ -450,7 +450,7 @@ class _TargetChip extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         color: WorkoutColors.primaryDark,
         fontSize: 9.5,
         fontWeight: FontWeight.w800,

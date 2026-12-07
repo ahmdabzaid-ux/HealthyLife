@@ -5,6 +5,7 @@ import '../../services/workout_catalog.dart';
 import '../../services/workout_plan_selection_repository.dart';
 import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 class WorkoutSplitsScreen extends StatefulWidget {
   const WorkoutSplitsScreen({super.key});
@@ -94,22 +95,22 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
                       icon: const Icon(Icons.close_rounded),
                     ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: appPalette.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 12,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: WorkoutColors.border),
+                borderSide: BorderSide(color: WorkoutColors.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: WorkoutColors.border),
+                borderSide: BorderSide(color: WorkoutColors.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: WorkoutColors.primary),
+                borderSide: BorderSide(color: WorkoutColors.primary),
               ),
             ),
           ),
@@ -120,7 +121,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
                 isArabic
                     ? 'لا توجد نتائج مطابقة.'
                     : 'No matching splits found.',
-                style: const TextStyle(color: WorkoutColors.muted),
+                style: TextStyle(color: WorkoutColors.muted),
               ),
             )
           else

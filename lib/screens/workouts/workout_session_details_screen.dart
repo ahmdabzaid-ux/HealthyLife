@@ -5,6 +5,7 @@ import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 class WorkoutSessionDetailsScreen extends StatefulWidget {
   const WorkoutSessionDetailsScreen({
@@ -238,7 +239,7 @@ class _WorkoutSessionDetailsScreenState
               children: <Widget>[
                 Text(
                   splitTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
@@ -247,7 +248,7 @@ class _WorkoutSessionDetailsScreenState
                 const SizedBox(height: 5),
                 Text(
                   dayTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -278,7 +279,7 @@ class _WorkoutSessionDetailsScreenState
                           'Exercises completed',
                           'التمارين المكتملة',
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -289,7 +290,7 @@ class _WorkoutSessionDetailsScreenState
                       workoutIsArabic(context)
                           ? '${_session.completedExercises} من ${_session.totalExercises}'
                           : '${_session.completedExercises}/${_session.totalExercises}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
@@ -304,7 +305,7 @@ class _WorkoutSessionDetailsScreenState
                     value: _session.completionRatio,
                     minHeight: 8,
                     backgroundColor: WorkoutColors.paleBlue,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
+                    valueColor: AlwaysStoppedAnimation<Color>(
                       WorkoutColors.primary,
                     ),
                   ),
@@ -341,7 +342,7 @@ class _WorkoutSessionDetailsScreenState
                   'No exercise details were saved for this session.',
                   'لم يتم حفظ تفاصيل تمارين لهذه الجلسة.',
                 ),
-                style: const TextStyle(color: WorkoutColors.muted),
+                style: TextStyle(color: WorkoutColors.muted),
               ),
             )
           else
@@ -361,7 +362,7 @@ class _WorkoutSessionDetailsScreenState
                           child: exercise.imageAsset == null
                               ? Container(
                                   color: WorkoutColors.paleBlue,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.fitness_center_rounded,
                                     color: WorkoutColors.primary,
                                   ),
@@ -371,7 +372,7 @@ class _WorkoutSessionDetailsScreenState
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Container(
                                     color: WorkoutColors.paleBlue,
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.fitness_center_rounded,
                                       color: WorkoutColors.primary,
                                     ),
@@ -385,7 +386,7 @@ class _WorkoutSessionDetailsScreenState
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked_rounded,
                         color: exercise.isCompleted
-                            ? const Color(0xFF20A36A)
+                            ? appPalette.green
                             : WorkoutColors.muted,
                         size: 22,
                       ),
@@ -400,7 +401,7 @@ class _WorkoutSessionDetailsScreenState
                                 exercise.nameEn,
                                 exercise.nameAr,
                               ),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: WorkoutColors.text,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
@@ -409,7 +410,7 @@ class _WorkoutSessionDetailsScreenState
                             const SizedBox(height: 4),
                             Text(
                               '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: WorkoutColors.muted,
                                 fontSize: 10.5,
                               ),
@@ -421,7 +422,7 @@ class _WorkoutSessionDetailsScreenState
                                 '${exercise.sets} sets × ${workoutNumericRange(exercise.reps)} reps  •  Rest ${exercise.restSeconds}s',
                                 '${exercise.sets} مجموعات × ${workoutNumericRange(exercise.reps)} تكرار  •  راحة ${exercise.restSeconds} ثانية',
                               ),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: WorkoutColors.primary,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
@@ -457,7 +458,7 @@ class _WorkoutSessionDetailsScreenState
                     'ده سجل محفوظ لجلسة تمرين منتهية، وتقدر تحذفه من السجل.',
                   ),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: WorkoutColors.muted, fontSize: 10.5),
+            style: TextStyle(color: WorkoutColors.muted, fontSize: 10.5),
           ),
         ],
       ),
@@ -485,7 +486,7 @@ class _InfoChip extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: WorkoutColors.primaryDark,
             fontSize: 10.5,
             fontWeight: FontWeight.w800,

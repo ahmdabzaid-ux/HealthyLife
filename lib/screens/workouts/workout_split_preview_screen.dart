@@ -50,7 +50,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             workoutSplitTitle(context, split),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 23,
               fontWeight: FontWeight.w900,
@@ -59,7 +59,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
           const SizedBox(height: 7),
           Text(
             workoutSplitDescription(context, split),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 13,
               height: 1.45,
@@ -73,7 +73,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
                 'This training split does not have a complete plan yet.',
                 'لم يتم تنفيذ هذه التقسيمة بالكامل بعد.',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 12,
                 height: 1.5,

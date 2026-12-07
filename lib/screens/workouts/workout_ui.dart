@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
+import '../../app/app_palette.dart';
 
 class WorkoutColors {
   WorkoutColors._();
 
-  static const Color primary = Color(0xFF245BFF);
-  static const Color primaryDark = Color(0xFF1748D8);
-  static const Color background = Color(0xFFF7F9FC);
-  static const Color text = Color(0xFF172033);
-  static const Color muted = Color(0xFF71809A);
-  static const Color border = Color(0xFFE8EEF8);
-  static const Color paleBlue = Color(0xFFEAF1FF);
-  static const Color palePurple = Color(0xFFF1EDFF);
+  static Color get primary => appPalette.accent;
+  static Color get primaryDark => appPalette.primaryDark;
+  static Color get background => appPalette.background;
+  static Color get text => appPalette.text;
+  static Color get muted => appPalette.muted;
+  static Color get border => appPalette.border;
+  static Color get paleBlue => appPalette.tintBlue;
+  static Color get palePurple => appPalette.tintPurple;
 }
 
 bool workoutIsArabic(BuildContext context) =>
@@ -216,7 +217,7 @@ class WorkoutSectionTitle extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             color: WorkoutColors.text,
             fontSize: 17,
             fontWeight: FontWeight.w900,
@@ -257,10 +258,10 @@ class WorkoutImagePlaceholder extends StatelessWidget {
     height: height,
     width: double.infinity,
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: <Color>[Color(0xFFEAF1FF), Color(0xFFF4F6FF)],
+        colors: <Color>[appPalette.tintBlue, appPalette.surface],
       ),
       borderRadius: BorderRadius.circular(borderRadius),
     ),
@@ -318,7 +319,7 @@ class WorkoutPrimaryButton extends StatelessWidget {
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: WorkoutColors.primary,
+        backgroundColor: appPalette.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -337,12 +338,12 @@ class WorkoutGlassCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: padding ?? const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: WorkoutColors.border),
-      boxShadow: const <BoxShadow>[
+      boxShadow: <BoxShadow>[
         BoxShadow(
-          color: Color(0x0D263B68),
+          color: appPalette.shadow,
           blurRadius: 12,
           offset: Offset(0, 4),
         ),
@@ -372,7 +373,7 @@ class WorkoutSplitCard extends StatelessWidget {
     final description = workoutSplitDescription(context, split);
 
     return Material(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -398,7 +399,7 @@ class WorkoutSplitCard extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.text,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -409,7 +410,7 @@ class WorkoutSplitCard extends StatelessWidget {
                 description,
                 maxLines: compact ? 2 : 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.muted,
                   fontSize: 10.5,
                   height: 1.35,
@@ -431,7 +432,7 @@ class WorkoutSplitCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
                           size: 13,
                           color: WorkoutColors.primary,
@@ -439,7 +440,7 @@ class WorkoutSplitCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           workoutText(context, 'Active plan', 'الخطة النشطة'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: WorkoutColors.primaryDark,
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -455,14 +456,14 @@ class WorkoutSplitCard extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     workoutText(context, 'View overview', 'عرض النبذة'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.primary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const Spacer(),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
                     size: 15,
                     color: WorkoutColors.primary,
@@ -485,7 +486,7 @@ class WorkoutFeatureCard extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.imageAsset,
-    this.accent = WorkoutColors.primary,
+    this.accent,
   });
 
   final String title;
@@ -493,11 +494,12 @@ class WorkoutFeatureCard extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final String? imageAsset;
-  final Color accent;
+  /// Defaults to the palette's accent blue.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: appPalette.surface,
     borderRadius: BorderRadius.circular(19),
     child: InkWell(
       onTap: onTap,
@@ -522,7 +524,7 @@ class WorkoutFeatureCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.text,
                 fontWeight: FontWeight.w900,
                 fontSize: 13,
@@ -533,7 +535,7 @@ class WorkoutFeatureCard extends StatelessWidget {
               subtitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 10.5,
                 height: 1.3,
@@ -545,13 +547,13 @@ class WorkoutFeatureCard extends StatelessWidget {
                 Text(
                   workoutText(context, 'Explore', 'استكشف'),
                   style: TextStyle(
-                    color: accent,
+                    color: accent ?? appPalette.accent,
                     fontWeight: FontWeight.w800,
                     fontSize: 11,
                   ),
                 ),
                 const Spacer(),
-                Icon(Icons.chevron_right_rounded, color: accent, size: 19),
+                Icon(Icons.chevron_right_rounded, color: accent ?? appPalette.accent, size: 19),
               ],
             ),
           ],
@@ -583,7 +585,7 @@ class WorkoutSummaryMetric extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 17,
               fontWeight: FontWeight.w900,
@@ -594,7 +596,7 @@ class WorkoutSummaryMetric extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
@@ -618,8 +620,8 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.icon = Icons.fitness_center_rounded,
-    this.iconColor = WorkoutColors.primary,
-    this.iconBackground = WorkoutColors.paleBlue,
+    this.iconColor,
+    this.iconBackground,
   });
 
   final String title;
@@ -636,12 +638,13 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
 
   /// Cardio rows get a running icon so the list reads like the home one.
   final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
+  /// Default to the palette's accent blue on its pale blue.
+  final Color? iconColor;
+  final Color? iconBackground;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: appPalette.surface,
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -661,10 +664,10 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: iconBackground,
+                    color: iconBackground ?? appPalette.tintBlue,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(icon, color: iconColor),
+                  child: Icon(icon, color: iconColor ?? appPalette.accent),
                 ),
                 const SizedBox(width: 11),
                 Expanded(
@@ -673,7 +676,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.text,
                           fontWeight: FontWeight.w900,
                           fontSize: 14,
@@ -682,7 +685,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 11,
                         ),
@@ -690,7 +693,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   color: WorkoutColors.muted,
                 ),
@@ -702,7 +705,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     status,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.primary,
                       fontWeight: FontWeight.w800,
                       fontSize: 11,
@@ -711,7 +714,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                 ),
                 Text(
                   progressLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -727,7 +730,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                   value: progress!.clamp(0.0, 1.0).toDouble(),
                   minHeight: 7,
                   backgroundColor: WorkoutColors.paleBlue,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
+                  valueColor: AlwaysStoppedAnimation<Color>(
                     WorkoutColors.primary,
                   ),
                 ),

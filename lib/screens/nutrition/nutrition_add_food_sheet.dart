@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'nutrition_ui.dart';
+import '../../app/app_palette.dart';
 
 /// The three ways to add food to a meal, picked from the sheet that opens when
 /// the + on a meal card is tapped.
@@ -43,8 +44,8 @@ class NutritionAddFoodSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: appPalette.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 16),
@@ -65,7 +66,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: nutritionText,
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
@@ -74,7 +75,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} $meal · ${nutritionFormatDate(context, date)}',
-              style: const TextStyle(color: nutritionMuted, fontSize: 12),
+              style: TextStyle(color: nutritionMuted, fontSize: 12),
             ),
             const SizedBox(height: 16),
             _NutritionAddFoodOption(
@@ -123,7 +124,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: nutritionText,
-                  side: const BorderSide(color: nutritionBorder),
+                  side: BorderSide(color: nutritionBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -156,7 +157,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: appPalette.surface,
     borderRadius: BorderRadius.circular(20),
     child: InkWell(
       borderRadius: BorderRadius.circular(20),
@@ -185,7 +186,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: nutritionText,
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -194,12 +195,12 @@ class _NutritionAddFoodOption extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     description,
-                    style: const TextStyle(color: nutritionMuted, fontSize: 11),
+                    style: TextStyle(color: nutritionMuted, fontSize: 11),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: nutritionMuted,
               size: 20,

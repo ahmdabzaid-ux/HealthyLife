@@ -202,7 +202,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             child: Row(
               children: <Widget>[
-                const Icon(
+                Icon(
                   Icons.calendar_today_rounded,
                   color: WorkoutColors.primary,
                   size: 18,
@@ -214,7 +214,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                     'Plan Day ${day.dayNumber} • ${day.dayEn}',
                     'اليوم ${day.dayNumber} • ${day.dayAr}',
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
@@ -236,7 +236,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                       color: WorkoutColors.paleBlue,
                       borderRadius: BorderRadius.circular(22),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.bedtime_rounded,
                       color: WorkoutColors.primary,
                       size: 38,
@@ -245,7 +245,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                   const SizedBox(height: 14),
                   Text(
                     workoutText(context, 'Recovery Day', 'يوم استشفاء'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.text,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
@@ -259,7 +259,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                       'لا يوجد تمرين حديد مُحدد اليوم. اهتم بالنوم والترطيب والاستشفاء. يمكن الاكتفاء بحركة خفيفة أو مشي هادئ عند الرغبة.',
                     ),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.muted,
                       fontSize: 12,
                       height: 1.55,
@@ -276,7 +276,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                 children: <Widget>[
                   Text(
                     workoutText(context, day.focusEn, day.focusAr),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.text,
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -337,7 +337,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                 'دي معاينة للتمارين فقط. علامات الإنجاز هتظهر بعد بدء التمرين.',
               ),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 10.5,
                 height: 1.45,
@@ -372,7 +372,7 @@ class _ExercisePreviewCard extends StatelessWidget {
               width: 112,
               height: 102,
               color: WorkoutColors.paleBlue,
-              child: const Icon(
+              child: Icon(
                 Icons.fitness_center_rounded,
                 color: WorkoutColors.primary,
                 size: 30,
@@ -387,7 +387,7 @@ class _ExercisePreviewCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 '$index. ${workoutText(context, exercise.nameEn, exercise.nameAr)}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.text,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w900,
@@ -396,7 +396,7 @@ class _ExercisePreviewCard extends StatelessWidget {
               const SizedBox(height: 5),
               Text(
                 '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.muted,
                   fontSize: 10,
                   height: 1.35,
@@ -451,7 +451,7 @@ class _MiniChip extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: WorkoutColors.primaryDark,
         fontSize: 9.5,
         fontWeight: FontWeight.w800,
