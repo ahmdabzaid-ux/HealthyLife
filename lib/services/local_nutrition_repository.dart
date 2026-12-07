@@ -312,6 +312,7 @@ class LocalNutritionRepository implements NutritionRepository {
     required String mealId,
     required DateTime date,
     String? note,
+    String? photoPath,
   }) => _queue.run(() async {
     if (caloriesKcal <= 0) {
       throw ArgumentError('Calories must be greater than zero.');
@@ -330,6 +331,7 @@ class LocalNutritionRepository implements NutritionRepository {
       nutrientsSnapshot: NutritionValues(caloriesKcal: caloriesKcal),
       isQuickCalories: true,
       note: note?.trim().isEmpty == true ? null : note?.trim(),
+      photoPath: photoPath,
     );
     final entries = await _readEntries();
     entries.add(entry);

@@ -35,6 +35,7 @@ abstract class NutritionRepository {
     required String mealId,
     required DateTime date,
     String? note,
+    String? photoPath,
   });
   Future<void> updateEntry(NutritionLogEntry entry);
   Future<void> deleteEntry(String entryId);

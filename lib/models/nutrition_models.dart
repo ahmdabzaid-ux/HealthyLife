@@ -179,6 +179,7 @@ class NutritionLogEntry {
     this.foodId,
     this.isQuickCalories = false,
     this.note,
+    this.photoPath,
     this.deletedAt,
   });
 
@@ -194,6 +195,10 @@ class NutritionLogEntry {
   final NutritionValues nutrientsSnapshot;
   final bool isQuickCalories;
   final String? note;
+
+  /// A photo of the meal kept with the entry as a reference, in the app's own
+  /// folder. Null for entries logged without a photo.
+  final String? photoPath;
   final DateTime? deletedAt;
 
   bool get isDeleted => deletedAt != null;
@@ -210,6 +215,7 @@ class NutritionLogEntry {
     NutritionValues? nutrientsSnapshot,
     bool? isQuickCalories,
     String? note,
+    String? photoPath,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
     bool clearNote = false,
@@ -226,6 +232,7 @@ class NutritionLogEntry {
         nutrientsSnapshot: nutrientsSnapshot ?? this.nutrientsSnapshot,
         isQuickCalories: isQuickCalories ?? this.isQuickCalories,
         note: clearNote ? null : (note ?? this.note),
+        photoPath: photoPath ?? this.photoPath,
         deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       );
 
@@ -242,6 +249,7 @@ class NutritionLogEntry {
         'nutrientsSnapshot': nutrientsSnapshot.toJson(),
         'isQuickCalories': isQuickCalories,
         'note': note,
+        'photoPath': photoPath,
         'deletedAt': deletedAt?.toIso8601String(),
       };
 
@@ -260,6 +268,7 @@ class NutritionLogEntry {
         ),
         isQuickCalories: json['isQuickCalories'] as bool? ?? false,
         note: json['note'] as String?,
+        photoPath: json['photoPath'] as String?,
         deletedAt: json['deletedAt'] == null ? null : DateTime.parse(json['deletedAt'] as String),
       );
 }

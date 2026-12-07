@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../models/nutrition_models.dart';
 import '../../services/local_nutrition_repository.dart';
+import '../../services/nutrition_photo_store.dart';
 import '../../services/nutrition_repository.dart';
 import '../common/day_watcher.dart';
+import 'nutrition_add_food_sheet.dart';
 import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 
@@ -155,9 +158,46 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     await _load();
   }
 
+  /// The + on a meal card asks how to add the food first.
   Future<void> _addFood(String mealId) async {
+    final choice = await showNutritionAddFoodSheet(context, mealId: mealId, date: _selectedDate);
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case NutritionAddFoodChoice.search:
+        await _searchFood(mealId);
+      case NutritionAddFoodChoice.manual:
+        await _quickCalories(mealId);
+      case NutritionAddFoodChoice.photo:
+        await _addFoodFromPhoto(mealId);
+    }
+  }
+
+  Future<void> _searchFood(String mealId) async {
     final result = await Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
       builder: (_) => NutritionAddFoodScreen(repository: widget.repository, date: _selectedDate, mealId: mealId),
+    ));
+    if (!mounted) return;
+    if (result is String) _showUndoAdd(result);
+    await _load();
+  }
+
+  /// Takes a photo of the meal and keeps it with the entry as a reference; the
+  /// user still types the name and the calories in.
+  Future<void> _addFoodFromPhoto(String mealId) async {
+    XFile? photo;
+    try {
+      photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1920, imageQuality: 85);
+    } catch (_) {
+      if (mounted) _message(nutritionTextFor(context, 'Could not open the camera.', 'تعذر فتح الكاميرا.'));
+      return;
+    }
+    final path = photo?.path;
+    if (path == null || !mounted) return;
+    // The camera's file is temporary, so keep a copy inside the app.
+    final storedPath = await const NutritionPhotoStore().save(path) ?? path;
+    if (!mounted) return;
+    final result = await Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
+      builder: (_) => NutritionQuickCaloriesScreen(repository: widget.repository, date: _selectedDate, mealId: mealId, photoPath: storedPath),
     ));
     if (!mounted) return;
     if (result is String) _showUndoAdd(result);
