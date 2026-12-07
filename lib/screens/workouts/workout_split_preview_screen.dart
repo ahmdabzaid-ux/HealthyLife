@@ -6,6 +6,7 @@ import '../../services/workout_plan_catalog.dart';
 import 'bro_split_overview_screen.dart';
 import 'workout_plan_overview_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// Routes every split that has a complete plan to its plan flow: the Bro Split
 /// to its own screens, the other implemented splits to the shared plan screens.
@@ -17,6 +18,8 @@ class WorkoutSplitPreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     if (split.id == BroSplitPlan.splitId) {
       return const BroSplitOverviewScreen();
     }
@@ -35,6 +38,8 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: WorkoutPageAppBar(title: workoutSplitTitle(context, split)),

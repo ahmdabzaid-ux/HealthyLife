@@ -292,6 +292,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     _dayWatcher.scheduleCheck();
 
     return Scaffold(
@@ -1187,6 +1189,8 @@ class ActivityDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: appPalette.background,
       appBar: AppBar(

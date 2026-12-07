@@ -103,6 +103,8 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       body: SafeArea(

@@ -195,6 +195,8 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isArabic = _isArabic;
 
     return Directionality(

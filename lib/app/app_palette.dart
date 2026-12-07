@@ -230,3 +230,13 @@ extension AppPaletteContext on BuildContext {
 
 /// The palette of the theme on screen, for code that has no [BuildContext].
 AppPalette get appPalette => AppPalette.current;
+
+/// Asks the theme for the palette so this screen is rebuilt when the theme
+/// changes.
+///
+/// The colour constants (AppColors, WorkoutColors, the section colours) read
+/// [AppPalette.current] while a screen builds, and that is a plain value, not
+/// an InheritedWidget. Calling this once at the top of a screen's build
+/// registers the theme dependency, so switching light/dark repaints the screen
+/// that is already open instead of waiting for the next navigation.
+void watchAppPalette(BuildContext context) => AppPalette.of(context);

@@ -262,6 +262,8 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final duration = _durationMinutes;
     return Theme(
       data: AppTheme.of(appPalette),
@@ -586,6 +588,8 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
@@ -982,6 +986,8 @@ class SleepRecordDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(

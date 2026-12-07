@@ -164,6 +164,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return AppPageLayout(
       showBrand: true,
       child: Form(

@@ -547,6 +547,8 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final days = DateUtils.getDaysInMonth(_month.year, _month.month);
     final offset = DateTime(_month.year, _month.month, 1).weekday % 7; // Sunday first
     final cellCount = ((offset + days) / 7).ceil() * 7;
@@ -901,6 +903,8 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final totals = _dailyTotals;
     final loggedDays = totals.where((value) => value > 0).length;
     final loggedTotal = totals.fold<int>(0, (sum, value) => sum + value);

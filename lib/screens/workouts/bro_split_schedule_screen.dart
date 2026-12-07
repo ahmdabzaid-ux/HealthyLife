@@ -16,6 +16,8 @@ class BroSplitScheduleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: WorkoutPageAppBar(

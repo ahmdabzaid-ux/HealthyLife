@@ -25,6 +25,7 @@ class AppPageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
     return Scaffold(
       backgroundColor: appPalette.surface,
       body: SafeArea(
@@ -119,6 +120,7 @@ class AppBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
     return Column(
       children: [
         Row(
@@ -211,6 +213,7 @@ class FormInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,6 +285,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -318,6 +322,7 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
     return Row(
       children: [
         Container(

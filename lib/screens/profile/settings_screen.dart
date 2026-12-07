@@ -314,6 +314,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isArabic = _isArabic(context);
     final languageName = AppLocale.current.value.languageCode == 'ar'
         ? 'العربية'

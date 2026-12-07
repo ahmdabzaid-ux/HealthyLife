@@ -381,6 +381,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     _dayWatcher.scheduleCheck();
     final calories = _sumCalories(_entries);
     final calorieGoal = _positiveOrNull(_targets?.caloriesKcal);

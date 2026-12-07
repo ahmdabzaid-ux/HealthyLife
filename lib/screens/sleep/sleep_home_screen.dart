@@ -128,6 +128,8 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(

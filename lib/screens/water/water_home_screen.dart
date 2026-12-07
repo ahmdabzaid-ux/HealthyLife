@@ -259,6 +259,8 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     _dayWatcher.scheduleCheck();
     return Theme(
       data: AppTheme.of(appPalette),

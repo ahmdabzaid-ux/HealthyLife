@@ -7,6 +7,7 @@ import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// Exercise list for one day of any implemented split. Same layout and session
 /// handling as the Bro Split day screen.
@@ -187,6 +188,8 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final day = widget.day;
     final totalSets = day.totalSets;
     final rests = day.exercises

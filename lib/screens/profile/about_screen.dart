@@ -10,6 +10,8 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     String text(String en, String ar) => isArabic ? ar : en;
 

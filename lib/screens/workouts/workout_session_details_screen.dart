@@ -213,6 +213,8 @@ class _WorkoutSessionDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final String splitTitle = workoutText(
       context,
       _session.splitTitleEn,

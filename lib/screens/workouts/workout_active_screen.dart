@@ -4,6 +4,7 @@ import '../../models/workout_session.dart';
 import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// Exercise-level completion only: no weight inputs, per-set checkboxes,
 /// rep-entry controls, or workout/rest countdown timers are shown here.
@@ -197,6 +198,8 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final splitTitle = workoutText(
       context,
       _session.splitTitleEn,

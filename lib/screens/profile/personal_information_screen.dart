@@ -134,6 +134,8 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return AppPageLayout(
       showBackButton: false,
       showBrand: true,

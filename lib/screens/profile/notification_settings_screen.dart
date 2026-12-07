@@ -123,6 +123,8 @@ class _NotificationSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isArabic = _isArabic;
     final generalEnabled = _preferences.generalEnabled;
 
