@@ -28,23 +28,24 @@ import 'progress_format.dart';
 import 'progress_goals.dart';
 import 'report_pdf.dart';
 import 'progress_widgets.dart';
+import '../../app/app_palette.dart';
 
-const Color _pageColor = Color(0xFFF7F9FC);
-const Color _success = Color(0xFF1F7A44);
-const Color _successBackground = Color(0xFFE6F7F0);
-const Color _warn = Color(0xFFB36B00);
-const Color _warnBackground = Color(0xFFFFF0E4);
-const Color _danger = Color(0xFFC62828);
-const Color _dangerBackground = Color(0xFFFDECEC);
-const Color _softFill = Color(0xFFF4F7FE);
-const Color _workoutColor = Color(0xFF245BFF);
-const Color _workoutBackground = Color(0xFFE8F0FF);
-const Color _nutritionColor = Color(0xFFFF8B25);
-const Color _nutritionBackground = Color(0xFFFFF0E4);
-const Color _waterColor = Color(0xFF1687FF);
-const Color _waterBackground = Color(0xFFE7F3FF);
-const Color _sleepColor = Color(0xFF8158F5);
-const Color _sleepBackground = Color(0xFFF0EAFE);
+Color get _pageColor => appPalette.background;
+Color get _success => appPalette.green;
+Color get _successBackground => appPalette.tint(appPalette.green);
+Color get _warn => appPalette.warning;
+Color get _warnBackground => appPalette.tint(appPalette.orange);
+Color get _danger => appPalette.red;
+Color get _dangerBackground => appPalette.tint(appPalette.red);
+Color get _softFill => appPalette.tintBlue;
+Color get _workoutColor => appPalette.accent;
+Color get _workoutBackground => appPalette.tintBlue;
+Color get _nutritionColor => appPalette.orange;
+Color get _nutritionBackground => appPalette.tint(appPalette.orange);
+Color get _waterColor => appPalette.waterBlue;
+Color get _waterBackground => appPalette.tint(appPalette.waterBlue);
+Color get _sleepColor => appPalette.purple;
+Color get _sleepBackground => appPalette.tintPurple;
 
 const List<String> _arabicMonths = <String>[
   'يناير',
@@ -386,7 +387,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         centerTitle: false,
         title: Text(
           _text('Goals & reports', 'الأهداف والتقارير'),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.text,
             fontWeight: FontWeight.w800,
             fontSize: 19,
@@ -411,7 +412,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.mutedText),
+              style: TextStyle(color: AppColors.mutedText),
             ),
             const SizedBox(height: 14),
             FilledButton(
@@ -437,7 +438,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               children: <Widget>[
         Text(
           _monthName(_today),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.mutedText,
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
@@ -470,7 +471,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             'A goal the app does not store yet shows as not set.',
             'كل هدف وكل سطر فوق جاي من سجلاتك. أي هدف مش متخزن في التطبيق بيظهر كـ"مش محدد".',
           ),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.mutedText,
             fontSize: 11,
             height: 1.4,
@@ -506,7 +507,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(
+                Icon(
                   Icons.file_download_outlined,
                   size: 18,
                   color: AppColors.primary,
@@ -520,7 +521,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                           'Export this month as PDF',
                           'تصدير تقرير الشهر PDF',
                         ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -583,7 +584,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _goalRow(
             icon: Icons.monitor_weight_rounded,
             color: AppColors.primary,
-            background: const Color(0xFFE8F0FF),
+            background: appPalette.tintBlue,
             title: _text('Weight', 'الوزن'),
             detail: _weightDetail(),
             reading: _weightGoal,
@@ -738,7 +739,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.text,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -747,7 +748,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                         if (actionHint != null)
                           Text(
                             actionHint,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.mutedText,
                               fontSize: 9,
                             ),
@@ -761,7 +762,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.mutedText,
                         fontSize: 10,
                       ),
@@ -848,7 +849,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                 flex: 4,
                 child: Text(
                   _text('Metric', 'المقياس'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 9.5,
                   ),
@@ -860,7 +861,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   monthLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
@@ -873,7 +874,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   previousLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 9.5,
                   ),
@@ -882,7 +883,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               const SizedBox(width: 18),
             ],
           ),
-          const Divider(height: 12, color: AppColors.border),
+          Divider(height: 12, color: AppColors.border),
           for (final metric in report.metrics)
             _reportRow(metric, last: metric == report.metrics.last),
         ],
@@ -931,7 +932,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               _metricLabel(metric.kind),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.text,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -944,7 +945,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               _metricValue(metric.kind, metric.current),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.text,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
@@ -957,7 +958,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               _metricValue(metric.kind, metric.previous),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.mutedText,
                 fontSize: 10.5,
               ),
@@ -1068,7 +1069,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.text,
               fontSize: 11,
               height: 1.5,
@@ -1187,7 +1188,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.mutedText,
                 fontSize: 11,
                 height: 1.45,
@@ -1220,8 +1221,8 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: appPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -1243,7 +1244,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
             const SizedBox(height: 14),
             Text(
               _text('Weekly workout target', 'هدف التمارين الأسبوعي'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
@@ -1255,7 +1256,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
                 'How many sessions you want to finish each week.',
                 'كام جلسة عايز تخلصها كل أسبوع.',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.mutedText,
                 fontSize: 11.5,
                 height: 1.4,
@@ -1274,7 +1275,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
                     children: <Widget>[
                       Text(
                         '$_value',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.text,
                           fontSize: 30,
                           fontWeight: FontWeight.w900,
@@ -1282,7 +1283,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
                       ),
                       Text(
                         progressSessionsLabel(_value, isArabic: widget.isArabic),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.mutedText,
                           fontSize: 11,
                         ),

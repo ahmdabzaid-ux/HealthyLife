@@ -4,6 +4,8 @@ import '../../models/sleep_record.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_ui.dart';
 import '../common/app_format.dart';
+import '../../app/app_palette.dart';
+import '../../app/app_theme.dart';
 
 class SleepLogScreen extends StatefulWidget {
   const SleepLogScreen({super.key, required this.repository, this.record});
@@ -121,7 +123,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       initialDate: _sleepDate.isAfter(today) ? today : _sleepDate,
       firstDate: DateTime(2000),
       lastDate: today,
-      builder: (context, child) => Theme(data: sleepTheme(), child: child!),
+      builder: (context, child) => child!,
     );
     if (picked != null && mounted) {
       setState(() => _sleepDate = sleepDateOnly(picked));
@@ -134,7 +136,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       context: context,
       initialTime: currentValue ?? TimeOfDay.now(),
       initialEntryMode: TimePickerEntryMode.input,
-      builder: (context, child) => Theme(data: sleepTheme(), child: child!),
+      builder: (context, child) => child!,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -262,7 +264,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   Widget build(BuildContext context) {
     final duration = _durationMinutes;
     return Theme(
-      data: sleepTheme(),
+      data: AppTheme.of(appPalette),
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -324,7 +326,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                               'Sleep Duration',
                               'مدة النوم',
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: sleepText,
                               fontWeight: FontWeight.w800,
                             ),
@@ -336,7 +338,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                                     duration > 24 * 60
                                 ? '—'
                                 : sleepLocalizedDuration(context, duration),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: sleepText,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
@@ -345,7 +347,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                         ],
                       ),
                     ),
-                    const Icon(Icons.info_outline_rounded, color: sleepBlue),
+                    Icon(Icons.info_outline_rounded, color: sleepBlue),
                   ],
                 ),
               ),
@@ -453,7 +455,7 @@ class _SleepGoalProgressCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       sleepTextFor(context, 'Your Sleep Goal', 'هدف النوم'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: sleepText,
                         fontWeight: FontWeight.w800,
                       ),
@@ -461,7 +463,7 @@ class _SleepGoalProgressCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       sleepLocalizedDuration(context, goalMinutes),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: sleepBlue,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -478,14 +480,14 @@ class _SleepGoalProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 7,
-              backgroundColor: const Color(0xFFE7ECF5),
-              valueColor: const AlwaysStoppedAnimation<Color>(sleepBlue),
+              backgroundColor: appPalette.track,
+              valueColor: AlwaysStoppedAnimation<Color>(sleepBlue),
             ),
           ),
           const SizedBox(height: 7),
           Text(
             status,
-            style: const TextStyle(
+            style: TextStyle(
               color: sleepMuted,
               fontSize: 11,
               height: 1.35,
@@ -585,13 +587,13 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: sleepTheme(),
+      data: AppTheme.of(appPalette),
       child: Scaffold(
         appBar: AppBar(
           title: Text(sleepTextFor(context, 'Sleep History', 'سجل النوم')),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: sleepBlue))
+            ? Center(child: CircularProgressIndicator(color: sleepBlue))
             : _error != null
             ? _SleepErrorState(message: _error!, onRetry: _load)
             : RefreshIndicator(
@@ -650,7 +652,7 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
                         'يتم تجميع إجمالي النوم أسبوعيًا حسب يوم الاستيقاظ.',
                       ),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: sleepMuted,
                         fontSize: 10,
                         height: 1.4,
@@ -730,7 +732,7 @@ class _WeeklySleepChart extends StatelessWidget {
               Expanded(
                 child: Text(
                   sleepTextFor(context, 'Weekly Sleep', 'النوم الأسبوعي'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
@@ -745,7 +747,7 @@ class _WeeklySleepChart extends StatelessWidget {
                 ),
                 child: Text(
                   '${sleepTextFor(context, 'Goal', 'الهدف')}: ${sleepLocalizedDuration(context, goalMinutes)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepBlue,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -765,7 +767,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   'Previous week',
                   'الأسبوع السابق',
                 ),
-                icon: const Icon(Icons.chevron_left_rounded, color: sleepBlue),
+                icon: Icon(Icons.chevron_left_rounded, color: sleepBlue),
               ),
               Expanded(
                 child: Text(
@@ -773,7 +775,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -828,7 +830,7 @@ class _WeeklySleepChart extends StatelessWidget {
                     final color = minutes == 0
                         ? sleepBorder
                         : minutes >= goalMinutes
-                        ? const Color(0xFF28A85A)
+                        ? appPalette.green
                         : sleepBlue;
                     final tooltip = minutes == 0
                         ? '${_weekdayLabel(context, day)}: ${sleepTextFor(context, 'No data', 'لا توجد بيانات')}'
@@ -861,7 +863,7 @@ class _WeeklySleepChart extends StatelessWidget {
                                   child: Text(
                                     _weekdayLabel(context, day),
                                     maxLines: 1,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: sleepMuted,
                                       fontSize: 9,
                                       fontWeight: FontWeight.w700,
@@ -894,7 +896,7 @@ class _WeeklySleepChart extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 sleepTextFor(context, 'Sleep goal', 'هدف النوم'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: sleepMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -950,7 +952,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               sleepTextFor(context, 'Delete', 'حذف'),
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: appPalette.red),
             ),
           ),
         ],
@@ -981,7 +983,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: sleepTheme(),
+      data: AppTheme.of(appPalette),
       child: Scaffold(
         appBar: AppBar(
           title: Text(sleepTextFor(context, 'Sleep Details', 'تفاصيل النوم')),
@@ -992,8 +994,8 @@ class SleepRecordDetailsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: <Color>[Color(0xFF438DEB), Color(0xFF245BFF)],
+                gradient: LinearGradient(
+                  colors: <Color>[appPalette.waterBlue, appPalette.accent],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -1001,16 +1003,16 @@ class SleepRecordDetailsScreen extends StatelessWidget {
               ),
               child: Column(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.nights_stay_rounded,
-                    color: Colors.white,
+                    color: appPalette.surface,
                     size: 48,
                   ),
                   const SizedBox(height: 9),
                   Text(
                     sleepLocalizedDurationShort(context, record.durationMinutes),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: appPalette.surface,
                       fontSize: 31,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1019,7 +1021,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   Text(
                     sleepLocalizedDate(context, record.wakeUpAt),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: appPalette.surface.withValues(alpha: 0.92),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1038,7 +1040,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     label: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
                     value: sleepLocalizedTime(context, record.startAt),
                   ),
-                  const Divider(height: 1, color: sleepBorder),
+                  Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.alarm_rounded,
                     label: sleepTextFor(
@@ -1048,13 +1050,13 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     ),
                     value: sleepLocalizedTime(context, record.wakeUpAt),
                   ),
-                  const Divider(height: 1, color: sleepBorder),
+                  Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.hourglass_bottom_rounded,
                     label: sleepTextFor(context, 'Sleep Duration', 'مدة النوم'),
                     value: sleepLocalizedDuration(context, record.durationMinutes),
                   ),
-                  const Divider(height: 1, color: sleepBorder),
+                  Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.equalizer_rounded,
                     label: sleepTextFor(context, 'Sleep Quality', 'جودة النوم'),
@@ -1078,7 +1080,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Text(
                           sleepTextFor(context, 'Notes', 'ملاحظات'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: sleepText,
                             fontWeight: FontWeight.w800,
                           ),
@@ -1089,7 +1091,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     Text(
                       record.notes,
                       textDirection: sleepNotesDirection(record.notes),
-                      style: const TextStyle(color: sleepText, height: 1.5),
+                      style: TextStyle(color: sleepText, height: 1.5),
                     ),
                   ],
                 ),
@@ -1105,7 +1107,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     label: Text(sleepTextFor(context, 'Edit', 'تعديل')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: sleepBlue,
-                      side: const BorderSide(color: sleepBlue),
+                      side: BorderSide(color: sleepBlue),
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -1120,8 +1122,8 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                     icon: const Icon(Icons.delete_outline_rounded),
                     label: Text(sleepTextFor(context, 'Delete', 'حذف')),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFE34242),
-                      side: const BorderSide(color: Color(0xFFE34242)),
+                      foregroundColor: appPalette.red,
+                      side: BorderSide(color: appPalette.red),
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -1160,7 +1162,7 @@ class _FormDateTile extends StatelessWidget {
               children: <Widget>[
                 Text(
                   sleepTextFor(context, 'Wake-up Date', 'تاريخ الاستيقاظ'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -1169,7 +1171,7 @@ class _FormDateTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   sleepLocalizedDate(context, date),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -1178,7 +1180,7 @@ class _FormDateTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, color: sleepMuted),
+          Icon(Icons.keyboard_arrow_down_rounded, color: sleepMuted),
         ],
       ),
     ),
@@ -1216,7 +1218,7 @@ class _FormTimeTile extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -1266,7 +1268,7 @@ class _QualityPicker extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 9),
             decoration: BoxDecoration(
-              color: isSelected ? sleepPaleBlue : Colors.white,
+              color: isSelected ? sleepPaleBlue : appPalette.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isSelected ? sleepBlue : sleepBorder,
@@ -1290,7 +1292,7 @@ class _QualityPicker extends StatelessWidget {
                   ),
                 ),
                 if (isSelected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     color: sleepBlue,
                     size: 17,
@@ -1326,7 +1328,7 @@ class _HistoryRecordCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   sleepLocalizedDate(context, record.wakeUpAt),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -1335,7 +1337,7 @@ class _HistoryRecordCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   sleepLocalizedDurationShort(context, record.durationMinutes),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: sleepText,
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
@@ -1365,7 +1367,7 @@ class _HistoryRecordCard extends StatelessWidget {
             children: <Widget>[
               SleepQualityBadge(quality: record.quality),
               const SizedBox(height: 7),
-              const Icon(Icons.chevron_right_rounded, color: sleepMuted),
+              Icon(Icons.chevron_right_rounded, color: sleepMuted),
             ],
           ),
         ],
@@ -1388,7 +1390,7 @@ class _TinyTime extends StatelessWidget {
       const SizedBox(width: 4),
       Text(
         value,
-        style: const TextStyle(
+        style: TextStyle(
           color: sleepMuted,
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -1419,7 +1421,7 @@ class _DetailLine extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: sleepText,
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -1428,7 +1430,7 @@ class _DetailLine extends StatelessWidget {
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: sleepText,
             fontSize: 13,
             fontWeight: FontWeight.w900,
@@ -1452,12 +1454,12 @@ class _SleepErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.cloud_off_rounded, color: sleepMuted, size: 38),
+          Icon(Icons.cloud_off_rounded, color: sleepMuted, size: 38),
           const SizedBox(height: 10),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: sleepMuted),
+            style: TextStyle(color: sleepMuted),
           ),
           const SizedBox(height: 10),
           OutlinedButton(

@@ -53,7 +53,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 9),
             Text(
               tr(context, 'resetDescription'),
-              style: const TextStyle(color: AppColors.mutedText, height: 1.45),
+              style: TextStyle(color: AppColors.mutedText, height: 1.45),
             ),
             const SizedBox(height: 27),
             FormInput(
@@ -70,7 +70,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 tr(context, 'backToLogin'),
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
               ),
             ),
           ],

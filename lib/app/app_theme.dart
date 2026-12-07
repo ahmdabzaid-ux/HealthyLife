@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
 
-/// Colours the screens that have not moved to [AppPalette] still use.
+/// The colours every screen asks for by name.
 ///
-/// They are the light values the app shipped with, so those screens keep
-/// looking the same until they are converted.
+/// They forward to the palette, so a screen written against AppColors follows
+/// the theme like the ones written against AppPalette.
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xFF245CFF);
-  static const primaryDark = Color(0xFF1748E8);
-  static const fieldFill = Color(0xFFEEF2FF);
-  static const pageBackground = Color(0xFFF8FAFF);
-  static const text = Color(0xFF17233C);
-  static const mutedText = Color(0xFF68748B);
-  static const border = Color(0xFFDDE4F2);
-  static const error = Color(0xFFC62828);
+  static Color get primary => appPalette.primary;
+  static Color get primaryDark => appPalette.primaryDark;
+  static Color get fieldFill => appPalette.fieldFill;
+  static Color get pageBackground => appPalette.background;
+  static Color get text => appPalette.text;
+  static Color get mutedText => appPalette.muted;
+  static Color get border => appPalette.border;
+  static Color get error => appPalette.error;
+  static Color get success => appPalette.success;
+  static Color get warning => appPalette.warning;
 }
 
 class AppTheme {
@@ -60,8 +62,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: scheme.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: isDark ? palette.background : Colors.white,
-      canvasColor: isDark ? palette.background : Colors.white,
+      scaffoldBackgroundColor: isDark ? palette.background : appPalette.surface,
+      canvasColor: isDark ? palette.background : appPalette.surface,
       cardColor: palette.surface,
       dividerColor: palette.border,
       fontFamily: 'Roboto',

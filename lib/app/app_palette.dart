@@ -29,6 +29,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.waterBlue,
     required this.green,
     required this.red,
+    required this.warning,
     required this.track,
     required this.chevron,
     required this.shadow,
@@ -69,6 +70,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color green;
   final Color red;
 
+  /// Amber for a warning, such as cardio at a hard intensity.
+  final Color warning;
+
+  /// The colours by meaning, so a screen reads what it means.
+  Color get success => green;
+  Color get error => red;
+
   /// Empty part of a progress bar.
   final Color track;
 
@@ -102,6 +110,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     waterBlue: Color(0xFF3288FF),
     green: Color(0xFF28A86B),
     red: Color(0xFFD93636),
+    warning: Color(0xFFB36B00),
     track: Color(0xFFE7ECF5),
     chevron: Color(0xFF52678D),
     shadow: Color(0x140E2B5C),
@@ -128,6 +137,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     waterBlue: Color(0xFF4FA8FF),
     green: Color(0xFF3DD68C),
     red: Color(0xFFFF6B6B),
+    warning: Color(0xFFFFC46B),
     track: Color(0xFF1E2638),
     chevron: Color(0xFF93A0B8),
     shadow: Color(0x59000000),
@@ -170,6 +180,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? waterBlue,
     Color? green,
     Color? red,
+    Color? warning,
     Color? track,
     Color? chevron,
     Color? shadow,
@@ -195,6 +206,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       waterBlue: waterBlue ?? this.waterBlue,
       green: green ?? this.green,
       red: red ?? this.red,
+      warning: warning ?? this.warning,
       track: track ?? this.track,
       chevron: chevron ?? this.chevron,
       shadow: shadow ?? this.shadow,

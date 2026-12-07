@@ -320,7 +320,7 @@ class WorkoutPrimaryButton extends StatelessWidget {
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: appPalette.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: appPalette.onPrimary,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),

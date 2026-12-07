@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/app_theme.dart';
 import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
+import '../../app/app_palette.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.initialProfile});
@@ -182,21 +183,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       hintText: hint,
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFEAF0FF),
+      fillColor: appPalette.tintBlue,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.3),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.3),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD94A4A)),
+        borderSide: BorderSide(color: appPalette.red),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD94A4A)),
+        borderSide: BorderSide(color: appPalette.red),
       ),
     );
   }
@@ -215,7 +216,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
           TextFormField(
             controller: controller,
@@ -244,7 +245,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           centerTitle: true,
           title: Text(
             _text('Edit Profile', 'تعديل الملف الشخصي'),
-            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20),
+            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20),
           ),
           leading: IconButton(
             tooltip: _text('Back', 'رجوع'),
@@ -275,10 +276,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         children: [
                           CircleAvatar(
                             radius: 47,
-                            backgroundColor: const Color(0xFFDDEBFF),
+                            backgroundColor: appPalette.tintBlue,
                             backgroundImage: _profileImage == null ? null : FileImage(_profileImage!),
                             child: _profileImage == null
-                                ? const Icon(Icons.person_rounded, color: AppColors.primary, size: 58)
+                                ? Icon(Icons.person_rounded, color: AppColors.primary, size: 58)
                                 : null,
                           ),
                           PositionedDirectional(
@@ -290,15 +291,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
+                                border: Border.all(color: appPalette.surface, width: 2),
                               ),
                               child: Center(
                                 child: _isPickingImage
-                                    ? const Padding(
+                                    ? Padding(
                                         padding: EdgeInsets.all(8),
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: appPalette.surface),
                                       )
-                                    : const Icon(Icons.camera_alt_outlined, size: 18, color: Colors.white),
+                                    : Icon(Icons.camera_alt_outlined, size: 18, color: appPalette.surface),
                               ),
                             ),
                           ),
@@ -346,7 +347,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       'This is the email shown in your profile. It does not change the email you sign in with.',
                       'ده البريد اللي بيظهر في ملفك الشخصي، ومش بيغيّر البريد اللي بتسجل الدخول بيه.',
                     ),
-                    style: const TextStyle(color: AppColors.mutedText, fontSize: 11, height: 1.4),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 11, height: 1.4),
                   ),
                 ),
                 _formField(
@@ -364,15 +365,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.55),
-                      foregroundColor: Colors.white,
+                      foregroundColor: appPalette.onPrimary,
                       shape: const StadiumBorder(),
                       elevation: 0,
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: appPalette.surface),
                           )
                         : Text(
                             _text('Update Profile', 'تحديث الملف الشخصي'),

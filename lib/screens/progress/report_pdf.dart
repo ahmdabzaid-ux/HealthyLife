@@ -30,7 +30,7 @@ Future<Uint8List> buildMonthlyReportPdf({
             pw.SizedBox(height: 8),
             pw.Text(
               footer,
-              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+              style: pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF75819A)),
             ),
           ],
         );

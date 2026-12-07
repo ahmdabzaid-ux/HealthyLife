@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/app/app_palette.dart';
 import 'package:healthylife/models/nutrition_models.dart';
 import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/models/workout_session.dart';
@@ -231,7 +232,7 @@ void main() {
     expect(find.text('التغذية'), findsOneWidget);
     expect(find.textContaining('داخل الهدف'), findsOneWidget);
     final badge = tester.widget<Text>(find.textContaining('داخل الهدف'));
-    expect(badge.style?.color, const Color(0xFF1F7A44));
+    expect(badge.style?.color, AppPalette.light.success);
 
     // Water
     expect(find.text('المياه'), findsOneWidget);

@@ -5,6 +5,7 @@ import '../../services/local_water_repository.dart';
 import '../../services/reminders/notification_preferences.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import '../../services/reminders/reminder_scheduler.dart';
+import '../../app/app_palette.dart';
 
 /// HealthyLife notification preferences.
 ///
@@ -128,9 +129,9 @@ class _NotificationSettingsScreenState
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: appPalette.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: appPalette.surface,
           foregroundColor: AppColors.primary,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -138,7 +139,7 @@ class _NotificationSettingsScreenState
           leading: IconButton(
             tooltip: _text('Back', 'رجوع'),
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
               size: 20,
@@ -146,7 +147,7 @@ class _NotificationSettingsScreenState
           ),
           title: Text(
             _text('Notification Settings', 'إعدادات الإشعارات'),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -156,7 +157,7 @@ class _NotificationSettingsScreenState
         body: SafeArea(
           top: false,
           child: _isLoading
-              ? const Center(
+              ? Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,
@@ -283,7 +284,7 @@ class _NotificationSettingsScreenState
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.mutedText,
                       fontSize: 11.5,
                       height: 1.35,
@@ -303,13 +304,13 @@ class _NotificationSettingsScreenState
               child: Switch(
                 value: value,
                 onChanged: active ? (newValue) => onChanged(newValue) : null,
-                thumbColor: const WidgetStatePropertyAll<Color>(Colors.white),
+                thumbColor: WidgetStatePropertyAll<Color>(appPalette.surface),
                 trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                  if (!active) return const Color(0xFFDDE4FA);
+                  if (!active) return appPalette.border;
                   if (states.contains(WidgetState.selected)) {
                     return AppColors.primary;
                   }
-                  return const Color(0xFFD0D7E8);
+                  return appPalette.border;
                 }),
                 trackOutlineColor: const WidgetStatePropertyAll<Color>(
                   Colors.transparent,

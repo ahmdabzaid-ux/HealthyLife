@@ -1,49 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_palette.dart';
 import '../common/app_format.dart';
 
-const Color waterBlue = Color(0xFF245BFF);
-const Color waterBackground = Color(0xFFF7F9FC);
-const Color waterText = Color(0xFF172033);
-const Color waterMuted = Color(0xFF75819A);
-const Color waterLine = Color(0xFFE4EBF7);
-const Color waterPaleBlue = Color(0xFFEDF3FF);
-
-ThemeData waterTheme() => ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: waterBackground,
-      colorScheme: ColorScheme.fromSeed(seedColor: waterBlue).copyWith(
-        primary: waterBlue,
-        surface: Colors.white,
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: waterBackground,
-        foregroundColor: waterText,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: waterText,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: waterPaleBlue,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: waterLine),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: waterBlue, width: 1.5),
-        ),
-      ),
-    );
+/// The water section reads its colours from the theme's palette.
+Color get waterBlue => appPalette.accent;
+Color get waterBackground => appPalette.background;
+Color get waterText => appPalette.text;
+Color get waterMuted => appPalette.muted;
+Color get waterLine => appPalette.border;
+Color get waterPaleBlue => appPalette.tintBlue;
 
 /// Picks the Arabic string when the app is in Arabic, the English one otherwise.
 String waterTextFor(BuildContext context, String en, String ar) =>
@@ -120,11 +86,11 @@ class WaterCard extends StatelessWidget {
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: appPalette.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: waterLine.withValues(alpha: 0.75)),
-          boxShadow: const <BoxShadow>[
-            BoxShadow(color: Color(0x080E2B5C), blurRadius: 18, offset: Offset(0, 5)),
+          boxShadow: <BoxShadow>[
+            BoxShadow(color: appPalette.shadow, blurRadius: 18, offset: Offset(0, 5)),
           ],
         ),
         child: child,
@@ -147,9 +113,9 @@ class WaterPrimaryButton extends StatelessWidget {
           icon: icon == null ? const SizedBox.shrink() : Icon(icon),
           label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
           style: FilledButton.styleFrom(
-            backgroundColor: waterBlue,
+            backgroundColor: appPalette.primary,
             disabledBackgroundColor: waterBlue.withValues(alpha: 0.4),
-            foregroundColor: Colors.white,
+            foregroundColor: appPalette.onPrimary,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
         ),
@@ -167,10 +133,10 @@ class WaterSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: <Widget>[
           Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: waterText)),
+            child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: waterText)),
           ),
           if (actionLabel != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!, style: const TextStyle(color: waterBlue, fontWeight: FontWeight.w700))),
+            TextButton(onPressed: onAction, child: Text(actionLabel!, style: TextStyle(color: waterBlue, fontWeight: FontWeight.w700))),
         ],
       );
 }
@@ -203,22 +169,22 @@ class WaterProgressRing extends StatelessWidget {
               value: hasGoal ? arc : 0,
               strokeWidth: 12,
               strokeCap: StrokeCap.round,
-              backgroundColor: const Color(0xFFE5EEFF),
-              valueColor: const AlwaysStoppedAnimation<Color>(waterBlue),
+              backgroundColor: appPalette.tintBlue,
+              valueColor: AlwaysStoppedAnimation<Color>(waterBlue),
             ),
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(Icons.water_drop_rounded, size: 38, color: waterBlue),
+              Icon(Icons.water_drop_rounded, size: 38, color: waterBlue),
               const SizedBox(height: 8),
               Text(
                 waterProgressText(context, consumedMl, goalMl),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: waterText, fontSize: 26, fontWeight: FontWeight.w800),
+                style: TextStyle(color: waterText, fontSize: 26, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 7),
-              Text(percent, style: const TextStyle(color: waterBlue, fontWeight: FontWeight.w800, fontSize: 15)),
+              Text(percent, style: TextStyle(color: waterBlue, fontWeight: FontWeight.w800, fontSize: 15)),
             ],
           ),
         ],
@@ -236,7 +202,7 @@ class WaterEntryIcon extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(color: waterPaleBlue, borderRadius: BorderRadius.circular(13)),
-        child: const Icon(Icons.water_drop_outlined, color: waterBlue),
+        child: Icon(Icons.water_drop_outlined, color: waterBlue),
       );
 }
 

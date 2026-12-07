@@ -500,7 +500,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
           Expanded(child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: _chooseDate,
-            child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10), decoration: BoxDecoration(color: appPalette.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: nutritionBorder)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+            child: Container(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10), decoration: BoxDecoration(color: appPalette.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: nutritionBorder)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
               Icon(Icons.calendar_today_rounded, size: 16, color: nutritionBlue),
               const SizedBox(width: 8),
               Flexible(child: Text(isToday ? nutritionTextFor(context, 'Today · ${nutritionFormatDate(context, _selectedDate)}', 'اليوم · ${nutritionFormatDate(context, _selectedDate)}') : nutritionFormatDate(context, _selectedDate), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: nutritionText))),
@@ -546,7 +546,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
           ...entries.map((entry) => Dismissible(
                 key: ValueKey<String>(entry.id),
                 direction: DismissDirection.endToStart,
-                background: Container(alignment: AlignmentDirectional.centerEnd, padding: const EdgeInsetsDirectional.only(end: 18), decoration: BoxDecoration(color: appPalette.tint(appPalette.red), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.delete_outline_rounded, color: appPalette.red)),
+                background: Container(alignment: AlignmentDirectional.centerEnd, padding: EdgeInsetsDirectional.only(end: 18), decoration: BoxDecoration(color: appPalette.tint(appPalette.red), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.delete_outline_rounded, color: appPalette.red)),
                 confirmDismiss: (_) async => true,
                 onDismissed: (_) => _deleteEntry(entry),
                 child: Material(

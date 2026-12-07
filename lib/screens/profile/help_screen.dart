@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/app_palette.dart';
 
 /// Profile > Help. Real answers about where the data lives and what still
 /// needs the account server.
@@ -56,9 +57,9 @@ class HelpScreen extends StatelessWidget {
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: appPalette.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: appPalette.surface,
           foregroundColor: AppColors.primary,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -84,7 +85,7 @@ class HelpScreen extends StatelessWidget {
               children: [
                 Text(
                   sections[index][0],
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.text,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -93,7 +94,7 @@ class HelpScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   sections[index][1],
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 12.5,
                     height: 1.5,
