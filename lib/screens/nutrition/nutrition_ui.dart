@@ -155,6 +155,9 @@ String nutritionServingLabel(BuildContext context, String label) {
 /// language when the food still exists, otherwise the stored snapshot.
 String nutritionEntryTitle(BuildContext context, NutritionLogEntry entry, {String? foodName}) {
   if (foodName != null && foodName.trim().isNotEmpty) return foodName;
+  if (entry.photoPath != null && entry.foodNameSnapshot == 'Photo meal') {
+    return nutritionTextFor(context, 'Meal photo', 'وجبة بصورة');
+  }
   if (entry.isQuickCalories && entry.foodNameSnapshot == 'Quick Add Calories') {
     return nutritionTextFor(context, 'Quick Add Calories', 'سعرات سريعة');
   }

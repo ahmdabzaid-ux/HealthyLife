@@ -340,6 +340,31 @@ class LocalNutritionRepository implements NutritionRepository {
   });
 
   @override
+  Future<NutritionLogEntry> addPhotoEntry({
+    required String mealId,
+    required DateTime date,
+    required String photoPath,
+  }) => _queue.run(() async {
+    final entry = NutritionLogEntry(
+      id: _newId('photo_meal'),
+      foodNameSnapshot: 'Photo meal',
+      mealId: mealId,
+      date: nutritionDateOnly(date),
+      loggedAt: DateTime.now(),
+      servingLabelSnapshot: '1 entry',
+      servingGrams: 0,
+      quantity: 1,
+      // No calories yet: they are unknown, not zero.
+      nutrientsSnapshot: const NutritionValues(),
+      photoPath: photoPath,
+    );
+    final entries = await _readEntries();
+    entries.add(entry);
+    await _writeEntries(entries);
+    return entry;
+  });
+
+  @override
   Future<void> updateEntry(NutritionLogEntry entry) => _queue.run(() async {
     final entries = await _readEntries();
     final index = entries.indexWhere((item) => item.id == entry.id);

@@ -37,6 +37,13 @@ abstract class NutritionRepository {
     String? note,
     String? photoPath,
   });
+  /// Saves a meal from a photo straight away, with the calories still unknown
+  /// until the photo analyzer reads the picture.
+  Future<NutritionLogEntry> addPhotoEntry({
+    required String mealId,
+    required DateTime date,
+    required String photoPath,
+  });
   Future<void> updateEntry(NutritionLogEntry entry);
   Future<void> deleteEntry(String entryId);
   Future<void> restoreEntry(String entryId);

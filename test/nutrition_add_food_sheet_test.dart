@@ -118,6 +118,33 @@ void main() {
     expect(NutritionLogEntry.fromJson(entries.single.toJson()).photoPath, '/tmp/meal.jpg');
   });
 
+  test('a meal photo is saved straight away with the calories unknown', () async {
+    final repository = LocalNutritionRepository();
+    final day = DateTime(2026, 12, 7);
+    final entry = await repository.addPhotoEntry(mealId: 'lunch', date: day, photoPath: '/tmp/meal.jpg');
+
+    expect(entry.nutrientsSnapshot.caloriesKcal, isNull);
+    expect(entry.photoPath, '/tmp/meal.jpg');
+    final entries = await repository.getEntriesForDate(day);
+    expect(entries.single.photoPath, '/tmp/meal.jpg');
+    expect(entries.single.nutrientsSnapshot.caloriesKcal, isNull);
+  });
+
+  testWidgets('a meal saved from a photo shows as being analyzed', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repository = LocalNutritionRepository();
+    await repository.addPhotoEntry(mealId: 'breakfast', date: nutritionDateOnly(DateTime.now()), photoPath: '/tmp/meal.jpg');
+
+    await tester.pumpWidget(_app(NutritionHomeScreen(repository: repository, onBack: () {})));
+    await tester.pumpAndSettle();
+
+    expect(find.text('قيد التحليل'), findsOneWidget);
+    expect(find.text('وجبة بصورة'), findsOneWidget);
+  });
+
   testWidgets('the + on a meal card opens the sheet instead of the search page', (WidgetTester tester) async {
     // Tall enough for the meal cards to be laid out below the summary cards.
     tester.view.physicalSize = const Size(390, 1600);
