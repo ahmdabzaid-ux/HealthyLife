@@ -191,6 +191,8 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final activity = widget.activity;
     final isArabic = workoutIsArabic(context);
     final calories = _calories;

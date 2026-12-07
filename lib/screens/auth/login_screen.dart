@@ -9,6 +9,7 @@ import '../home/home_screen.dart';
 import '../profile/personal_information_screen.dart';
 import 'forgot_password_screen.dart';
 import 'sign_up_screen.dart';
+import '../../app/app_palette.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -83,6 +84,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return AppPageLayout(
       showBackButton: false,
       showBrand: true,

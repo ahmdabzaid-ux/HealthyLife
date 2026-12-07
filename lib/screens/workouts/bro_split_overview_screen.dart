@@ -61,6 +61,8 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isSelected = _selectedSplitId == BroSplitPlan.splitId;
     return Scaffold(
       backgroundColor: WorkoutColors.background,

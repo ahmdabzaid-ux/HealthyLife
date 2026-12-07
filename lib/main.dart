@@ -49,10 +49,43 @@ Future<void> _startReminders({required bool signedIn}) async {
   await ReminderCoordinator.sync();
 }
 
-class HealthyLifeApp extends StatelessWidget {
+class HealthyLifeApp extends StatefulWidget {
   const HealthyLifeApp({super.key, this.home = const LoginScreen()});
 
   final Widget home;
+
+  @override
+  State<HealthyLifeApp> createState() => _HealthyLifeAppState();
+}
+
+class _HealthyLifeAppState extends State<HealthyLifeApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// "Follow the system" has to repaint when the system itself changes.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  Brightness get _brightness {
+    switch (AppThemeMode.current.value) {
+      case ThemeMode.light:
+        return Brightness.light;
+      case ThemeMode.dark:
+        return Brightness.dark;
+      case ThemeMode.system:
+        return WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +95,12 @@ class HealthyLifeApp extends StatelessWidget {
         return ValueListenableBuilder<ThemeMode>(
           valueListenable: AppThemeMode.current,
           builder: (context, themeMode, _) {
+            // The palette is set before MaterialApp builds, so every screen
+            // that rebuilds below it reads the new colours in the same frame.
+            AppPalette.current = _brightness == Brightness.dark
+                ? AppPalette.dark
+                : AppPalette.light;
+
             return MaterialApp(
               title: 'HealthyLife',
               debugShowCheckedModeBanner: false,
@@ -75,16 +114,9 @@ class HealthyLifeApp extends StatelessWidget {
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
               themeMode: themeMode,
-              // The palette switches with the theme, not over 200ms of blended
-              // colours, so the change lands in one frame.
+              // Colours switch in one frame instead of blending over 200ms.
               themeAnimationDuration: Duration.zero,
-              builder: (context, child) {
-                AppPalette.current = Theme.of(context).brightness == Brightness.dark
-                    ? AppPalette.dark
-                    : AppPalette.light;
-                return child ?? const SizedBox.shrink();
-              },
-              home: home,
+              home: widget.home,
             );
           },
         );

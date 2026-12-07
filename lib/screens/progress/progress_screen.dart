@@ -351,6 +351,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: _pageColor,
       appBar: AppBar(

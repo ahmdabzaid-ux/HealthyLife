@@ -283,6 +283,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: _pageColor,
       appBar: AppBar(

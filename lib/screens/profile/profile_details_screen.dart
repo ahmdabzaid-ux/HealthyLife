@@ -85,6 +85,8 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
 
     return Directionality(

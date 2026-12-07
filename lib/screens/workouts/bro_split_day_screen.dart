@@ -7,6 +7,7 @@ import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 class BroSplitDayScreen extends StatefulWidget {
   const BroSplitDayScreen({super.key, required this.day, this.repository});
@@ -179,6 +180,8 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final day = widget.day;
     final totalSets = day.totalSets;
     final rests = day.exercises

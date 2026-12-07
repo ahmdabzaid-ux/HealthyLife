@@ -1115,6 +1115,8 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final loggedDays = _days.where((day) => day.isNotEmpty).length;
     final totals = _days.where((day) => day.isNotEmpty).map(_calories).toList();
     final average = totals.isEmpty ? 0.0 : totals.fold<double>(0, (a, b) => a + b) / totals.length;

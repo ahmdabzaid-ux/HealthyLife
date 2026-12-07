@@ -378,6 +378,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return Scaffold(
       backgroundColor: _pageColor,
       appBar: AppBar(

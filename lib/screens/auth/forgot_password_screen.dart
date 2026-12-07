@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../widgets/app_widgets.dart';
+import '../../app/app_palette.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -39,6 +40,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     return AppPageLayout(
       showBrand: true,
       child: Form(

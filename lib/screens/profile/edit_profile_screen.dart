@@ -233,6 +233,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
     return Directionality(
       textDirection: direction,

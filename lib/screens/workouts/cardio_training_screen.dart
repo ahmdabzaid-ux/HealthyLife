@@ -152,6 +152,8 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final isArabic = workoutIsArabic(context);
     final visible = _visible;
     final week = cardioWeek(_sessions, _today);

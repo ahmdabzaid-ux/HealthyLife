@@ -70,6 +70,8 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchAppPalette(context);
+
     final plan = widget.plan;
     final isSelected = _selectedSplitId == plan.splitId;
     return Scaffold(
