@@ -11,6 +11,7 @@ import '../../services/weight_repository.dart';
 import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// One cardio activity: what it is, and the form that logs a session of it.
 class CardioActivityScreen extends StatefulWidget {
@@ -207,7 +208,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: appPalette.surface,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: WorkoutColors.border),
                   ),
@@ -237,7 +238,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                               children: <Widget>[
                                 Text(
                                   cardioActivityTitle(context, activity),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: WorkoutColors.text,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w900,
@@ -246,7 +247,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                                 const SizedBox(height: 3),
                                 Text(
                                   cardioActivityDescription(context, activity),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: WorkoutColors.muted,
                                     fontSize: 11.5,
                                     height: 1.4,
@@ -320,7 +321,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: appPalette.surface,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: WorkoutColors.border),
                   ),
@@ -348,7 +349,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                         const SizedBox(height: 10),
                         Text(
                           _error!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: cardioHighText,
                             fontSize: 11.5,
                             height: 1.45,
@@ -361,7 +362,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                         child: FilledButton(
                           onPressed: _saving ? null : _save,
                           style: FilledButton.styleFrom(
-                            backgroundColor: WorkoutColors.primary,
+                            backgroundColor: appPalette.primary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -389,7 +390,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                           'السعرات تقديرية من معامل الجهد ومن آخر وزن سجلته. '
                               'مفيش حاجة بتتبعت لسيرفر.',
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 10.5,
                           height: 1.5,
@@ -410,7 +411,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(color: WorkoutColors.muted, fontSize: 11),
+          style: TextStyle(color: WorkoutColors.muted, fontSize: 11),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -419,7 +420,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
             textAlign: TextAlign.end,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -433,7 +434,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: WorkoutColors.text,
         fontSize: 12.5,
         fontWeight: FontWeight.w800,
@@ -456,7 +457,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
             children: <Widget>[
               Text(
                 workoutMinutesLabel(context, _minutes),
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.text,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -469,7 +470,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                   '5 to 300 minutes',
                   'من 5 لـ 300 دقيقة',
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.muted,
                   fontSize: 10,
                 ),
@@ -501,7 +502,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
         onPressed: onTap,
         style: IconButton.styleFrom(
           backgroundColor: onTap == null
-              ? const Color(0xFFF2F5FB)
+              ? appPalette.track
               : WorkoutColors.paleBlue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -523,28 +524,28 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       inputFormatters: <TextInputFormatter>[
         FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
       ],
-      style: const TextStyle(color: WorkoutColors.text, fontSize: 13),
+      style: TextStyle(color: WorkoutColors.text, fontSize: 13),
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFF7F9FC),
+        fillColor: appPalette.background,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 13,
         ),
         hintText: workoutText(context, 'e.g. 3.5 km', 'مثال 3.5 كم'),
-        hintStyle: const TextStyle(color: WorkoutColors.muted, fontSize: 12),
+        hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: WorkoutColors.border),
+          borderSide: BorderSide(color: WorkoutColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: WorkoutColors.border),
+          borderSide: BorderSide(color: WorkoutColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: WorkoutColors.primary),
+          borderSide: BorderSide(color: WorkoutColors.primary),
         ),
       ),
     );
@@ -552,7 +553,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
 
   Widget _dayRow() {
     return Material(
-      color: const Color(0xFFF7F9FC),
+      color: appPalette.background,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -565,7 +566,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
           ),
           child: Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.calendar_today_rounded,
                 size: 15,
                 color: WorkoutColors.muted,
@@ -574,7 +575,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
               Expanded(
                 child: Text(
                   workoutLocalizedDate(context, _day),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
@@ -583,7 +584,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
               ),
               Text(
                 workoutText(context, 'Change', 'تغيير'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: WorkoutColors.primary,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -600,7 +601,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: calories == null ? const Color(0xFFF7F9FC) : cardioSuccessFill,
+        color: calories == null ? appPalette.background : cardioSuccessFill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -644,7 +645,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                           'Estimated from ${_weightKg!.toStringAsFixed(1)} kg',
                           'تقديري على أساس ${_weightKg!.toStringAsFixed(1)} كجم',
                         ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 10.5,
                   ),

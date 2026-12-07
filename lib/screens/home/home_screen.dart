@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../water/water_home_screen.dart';
 import '../../app/app_locale.dart';
-import '../../app/app_theme.dart';
 import '../common/day_watcher.dart';
 import '../profile/notification_settings_screen.dart';
 import '../profile/profile_screen.dart';
@@ -23,6 +22,8 @@ import '../common/app_format.dart';
 import '../nutrition/nutrition_ui.dart';
 import '../sleep/sleep_ui.dart';
 import '../water/water_ui.dart';
+import '../../app/app_palette.dart';
+import '../../widgets/theme_mode_picker.dart';
 
 /// HealthyLife Home Page.
 ///
@@ -294,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _dayWatcher.scheduleCheck();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: appPalette.background,
       body: _buildBody(),
       bottomNavigationBar: _buildBottomNavigation(),
     );
@@ -361,8 +362,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 20),
                 Text(
                   _homeText(context, 'healthSummary'),
-                  style: const TextStyle(
-                    color: AppColors.text,
+                  style: TextStyle(
+                    color: appPalette.text,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -406,15 +407,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Container(
                       width: 48,
                       height: 48,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFFDDEBFF),
+                        color: appPalette.tintBlue,
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_rounded,
                         size: 30,
-                        color: AppColors.primary,
+                        color: appPalette.accent,
                       ),
                     ),
 
@@ -431,8 +432,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 : 'Hello, ${_getGreetingName()}!',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.text,
+                            style: TextStyle(
+                              color: appPalette.text,
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
@@ -442,8 +443,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             _homeText(context, 'greetingSubtitle'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.mutedText,
+                            style: TextStyle(
+                              color: appPalette.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -462,6 +463,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         // Language Selector
         _LanguageToggle(isArabic: _isArabic),
 
+        // Light / dark / system: the same choice the settings row offers.
+        const ThemeModeButton(),
+
         // Notifications: opens the real settings screen; there is no unread
         // badge because the app has no notification inbox.
         IconButton(
@@ -474,9 +478,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             );
           },
           visualDensity: VisualDensity.compact,
-          icon: const Icon(
+          icon: Icon(
             Icons.notifications_none_rounded,
-            color: AppColors.text,
+            color: appPalette.text,
             size: 27,
           ),
         ),
@@ -487,9 +491,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildDateRow() {
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.calendar_month_rounded,
-          color: AppColors.primary,
+          color: appPalette.accent,
           size: 21,
         ),
         const SizedBox(width: 8),
@@ -498,8 +502,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             appFormatDate(context, DateTime.now()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: appPalette.text,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -525,8 +529,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 'المستهلك من ${nutritionAmount(context, _nutritionGoalKcal, 'kcal')}',
               ),
         icon: Icons.restaurant_rounded,
-        iconColor: const Color(0xFFFF8B25),
-        iconBackground: const Color(0xFFFFF0E4),
+        iconColor: appPalette.orange,
+        iconBackground: appPalette.tint(appPalette.orange),
         progress:
             _nutritionSummaryFailed ||
                 _nutritionGoalKcal == null ||
@@ -535,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : (_nutritionConsumedKcal / _nutritionGoalKcal!)
                   .clamp(0.0, 1.0)
                   .toDouble(),
-        progressColor: const Color(0xFFFF982F),
+        progressColor: appPalette.orange,
         onTap: () {
           setState(() => _selectedIndex = 1);
         },
@@ -554,8 +558,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 'هدف النوم: ${sleepLocalizedDuration(context, _sleepGoalMinutes)}',
               ),
         icon: Icons.bedtime_rounded,
-        iconColor: const Color(0xFF8158F5),
-        iconBackground: const Color(0xFFF0EAFE),
+        iconColor: appPalette.purple,
+        iconBackground: appPalette.tintPurple,
         progress:
             _sleepSummaryFailed ||
                 !_hasTodaySleepRecord ||
@@ -564,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : (_todaySleepMinutes / _sleepGoalMinutes)
                   .clamp(0.0, 1.0)
                   .toDouble(),
-        progressColor: const Color(0xFF8A61F6),
+        progressColor: appPalette.purple,
         onTap: () => setState(() => _selectedIndex = 3),
       ),
       _MetricData(
@@ -581,14 +585,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 'الهدف اليومي ${waterAmountText(context, _waterGoalMl!)}',
               ),
         icon: Icons.water_drop_rounded,
-        iconColor: const Color(0xFF1687FF),
-        iconBackground: const Color(0xFFE7F3FF),
+        iconColor: appPalette.waterBlue,
+        iconBackground: appPalette.tint(appPalette.waterBlue),
         progress: _waterSummaryFailed ||
                 _waterGoalMl == null ||
                 _waterGoalMl! <= 0
             ? 0.0
             : (_waterConsumedMl / _waterGoalMl!).clamp(0.0, 1.0).toDouble(),
-        progressColor: const Color(0xFF1687FF),
+        progressColor: appPalette.waterBlue,
         onTap: () async {
           await Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
@@ -610,10 +614,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 _workoutSummary.exercises,
               ),
         icon: Icons.fitness_center_rounded,
-        iconColor: const Color(0xFF245BFF),
-        iconBackground: const Color(0xFFE8F0FF),
+        iconColor: appPalette.accent,
+        iconBackground: appPalette.tintBlue,
         progress: null,
-        progressColor: const Color(0xFF245BFF),
+        progressColor: appPalette.accent,
         onTap: () => setState(() => _selectedIndex = 2),
       ),
     ];
@@ -636,13 +640,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFFF1F7FF), Color(0xFFE4F0FF)],
+          colors: [appPalette.surface, appPalette.tintBlue],
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFDDEBFF)),
+        border: Border.all(color: appPalette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -653,12 +657,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 width: 37,
                 height: 37,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: appPalette.surface,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_awesome_rounded,
-                  color: AppColors.primary,
+                  color: appPalette.accent,
                   size: 23,
                 ),
               ),
@@ -671,8 +675,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       _homeText(context, 'aiTitle'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: appPalette.text,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -682,8 +686,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       _homeText(context, 'aiDescription'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.mutedText,
+                      style: TextStyle(
+                        color: appPalette.muted,
                         fontSize: 12,
                         height: 1.3,
                       ),
@@ -696,12 +700,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: const Color(0xD1FFFFFF),
+                  color: appPalette.hero,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.smart_toy_rounded,
-                  color: AppColors.primary,
+                  color: appPalette.accent,
                   size: 39,
                 ),
               ),
@@ -718,7 +722,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               label: Text(_homeText(context, 'startAnalysis')),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: appPalette.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -739,10 +743,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildBottomNavigation() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appPalette.elevated,
         boxShadow: [
           BoxShadow(
-            color: const Color(0x14233C72),
+            color: appPalette.shadow,
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -760,10 +764,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             if (index == 0) _reloadAll();
           },
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
+          backgroundColor: appPalette.elevated,
           elevation: 0,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: const Color(0xFF8290AA),
+          selectedItemColor: appPalette.accent,
+          unselectedItemColor: appPalette.muted,
           selectedFontSize: 10.5,
           unselectedFontSize: 10,
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
@@ -826,7 +830,7 @@ class _LanguageToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFEAF1FF),
+      color: appPalette.tintBlue,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -835,8 +839,8 @@ class _LanguageToggle extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
           child: Text(
             isArabic ? 'ع | EN' : 'EN | ع',
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: appPalette.accent,
               fontSize: 10,
               fontWeight: FontWeight.w800,
             ),
@@ -867,10 +871,10 @@ class _StepsProgressCard extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
-              colors: [Color(0xFF3287FF), Color(0xFF0758F6)],
+              colors: [appPalette.waterBlue, appPalette.primary],
             ),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
@@ -1070,7 +1074,7 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: data.onTap,
@@ -1079,10 +1083,10 @@ class _MetricCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEAF0FA)),
-            boxShadow: const [
+            border: Border.all(color: appPalette.border),
+            boxShadow: [
               BoxShadow(
-                color: Color(0x0D263B68),
+                color: appPalette.shadow,
                 blurRadius: 12,
                 offset: Offset(0, 4),
               ),
@@ -1109,8 +1113,8 @@ class _MetricCard extends StatelessWidget {
                       data.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: appPalette.text,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1118,7 +1122,7 @@ class _MetricCard extends StatelessWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: const Color(0xFF52678D),
+                    color: appPalette.chevron,
                     size: 18,
                   ),
                 ],
@@ -1135,8 +1139,8 @@ class _MetricCard extends StatelessWidget {
                       )
                     : Text(
                         data.value,
-                        style: const TextStyle(
-                          color: AppColors.text,
+                        style: TextStyle(
+                          color: appPalette.text,
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           height: 1.15,
@@ -1148,8 +1152,8 @@ class _MetricCard extends StatelessWidget {
                 data.loading ? '' : data.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.mutedText,
+                style: TextStyle(
+                  color: appPalette.muted,
                   fontSize: 10.5,
                   height: 1.2,
                 ),
@@ -1163,7 +1167,7 @@ class _MetricCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                         child: LinearProgressIndicator(
                           value: data.progress!,
-                          backgroundColor: const Color(0xFFE7ECF5),
+                          backgroundColor: appPalette.track,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             data.progressColor,
                           ),
@@ -1184,11 +1188,11 @@ class ActivityDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: appPalette.background,
       appBar: AppBar(
         title: Text(_homeText(context, 'activityDetails')),
-        backgroundColor: const Color(0xFFF7F9FC),
-        foregroundColor: AppColors.text,
+        backgroundColor: appPalette.background,
+        foregroundColor: appPalette.text,
         elevation: 0,
         centerTitle: false,
       ),
@@ -1206,8 +1210,8 @@ class ActivityDetailsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 _homeText(context, 'activityBreakdown'),
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: appPalette.text,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1220,7 +1224,7 @@ class ActivityDetailsScreen extends StatelessWidget {
                       icon: Icons.route_rounded,
                       label: _homeText(context, 'distance'),
                       value: _homeText(context, 'distanceValue'),
-                      color: const Color(0xFF1687FF),
+                      color: appPalette.waterBlue,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1229,7 +1233,7 @@ class ActivityDetailsScreen extends StatelessWidget {
                       icon: Icons.timer_outlined,
                       label: _homeText(context, 'activeTime'),
                       value: _homeText(context, 'activeTimeValue'),
-                      color: const Color(0xFF20B87A),
+                      color: appPalette.green,
                     ),
                   ),
                 ],
@@ -1239,14 +1243,14 @@ class ActivityDetailsScreen extends StatelessWidget {
                 icon: Icons.local_fire_department_rounded,
                 label: _homeText(context, 'activeCalories'),
                 value: _homeText(context, 'activeCaloriesValue'),
-                color: const Color(0xFFFF8B25),
+                color: appPalette.orange,
                 horizontal: true,
               ),
               const SizedBox(height: 14),
               Text(
                 _homeText(context, 'sampleDataNotice'),
-                style: const TextStyle(
-                  color: AppColors.mutedText,
+                style: TextStyle(
+                  color: appPalette.muted,
                   fontSize: 11,
                   height: 1.4,
                 ),
@@ -1279,9 +1283,9 @@ class _ActivityStatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEAF0FA)),
+        border: Border.all(color: appPalette.border),
       ),
       child: horizontal
           ? Row(
@@ -1317,8 +1321,8 @@ class _ActivityStatCard extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.mutedText,
+          style: TextStyle(
+            color: appPalette.muted,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -1328,8 +1332,8 @@ class _ActivityStatCard extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: appPalette.text,
             fontSize: 19,
             fontWeight: FontWeight.w800,
           ),

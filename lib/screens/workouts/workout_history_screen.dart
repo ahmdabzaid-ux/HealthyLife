@@ -117,7 +117,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
         future: _sessionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: WorkoutColors.primary),
             );
           }
@@ -138,7 +138,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                     color: WorkoutColors.paleBlue,
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.history_rounded,
                     size: 46,
                     color: WorkoutColors.primary,
@@ -152,7 +152,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                     'لسه مفيش سجل للتمارين',
                   ),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
@@ -166,7 +166,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                     'جلساتك المحفوظة هتظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
                   ),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 12,
                     height: 1.5,
@@ -203,7 +203,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 WorkoutGlassCard(
                   child: Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.insights_rounded,
                         color: WorkoutColors.primary,
                         size: 25,
@@ -212,7 +212,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       Expanded(
                         child: Text(
                           workoutSessionCountLabel(context, shown.length),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: WorkoutColors.text,
                             fontWeight: FontWeight.w900,
                             fontSize: 13,
@@ -231,7 +231,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                         'Nothing in this period. Switch to All to see everything.',
                         'مفيش حاجة في الفترة دي. اختار الكل عشان تشوف كل السجل.',
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.muted,
                         fontSize: 12,
                         height: 1.5,
@@ -385,7 +385,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(
+          Icon(
             Icons.cloud_off_rounded,
             color: WorkoutColors.muted,
             size: 42,
@@ -398,7 +398,7 @@ class _ErrorState extends StatelessWidget {
               'تعذر تحميل سجل التمارين.',
             ),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: WorkoutColors.text),
+            style: TextStyle(color: WorkoutColors.text),
           ),
           const SizedBox(height: 8),
           TextButton(

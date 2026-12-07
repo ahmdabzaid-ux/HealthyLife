@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/workout_plan.dart';
 import 'workout_plan_day_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// Weekly schedule for any implemented split. Same layout as the Bro Split
 /// schedule screen; the plan supplies the days and the cover image.
@@ -41,7 +42,7 @@ class WorkoutPlanScheduleScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             workoutText(context, 'Your training week', 'أسبوعك التدريبي'),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 20,
               fontWeight: FontWeight.w900,
@@ -54,7 +55,7 @@ class WorkoutPlanScheduleScreen extends StatelessWidget {
               'Choose a training day to review its exercises. Rest days are included in the schedule.',
               'اختر يوم تدريب لمراجعة تمارينه. أيام الراحة موجودة ضمن الجدول.',
             ),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 12,
               height: 1.45,
@@ -88,7 +89,7 @@ class _ScheduleDayCard extends StatelessWidget {
         ? 'اليوم ${day.dayNumber} • ${day.dayAr}'
         : 'Day ${day.dayNumber} • ${day.dayEn}';
     return Material(
-      color: Colors.white,
+      color: appPalette.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -109,7 +110,7 @@ class _ScheduleDayCard extends StatelessWidget {
                   child: image == null
                       ? Container(
                           color: WorkoutColors.paleBlue,
-                          child: const Icon(
+                          child: Icon(
                             Icons.bedtime_rounded,
                             color: WorkoutColors.primary,
                             size: 28,
@@ -118,7 +119,7 @@ class _ScheduleDayCard extends StatelessWidget {
                       : Image.asset(
                           image,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, __, ___) => Icon(
                             Icons.fitness_center_rounded,
                             color: WorkoutColors.primary,
                           ),
@@ -132,7 +133,7 @@ class _ScheduleDayCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       dayLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.muted,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -141,7 +142,7 @@ class _ScheduleDayCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       workoutText(context, day.titleEn, day.titleAr),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.text,
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
@@ -152,7 +153,7 @@ class _ScheduleDayCard extends StatelessWidget {
                       day.isRestDay
                           ? workoutText(context, 'Recovery day', 'يوم استشفاء')
                           : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')} • ${day.totalSets} ${workoutText(context, 'sets', 'مجموعات')}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.muted,
                         fontSize: 10.5,
                       ),

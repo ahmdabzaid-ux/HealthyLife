@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app/app_locale.dart';
+import 'app/app_palette.dart';
 import 'app/app_theme.dart';
+import 'app/app_theme_mode.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/profile/personal_information_screen.dart';
@@ -22,6 +24,7 @@ Future<void> main() async {
   // before anything reads preferences.
   final account = await AuthService.instance.restoreSession();
   await AppLocale.load();
+  await AppThemeMode.load();
 
   Widget start = const LoginScreen();
   if (account != null) {
@@ -56,18 +59,34 @@ class HealthyLifeApp extends StatelessWidget {
     return ValueListenableBuilder<Locale>(
       valueListenable: AppLocale.current,
       builder: (context, locale, _) {
-        return MaterialApp(
-          title: 'HealthyLife',
-          debugShowCheckedModeBanner: false,
-          locale: locale,
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          theme: AppTheme.light,
-          home: home,
+        return ValueListenableBuilder<ThemeMode>(
+          valueListenable: AppThemeMode.current,
+          builder: (context, themeMode, _) {
+            return MaterialApp(
+              title: 'HealthyLife',
+              debugShowCheckedModeBanner: false,
+              locale: locale,
+              supportedLocales: const [Locale('en'), Locale('ar')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: themeMode,
+              // The palette switches with the theme, not over 200ms of blended
+              // colours, so the change lands in one frame.
+              themeAnimationDuration: Duration.zero,
+              builder: (context, child) {
+                AppPalette.current = Theme.of(context).brightness == Brightness.dark
+                    ? AppPalette.dark
+                    : AppPalette.light;
+                return child ?? const SizedBox.shrink();
+              },
+              home: home,
+            );
+          },
         );
       },
     );

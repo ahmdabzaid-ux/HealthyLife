@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'app_palette.dart';
+
+/// Colours the screens that have not moved to [AppPalette] still use.
+///
+/// They are the light values the app shipped with, so those screens keep
+/// looking the same until they are converted.
 class AppColors {
   AppColors._();
 
@@ -16,63 +22,97 @@ class AppColors {
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      surface: Colors.white,
-    );
+  static ThemeData get light => of(AppPalette.light);
+
+  static ThemeData get dark => of(AppPalette.dark);
+
+  /// The one theme builder.
+  ///
+  /// Both themes come from the same palette fields, so a screen only has to be
+  /// written once to look right in either. The shell keeps the plain white
+  /// background and field fill it shipped with in light, because the screens
+  /// that have not moved to the palette yet draw their own white pages.
+  static ThemeData of(AppPalette palette) {
+    final bool isDark = palette.isDark;
+
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: palette.primary,
+          brightness: isDark ? Brightness.dark : Brightness.light,
+        ).copyWith(
+          primary: palette.primary,
+          onPrimary: palette.onPrimary,
+          surface: palette.surface,
+          onSurface: palette.text,
+          error: palette.red,
+          outline: palette.border,
+        );
+
+    OutlineInputBorder outline(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: width == 0
+              ? BorderSide.none
+              : BorderSide(color: color, width: width),
+        );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: scheme.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: isDark ? palette.background : Colors.white,
+      canvasColor: isDark ? palette.background : Colors.white,
+      cardColor: palette.surface,
+      dividerColor: palette.border,
       fontFamily: 'Roboto',
-      textTheme: const TextTheme(
+      extensions: <ThemeExtension<dynamic>>[palette],
+      textTheme: TextTheme(
         headlineMedium: TextStyle(
-          color: AppColors.text,
+          color: palette.text,
           fontSize: 25,
           fontWeight: FontWeight.w700,
         ),
         titleMedium: TextStyle(
-          color: AppColors.text,
+          color: palette.text,
           fontWeight: FontWeight.w600,
         ),
-        bodyMedium: TextStyle(color: AppColors.text, fontSize: 14),
+        bodyMedium: TextStyle(color: palette.text, fontSize: 14),
+      ),
+      iconTheme: IconThemeData(color: palette.text),
+      appBarTheme: AppBarTheme(
+        backgroundColor: palette.background,
+        foregroundColor: palette.text,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: palette.text,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+        iconTheme: IconThemeData(color: palette.accent),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.fieldFill,
+        fillColor: isDark ? palette.fieldFill : AppColors.fieldFill,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 15,
           vertical: 15,
         ),
-        hintStyle: const TextStyle(color: Color(0xFF8B9AC0), fontSize: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+        hintStyle: TextStyle(
+          color: isDark ? palette.muted : const Color(0xFF8B9AC0),
+          fontSize: 14,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-        ),
+        border: outline(palette.border, 0),
+        enabledBorder: outline(palette.border, 0),
+        focusedBorder: outline(palette.primary, 1.4),
+        errorBorder: outline(palette.red),
+        focusedErrorBorder: outline(palette.red, 1.4),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: palette.primary,
+          foregroundColor: palette.onPrimary,
           minimumSize: const Size.fromHeight(48),
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -80,6 +120,33 @@ class AppTheme {
           ),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: palette.accent),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          color: palette.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+        ),
+        contentTextStyle: TextStyle(color: palette.muted, fontSize: 14),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dividerTheme: DividerThemeData(color: palette.border, thickness: 1),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? palette.elevated : null,
+        contentTextStyle: isDark ? TextStyle(color: palette.text) : null,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: palette.primary,
+        linearTrackColor: palette.track,
       ),
     );
   }

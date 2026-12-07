@@ -11,6 +11,7 @@ import 'cardio_activity_screen.dart';
 import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 /// The cardio catalogue: search, two filters that work together, the last
 /// seven days, and the sessions logged in them.
@@ -226,7 +227,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                     ),
                     Text(
                       cardioCountLabel(context, visible.length),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WorkoutColors.muted,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -253,7 +254,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
   Widget _searchField(bool isArabic) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: WorkoutColors.border),
       ),
@@ -261,7 +262,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
         controller: _search,
         onChanged: (_) => setState(() {}),
         textInputAction: TextInputAction.search,
-        style: const TextStyle(color: WorkoutColors.text, fontSize: 13),
+        style: TextStyle(color: WorkoutColors.text, fontSize: 13),
         decoration: InputDecoration(
           isDense: true,
           border: InputBorder.none,
@@ -274,11 +275,11 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             'Search cardio activities',
             'ابحث عن نشاط كارديو',
           ),
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             color: WorkoutColors.muted,
             fontSize: 12.5,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             size: 20,
             color: WorkoutColors.muted,
@@ -287,7 +288,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
               ? null
               : IconButton(
                   tooltip: workoutText(context, 'Clear search', 'مسح البحث'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     size: 18,
                     color: WorkoutColors.muted,
@@ -302,7 +303,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
   Widget _filterLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: WorkoutColors.text,
         fontSize: 12.5,
         fontWeight: FontWeight.w900,
@@ -314,7 +315,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appPalette.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: WorkoutColors.border),
       ),
@@ -327,7 +328,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
               'No activity matches this search and these filters.',
               'مفيش نشاط مطابق للبحث والفلاتر دي.',
             ),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 12,
               height: 1.5,

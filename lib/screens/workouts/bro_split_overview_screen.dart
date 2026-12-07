@@ -5,6 +5,7 @@ import '../../services/workout_plan_selection_repository.dart';
 import 'bro_split_schedule_screen.dart';
 import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
+import '../../app/app_palette.dart';
 
 class BroSplitOverviewScreen extends StatefulWidget {
   const BroSplitOverviewScreen({super.key});
@@ -81,7 +82,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: WorkoutColors.paleBlue,
-                      child: const Icon(
+                      child: Icon(
                         Icons.fitness_center_rounded,
                         size: 54,
                         color: WorkoutColors.primary,
@@ -139,7 +140,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
               'A classic bodybuilding split that gives each major muscle group its own focused training day.',
               'تقسيمة كلاسيكية في كمال الأجسام، تخصص يومًا تدريبيًا لكل مجموعة عضلية رئيسية.',
             ),
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 13,
               height: 1.5,
@@ -192,7 +193,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
           WorkoutGlassCard(
             child: Row(
               children: <Widget>[
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   color: WorkoutColors.primary,
                 ),
@@ -204,7 +205,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                       'This is a five-day plan with two recovery days. Choose it only if the schedule fits your experience and recovery needs.',
                       'الخطة تتضمن خمسة أيام تدريب ويومي استشفاء. اخترها إذا كان جدولها مناسبًا لخبرتك وقدرتك على الاستشفاء.',
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: WorkoutColors.muted,
                       fontSize: 11,
                       height: 1.45,
@@ -275,7 +276,7 @@ class _PlanStat extends StatelessWidget {
         Text(
           value,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: WorkoutColors.text,
             fontSize: 13,
             fontWeight: FontWeight.w900,
@@ -285,7 +286,7 @@ class _PlanStat extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: WorkoutColors.muted,
             fontSize: 9.5,
             fontWeight: FontWeight.w700,
@@ -315,7 +316,7 @@ class _DayPreviewRow extends StatelessWidget {
             height: 39,
             decoration: BoxDecoration(
               color: day.isRestDay
-                  ? const Color(0xFFF1F3F7)
+                  ? appPalette.track
                   : WorkoutColors.paleBlue,
               borderRadius: BorderRadius.circular(12),
             ),
@@ -335,7 +336,7 @@ class _DayPreviewRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   dayLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.muted,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
@@ -344,7 +345,7 @@ class _DayPreviewRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   workoutText(context, day.titleEn, day.titleAr),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
@@ -357,7 +358,7 @@ class _DayPreviewRow extends StatelessWidget {
             day.isRestDay
                 ? workoutText(context, 'Recovery', 'استشفاء')
                 : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')}',
-            style: const TextStyle(
+            style: TextStyle(
               color: WorkoutColors.primary,
               fontSize: 10.5,
               fontWeight: FontWeight.w800,
