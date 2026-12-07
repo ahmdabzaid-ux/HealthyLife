@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -964,11 +965,15 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
 }
 
 class NutritionQuickCaloriesScreen extends StatefulWidget {
-  const NutritionQuickCaloriesScreen({super.key, required this.repository, required this.date, required this.mealId, this.entry});
+  const NutritionQuickCaloriesScreen({super.key, required this.repository, required this.date, required this.mealId, this.entry, this.photoPath});
   final NutritionRepository repository;
   final DateTime date;
   final String mealId;
   final NutritionLogEntry? entry;
+
+  /// A photo of the meal, kept with the entry as a reference while the user
+  /// types the food in.
+  final String? photoPath;
 
   @override
   State<NutritionQuickCaloriesScreen> createState() => _NutritionQuickCaloriesScreenState();
@@ -980,6 +985,9 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
   late final TextEditingController _note;
   late String _mealId;
   bool _saving = false;
+
+  /// The photo taken now, or the one already stored on the entry being edited.
+  String? get _photoPath => widget.photoPath ?? widget.entry?.photoPath;
 
   @override
   void initState() {
@@ -998,7 +1006,7 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
     setState(() => _saving = true);
     try {
       if (widget.entry == null) {
-        final entry = await widget.repository.addQuickCalories(caloriesKcal: calories, mealId: _mealId, date: widget.date, note: _note.text.trim());
+        final entry = await widget.repository.addQuickCalories(caloriesKcal: calories, mealId: _mealId, date: widget.date, note: _note.text.trim(), photoPath: _photoPath);
         if (mounted) Navigator.of(context).pop(entry.id);
       } else {
         await widget.repository.updateEntry(widget.entry!.copyWith(
@@ -1007,6 +1015,7 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
           nutrientsSnapshot: NutritionValues(caloriesKcal: calories),
           note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           clearNote: _note.text.trim().isEmpty,
+          photoPath: _photoPath,
           clearDeletedAt: true,
         ));
         if (mounted) Navigator.of(context).pop();
@@ -1024,6 +1033,10 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
         child: Scaffold(
           appBar: AppBar(title: Text(nutritionTextFor(context, 'Quick Add Calories', 'إضافة سعرات سريعًا'))),
           body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+            if (_photoPath != null) ...<Widget>[
+              _NutritionPhotoReference(path: _photoPath!),
+              const SizedBox(height: 14),
+            ],
             NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(nutritionTextFor(context, 'Log calories without selecting a food', 'سجّل السعرات دون اختيار طعام'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               const SizedBox(height: 8),
@@ -1573,6 +1586,57 @@ class NutritionSettingsScreen extends StatelessWidget {
             const SizedBox(height: 14),
             OutlinedButton.icon(onPressed: () => _deleteAll(context), icon: const Icon(Icons.delete_forever_outlined, color: Colors.red), label: Text(nutritionTextFor(context, 'Delete All Local Nutrition Data', 'حذف كل بيانات التغذية المحلية'), style: const TextStyle(color: Colors.red))),
           ]),
+        ),
+      );
+}
+
+/// The photo taken from "صوّر أكلك", shown above the manual entry fields. It is
+/// stored with the entry as a reference; the calories are typed by the user.
+class _NutritionPhotoReference extends StatelessWidget {
+  const _NutritionPhotoReference({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context) => NutritionCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              child: Image.file(
+                File(path),
+                height: 170,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 170,
+                  color: nutritionPaleBlue,
+                  child: const Icon(Icons.image_rounded, color: nutritionBlue, size: 34),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(Icons.info_outline_rounded, color: nutritionMuted, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      nutritionTextFor(
+                        context,
+                        'The photo is saved with this entry as a reference. Type the name and the calories yourself.',
+                        'الصورة بتتحفظ مع الوجبة كمرجع. اكتب اسم الأكل والسعرات بنفسك.',
+                      ),
+                      style: const TextStyle(color: nutritionMuted, fontSize: 11, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       );
 }

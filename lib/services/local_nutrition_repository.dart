@@ -312,6 +312,7 @@ class LocalNutritionRepository implements NutritionRepository {
     required String mealId,
     required DateTime date,
     String? note,
+    String? photoPath,
   }) => _queue.run(() async {
     if (caloriesKcal <= 0) {
       throw ArgumentError('Calories must be greater than zero.');
@@ -330,6 +331,32 @@ class LocalNutritionRepository implements NutritionRepository {
       nutrientsSnapshot: NutritionValues(caloriesKcal: caloriesKcal),
       isQuickCalories: true,
       note: note?.trim().isEmpty == true ? null : note?.trim(),
+      photoPath: photoPath,
+    );
+    final entries = await _readEntries();
+    entries.add(entry);
+    await _writeEntries(entries);
+    return entry;
+  });
+
+  @override
+  Future<NutritionLogEntry> addPhotoEntry({
+    required String mealId,
+    required DateTime date,
+    required String photoPath,
+  }) => _queue.run(() async {
+    final entry = NutritionLogEntry(
+      id: _newId('photo_meal'),
+      foodNameSnapshot: 'Photo meal',
+      mealId: mealId,
+      date: nutritionDateOnly(date),
+      loggedAt: DateTime.now(),
+      servingLabelSnapshot: '1 entry',
+      servingGrams: 0,
+      quantity: 1,
+      // No calories yet: they are unknown, not zero.
+      nutrientsSnapshot: const NutritionValues(),
+      photoPath: photoPath,
     );
     final entries = await _readEntries();
     entries.add(entry);

@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../models/nutrition_models.dart';
 import '../../services/local_nutrition_repository.dart';
+import '../../services/meal_photo_analyzer.dart';
+import '../../services/nutrition_photo_store.dart';
 import '../../services/nutrition_repository.dart';
 import '../common/day_watcher.dart';
+import 'nutrition_add_food_sheet.dart';
 import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 
@@ -13,10 +19,16 @@ class NutritionHomeScreen extends StatefulWidget {
   NutritionHomeScreen({
   super.key,
   NutritionRepository? repository,
+  MealPhotoAnalyzer? mealPhotoAnalyzer,
   this.onBack,
-}) : repository = repository ?? LocalNutritionRepository();
+}) : repository = repository ?? LocalNutritionRepository(),
+       mealPhotoAnalyzer = mealPhotoAnalyzer ?? const PendingMealPhotoAnalyzer();
 
 final NutritionRepository repository;
+
+/// Where a meal photo is read. Nothing reads photos yet, so a photo entry keeps
+/// its calories unknown and the log shows it as being analyzed.
+final MealPhotoAnalyzer mealPhotoAnalyzer;
 final VoidCallback? onBack;
 
   @override
@@ -155,13 +167,70 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     await _load();
   }
 
+  /// The + on a meal card asks how to add the food first.
   Future<void> _addFood(String mealId) async {
+    final choice = await showNutritionAddFoodSheet(context, mealId: mealId, date: _selectedDate);
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case NutritionAddFoodChoice.search:
+        await _searchFood(mealId);
+      case NutritionAddFoodChoice.manual:
+        await _quickCalories(mealId);
+      case NutritionAddFoodChoice.photo:
+        await _addFoodFromPhoto(mealId);
+    }
+  }
+
+  Future<void> _searchFood(String mealId) async {
     final result = await Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
       builder: (_) => NutritionAddFoodScreen(repository: widget.repository, date: _selectedDate, mealId: mealId),
     ));
     if (!mounted) return;
     if (result is String) _showUndoAdd(result);
     await _load();
+  }
+
+  /// Takes a photo of the meal and keeps it with the entry as a reference; the
+  /// user still types the name and the calories in.
+  Future<void> _addFoodFromPhoto(String mealId) async {
+    XFile? photo;
+    try {
+      photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1920, imageQuality: 85);
+    } catch (_) {
+      if (mounted) _message(nutritionTextFor(context, 'Could not open the camera.', 'تعذر فتح الكاميرا.'));
+      return;
+    }
+    final path = photo?.path;
+    if (path == null || !mounted) return;
+    // The camera's file is temporary, so keep a copy inside the app.
+    final storedPath = await const NutritionPhotoStore().save(path) ?? path;
+    if (!mounted) return;
+    final NutritionLogEntry entry;
+    try {
+      entry = await widget.repository.addPhotoEntry(mealId: mealId, date: _selectedDate, photoPath: storedPath);
+    } catch (_) {
+      if (mounted) _message(nutritionTextFor(context, 'Could not save the photo.', 'تعذر حفظ الصورة.'));
+      return;
+    }
+    if (!mounted) return;
+    _message(nutritionTextFor(context, 'Meal saved with its photo.', 'الوجبة اتحفظت مع الصورة.'));
+    await _load();
+    await _fillFromPhoto(entry);
+  }
+
+  /// Hands the photo to the analyzer. It returns null while nothing reads
+  /// photos, so the entry keeps unknown calories until the service is connected.
+  Future<void> _fillFromPhoto(NutritionLogEntry entry) async {
+    final photoPath = entry.photoPath;
+    if (photoPath == null) return;
+    final values = await widget.mealPhotoAnalyzer.analyze(photoPath);
+    if (values == null || !mounted) return;
+    try {
+      await widget.repository.updateEntry(entry.copyWith(nutrientsSnapshot: values));
+      if (mounted) await _load();
+    } catch (_) {
+      // The meal is already saved; a failed fill leaves the calories unknown.
+    }
   }
 
   void _showUndoAdd(String entryId) {
@@ -172,7 +241,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   }
 
   Future<void> _editEntry(NutritionLogEntry entry) async {
-    if (entry.isQuickCalories) {
+    if (entry.isQuickCalories || entry.photoPath != null) {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionQuickCaloriesScreen(repository: widget.repository, date: entry.date, mealId: entry.mealId, entry: entry)));
       await _load();
       return;
@@ -479,17 +548,21 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                 background: Container(alignment: AlignmentDirectional.centerEnd, padding: const EdgeInsetsDirectional.only(end: 18), decoration: BoxDecoration(color: const Color(0xFFFFE9E9), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.delete_outline_rounded, color: Colors.red)),
                 confirmDismiss: (_) async => true,
                 onDismissed: (_) => _deleteEntry(entry),
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
+                child: Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
                   onTap: () => _editEntry(entry),
                   title: Text(_entryTitle(entry), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionText, fontWeight: FontWeight.w700, fontSize: 13)),
                   subtitle: Text(nutritionServingWithQuantity(context, nutritionServingLabel(context, entry.servingLabelSnapshot), nutritionNumber(entry.quantity, decimals: 2)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: nutritionMuted, fontSize: 11)),
+                  leading: entry.photoPath == null ? null : _entryPhoto(entry.photoPath!),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                    Text(entry.nutrientsSnapshot.caloriesKcal == null ? '— ${nutritionUnit(context, 'kcal')}' : nutritionAmount(context, entry.nutrientsSnapshot.caloriesKcal, 'kcal'), style: const TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
+                    Text(_entryCaloriesLabel(entry), style: const TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
                     const SizedBox(width: 4),
                     const Icon(Icons.chevron_right_rounded, color: nutritionMuted, size: 18),
                   ]),
+                  ),
                 ),
               )),
         ] else
@@ -497,6 +570,30 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       ])),
     );
   }
+
+  /// A meal saved from a photo has no calories until the photo is read.
+  String _entryCaloriesLabel(NutritionLogEntry entry) {
+    final calories = entry.nutrientsSnapshot.caloriesKcal;
+    if (calories != null) return nutritionAmount(context, calories, 'kcal');
+    if (entry.photoPath != null) return nutritionTextFor(context, 'Analyzing…', 'قيد التحليل');
+    return '— ${nutritionUnit(context, 'kcal')}';
+  }
+
+  Widget _entryPhoto(String path) => ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.file(
+          File(path),
+          width: 40,
+          height: 40,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            width: 40,
+            height: 40,
+            color: nutritionPaleBlue,
+            child: const Icon(Icons.image_rounded, color: nutritionBlue, size: 18),
+          ),
+        ),
+      );
 
   IconData _mealIcon(String mealId) {
     switch (mealId) {
