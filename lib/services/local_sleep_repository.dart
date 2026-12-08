@@ -7,6 +7,7 @@ import 'account_scope.dart';
 import 'serial_queue.dart';
 import 'sleep_repository.dart';
 import 'storage/prefs_cache.dart';
+import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
 
 /// Local prototype storage for Sleep records and the user's sleep goal.
@@ -33,6 +34,10 @@ class LocalSleepRepository implements SleepRepository {
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
+  SafeJsonStore? _safe;
+  Future<SafeJsonStore> get _safeStore async =>
+      _safe ??= SafeJsonStore(backend: SharedPrefsBackend(await _prefs));
+
   @override
   Future<List<SleepRecord>> getRecords() async {
     final key = _recordsKey;
@@ -40,20 +45,14 @@ class LocalSleepRepository implements SleepRepository {
     final cached = PrefsCache.get<List<SleepRecord>>(cacheKey);
     if (cached != null) return List<SleepRecord>.of(cached);
 
-    final prefs = await _prefs;
-    final raw = prefs.getString(key);
-    if (raw == null || raw.isEmpty) {
+    final safe = await _safeStore;
+    final decoded = await safe.readList(key, area: 'النوم');
+    if (decoded == null) {
       PrefsCache.put(cacheKey, <SleepRecord>[]);
       return <SleepRecord>[];
     }
 
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) {
-        PrefsCache.put(cacheKey, <SleepRecord>[]);
-        return <SleepRecord>[];
-      }
-
+    {
       final records = <SleepRecord>[];
       for (final item in decoded) {
         if (item is! Map) continue;
@@ -72,10 +71,6 @@ class LocalSleepRepository implements SleepRepository {
       records.sort((a, b) => b.startAt.compareTo(a.startAt));
       PrefsCache.put(cacheKey, records);
       return List<SleepRecord>.of(records);
-    } catch (_) {
-      // Invalid JSON should not crash the Sleep screen.
-      PrefsCache.put(cacheKey, <SleepRecord>[]);
-      return <SleepRecord>[];
     }
   }
 
@@ -84,11 +79,12 @@ class LocalSleepRepository implements SleepRepository {
         .where((record) => Retention.keepsDailyLog(record.wakeUpAt))
         .toList()
       ..sort((a, b) => b.startAt.compareTo(a.startAt));
-    final prefs = await _prefs;
+    final safe = await _safeStore;
     final key = _recordsKey;
-    await prefs.setString(
+    await safe.write(
       key,
       jsonEncode(kept.map((record) => record.toJson()).toList()),
+      area: 'النوم',
     );
     PrefsCache.put(_cacheKey(key), kept);
   }

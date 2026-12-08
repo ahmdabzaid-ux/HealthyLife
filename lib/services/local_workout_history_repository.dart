@@ -6,6 +6,7 @@ import '../models/workout_session.dart';
 import 'account_scope.dart';
 import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
+import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
 import 'workout_history_repository.dart';
 
@@ -28,6 +29,10 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
+  SafeJsonStore? _safe;
+  Future<SafeJsonStore> get _safeStore async =>
+      _safe ??= SafeJsonStore(backend: SharedPrefsBackend(await _prefs));
+
   @override
   Future<List<WorkoutSession>> getSessions() async {
     final key = _storageKey;
@@ -35,20 +40,14 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
     final cached = PrefsCache.get<List<WorkoutSession>>(cacheKey);
     if (cached != null) return List<WorkoutSession>.of(cached);
 
-    final prefs = await _prefs;
-    final raw = prefs.getString(key);
-    if (raw == null || raw.isEmpty) {
+    final safe = await _safeStore;
+    final decoded = await safe.readList(key, area: 'سجل التمارين');
+    if (decoded == null) {
       PrefsCache.put(cacheKey, <WorkoutSession>[]);
       return <WorkoutSession>[];
     }
 
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) {
-        PrefsCache.put(cacheKey, <WorkoutSession>[]);
-        return <WorkoutSession>[];
-      }
-
+    {
       final sessions = <WorkoutSession>[];
       for (final item in decoded) {
         if (item is! Map) continue;
@@ -64,9 +63,6 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
       sessions.sort((a, b) => b.startedAt.compareTo(a.startedAt));
       PrefsCache.put(cacheKey, sessions);
       return List<WorkoutSession>.of(sessions);
-    } catch (_) {
-      PrefsCache.put(cacheKey, <WorkoutSession>[]);
-      return <WorkoutSession>[];
     }
   }
 
@@ -76,11 +72,12 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
     final kept = sorted.length > Retention.workoutSessions
         ? sorted.sublist(0, Retention.workoutSessions)
         : sorted;
-    final prefs = await _prefs;
+    final safe = await _safeStore;
     final key = _storageKey;
-    await prefs.setString(
+    await safe.write(
       key,
       jsonEncode(kept.map((session) => session.toJson()).toList()),
+      area: 'سجل التمارين',
     );
     PrefsCache.put(_cacheKey(key), kept);
   }
