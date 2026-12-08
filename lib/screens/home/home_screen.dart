@@ -551,7 +551,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         loading: _sleepSummaryLoading,
         value: _hasTodaySleepRecord
             ? sleepLocalizedDuration(context, _todaySleepMinutes)
-            : appText(context, 'Not logged today', 'لم تسجل نوم اليوم'),
+            : appText(context, 'Not logged today', 'لا يوجد تسجيل اليوم'),
         subtitle: _sleepSummaryFailed
             ? appLoadFailedLabel(context)
             : appText(
@@ -1364,7 +1364,7 @@ const Map<String, List<String>> _homeStrings = {
   'stepsNoValue': ['—', '—'],
   'stepsNotConnected': [
     'Step counting is not connected yet. Your daily total will appear here once a step source is added.',
-    'عدّ الخطوات مش متوصل لحد الآن. مجموعك اليومي هيظهر هنا لما يتوصل مصدر للخطوات.',
+    'عدّ الخطوات غير متصل حتى الآن. سيظهر مجموعك اليومي هنا عند اتصال مصدر للخطوات.',
   ],
   'nutrition': ['Nutrition', 'التغذية'],
   'sleep': ['Sleep', 'النوم'],
@@ -1377,7 +1377,7 @@ const Map<String, List<String>> _homeStrings = {
   'startAnalysis': ['Start Analysis', 'ابدأ التحليل'],
   'aiLater': [
     'The exercise assistant needs the account server. It will work here once the server is connected.',
-    'المساعد الذكي للتمارين محتاج السيرفر. هيشتغل هنا لما السيرفر يتوصل.',
+    'المساعد الذكي للتمارين يحتاج إلى الخادم. سيعمل هنا عند اتصال الخادم.',
   ],
   'navHome': ['Home', 'الرئيسية'],
   'workouts': ['Workouts', 'التمارين'],
@@ -1392,6 +1392,6 @@ const Map<String, List<String>> _homeStrings = {
   'activeCaloriesValue': ['—', '—'],
   'sampleDataNotice': [
     'Step and activity data is not connected yet. These numbers will fill in when a step source is added.',
-    'بيانات الخطوات والنشاط مش متوصلة لحد الآن. الأرقام دي هتتعبأ لما يتوصل مصدر للخطوات.',
+    'بيانات الخطوات والنشاط غير متصلة حتى الآن. ستُملأ هذه الأرقام عند اتصال مصدر للخطوات.',
   ],
 };

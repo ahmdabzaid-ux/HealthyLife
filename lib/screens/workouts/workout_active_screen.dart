@@ -295,7 +295,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                 workoutText(
                   context,
                   'This training day has no exercises yet.',
-                  'يوم التدريب ده لسه مفيهوش تمارين مضافة.',
+                  'لا يحتوي يوم التدريب هذا على تمارين مضافة بعد.',
                 ),
                 style: TextStyle(color: WorkoutColors.muted),
               ),
@@ -424,7 +424,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
             workoutText(
               context,
               'Check an exercise only after completing all its sets and reps. Rest time is a reference only.',
-              'علّم على التمرين بعد ما تخلص كل مجموعاته وتكراراته. وقت الراحة معلومة إرشادية فقط.',
+              'حدد التمرين بعد إكمال جميع مجموعاته وتكراراته. وقت الراحة معلومة إرشادية فقط.',
             ),
             textAlign: TextAlign.center,
             style: TextStyle(

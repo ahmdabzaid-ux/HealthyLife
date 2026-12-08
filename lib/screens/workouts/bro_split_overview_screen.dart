@@ -205,7 +205,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                     workoutText(
                       context,
                       'This is a five-day plan with two recovery days. Choose it only if the schedule fits your experience and recovery needs.',
-                      'الخطة تتضمن خمسة أيام تدريب ويومي استشفاء. اخترها إذا كان جدولها مناسبًا لخبرتك وقدرتك على الاستشفاء.',
+                      'الخطة تتضمن خمسة أيام تدريب ويومي استشفاء. اخترها إذا كان جدولها مناسباً لخبرتك وقدرتك على الاستشفاء.',
                     ),
                     style: TextStyle(
                       color: WorkoutColors.muted,

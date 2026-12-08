@@ -33,7 +33,7 @@ class ReminderCoordinator {
           id: 'water',
           title: isArabic ? 'وقت شرب المياه' : 'Time to drink water',
           body: isArabic
-              ? 'اشرب كوباية مية عشان تكمّل هدفك النهاردة.'
+              ? 'اشرب كوب ماء لإكمال هدفك اليوم.'
               : 'Drink a glass of water to keep today on track.',
           times: await water.getReminderTimes(),
           playSound: prefs.soundEnabled,

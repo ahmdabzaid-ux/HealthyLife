@@ -89,7 +89,7 @@ class _WorkoutSessionDetailsScreenState
                   ? workoutText(
                       dialogContext,
                       'All exercises are done, so the session will be saved as completed.',
-                      'كل التمارين خلصت، فهيتم حفظ الجلسة كمكتملة.',
+                      'اكتملت كل التمارين، فسيتم حفظ الجلسة كمكتملة.',
                     )
                   : workoutText(
                       dialogContext,
@@ -168,7 +168,7 @@ class _WorkoutSessionDetailsScreenState
               workoutText(
                 dialogContext,
                 'This removes it from your workout history. This cannot be undone.',
-                'هيتم حذفها من سجل التمارين، ومش هينفع ترجعها تاني.',
+                'سيتم حذفها من سجل التمارين، ولا يمكن استعادتها.',
               ),
             ),
             actions: <Widget>[
@@ -452,12 +452,12 @@ class _WorkoutSessionDetailsScreenState
                 ? workoutText(
                     context,
                     'You can resume, finish or delete this session.',
-                    'تقدر تكمّل التمرين أو تنهيه أو تحذف الجلسة.',
+                    'يمكنك إكمال التمرين أو إنهاؤه أو حذف الجلسة.',
                   )
                 : workoutText(
                     context,
                     'This is a saved record of a finished workout session. You can delete it from your history.',
-                    'ده سجل محفوظ لجلسة تمرين منتهية، وتقدر تحذفه من السجل.',
+                    'هذا سجل محفوظ لجلسة تمرين منتهية، ويمكنك حذفه من السجل.',
                   ),
             textAlign: TextAlign.center,
             style: TextStyle(color: WorkoutColors.muted, fontSize: 13),

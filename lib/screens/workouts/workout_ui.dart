@@ -105,7 +105,7 @@ String workoutSessionCountLabel(BuildContext context, int count) {
   }
   return workoutArabicCount(
     count,
-    zero: 'مفيش جلسات محفوظة',
+    zero: 'لا توجد جلسات محفوظة',
     one: 'جلسة واحدة محفوظة',
     two: 'جلستان محفوظتان',
     few: 'جلسات محفوظة',
@@ -126,7 +126,7 @@ String workoutExerciseProgressLabel(
   return '$completed من $total $word';
 }
 
-/// "3 تمارين النهارده" / "3 workouts today".
+/// "3 تمارين اليوم" / "3 workouts today".
 String workoutTodayWorkoutsLabel(BuildContext context, int count) {
   if (!workoutIsArabic(context)) {
     return count == 1 ? '1 workout today' : '$count workouts today';
@@ -134,10 +134,10 @@ String workoutTodayWorkoutsLabel(BuildContext context, int count) {
   return workoutArabicCount(
     count,
     zero: 'لا يوجد تمرين اليوم',
-    one: 'تمرين واحد النهارده',
-    two: 'تمرينين النهارده',
-    few: 'تمارين النهارده',
-    many: 'تمرين النهارده',
+    one: 'تمرين واحد اليوم',
+    two: 'تمرينين اليوم',
+    few: 'تمارين اليوم',
+    many: 'تمرين اليوم',
   );
 }
 

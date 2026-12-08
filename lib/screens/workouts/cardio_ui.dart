@@ -84,7 +84,7 @@ String cardioCountLabel(BuildContext context, int count) {
   }
   return workoutArabicCount(
     count,
-    zero: 'مفيش أنشطة',
+    zero: 'لا توجد أنشطة',
     one: 'نشاط واحد',
     two: 'نشاطين',
     few: 'أنشطة',
@@ -279,7 +279,7 @@ class CardioWeekStrip extends StatelessWidget {
               ),
               Text(
                 total == 0
-                    ? workoutText(context, 'No minutes yet', 'لسه مفيش دقايق')
+                    ? workoutText(context, 'No minutes yet', 'لا توجد دقائق بعد')
                     : workoutText(
                         context,
                         '${workoutMinutesLabel(context, total)} total',

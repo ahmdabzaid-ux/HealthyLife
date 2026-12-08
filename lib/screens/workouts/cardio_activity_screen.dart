@@ -161,8 +161,8 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
           context,
           'That would pass the 300 minute daily limit. '
               '$_remaining minutes are left on this day.',
-          'كده هتعدّي سقف 300 دقيقة في اليوم. '
-              'الفاضل في اليوم ده $_remaining دقيقة.',
+          'بهذه الطريقة ستتجاوز حد 300 دقيقة في اليوم. '
+              'المتبقي في هذا اليوم $_remaining دقيقة.',
         );
       });
       return;
@@ -390,7 +390,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                               'and your last recorded weight. Nothing is sent '
                               'to a server.',
                           'السعرات تقديرية من معامل الجهد ومن آخر وزن سجلته. '
-                              'مفيش حاجة بتتبعت لسيرفر.',
+                              'لا يُرسَل أي شيء إلى أي خادم.',
                         ),
                         style: TextStyle(
                           color: WorkoutColors.muted,
@@ -640,7 +640,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                       ? workoutText(
                           context,
                           'Log your weight to work out the calories.',
-                          'سجّل وزنك عشان نحسب السعرات.',
+                          'سجّل وزنك لنحسب السعرات.',
                         )
                       : workoutText(
                           context,

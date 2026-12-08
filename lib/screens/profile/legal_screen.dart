@@ -22,8 +22,8 @@ class LegalScreen extends StatelessWidget {
               'Nothing is sent to a server today. Deleting your account from '
               'Settings removes everything that account stored on this device.',
           'بياناتك الشخصية وبياناتك الصحية محفوظة على هذا الجهاز فقط. '
-              'مفيش أي حاجة بتتبعت لسيرفر حاليًا. حذف الحساب من الإعدادات '
-              'بيمسح كل حاجة الحساب ده خزّنها على الجهاز.',
+              'لا يُرسَل أي شيء إلى أي خادم حالياً. حذف الحساب من الإعدادات '
+              'يحذف كل ما خزّنه هذا الحساب على الجهاز.',
         ),
       ],
       [
@@ -32,8 +32,8 @@ class LegalScreen extends StatelessWidget {
           'Reminders are scheduled on your device. You can turn them off at '
               'any time from Settings, and the app asks for the system '
               'notification permission the first time you enable one.',
-          'التذكيرات بتتجدول على جهازك. تقدر تقفلها في أي وقت من الإعدادات، '
-              'والتطبيق بيطلب إذن الإشعارات من النظام أول مرة تفعّل تذكير.',
+          'تُضبط التذكيرات على جهازك، ويمكنك إيقافها في أي وقت من الإعدادات، '
+              'والتطبيق يطلب إذن الإشعارات من النظام أول مرة تفعّل تذكير.',
         ),
       ],
       [
@@ -42,9 +42,9 @@ class LegalScreen extends StatelessWidget {
           'HealthyLife is a personal tracking app. It does not give medical '
               'advice or replace a doctor. Talk to a specialist before changing '
               'your training, food or sleep based on what the app shows.',
-          'HealthyLife تطبيق لمتابعة عاداتك الشخصية. مش بيدي نصيحة طبية '
-              'ومش بديل عن الدكتور. استشير متخصص قبل ما تغيّر تمرينك أو أكلك '
-              'أو نومك بناءً على اللي التطبيق بيوريه.',
+          'HealthyLife تطبيق لمتابعة عاداتك الشخصية. لا يقدم نصيحة طبية '
+              'وليس بديلاً عن الطبيب. استشر مختصاً قبل تغيير تمرينك أو طعامك '
+              'أو نومك بناءً على ما يعرضه التطبيق.',
         ),
       ],
       [
@@ -54,7 +54,7 @@ class LegalScreen extends StatelessWidget {
               'time. When the account server is connected, the same actions '
               'will also apply to your account on the server.',
           'تقدر تعدّل أو تحذف بيانات حسابك من الإعدادات في أي وقت. '
-              'لما السيرفر يتوصل، نفس الإجراءات هتطبق على حسابك على السيرفر كمان.',
+              'عند اتصال الخادم، ستُطبَّق الإجراءات نفسها على حسابك على الخادم أيضاً.',
         ),
       ],
     ];

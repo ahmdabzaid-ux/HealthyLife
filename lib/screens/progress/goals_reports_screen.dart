@@ -471,7 +471,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _text(
             'Every goal and every line above comes from your own records. '
             'A goal the app does not store yet shows as not set.',
-            'كل هدف وكل سطر فوق جاي من سجلاتك. أي هدف مش متخزن في التطبيق بيظهر كـ"مش محدد".',
+            'كل هدف وكل سطر أعلاه من سجلاتك. أي هدف غير محفوظ في التطبيق يظهر كـ"غير محدد".',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -652,10 +652,10 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     final current = _weightCurrent;
     final target = _weightTarget;
     if (current == null) {
-      return _text('No measurement yet', 'مفيش قياس لسه');
+      return _text('No measurement yet', 'لا يوجد قياس بعد');
     }
     if (target == null) {
-      return _text('No target set', 'مفيش هدف محدد');
+      return _text('No target set', 'لا يوجد هدف محدد');
     }
     return _text(
       '${weightFormatKg(current)} of ${weightFormatKg(target)} kg',
@@ -666,9 +666,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _caloriesDetail() {
     final value = _caloriesToday;
     final target = _caloriesTarget;
-    if (value == null) return _text('Nothing logged today', 'مفيش تسجيل النهارده');
+    if (value == null) return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
     if (target == null || target <= 0) {
-      return _text('No calorie goal set', 'مفيش هدف سعرات');
+      return _text('No calorie goal set', 'لا يوجد هدف سعرات');
     }
     return _text(
       '${progressThousands(value)} of ${progressThousands(target)}',
@@ -679,9 +679,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _waterDetail() {
     final value = _waterTodayMl;
     final target = _waterGoalMl;
-    if (value == null) return _text('Nothing logged today', 'مفيش تسجيل النهارده');
+    if (value == null) return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
     if (target == null || target <= 0) {
-      return _text('No water goal set', 'مفيش هدف مياه');
+      return _text('No water goal set', 'لا يوجد هدف مياه');
     }
     return _text(
       '${waterFormatLiters(value)} of ${waterFormatLiters(target)} L',
@@ -692,7 +692,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _sleepDetail() {
     final value = _sleepLastNightMinutes;
     final target = _sleepGoalMinutes;
-    if (value == null) return _text('No night recorded yet', 'مفيش ليلة مسجلة');
+    if (value == null) return _text('No night recorded yet', 'لا توجد ليلة مسجلة');
     return _text(
       '${progressClockDuration(value)} of ${progressClockDuration(target)}',
       '${progressClockDuration(value)} من ${progressClockDuration(target)}',
@@ -810,7 +810,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         _dangerBackground,
       ),
       GoalStatus.notSet => (
-        _text('Not set', 'مش محدد'),
+        _text('Not set', 'غير محدد'),
         AppColors.mutedText,
         _softFill,
       ),
@@ -818,7 +818,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       // but nothing has been logged toward it, so the row stays neutral
       // instead of reading as a missed goal.
       GoalStatus.notStarted => (
-        _text('No workouts yet', 'لسه مفيش تمارين'),
+        _text('No workouts yet', 'لا توجد تمارين بعد'),
         AppColors.mutedText,
         _softFill,
       ),
@@ -832,7 +832,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         icon: Icons.bar_chart_rounded,
         text: _text(
           'No records this month yet, so there is nothing to compare.',
-          'لسه مفيش سجلات الشهر ده، فمفيش حاجة نقارنها.',
+          'لا توجد سجلات لهذا الشهر، فلا يوجد ما نقارنه.',
         ),
       );
     }
@@ -1033,7 +1033,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         text: _text(
           'Two months of records are needed before a comparison can be '
               'written, so no insight is shown yet.',
-          'محتاجين شهرين فيهما سجلات قبل ما نكتب مقارنة، فمفيش جملة هنا لسه.',
+          'تحتاج شهرين فيهما سجلات قبل كتابة أي مقارنة، فلا توجد جملة هنا بعد.',
         ),
       );
     }
@@ -1099,7 +1099,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _success,
           _text(
             'You finished $value more workouts than last month.',
-            'خلصت $value ${progressSessionsLabel(value, isArabic: true)} أكتر من الشهر اللي فات.',
+            'أكملت $value ${progressSessionsLabel(value, isArabic: true)} أكثر من الشهر الماضي.',
           ),
         );
       case InsightKind.workoutsDown:
@@ -1108,7 +1108,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _warn,
           _text(
             'You finished $value fewer workouts than last month.',
-            'خلصت $value ${progressSessionsLabel(value, isArabic: true)} أقل من الشهر اللي فات.',
+            'أكملت $value ${progressSessionsLabel(value, isArabic: true)} أقل من الشهر الماضي.',
           ),
         );
       case InsightKind.nutritionUp:
@@ -1117,7 +1117,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _success,
           _text(
             'You logged meals on $value more days than last month.',
-            'سجلت وجبات في $value ${progressDaysLabel(value, isArabic: true)} أكتر من الشهر اللي فات.',
+            'سجلت وجبات في $value ${progressDaysLabel(value, isArabic: true)} أكثر من الشهر الماضي.',
           ),
         );
       case InsightKind.nutritionDown:
@@ -1126,7 +1126,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _warn,
           _text(
             'You logged meals on $value fewer days than last month.',
-            'سجلت وجبات في $value ${progressDaysLabel(value, isArabic: true)} أقل من الشهر اللي فات.',
+            'سجلت وجبات في $value ${progressDaysLabel(value, isArabic: true)} أقل من الشهر الماضي.',
           ),
         );
       case InsightKind.waterUp:
@@ -1135,7 +1135,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _waterColor,
           _text(
             'You reached your water goal on $value more days.',
-            'وصلت لهدف المياه في $value ${progressDaysLabel(value, isArabic: true)} أكتر.',
+            'وصلت إلى هدف المياه في $value ${progressDaysLabel(value, isArabic: true)} أكثر.',
           ),
         );
       case InsightKind.waterDown:
@@ -1144,7 +1144,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _warn,
           _text(
             'You reached your water goal on $value fewer days.',
-            'وصلت لهدف المياه في $value ${progressDaysLabel(value, isArabic: true)} أقل.',
+            'وصلت إلى هدف المياه في $value ${progressDaysLabel(value, isArabic: true)} أقل.',
           ),
         );
       case InsightKind.sleepUp:
@@ -1153,7 +1153,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _sleepColor,
           _text(
             'Your average night is $value minutes longer than last month.',
-            'متوسط نومك زاد $value ${_minutesLabel(value)} عن الشهر اللي فات.',
+            'متوسط نومك زاد $value ${_minutesLabel(value)} عن الشهر الماضي.',
           ),
         );
       case InsightKind.sleepDown:
@@ -1162,7 +1162,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _warn,
           _text(
             'Your average night is $value minutes shorter than last month.',
-            'متوسط نومك قل $value ${_minutesLabel(value)} عن الشهر اللي فات.',
+            'انخفض متوسط نومك $value ${_minutesLabel(value)} عن الشهر الماضي.',
           ),
         );
       case InsightKind.weightTowardGoal:
@@ -1172,7 +1172,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           AppColors.primary,
           _text(
             'Your weight moved $kg kg toward your target this month.',
-            'وزنك اتحرك $kg كجم ناحية هدفك الشهر ده.',
+            'تحرك وزنك $kg كجم نحو هدفك هذا الشهر.',
           ),
         );
     }
@@ -1256,7 +1256,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
             Text(
               _text(
                 'How many sessions you want to finish each week.',
-                'كام جلسة عايز تخلصها كل أسبوع.',
+                'كم جلسة تريد إكمالها كل أسبوع.',
               ),
               style: TextStyle(
                 color: AppColors.mutedText,

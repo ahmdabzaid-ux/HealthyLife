@@ -152,7 +152,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   workoutText(
                     context,
                     'No workout history yet',
-                    'لسه مفيش سجل للتمارين',
+                    'لا يوجد سجل للتمارين بعد',
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -166,7 +166,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   workoutText(
                     context,
                     'Your saved workout sessions will appear here. In-progress workouts can be resumed.',
-                    'جلساتك المحفوظة هتظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
+                    'جلساتك المحفوظة ستظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -232,7 +232,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       workoutText(
                         context,
                         'Nothing in this period. Switch to All to see everything.',
-                        'مفيش حاجة في الفترة دي. اختار الكل عشان تشوف كل السجل.',
+                        'لا يوجد شيء في هذه الفترة. اختر الكل لترى السجل كاملاً.',
                       ),
                       style: TextStyle(
                         color: WorkoutColors.muted,
@@ -304,8 +304,8 @@ class _PeriodChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final labels = <List<String>>[
       <String>['الكل', 'All'],
-      <String>['الشهر ده', 'This month'],
-      <String>['السنة دي', 'This year'],
+      <String>['هذا الشهر', 'This month'],
+      <String>['هذه السنة', 'This year'],
     ];
     final isArabic = workoutIsArabic(context);
     return SingleChildScrollView(

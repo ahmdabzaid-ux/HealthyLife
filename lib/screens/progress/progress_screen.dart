@@ -443,7 +443,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         Text(
           _text(
             'The change is compared with the period right before this one.',
-            'التغيير مقارنة بالفترة اللي قبلها مباشرة.',
+            'التغيير مقارنة بالفترة السابقة مباشرة.',
           ),
           style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
@@ -468,7 +468,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           _text(
             'Only the days you logged something count toward the averages. '
                 'Nothing here is estimated.',
-            'المتوسطات بتحسب الأيام اللي سجلت فيها بس. مفيش أي رقم هنا تقديري.',
+            'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد أي رقم تقديري هنا.',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -542,7 +542,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             _text(
               'Save your first measurement to see your trend and your goal '
                   'progress here.',
-              'سجّل أول قياس عشان تشوف اتجاهك وتقدمك للهدف هنا.',
+              'سجّل أول قياس لترى اتجاهك وتقدمك نحو الهدف هنا.',
             ),
             style: TextStyle(
               color: AppColors.mutedText,
@@ -582,7 +582,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               child: Text(
                 _text(
                   'Set a target weight to track how close you are.',
-                  'حدد هدف الوزن عشان نتابع قربك منه.',
+                  'حدد هدف الوزن لمتابعة قربك منه.',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
@@ -843,7 +843,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             change == null || from == null
                 ? _text(
                     'Needs two measurements',
-                    'محتاج قياسين على الأقل',
+                    'يحتاج قياسين على الأقل',
                   )
                 : '${_text('since', 'من')} '
                       '${weightFormatShortDate(from, isArabic: _isArabic)}',
@@ -1023,8 +1023,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Text(
                   delta ??
                       (hasValue
-                          ? _text('no comparison', 'مفيش مقارنة')
-                          : _text('no data yet', 'مفيش بيانات')),
+                          ? _text('no comparison', 'لا توجد مقارنة')
+                          : _text('no data yet', 'لا توجد بيانات')),
                   style: TextStyle(
                     color: delta == null ? AppColors.mutedText : deltaColor,
                     fontSize: 13,
@@ -1133,7 +1133,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       'first measurement. The rest builds itself from '
                       'nutrition, workouts, water and sleep.',
                   'حدد هدف الوزن (خسارة، زيادة، أو تثبيت) وسجّل أول قياس. '
-                      'باقي الأرقام هتتجمع لوحدها من التغذية والتمارين '
+                      'تُجمع بقية الأرقام تلقائياً من التغذية والتمارين '
                       'والمياه والنوم.',
                 ),
                 style: TextStyle(
@@ -1172,7 +1172,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             title: _text('Workouts', 'التمارين'),
             message: _text(
               'Complete your first workout to see your progress',
-              'أكمل أول تمرين عشان تشوف تقدمك',
+              'أكمل أول تمرين لترى تقدمك',
             ),
             action: _text('Open workouts', 'افتح التمارين'),
             onTap: () => widget.onOpenTab!(2),
@@ -1195,7 +1195,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Text(
                   _text(
                     'Nutrition, water and sleep appear here once you log them.',
-                    'التغذية والمياه والنوم هتظهر هنا لما تسجل أول بيانات فيها.',
+                    'ستظهر التغذية والمياه والنوم هنا عند تسجيل أول بيانات فيها.',
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,

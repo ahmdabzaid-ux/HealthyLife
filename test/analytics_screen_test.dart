@@ -226,7 +226,7 @@ void main() {
     // Workouts
     expect(find.text('التمارين'), findsOneWidget);
     expect(find.text('التمارين المكتملة'), findsOneWidget);
-    expect(find.text('الهدف الأسبوعي: مش محدد لسه'), findsOneWidget);
+    expect(find.text('الهدف الأسبوعي: غير محدد بعد'), findsOneWidget);
 
     // Nutrition: the days on target are shown as a green badge.
     expect(find.text('التغذية'), findsOneWidget);

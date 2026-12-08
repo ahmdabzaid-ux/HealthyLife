@@ -249,7 +249,7 @@ class _NotificationSettingsScreenState
       title: title,
       subtitle: _text(
         'Needs the account server. Turns on once accounts are connected.',
-        'محتاج السيرفر. هيتفعّل لما نربط الحساب.',
+        'يحتاج إلى الخادم. سيُفعَّل عند ربط الحساب.',
       ),
       value: false,
       isEnabled: false,
