@@ -6,7 +6,6 @@ import 'sleep_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
-import '../../widgets/app_page_header.dart';
 
 class SleepLogScreen extends StatefulWidget {
   const SleepLogScreen({super.key, required this.repository, this.record});
@@ -269,13 +268,15 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppPageHeader(
-        title: sleepTextFor(
+        appBar: AppBar(
+          title: Text(
+            sleepTextFor(
               context,
               _isEditing ? 'Edit Sleep' : 'Log Sleep',
               _isEditing ? 'تعديل النوم' : 'تسجيل النوم',
             ),
-      ),
+          ),
+        ),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -592,9 +593,9 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppPageHeader(
-        title: sleepTextFor(context, 'Sleep History', 'سجل النوم'),
-      ),
+        appBar: AppBar(
+          title: Text(sleepTextFor(context, 'Sleep History', 'سجل النوم')),
+        ),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: sleepBlue))
             : _error != null
@@ -990,9 +991,9 @@ class SleepRecordDetailsScreen extends StatelessWidget {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppPageHeader(
-        title: sleepTextFor(context, 'Sleep Details', 'تفاصيل النوم'),
-      ),
+        appBar: AppBar(
+          title: Text(sleepTextFor(context, 'Sleep Details', 'تفاصيل النوم')),
+        ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: <Widget>[

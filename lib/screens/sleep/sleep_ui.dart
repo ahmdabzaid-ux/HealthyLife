@@ -276,6 +276,111 @@ class SleepQualityBadge extends StatelessWidget {
   }
 }
 
+class SleepHeroHeader extends StatelessWidget {
+  const SleepHeroHeader({super.key, this.onBack});
+
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(12, topInset + 4, 20, 26),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: <Color>[appPalette.waterBlue, appPalette.accent],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Stack(
+        children: <Widget>[
+          PositionedDirectional(
+            end: 4,
+            top: 8,
+            child: Icon(
+              Icons.nights_stay_rounded,
+              size: 88,
+              color: appPalette.onPrimary.withValues(alpha: 0.17),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  IconButton(
+  tooltip: sleepTextFor(
+    context,
+    'Back to Home',
+    'العودة للرئيسية',
+  ),
+  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+  icon: Icon(
+    Icons.arrow_back,
+    color: appPalette.onPrimary,
+    size: 24,
+  ),
+),
+                  const Spacer(),
+                  Icon(
+                    Icons.nightlight_round,
+                    color: appPalette.onPrimary.withValues(alpha: 0.9),
+                    size: 21,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 13),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    Icons.nights_stay_rounded,
+                    color: appPalette.onPrimary,
+                    size: 53,
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          sleepTextFor(context, 'Sleep', 'النوم'),
+                          style: TextStyle(
+                            color: appPalette.onPrimary,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          sleepTextFor(
+                            context,
+                            'Track your sleep and build healthier habits',
+                            'تابع نومك وابنِ عادات صحية أفضل',
+                          ),
+                          style: TextStyle(
+                            color: appPalette.onPrimary.withValues(alpha: 0.94),
+                            fontSize: 13,
+                            height: 1.4,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class SleepEmptyState extends StatelessWidget {
   const SleepEmptyState({
     super.key,

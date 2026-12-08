@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/widgets/app_page_header.dart';
 
-/// The app draws one top bar, [AppPageHeader], and one small empty state,
-/// [AppEmptyState]. Screens used to each draw their own, which is how the
-/// title ended up centred on one screen and on the start edge on the next.
+/// The app draws one top bar, [AppPageHeader]. Screens used to each draw their
+/// own, which is how the title ended up centred on one screen and on the start
+/// edge on the next.
 void main() {
   final List<File> sources = Directory('lib')
       .listSync(recursive: true)
@@ -14,11 +14,16 @@ void main() {
       .where((File file) => file.path.endsWith('.dart'))
       .toList();
 
+  // The sleep screens are the one exception: the user asked for them to stay
+  // exactly as they were, with their own hero banner and their own bars.
+  bool isSleepScreen(String path) => path.startsWith('lib/screens/sleep/');
+
   test('no screen builds its own AppBar', () {
     final List<String> offenders = <String>[];
     for (final File file in sources) {
       final String path = file.path.replaceAll('\\', '/');
       if (path.endsWith('lib/widgets/app_page_header.dart')) continue;
+      if (isSleepScreen(path)) continue;
       if (file.readAsStringSync().contains('AppBar(')) offenders.add(path);
     }
     expect(offenders, isEmpty);
@@ -29,11 +34,23 @@ void main() {
     for (final File file in sources) {
       final String path = file.path.replaceAll('\\', '/');
       if (!path.startsWith('lib/screens/')) continue;
+      if (isSleepScreen(path)) continue;
       final String source = file.readAsStringSync();
       if (!source.contains('Scaffold(')) continue;
       if (!source.contains('AppPageHeader(')) offenders.add(path);
     }
     expect(offenders, isEmpty);
+  });
+
+  test('the sleep screens keep the banner and the bars they had', () {
+    final String home = File(
+      'lib/screens/sleep/sleep_home_screen.dart',
+    ).readAsStringSync();
+    expect(home.contains('SleepHeroHeader('), isTrue);
+    expect(home.contains('AppPageHeader('), isFalse);
+
+    final String ui = File('lib/screens/sleep/sleep_ui.dart').readAsStringSync();
+    expect(ui.contains('class SleepHeroHeader'), isTrue);
   });
 
   testWidgets('the bar puts the title on the start edge with one back arrow', (
@@ -70,34 +87,5 @@ void main() {
     final double titleLeft = tester.getTopLeft(find.text('التغذية')).dx;
     final double barWidth = tester.getSize(find.byType(AppBar)).width;
     expect(titleLeft, lessThan(barWidth / 3));
-  });
-
-  testWidgets('the empty state stays small and offers one action', (
-    WidgetTester tester,
-  ) async {
-    bool tapped = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 360,
-              child: AppEmptyState(
-                icon: Icons.water_drop_outlined,
-                message: 'لم يتم تسجيل مياه بعد',
-                actionLabel: 'إضافة مياه',
-                onAction: () => tapped = true,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('لم يتم تسجيل مياه بعد'), findsOneWidget);
-    expect(tester.getSize(find.byType(AppEmptyState)).height, lessThan(80));
-
-    await tester.tap(find.text('إضافة مياه'));
-    expect(tapped, isTrue);
   });
 }

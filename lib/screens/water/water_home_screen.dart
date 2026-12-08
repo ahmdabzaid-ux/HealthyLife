@@ -291,11 +291,6 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
             ),
           ],
       ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: AppAddButton(
-          label: waterTextFor(context, 'Add Water', 'إضافة مياه'),
-          onPressed: _openAddSheet,
-        ),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: waterBlue))
             : _error != null
@@ -396,17 +391,38 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                         ),
                         const SizedBox(height: 6),
                         if (_dayEntries.isEmpty)
-                          AppEmptyState(
-                              icon: Icons.water_drop_outlined,
-                              color: waterBlue,
-                              message: waterTextFor(
-                                context,
-                                'No water logged yet',
-                                'لم يتم تسجيل مياه بعد',
-                              ),
-                              actionLabel: waterTextFor(context, 'Add Water', 'إضافة مياه'),
-                              onAction: _openAddSheet,
-                            )
+                          WaterCard(
+                            child: Column(
+                              children: <Widget>[
+                                Container(
+                                  padding: const EdgeInsets.all(15),
+                                  decoration: BoxDecoration(color: waterPaleBlue, shape: BoxShape.circle),
+                                  child: Icon(Icons.water_drop_outlined, size: 34, color: waterBlue),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  waterTextFor(context, 'No water logged yet', 'لم يتم تسجيل مياه بعد'),
+                                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: waterText),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  waterTextFor(
+                                    context,
+                                    'Start tracking your water intake to see your progress.',
+                                    'ابدأ بتسجيل شرب المياه لمتابعة تقدمك.',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: waterMuted, height: 1.4),
+                                ),
+                                const SizedBox(height: 14),
+                                WaterPrimaryButton(
+                                  label: waterTextFor(context, 'Add Water', 'إضافة مياه'),
+                                  icon: Icons.add_rounded,
+                                  onPressed: _openAddSheet,
+                                ),
+                              ],
+                            ),
+                          )
                         else
                           WaterCard(
                             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),

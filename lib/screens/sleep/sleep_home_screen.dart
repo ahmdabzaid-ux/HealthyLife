@@ -8,7 +8,6 @@ import 'sleep_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
-import '../../widgets/app_page_header.dart';
 
 /// Sleep tab for HealthyLife. The parent app owns the bottom navigation.
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
@@ -134,20 +133,6 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppPageHeader(
-          title: sleepTextFor(context, 'Sleep', 'النوم'),
-          subtitle: sleepTextFor(
-            context,
-            'Track your sleep and build healthier habits',
-            'تابع نومك وابنِ عادات صحية أفضل',
-          ),
-          onBack: _handleBack,
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: AppAddButton(
-          label: sleepTextFor(context, 'Log Sleep', 'تسجيل النوم'),
-          onPressed: () => _openLog(),
-        ),
         body: SafeArea(
           top: false,
           bottom: false,
@@ -157,6 +142,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: <Widget>[
+                SliverToBoxAdapter(child: SleepHeroHeader(onBack: _handleBack)),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -181,20 +167,32 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                               ),
                               const SizedBox(height: 14),
                               if (_latestRecord == null)
-                                AppEmptyState(
-                                  icon: Icons.nights_stay_outlined,
-                                  color: sleepBlue,
-                                  message: sleepTextFor(
-                                    context,
-                                    'No sleep logged yet',
-                                    'لم يتم تسجيل النوم بعد',
+                                SleepCard(
+                                  child: SleepEmptyState(
+                                    title: sleepTextFor(
+                                      context,
+                                      'No sleep logged yet',
+                                      'لم يتم تسجيل النوم بعد',
+                                    ),
+                                    message: sleepTextFor(
+                                      context,
+                                      'Add your first sleep record to start tracking your sleep habits.',
+                                      'أضف أول سجل نوم لبدء متابعة عادات نومك.',
+                                    ),
                                   ),
-                                  actionLabel: sleepTextFor(context, 'Log Sleep', 'تسجيل النوم'),
-                                  onAction: () => _openLog(),
                                 )
                               else
                                 _LatestSleepCard(record: _latestRecord!),
-                              
+                              const SizedBox(height: 15),
+                              SleepPrimaryButton(
+                                label: sleepTextFor(
+                                  context,
+                                  'Log Sleep',
+                                  'تسجيل النوم',
+                                ),
+                                icon: Icons.add_rounded,
+                                onPressed: () => _openLog(),
+                              ),
                               const SizedBox(height: 20),
                               SleepSectionTitle(
                                 sleepTextFor(
