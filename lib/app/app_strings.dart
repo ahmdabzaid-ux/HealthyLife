@@ -75,8 +75,8 @@ const Map<String, List<String>> _strings = {
   ],
   'backToLogin': ['Back to Log In', 'العودة لتسجيل الدخول'],
   'resetNotConnected': [
-    'Password reset by email is not available yet: it needs the account server. No email was sent.',
-    'استعادة كلمة المرور بالبريد غير متاحة بعد: تحتاج خدمة الحسابات على السيرفر. لم يتم إرسال أي بريد.',
+    'Password reset is not available yet. No email was sent.',
+    'استعادة كلمة المرور غير متاحة بعد. لم يتم إرسال أي بريد.',
   ],
   'yourHealthJourney': ['YOUR HEALTH JOURNEY', 'رحلتك الصحية'],
   'personalInfoTitle': ["Let's Get to Know You!", 'لنتعرف عليك!'],
