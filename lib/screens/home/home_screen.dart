@@ -751,7 +751,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             height: 46,
             child: ElevatedButton.icon(
               onPressed: () =>
-                  _showMessage(tr(context, 'startAnalysisNeedsAiKey')),
+                  _showMessage(tr(context, 'startAnalysisUnavailable')),
               icon: Icon(Icons.arrow_forward_rounded, size: 19),
               label: Text(_homeText(context, 'startAnalysis')),
               style: ElevatedButton.styleFrom(

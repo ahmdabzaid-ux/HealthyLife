@@ -75,8 +75,8 @@ void main() {
 
     expect(
       find.text(
-        'The analysis assistant is not available yet: it needs an AI service '
-        'key. It will work here once the key is added.',
+        'The analysis assistant is not available yet. It will work here once '
+        'analysis is turned on.',
       ),
       findsOneWidget,
     );

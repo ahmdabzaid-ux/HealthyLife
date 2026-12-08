@@ -147,8 +147,8 @@ const Map<String, List<String>> _strings = {
     'وضع تجريبي: تسجيل الدخول محاكاة لحين ربط الـBackend.',
   ],
   'googleNotConnected': [
-    'Google sign-in is not available yet: it needs a Google developer account to create the sign-in client.',
-    'تسجيل الدخول باستخدام Google غير متاح بعد: يحتاج إلى حساب مطوّر Google لإنشاء عميل تسجيل الدخول.',
+    'Google sign-in is not available yet.',
+    'تسجيل الدخول باستخدام Google غير متاح بعد.',
   ],
   'homeTitle': ['Home', 'الرئيسية'],
   'homePlaceholder': [
@@ -1802,12 +1802,12 @@ const Map<String, List<String>> _strings = {
   'app_page_header_0': ['Back', 'رجوع'],
   'home_cards_0': ['EN | ع', 'ع | EN'],
   'photoAnalysisUnavailable': [
-    'Photo analysis is not available yet: it needs an AI service key. Add the calories yourself for now.',
-    'تحليل صورة الوجبة غير متاح بعد: يحتاج إلى مفتاح خدمة ذكاء اصطناعي. أدخل السعرات بنفسك في الوقت الحالي.',
+    'Photo analysis is not available yet. The photo is saved with the meal, and the calories will be filled in automatically once analysis is turned on.',
+    'تحليل صورة الوجبة غير متاح بعد. الصورة محفوظة مع الوجبة، وستُحسب السعرات تلقائيًا عند تفعيل التحليل.',
   ],
   'photoAnalysisUnavailableShort': ['Analysis unavailable', 'التحليل غير متاح'],
-  'startAnalysisNeedsAiKey': [
-    'The analysis assistant is not available yet: it needs an AI service key. It will work here once the key is added.',
-    'مساعد التحليل غير متاح بعد: يحتاج إلى مفتاح خدمة ذكاء اصطناعي. سيعمل هنا عند إضافة المفتاح.',
+  'startAnalysisUnavailable': [
+    'The analysis assistant is not available yet. It will work here once analysis is turned on.',
+    'مساعد التحليل غير متاح بعد، وسيعمل هنا عند تفعيل التحليل.',
   ],
 };
