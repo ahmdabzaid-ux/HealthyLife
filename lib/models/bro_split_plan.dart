@@ -1,5 +1,7 @@
+import 'workout_plan_view.dart';
+
 /// A single exercise inside the Bro Split plan.
-class BroSplitExercise {
+class BroSplitExercise implements WorkoutExerciseView {
   const BroSplitExercise({
     required this.id,
     required this.nameEn,
@@ -15,20 +17,30 @@ class BroSplitExercise {
   });
 
   final String id;
+  @override
   final String nameEn;
+  @override
   final String nameAr;
+  @override
   final String muscleEn;
+  @override
   final String muscleAr;
+  @override
   final String equipmentEn;
+  @override
   final String equipmentAr;
+  @override
   final int sets;
+  @override
   final String reps;
+  @override
   final int restSeconds;
+  @override
   final String imageAsset;
 }
 
 /// One day in the weekly Bro Split schedule. Rest days have no exercises.
-class BroSplitTrainingDay {
+class BroSplitTrainingDay implements WorkoutDayView {
   const BroSplitTrainingDay({
     required this.id,
     required this.dayNumber,
@@ -43,16 +55,24 @@ class BroSplitTrainingDay {
   });
 
   final String id;
+  @override
   final int dayNumber;
+  @override
   final String dayEn;
+  @override
   final String dayAr;
+  @override
   final String titleEn;
+  @override
   final String titleAr;
   final String focusEn;
   final String focusAr;
+  @override
   final bool isRestDay;
+  @override
   final List<BroSplitExercise> exercises;
 
+  @override
   int get totalSets => exercises.fold<int>(0, (sum, item) => sum + item.sets);
 }
 

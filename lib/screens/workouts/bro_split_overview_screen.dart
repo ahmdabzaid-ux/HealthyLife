@@ -4,6 +4,7 @@ import '../../models/bro_split_plan.dart';
 import '../../services/workout_plan_selection_repository.dart';
 import 'bro_split_schedule_screen.dart';
 import 'workout_splits_screen.dart';
+import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
@@ -155,7 +156,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
           Row(
             children: <Widget>[
               Expanded(
-                child: _PlanStat(
+                child: WorkoutPlanStat(
                   icon: Icons.calendar_month_rounded,
                   value: '5',
                   label: workoutText(context, 'Days / Week', 'أيام أسبوعيًا'),
@@ -163,7 +164,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _PlanStat(
+                child: WorkoutPlanStat(
                   icon: Icons.center_focus_strong_rounded,
                   value: workoutText(context, 'Muscle', 'عضلة'),
                   label: workoutText(context, 'Focus', 'تركيز'),
@@ -171,7 +172,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _PlanStat(
+                child: WorkoutPlanStat(
                   icon: Icons.trending_up_rounded,
                   value: workoutText(
                     context,
@@ -191,7 +192,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
           ...BroSplitPlan.days.map(
             (day) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _DayPreviewRow(day: day),
+              child: WorkoutDayPreviewRow(day: day),
             ),
           ),
           const SizedBox(height: 8),
@@ -250,118 +251,6 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlanStat extends StatelessWidget {
-  const _PlanStat({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => WorkoutGlassCard(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
-    child: Column(
-      children: <Widget>[
-        Icon(icon, color: WorkoutColors.primary, size: 20),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: WorkoutColors.text,
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: WorkoutColors.muted,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _DayPreviewRow extends StatelessWidget {
-  const _DayPreviewRow({required this.day});
-  final BroSplitTrainingDay day;
-
-  @override
-  Widget build(BuildContext context) {
-    final dayLabel = workoutIsArabic(context)
-        ? 'اليوم ${day.dayNumber} • ${day.dayAr}'
-        : 'Day ${day.dayNumber} • ${day.dayEn}';
-
-    return WorkoutGlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 39,
-            height: 39,
-            decoration: BoxDecoration(
-              color: day.isRestDay ? appPalette.track : WorkoutColors.paleBlue,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              day.isRestDay
-                  ? Icons.bedtime_rounded
-                  : Icons.fitness_center_rounded,
-              color: day.isRestDay
-                  ? WorkoutColors.muted
-                  : WorkoutColors.primary,
-            ),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  dayLabel,
-                  style: TextStyle(
-                    color: WorkoutColors.muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  workoutText(context, day.titleEn, day.titleAr),
-                  style: TextStyle(
-                    color: WorkoutColors.text,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            day.isRestDay
-                ? workoutText(context, 'Recovery', 'استشفاء')
-                : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')}',
-            style: TextStyle(
-              color: WorkoutColors.primary,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
             ),
           ),
         ],

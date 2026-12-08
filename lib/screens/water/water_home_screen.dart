@@ -6,6 +6,7 @@ import '../../services/water_repository.dart';
 import '../common/day_watcher.dart';
 import 'water_support_screens.dart';
 import 'water_ui.dart';
+import '../common/app_dialogs.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
@@ -218,33 +219,15 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
   }
 
   Future<void> _deleteEntry(WaterEntry entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
-        ),
-        content: Text(
-          waterTextFor(
-            context,
-            'This entry will be removed from your water log.',
-            'سيتم حذف هذا التسجيل من سجل المياه.',
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(waterTextFor(context, 'Cancel', 'إلغاء')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              waterTextFor(context, 'Delete', 'حذف'),
-              style: TextStyle(color: appPalette.red),
-            ),
-          ),
-        ],
+    final confirmed = await appConfirmDestructive(
+      context,
+      title: waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
+      message: waterTextFor(
+        context,
+        'This entry will be removed from your water log.',
+        'سيتم حذف هذا التسجيل من سجل المياه.',
       ),
+      confirmLabel: waterTextFor(context, 'Delete', 'حذف'),
     );
     if (confirmed != true) return;
     await widget.repository.deleteEntry(entry.id);

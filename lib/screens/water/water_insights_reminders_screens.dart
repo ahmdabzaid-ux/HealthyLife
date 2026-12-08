@@ -658,33 +658,13 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: waterPaleBlue,
-                    borderRadius: BorderRadius.circular(16),
+                WaterInfoBox(
+                  text: waterTextFor(
+                    context,
+                    'Reminders are scheduled on your device. You can change the same switch from Settings › Notifications.',
+                    'تُضبط التذكيرات على جهازك. المفتاح نفسه موجود في الإعدادات › الإشعارات.',
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(Icons.info_outline_rounded, color: waterBlue),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          waterTextFor(
-                            context,
-                            'Reminders are scheduled on your device. You can change the same switch from Settings › Notifications.',
-                            'تُضبط التذكيرات على جهازك. المفتاح نفسه موجود في الإعدادات › الإشعارات.',
-                          ),
-                          style: TextStyle(
-                            color: waterText,
-                            fontSize: 13,
-                            height: 1.45,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  lineHeight: 1.45,
                 ),
               ],
             ),

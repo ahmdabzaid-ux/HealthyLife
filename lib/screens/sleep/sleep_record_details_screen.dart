@@ -20,33 +20,15 @@ class SleepRecordDetailsScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          sleepTextFor(context, 'Delete sleep record?', 'حذف سجل النوم؟'),
-        ),
-        content: Text(
-          sleepTextFor(
-            context,
-            'This record will be permanently removed from this device.',
-            'سيتم حذف هذا السجل نهائيًا من هذا الجهاز.',
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(sleepTextFor(context, 'Cancel', 'إلغاء')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              sleepTextFor(context, 'Delete', 'حذف'),
-              style: TextStyle(color: appPalette.red),
-            ),
-          ),
-        ],
+    final confirmed = await appConfirmDestructive(
+      context,
+      title: sleepTextFor(context, 'Delete sleep record?', 'حذف سجل النوم؟'),
+      message: sleepTextFor(
+        context,
+        'This record will be permanently removed from this device.',
+        'سيتم حذف هذا السجل نهائيًا من هذا الجهاز.',
       ),
+      confirmLabel: sleepTextFor(context, 'Delete', 'حذف'),
     );
     if (confirmed != true) return;
     try {

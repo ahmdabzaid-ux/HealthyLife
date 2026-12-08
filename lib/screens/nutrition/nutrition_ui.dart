@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../common/app_surface_card.dart';
+
 import '../../app/app_theme.dart';
 import '../../models/nutrition_models.dart';
 import '../common/app_format.dart';
@@ -241,25 +243,14 @@ class NutritionCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
   });
+
   final Widget child;
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
+  Widget build(BuildContext context) => AppSurfaceCard(
     padding: padding,
-    decoration: BoxDecoration(
-      color: appPalette.surface,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: nutritionBorder.withValues(alpha: 0.8)),
-      boxShadow: <BoxShadow>[
-        BoxShadow(
-          color: appPalette.shadow,
-          blurRadius: 18,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
+    borderColor: nutritionBorder.withValues(alpha: 0.8),
     child: child,
   );
 }

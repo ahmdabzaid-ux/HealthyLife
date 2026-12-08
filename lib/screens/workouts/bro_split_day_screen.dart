@@ -6,6 +6,7 @@ import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
+import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
@@ -295,15 +296,15 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                     spacing: 7,
                     runSpacing: 7,
                     children: <Widget>[
-                      _DayChip(
+                      WorkoutDayChip(
                         label:
                             '${day.exercises.length} ${workoutText(context, 'Exercises', 'تمارين')}',
                       ),
-                      _DayChip(
+                      WorkoutDayChip(
                         label:
                             '$totalSets ${workoutText(context, 'Total Sets', 'مجموعات')}',
                       ),
-                      _DayChip(
+                      WorkoutDayChip(
                         label: workoutText(
                           context,
                           'Rest: ${workoutNumericRange(restRange)} sec',
@@ -323,7 +324,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
             ...day.exercises.asMap().entries.map(
               (entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _ExercisePreviewCard(
+                child: WorkoutExercisePreviewCard(
                   exercise: entry.value,
                   index: entry.key + 1,
                 ),
@@ -356,114 +357,4 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
       ),
     );
   }
-}
-
-class _ExercisePreviewCard extends StatelessWidget {
-  const _ExercisePreviewCard({required this.exercise, required this.index});
-  final BroSplitExercise exercise;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) => WorkoutGlassCard(
-    padding: const EdgeInsets.all(11),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        ClipRRect(
-          borderRadius: BorderRadius.circular(13),
-          child: Image.asset(
-            exercise.imageAsset,
-            width: 112,
-            height: 102,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Container(
-              width: 112,
-              height: 102,
-              color: WorkoutColors.paleBlue,
-              child: Icon(
-                Icons.fitness_center_rounded,
-                color: WorkoutColors.primary,
-                size: 30,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                '$index. ${workoutText(context, exercise.nameEn, exercise.nameAr)}',
-                style: TextStyle(
-                  color: WorkoutColors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
-                style: TextStyle(
-                  color: WorkoutColors.muted,
-                  fontSize: 13,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 5,
-                children: <Widget>[
-                  _MiniChip(
-                    text:
-                        '${exercise.sets} ${workoutText(context, 'Sets', 'مجموعات')}',
-                  ),
-                  _MiniChip(
-                    text:
-                        '${workoutNumericRange(exercise.reps)} ${workoutText(context, 'Reps', 'تكرار')}',
-                  ),
-                  _MiniChip(
-                    text: workoutText(
-                      context,
-                      'Rest ${exercise.restSeconds}s',
-                      'راحة ${exercise.restSeconds} ثانية',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _DayChip extends StatelessWidget {
-  const _DayChip({required this.label});
-  final String label;
-  @override
-  Widget build(BuildContext context) => _MiniChip(text: label);
-}
-
-class _MiniChip extends StatelessWidget {
-  const _MiniChip({required this.text});
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(
-      color: WorkoutColors.paleBlue,
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: WorkoutColors.primaryDark,
-        fontSize: 13,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-  );
 }
