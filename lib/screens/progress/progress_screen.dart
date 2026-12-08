@@ -107,8 +107,6 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void initState() {
     super.initState();
@@ -441,10 +439,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          _text(
-            'Only the days you logged something count toward the averages. '
-                'Nothing here is estimated.',
-            'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد أي رقم تقديري هنا.',
+          tr(
+            context,
+            'onlyTheDaysYouLoggedSomethingCountTowardTheAveragesNothingHereIsEstimated',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -515,10 +512,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            _text(
-              'Save your first measurement to see your trend and your goal '
-                  'progress here.',
-              'سجّل أول قياس لترى اتجاهك وتقدمك نحو الهدف هنا.',
+            tr(
+              context,
+              'saveYourFirstMeasurementToSeeYourTrendAndYourGoalProgressHere',
             ),
             style: TextStyle(
               color: AppColors.mutedText,
@@ -1078,13 +1074,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                _text(
-                  'Pick a weight goal (lose, gain or maintain) and log your '
-                      'first measurement. The rest builds itself from '
-                      'nutrition, workouts, water and sleep.',
-                  'حدد هدف الوزن (خسارة، زيادة، أو تثبيت) وسجّل أول قياس. '
-                      'تُجمع بقية الأرقام تلقائياً من التغذية والتمارين '
-                      'والمياه والنوم.',
+                tr(
+                  context,
+                  'pickAWeightGoalLoseGainOrMaintainAndLogYourFirstMeasurementTheRestBuildsItselfFromNutritionWorkoutsWaterAndSleep',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,

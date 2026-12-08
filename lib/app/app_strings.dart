@@ -1628,4 +1628,68 @@ const Map<String, List<String>> _strings = {
   ],
   'there': ['there', 'صديقي'],
   'back': ['Back', 'رجوع'],
+  'onlyTheDaysYouLoggedSomethingCountTowardTheAveragesNothingHereIsEstimated': [
+    'Only the days you logged something count toward the averages. Nothing here is estimated.',
+    'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد أي رقم تقديري هنا.',
+  ],
+  'saveYourFirstMeasurementToSeeYourTrendAndYourGoalProgressHere': [
+    'Save your first measurement to see your trend and your goal progress here.',
+    'سجّل أول قياس لترى اتجاهك وتقدمك نحو الهدف هنا.',
+  ],
+  'pickAWeightGoalLoseGainOrMaintainAndLogYourFirstMeasurementTheRestBuildsItselfFromNutritionWorkoutsWaterAndSleep':
+      [
+        'Pick a weight goal (lose, gain or maintain) and log your first measurement. The rest builds itself from nutrition, workouts, water and sleep.',
+        'حدد هدف الوزن (خسارة، زيادة، أو تثبيت) وسجّل أول قياس. تُجمع بقية الأرقام تلقائياً من التغذية والتمارين والمياه والنوم.',
+      ],
+  'everyGoalAndEveryLineAboveComesFromYourOwnRecordsAGoalTheAppDoesNotStoreYetShowsAsNotSet':
+      [
+        'Every goal and every line above comes from your own records. A goal the app does not store yet shows as not set.',
+        'كل هدف وكل سطر أعلاه من سجلاتك. أي هدف غير محفوظ في التطبيق يظهر كـ"غير محدد".',
+      ],
+  'twoMonthsOfRecordsAreNeededBeforeAComparisonCanBeWrittenSoNoInsightIsShownYet':
+      [
+        'Two months of records are needed before a comparison can be written, so no insight is shown yet.',
+        'تحتاج شهرين فيهما سجلات قبل كتابة أي مقارنة، فلا توجد جملة هنا بعد.',
+      ],
+  'everyNumberHereComesFromAMeasurementYouSavedDaysWithNoMeasurementAreLeftOutOfTheAverages':
+      [
+        'Every number here comes from a measurement you saved. Days with no measurement are left out of the averages.',
+        'كل رقم هنا من قياس سجّلته. الأيام التي لا تحتوي على قياس لا تدخل في المتوسطات.',
+      ],
+  'saveYourFirstMeasurementAndThisPageShowsYourTrendYourGoalProgressAndYourHistory':
+      [
+        'Save your first measurement and this page shows your trend, your goal progress and your history.',
+        'سجّل أول قياس، وستُظهر لك هذه الصفحة اتجاهك وتقدمك نحو الهدف وسجلك.',
+      ],
+  'setTheWeightYouWantToReachAndTheBarShowsHowCloseYouAre': [
+    'Set the weight you want to reach and the bar shows how close you are.',
+    'حدد الوزن الذي تريد الوصول إليه، وسيُظهر لك الشريط مدى قربك منه.',
+  ],
+  'progressCountsDownFromYourStartingWeightToTheTargetWeighingInBelowTheTargetStopsTheBarAt100':
+      [
+        'Progress counts down from your starting weight to the target. Weighing in below the target stops the bar at 100%.',
+        'يُحسَب التقدم من وزن البداية حتى الهدف. إذا نزلت تحت الهدف، فالشريط يتوقف عند 100%.',
+      ],
+  'progressCountsUpFromYourStartingWeightToTheTargetGoingAboveTheTargetStopsTheBarAt100':
+      [
+        'Progress counts up from your starting weight to the target. Going above the target stops the bar at 100%.',
+        'يُحسَب التقدم من وزن البداية صعوداً إلى الهدف. إذا تجاوزت الهدف، فالشريط يتوقف عند 100%.',
+      ],
+  'progressIsMeasuredFromYourStartingWeightTowardThisNumber': [
+    'Progress is measured from your starting weight toward this number.',
+    'يُقاس التقدم من وزن البداية حتى هذا الرقم.',
+  ],
+  'onlyTheDaysYouRecordedSomethingCountTowardAnAverageNothingOnThisPageIsEstimated':
+      [
+        'Only the days you recorded something count toward an average. Nothing on this page is estimated.',
+        'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد رقم تقديري في هذه الصفحة.',
+      ],
+  'noCalorieGoalSetSetOneInNutritionToSeeHowManyDaysLandOnIt': [
+    'No calorie goal set. Set one in Nutrition to see how many days land on it.',
+    'لا يوجد هدف سعرات محدد. حدده من التغذية لترى عدد الأيام التي بقيت فيها داخل الهدف.',
+  ],
+  'noWaterGoalSetSetOneOnTheWaterPageToSeeHowManyDaysReachIt': [
+    'No water goal set. Set one on the Water page to see how many days reach it.',
+    'لا يوجد هدف مياه محدد. حدده من صفحة المياه لترى عدد الأيام التي وصلت فيها إلى الهدف.',
+  ],
 };

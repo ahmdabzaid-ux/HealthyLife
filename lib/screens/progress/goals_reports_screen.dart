@@ -469,10 +469,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                 _buildInsightsCard(),
                 const SizedBox(height: 16),
                 Text(
-                  _text(
-                    'Every goal and every line above comes from your own records. '
-                        'A goal the app does not store yet shows as not set.',
-                    'كل هدف وكل سطر أعلاه من سجلاتك. أي هدف غير محفوظ في التطبيق يظهر كـ"غير محدد".',
+                  tr(
+                    context,
+                    'everyGoalAndEveryLineAboveComesFromYourOwnRecordsAGoalTheAppDoesNotStoreYetShowsAsNotSet',
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
@@ -1016,10 +1015,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     if (report == null || report.insights.isEmpty) {
       return _noteCard(
         icon: Icons.lightbulb_outline_rounded,
-        text: _text(
-          'Two months of records are needed before a comparison can be '
-              'written, so no insight is shown yet.',
-          'تحتاج شهرين فيهما سجلات قبل كتابة أي مقارنة، فلا توجد جملة هنا بعد.',
+        text: tr(
+          context,
+          'twoMonthsOfRecordsAreNeededBeforeAComparisonCanBeWrittenSoNoInsightIsShownYet',
         ),
       );
     }

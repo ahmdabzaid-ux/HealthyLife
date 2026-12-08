@@ -327,10 +327,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ..._sleepSection(analytics.sleep),
         const SizedBox(height: 16),
         Text(
-          _text(
-            'Only the days you recorded something count toward an average. '
-                'Nothing on this page is estimated.',
-            'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد رقم تقديري في هذه الصفحة.',
+          tr(
+            context,
+            'onlyTheDaysYouRecordedSomethingCountTowardAnAverageNothingOnThisPageIsEstimated',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -679,10 +678,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             )
           else
             _note(
-              _text(
-                'No calorie goal set. Set one in Nutrition to see how many '
-                    'days land on it.',
-                'لا يوجد هدف سعرات محدد. حدده من التغذية لترى عدد الأيام التي بقيت فيها داخل الهدف.',
+              tr(
+                context,
+                'noCalorieGoalSetSetOneInNutritionToSeeHowManyDaysLandOnIt',
               ),
             ),
           if (data.hasMacros) ...<Widget>[
@@ -873,10 +871,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           ] else
             _note(
-              _text(
-                'No water goal set. Set one on the Water page to see how many '
-                    'days reach it.',
-                'لا يوجد هدف مياه محدد. حدده من صفحة المياه لترى عدد الأيام التي وصلت فيها إلى الهدف.',
+              tr(
+                context,
+                'noWaterGoalSetSetOneOnTheWaterPageToSeeHowManyDaysReachIt',
               ),
             ),
         ],

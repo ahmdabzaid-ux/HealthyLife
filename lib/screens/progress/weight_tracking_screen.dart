@@ -299,11 +299,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         _buildHistoryCard(),
         const SizedBox(height: 14),
         Text(
-          _text(
-            'Every number here comes from a measurement you saved. Days with '
-                'no measurement are left out of the averages.',
-            'كل رقم هنا من قياس سجّلته. الأيام التي لا تحتوي على قياس لا تدخل في '
-                'المتوسطات.',
+          tr(
+            context,
+            'everyNumberHereComesFromAMeasurementYouSavedDaysWithNoMeasurementAreLeftOutOfTheAverages',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -339,10 +337,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            _text(
-              'Save your first measurement and this page shows your trend, '
-                  'your goal progress and your history.',
-              'سجّل أول قياس، وستُظهر لك هذه الصفحة اتجاهك وتقدمك نحو الهدف وسجلك.',
+            tr(
+              context,
+              'saveYourFirstMeasurementAndThisPageShowsYourTrendYourGoalProgressAndYourHistory',
             ),
             style: TextStyle(
               color: AppColors.mutedText,
@@ -577,10 +574,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  _text(
-                    'Set the weight you want to reach and the bar shows how '
-                        'close you are.',
-                    'حدد الوزن الذي تريد الوصول إليه، وسيُظهر لك الشريط مدى قربك منه.',
+                  tr(
+                    context,
+                    'setTheWeightYouWantToReachAndTheBarShowsHowCloseYouAre',
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
@@ -664,18 +660,14 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   String _goalExplanation(WeightGoalProgress goal) {
     switch (goal.direction) {
       case WeightGoalDirection.lose:
-        return _text(
-          'Progress counts down from your starting weight to the target. '
-              'Weighing in below the target stops the bar at 100%.',
-          'يُحسَب التقدم من وزن البداية حتى الهدف. إذا نزلت تحت الهدف، فالشريط '
-              'يتوقف عند 100%.',
+        return tr(
+          context,
+          'progressCountsDownFromYourStartingWeightToTheTargetWeighingInBelowTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.gain:
-        return _text(
-          'Progress counts up from your starting weight to the target. '
-              'Going above the target stops the bar at 100%.',
-          'يُحسَب التقدم من وزن البداية صعوداً إلى الهدف. إذا تجاوزت الهدف، فالشريط '
-              'يتوقف عند 100%.',
+        return tr(
+          context,
+          'progressCountsUpFromYourStartingWeightToTheTargetGoingAboveTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.maintain:
         return _text(

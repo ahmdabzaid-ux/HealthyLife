@@ -336,10 +336,9 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                _text(
-                  'Progress is measured from your starting weight toward this '
-                      'number.',
-                  'يُقاس التقدم من وزن البداية حتى هذا الرقم.',
+                tr(
+                  context,
+                  'progressIsMeasuredFromYourStartingWeightTowardThisNumber',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
