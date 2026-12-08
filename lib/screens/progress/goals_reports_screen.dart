@@ -518,7 +518,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               Expanded(
                 child: Text(
                   _exporting
-                      ? _text('Preparing the PDF…', 'بيتجهز الـ PDF…')
+                      ? _text('Preparing the PDF…', 'جارٍ تجهيز ملف PDF…')
                       : _text(
                           'Export this month as PDF',
                           'تصدير تقرير الشهر PDF',
