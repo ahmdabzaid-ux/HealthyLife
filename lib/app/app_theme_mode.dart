@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/account_scope.dart';
+import '../app/app_strings.dart';
 
 /// Light, dark, or whatever the system is using.
 ///
@@ -38,14 +39,13 @@ class AppThemeMode {
 
   /// "Light" / "Dark" / "System" in the app language.
   static String label(BuildContext context, ThemeMode mode) {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     switch (mode) {
       case ThemeMode.light:
-        return isArabic ? 'فاتح' : 'Light';
+        return tr(context, 'app_theme_mode_0');
       case ThemeMode.dark:
-        return isArabic ? 'غامق' : 'Dark';
+        return tr(context, 'app_theme_mode_1');
       case ThemeMode.system:
-        return isArabic ? 'حسب النظام' : 'System';
+        return tr(context, 'app_theme_mode_2');
     }
   }
 

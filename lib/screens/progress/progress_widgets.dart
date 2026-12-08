@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 
 /// The white rounded card every Progress section sits in.
 BoxDecoration progressCardDecoration({Color? color}) => BoxDecoration(
@@ -69,7 +70,7 @@ class ProgressChips extends StatelessWidget {
   });
 
   /// Each entry holds the Arabic label first and the English label second.
-  final List<List<String>> labels;
+  final List<String> labels;
   final int index;
   final ValueChanged<int> onChanged;
   final bool isArabic;
@@ -88,7 +89,7 @@ class ProgressChips extends StatelessWidget {
                 end: i == labels.length - 1 ? 0 : 8,
               ),
               child: _Chip(
-                label: labels[i][isArabic ? 0 : 1],
+                label: tr(context, labels[i]),
                 active: i == index,
                 onTap: () => onChanged(i),
               ),

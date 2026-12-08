@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_palette.dart';
 import '../app/app_theme_mode.dart';
+import '../app/app_strings.dart';
 
 /// Asks for Light / Dark / System and saves the answer.
 ///
@@ -9,8 +10,6 @@ import '../app/app_theme_mode.dart';
 /// is always the same three options in the same order.
 Future<void> showThemeModePicker(BuildContext context) async {
   final palette = context.palette;
-  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-  String text(String en, String ar) => isArabic ? ar : en;
 
   final choice = await showDialog<ThemeMode>(
     context: context,
@@ -19,7 +18,7 @@ Future<void> showThemeModePicker(BuildContext context) async {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
-        text('Appearance', 'المظهر'),
+        tr(context, 'appearance'),
         style: TextStyle(color: palette.text, fontWeight: FontWeight.w800),
       ),
       content: Column(
@@ -42,7 +41,7 @@ Future<void> showThemeModePicker(BuildContext context) async {
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
           child: Text(
-            text('Cancel', 'إلغاء'),
+            tr(context, 'cancel'),
             style: TextStyle(color: palette.muted),
           ),
         ),
@@ -64,12 +63,11 @@ class ThemeModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: AppThemeMode.current,
       builder: (context, mode, _) => IconButton(
-        tooltip: isArabic ? 'المظهر' : 'Appearance',
+        tooltip: tr(context, 'theme_mode_picker_0'),
         onPressed: () => showThemeModePicker(context),
         visualDensity: VisualDensity.compact,
         icon: Icon(

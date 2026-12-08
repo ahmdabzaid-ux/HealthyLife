@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_palette.dart';
 import 'app_icon_button.dart';
+import '../app/app_strings.dart';
 
 /// The one top bar every screen uses.
 ///
@@ -50,12 +51,11 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final bool isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final Widget? leadingWidget =
         leading ??
         (showBack
             ? AppIconButton(
-                tooltip: isArabic ? 'رجوع' : 'Back',
+                tooltip: tr(context, 'app_page_header_0'),
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 icon: Icons.arrow_back_rounded,
                 color: palette.text,

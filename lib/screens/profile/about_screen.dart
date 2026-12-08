@@ -4,6 +4,7 @@ import '../../app/app_info.dart';
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../app/app_strings.dart';
 
 /// Settings > About: what the app is and which version is installed.
 class AboutScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class AboutScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(title: text('About', 'عن التطبيق')),
+        appBar: AppPageHeader(title: tr(context, 'about')),
         body: SafeArea(
           top: false,
           child: ListView(
@@ -36,7 +37,7 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${text('Version', 'الإصدار')} ${AppInfo.version}',
+                '${tr(context, 'version')} ${AppInfo.version}',
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
               const SizedBox(height: 18),
@@ -50,11 +51,9 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                text(
-                  'Accounts and health data are stored on this device. '
-                      'Connecting the account server is the next step.',
-                  'الحساب وبياناتك الصحية محفوظين على هذا الجهاز. '
-                      'الخطوة التالية ربط الخادم.',
+                tr(
+                  context,
+                  'accountsAndHealthDataAreStoredOnThisDeviceConnectingTheAccountServerIsTheNextStep',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,

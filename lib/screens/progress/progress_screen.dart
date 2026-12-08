@@ -72,11 +72,11 @@ class ProgressScreen extends StatefulWidget {
 }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-  static const List<List<String>> _periodLabels = <List<String>>[
-    <String>['أسبوع', 'Week'],
-    <String>['شهر', 'Month'],
-    <String>['3 شهور', '3 months'],
-    <String>['مخصص', 'Custom'],
+  static const List<String> _periodLabels = <String>[
+    'periodWeek',
+    'periodMonth',
+    'period3Months',
+    'periodCustom',
   ];
 
   _Period _period = _Period.month;
@@ -457,7 +457,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final lastDay = range.end.subtract(const Duration(days: 1));
     final start = weightFormatShortDate(range.start, isArabic: _isArabic);
     final end = weightFormatDate(lastDay, isArabic: _isArabic);
-    return _isArabic ? '$start - $end' : '$start - $end';
+    return '$start - $end';
   }
 
   Widget _buildWeightSection() {

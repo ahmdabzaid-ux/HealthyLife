@@ -286,12 +286,7 @@ class _PeriodChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = <List<String>>[
-      <String>['الكل', 'All'],
-      <String>['هذا الشهر', 'This month'],
-      <String>['هذه السنة', 'This year'],
-    ];
-    final isArabic = workoutIsArabic(context);
+    final labels = <String>['all', 'thisMonth', 'thisYear'];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -302,7 +297,7 @@ class _PeriodChips extends StatelessWidget {
                 end: i == HistoryPeriod.values.length - 1 ? 0 : 8,
               ),
               child: _PeriodChip(
-                label: labels[i][isArabic ? 0 : 1],
+                label: tr(context, labels[i]),
                 active: period == HistoryPeriod.values[i],
                 onTap: () => onChanged(HistoryPeriod.values[i]),
               ),

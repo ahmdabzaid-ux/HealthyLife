@@ -1716,4 +1716,89 @@ const Map<String, List<String>> _strings = {
     'Your goal is to stay around {0} kg. The bar measures how close you are, not how much you lose.',
     'هدفك إنك تفضل حوالين {0} كجم. الشريط يقيس قربك من الهدف لا مقدار النزول.',
   ],
+  'version': ['Version', 'الإصدار'],
+  'accountsAndHealthDataAreStoredOnThisDeviceConnectingTheAccountServerIsTheNextStep':
+      [
+        'Accounts and health data are stored on this device. Connecting the account server is the next step.',
+        'الحساب وبياناتك الصحية محفوظين على هذا الجهاز. الخطوة التالية ربط الخادم.',
+      ],
+  'privacy': ['Privacy', 'الخصوصية'],
+  'yourProfileAndHealthDataAreStoredOnThisDeviceOnlyNothingIsSentToAServerTodayDeletingYourAccountFromSettingsRemovesEverythingThatAccountStoredOnThisDevice':
+      [
+        'Your profile and health data are stored on this device only. Nothing is sent to a server today. Deleting your account from Settings removes everything that account stored on this device.',
+        'بياناتك الشخصية وبياناتك الصحية محفوظة على هذا الجهاز فقط. لا يُرسَل أي شيء إلى أي خادم حالياً. حذف الحساب من الإعدادات يحذف كل ما خزّنه هذا الحساب على الجهاز.',
+      ],
+  'remindersAreScheduledOnYourDeviceYouCanTurnThemOffAtAnyTimeFromSettingsAndTheAppAsksForTheSystemNotificationPermissionTheFirstTimeYouEnableOne':
+      [
+        'Reminders are scheduled on your device. You can turn them off at any time from Settings, and the app asks for the system notification permission the first time you enable one.',
+        'تُضبط التذكيرات على جهازك، ويمكنك إيقافها في أي وقت من الإعدادات، والتطبيق يطلب إذن الإشعارات من النظام أول مرة تفعّل تذكير.',
+      ],
+  'terms': ['Terms', 'الشروط'],
+  'healthylifeIsAPersonalTrackingAppItDoesNotGiveMedicalAdviceOrReplaceADoctorTalkToASpecialistBeforeChangingYourTrainingFoodOrSleepBasedOnWhatTheAppShows':
+      [
+        'HealthyLife is a personal tracking app. It does not give medical advice or replace a doctor. Talk to a specialist before changing your training, food or sleep based on what the app shows.',
+        'HealthyLife تطبيق لمتابعة عاداتك الشخصية. لا يقدم نصيحة طبية وليس بديلاً عن الطبيب. استشر مختصاً قبل تغيير تمرينك أو طعامك أو نومك بناءً على ما يعرضه التطبيق.',
+      ],
+  'yourData': ['Your data', 'بياناتك'],
+  'youCanChangeOrDeleteYourAccountDataFromSettingsAtAnyTimeWhenTheAccountServerIsConnectedTheSameActionsWillAlsoApplyToYourAccountOnTheServer':
+      [
+        'You can change or delete your account data from Settings at any time. When the account server is connected, the same actions will also apply to your account on the server.',
+        'تقدر تعدّل أو تحذف بيانات حسابك من الإعدادات في أي وقت. عند اتصال الخادم، ستُطبَّق الإجراءات نفسها على حسابك على الخادم أيضاً.',
+      ],
+  'whereYourDataLives': ['Where your data lives', 'مكان بياناتك'],
+  'yourProfileWaterNutritionSleepAndWorkoutRecordsAreStoredOnThisDeviceOnlyThereIsNoServerCopySoThereIsNoAutomaticBackupUninstallingTheAppRemovesThem':
+      [
+        'Your profile, water, nutrition, sleep and workout records are stored on this device only. There is no server copy, so there is no automatic backup. Uninstalling the app removes them.',
+        'بياناتك الشخصية وسجلات المياه والتغذية والنوم والتمارين محفوظة على هذا الجهاز فقط. لا توجد نسخة على أي خادم، فلا يوجد نسخ احتياطي تلقائي. حذف التطبيق يحذفها.',
+      ],
+  'reminders': ['Reminders', 'التذكيرات'],
+  'remindersAreScheduledOnYourDeviceAndNeedTheSystemNotificationPermissionToArriveYouCanTurnThemOffAtAnyTimeFromSettings':
+      [
+        'Reminders are scheduled on your device and need the system notification permission to arrive. You can turn them off at any time from Settings.',
+        'تُضبط التذكيرات على جهازك، وتحتاج إلى إذن الإشعارات من النظام لتصل. تقدر تقفلها في أي وقت من الإعدادات.',
+      ],
+  'yourAccount': ['Your account', 'حسابك'],
+  'youCanDeleteYourAccountAndEverythingItStoredFromSettingsAccount': [
+    'You can delete your account and everything it stored from Settings > Account.',
+    'يمكنك حذف حسابك وكل ما حُفظ بسببه من الإعدادات > الحساب.',
+  ],
+  'notAvailableYet': ['Not available yet', 'غير متاح بعد'],
+  'foodSearchCardioWorkoutsAndTheExerciseAssistantNeedTheAccountServerTheyWillWorkHereOnceItIsConnected':
+      [
+        'Food search, cardio workouts and the exercise assistant need the account server. They will work here once it is connected.',
+        'بحث الأطعمة وتمارين الكارديو والمساعد الذكي تحتاج إلى الخادم. ستعمل هنا عند الاتصال.',
+      ],
+  'thisMonth': ['This month', 'هذا الشهر'],
+  'thisYear': ['This year', 'هذه السنة'],
+  'day0': ['M', 'ن'],
+  'day1': ['T', 'ث'],
+  'day3': ['T', 'خ'],
+  'day4': ['F', 'ج'],
+  'day5': ['S', 'س'],
+  'day6': ['S', 'ح'],
+  'periodWeek': ['Week', 'أسبوع'],
+  'periodMonth': ['Month', 'شهر'],
+  'period3Months': ['3 months', '3 شهور'],
+  'periodCustom': ['Custom', 'مخصص'],
+  'range7Days': ['7 days', '7 أيام'],
+  'range30Days': ['30 days', '30 يوم'],
+  'range6Months': ['6 months', '6 شهور'],
+  'range1Year': ['1 year', 'سنة'],
+  'unitSessionOne': ['session', 'جلسة'],
+  'unitSessionMany': ['sessions', 'جلسات'],
+  'unitKcal': ['kcal', 'كالوري'],
+  'unitMinute': ['min', 'دقيقة'],
+  'weekday0': ['M', 'ن'],
+  'weekday1': ['T', 'ث'],
+  'weekday2': ['W', 'ر'],
+  'weekday3': ['T', 'خ'],
+  'weekday4': ['F', 'ج'],
+  'weekday5': ['S', 'س'],
+  'weekday6': ['S', 'ح'],
+  'app_theme_mode_0': ['Light', 'فاتح'],
+  'app_theme_mode_1': ['Dark', 'غامق'],
+  'app_theme_mode_2': ['System', 'حسب النظام'],
+  'theme_mode_picker_0': ['Appearance', 'المظهر'],
+  'app_page_header_0': ['Back', 'رجوع'],
+  'home_cards_0': ['EN | ع', 'ع | EN'],
 };

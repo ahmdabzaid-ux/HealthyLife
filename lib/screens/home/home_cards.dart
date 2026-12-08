@@ -16,7 +16,7 @@ class _LanguageToggle extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
           child: Text(
-            isArabic ? 'ع | EN' : 'EN | ع',
+            tr(context, 'home_cards_0'),
             style: TextStyle(
               color: appPalette.accent,
               fontSize: 13,

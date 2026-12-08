@@ -76,13 +76,13 @@ class WeightTrackingScreen extends StatefulWidget {
 
 class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   static const List<int?> _rangeDays = <int?>[7, 30, 90, 180, 365, null];
-  static const List<List<String>> _rangeLabels = <List<String>>[
-    <String>['7 أيام', '7 days'],
-    <String>['30 يوم', '30 days'],
-    <String>['3 شهور', '3 months'],
-    <String>['6 شهور', '6 months'],
-    <String>['سنة', '1 year'],
-    <String>['الكل', 'All'],
+  static const List<String> _rangeLabels = <String>[
+    'range7Days',
+    'range30Days',
+    'period3Months',
+    'range6Months',
+    'range1Year',
+    'all',
   ];
 
   bool _loading = true;

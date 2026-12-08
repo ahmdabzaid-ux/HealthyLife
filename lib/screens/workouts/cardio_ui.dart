@@ -98,13 +98,12 @@ class CardioFilterChips extends StatelessWidget {
     required this.onChanged,
   });
 
-  final List<List<String>> labels;
+  final List<String> labels;
   final int index;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -115,7 +114,7 @@ class CardioFilterChips extends StatelessWidget {
                 end: i == labels.length - 1 ? 0 : 8,
               ),
               child: _CardioChip(
-                label: labels[i][isArabic ? 0 : 1],
+                label: tr(context, labels[i]),
                 active: i == index,
                 onTap: () => onChanged(i),
               ),
@@ -220,33 +219,23 @@ class CardioTag extends StatelessWidget {
 
 /// The seven days ending today, with the total under them.
 class CardioWeekStrip extends StatelessWidget {
+  static const List<String> _dayKeys = <String>[
+    'weekday0',
+    'weekday1',
+    'weekday2',
+    'weekday3',
+    'weekday4',
+    'weekday5',
+    'weekday6',
+  ];
+
   const CardioWeekStrip({super.key, required this.week, required this.today});
 
   final List<CardioDay> week;
   final DateTime today;
 
-  static const List<String> _daysEn = <String>[
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
-  static const List<String> _daysAr = <String>[
-    'ن',
-    'ث',
-    'ر',
-    'خ',
-    'ج',
-    'س',
-    'ح',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
     final total = cardioWeekMinutes(week);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
@@ -292,10 +281,10 @@ class CardioWeekStrip extends StatelessWidget {
               for (final day in week)
                 Expanded(
                   child: _DayCell(
-                    label: (isArabic ? _daysAr : _daysEn)[day.day.weekday - 1],
+                    label: tr(context, _dayKeys[day.day.weekday - 1]),
                     minutes: day.minutes,
                     isToday: cardioIsSameDay(day.day, today),
-                    isArabic: isArabic,
+                    isArabic: workoutIsArabic(context),
                   ),
                 ),
             ],

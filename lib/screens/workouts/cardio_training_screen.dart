@@ -175,12 +175,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                 _filterLabel(tr(context, 'category')),
                 const SizedBox(height: 8),
                 CardioFilterChips(
-                  labels: <List<String>>[
-                    <String>['الكل', 'All'],
-                    <String>['داخلي', 'Indoor'],
-                    <String>['خارجي', 'Outdoor'],
-                    <String>['وزن الجسم', 'Bodyweight'],
-                  ],
+                  labels: <String>['all', 'indoor', 'outdoor', 'bodyweight'],
                   index: _categoryIndex,
                   onChanged: (index) => setState(() => _categoryIndex = index),
                 ),
@@ -188,11 +183,11 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                 _filterLabel(tr(context, 'intensity')),
                 const SizedBox(height: 8),
                 CardioFilterChips(
-                  labels: <List<String>>[
-                    <String>['الكل', 'All'],
-                    <String>['خفيف', 'Low impact'],
-                    <String>['متوسط', 'Moderate'],
-                    <String>['عالي', 'High intensity'],
+                  labels: <String>[
+                    'all',
+                    'lowImpact',
+                    'moderate',
+                    'highIntensity',
                   ],
                   index: _intensityIndex,
                   onChanged: (index) => setState(() => _intensityIndex = index),

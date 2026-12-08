@@ -77,11 +77,11 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  static const List<List<String>> _periodLabels = <List<String>>[
-    <String>['أسبوع', 'Week'],
-    <String>['شهر', 'Month'],
-    <String>['3 شهور', '3 months'],
-    <String>['مخصص', 'Custom'],
+  static const List<String> _periodLabels = <String>[
+    'periodWeek',
+    'periodMonth',
+    'period3Months',
+    'periodCustom',
   ];
 
   _Period _period = _Period.month;
@@ -384,8 +384,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             title: tr(context, 'completedWorkouts'),
             trailing: _comparisonPill(
               data.completedDelta,
-              unitEn: data.completed == 1 ? 'session' : 'sessions',
-              unitAr: 'جلسة',
+              unitKey: data.completed == 1
+                  ? 'unitSessionOne'
+                  : 'unitSessionMany',
             ),
           ),
           const SizedBox(height: 8),
@@ -614,8 +615,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             title: tr(context, 'dailyAverage'),
             trailing: _comparisonPill(
               data.caloriesDelta,
-              unitEn: 'kcal',
-              unitAr: 'كالوري',
+              unitKey: 'unitKcal',
               positiveIsGood: false,
               decimals: 0,
             ),
@@ -931,11 +931,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             color: _sleepColor,
             background: _sleepBackground,
             title: tr(context, 'averageNight'),
-            trailing: _comparisonPill(
-              data.avgDelta,
-              unitEn: 'min',
-              unitAr: 'دقيقة',
-            ),
+            trailing: _comparisonPill(data.avgDelta, unitKey: 'unitMinute'),
           ),
           const SizedBox(height: 8),
           _bigValue(
@@ -1243,8 +1239,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   /// compare with, and the pill says exactly that instead of showing a zero.
   Widget _comparisonPill(
     num? delta, {
-    required String unitEn,
-    required String unitAr,
+    required String unitKey,
     bool positiveIsGood = true,
     int decimals = 0,
   }) {
@@ -1267,9 +1262,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       );
     }
     final sign = value > 0 ? '+' : '−';
-    final text = weightBidiNumber(
-      '$sign$magnitude ${_isArabic ? unitAr : unitEn}',
-    );
+    final text = weightBidiNumber('$sign$magnitude ${tr(context, unitKey)}');
     final positive = value > 0;
     final color = !positiveIsGood
         ? appPalette.muted
