@@ -67,8 +67,11 @@ NutritionLogEntry _meal({
   );
 }
 
-WaterEntry _water({required String id, required DateTime dateTime, required int ml}) =>
-    WaterEntry(id: id, amountMl: ml, dateTime: dateTime);
+WaterEntry _water({
+  required String id,
+  required DateTime dateTime,
+  required int ml,
+}) => WaterEntry(id: id, amountMl: ml, dateTime: dateTime);
 
 SleepRecord _night({
   required String id,
@@ -331,10 +334,7 @@ void main() {
       );
       expect(month.unit, AnalyticsBucketUnit.day);
       expect(month.water.buckets.length, 30);
-      expect(
-        month.water.buckets.where((bucket) => bucket.hasData).length,
-        1,
-      );
+      expect(month.water.buckets.where((bucket) => bucket.hasData).length, 1);
 
       final quarter = build(start: DateTime(2026, 9, 8), end: tomorrow);
       expect(quarter.unit, AnalyticsBucketUnit.week);

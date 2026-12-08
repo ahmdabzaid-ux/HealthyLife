@@ -200,11 +200,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: nutritionMuted,
-              size: 20,
-            ),
+            Icon(Icons.chevron_right_rounded, color: nutritionMuted, size: 20),
           ],
         ),
       ),

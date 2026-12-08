@@ -125,9 +125,8 @@ Future<void> openActivePlanDay(
   } else {
     screen = WorkoutPlanDayScreen(plan: active.plan!, day: active.planDay!);
   }
-  await Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+  await Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => screen));
 }
 
 /// Opens the one place a plan is chosen or changed.

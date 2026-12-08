@@ -129,7 +129,9 @@ void main() {
     await weights.setTargetWeightKg(80);
 
     final workouts = LocalWorkoutHistoryRepository();
-    await workouts.saveSession(_session('a', DateTime(now.year, now.month, now.day, 18)));
+    await workouts.saveSession(
+      _session('a', DateTime(now.year, now.month, now.day, 18)),
+    );
 
     final nutrition = LocalNutritionRepository();
     await nutrition.addQuickCalories(

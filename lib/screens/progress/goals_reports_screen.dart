@@ -32,6 +32,8 @@ import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
+part 'goals_target_sheet.dart';
+
 Color get _pageColor => appPalette.background;
 Color get _success => appPalette.green;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -48,7 +50,6 @@ Color get _waterColor => appPalette.waterBlue;
 Color get _waterBackground => appPalette.tint(appPalette.waterBlue);
 Color get _sleepColor => appPalette.purple;
 Color get _sleepBackground => appPalette.tintPurple;
-
 const List<String> _arabicMonths = <String>[
   'يناير',
   'فبراير',
@@ -63,7 +64,6 @@ const List<String> _arabicMonths = <String>[
   'نوفمبر',
   'ديسمبر',
 ];
-
 const List<String> _englishMonths = <String>[
   'January',
   'February',
@@ -97,7 +97,8 @@ class GoalsReportsScreen extends StatefulWidget {
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
        sleepRepository = sleepRepository ?? LocalSleepRepository(),
-       workoutRepository = workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
+       workoutRepository =
+           workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
        weightRepository = weightRepository ?? LocalWeightRepository(),
        workoutGoalRepository =
            workoutGoalRepository ?? LocalWorkoutGoalRepository();
@@ -128,11 +129,26 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   bool _loading = true;
   String? _error;
 
-  GoalReading _weightGoal = const GoalReading(status: GoalStatus.notSet, ratio: 0);
-  GoalReading _workoutGoal = const GoalReading(status: GoalStatus.notSet, ratio: 0);
-  GoalReading _caloriesReading = const GoalReading(status: GoalStatus.notSet, ratio: 0);
-  GoalReading _waterGoal = const GoalReading(status: GoalStatus.notSet, ratio: 0);
-  GoalReading _sleepGoal = const GoalReading(status: GoalStatus.notSet, ratio: 0);
+  GoalReading _weightGoal = const GoalReading(
+    status: GoalStatus.notSet,
+    ratio: 0,
+  );
+  GoalReading _workoutGoal = const GoalReading(
+    status: GoalStatus.notSet,
+    ratio: 0,
+  );
+  GoalReading _caloriesReading = const GoalReading(
+    status: GoalStatus.notSet,
+    ratio: 0,
+  );
+  GoalReading _waterGoal = const GoalReading(
+    status: GoalStatus.notSet,
+    ratio: 0,
+  );
+  GoalReading _sleepGoal = const GoalReading(
+    status: GoalStatus.notSet,
+    ratio: 0,
+  );
 
   double? _weightStart;
   double? _weightCurrent;
@@ -181,8 +197,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       final weeklyTarget = await widget.workoutGoalRepository.getWeeklyTarget();
       final customWeeklyTarget = await widget.workoutGoalRepository
           .hasCustomWeeklyTarget();
-      final nutritionToday = await widget.nutritionRepository
-          .getEntriesForDate(today);
+      final nutritionToday = await widget.nutritionRepository.getEntriesForDate(
+        today,
+      );
       final nutritionTargets = await widget.nutritionRepository
           .getTargetsForDate(today);
       final waterEntries = await widget.waterRepository.getEntries();
@@ -309,10 +326,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _text(
-          'Could not load your goals.',
-          'تعذر تحميل أهدافك.',
-        );
+        _error = _text('Could not load your goals.', 'تعذر تحميل أهدافك.');
       });
     }
   }
@@ -365,10 +379,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _WeeklyTargetSheet(
-        initial: _weeklyTarget,
-        isArabic: _isArabic,
-      ),
+      builder: (_) =>
+          _WeeklyTargetSheet(initial: _weeklyTarget, isArabic: _isArabic),
     );
     if (picked == null) return;
     await widget.workoutGoalRepository.setWeeklyTarget(picked);
@@ -430,47 +442,47 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-        Text(
-          _monthName(_today),
-          style: TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 14),
-        ProgressSectionTitle(title: _text('Your goals', 'أهدافك')),
-        const SizedBox(height: 8),
-        _buildGoalsCard(),
-        const SizedBox(height: 18),
-        ProgressSectionTitle(
-          title: _text('Monthly report', 'تقرير الشهر'),
-          trailing: _report == null
-              ? null
-              : _text(
-                  'vs ${_monthName(_report!.previousMonthStart)}',
-                  'مقارنة بـ${_monthName(_report!.previousMonthStart)}',
+                Text(
+                  _monthName(_today),
+                  style: TextStyle(
+                    color: AppColors.mutedText,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-        ),
-        const SizedBox(height: 8),
-        _buildReportCard(),
-        const SizedBox(height: 18),
-        ProgressSectionTitle(title: _text('Your insights', 'تحليلاتك')),
-        const SizedBox(height: 8),
-        _buildInsightsCard(),
-        const SizedBox(height: 16),
-        Text(
-          _text(
-            'Every goal and every line above comes from your own records. '
-            'A goal the app does not store yet shows as not set.',
-            'كل هدف وكل سطر أعلاه من سجلاتك. أي هدف غير محفوظ في التطبيق يظهر كـ"غير محدد".',
-          ),
-          style: TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 13,
-            height: 1.4,
-          ),
-        ),
+                const SizedBox(height: 14),
+                ProgressSectionTitle(title: _text('Your goals', 'أهدافك')),
+                const SizedBox(height: 8),
+                _buildGoalsCard(),
+                const SizedBox(height: 18),
+                ProgressSectionTitle(
+                  title: _text('Monthly report', 'تقرير الشهر'),
+                  trailing: _report == null
+                      ? null
+                      : _text(
+                          'vs ${_monthName(_report!.previousMonthStart)}',
+                          'مقارنة بـ${_monthName(_report!.previousMonthStart)}',
+                        ),
+                ),
+                const SizedBox(height: 8),
+                _buildReportCard(),
+                const SizedBox(height: 18),
+                ProgressSectionTitle(title: _text('Your insights', 'تحليلاتك')),
+                const SizedBox(height: 8),
+                _buildInsightsCard(),
+                const SizedBox(height: 16),
+                Text(
+                  _text(
+                    'Every goal and every line above comes from your own records. '
+                        'A goal the app does not store yet shows as not set.',
+                    'كل هدف وكل سطر أعلاه من سجلاتك. أي هدف غير محفوظ في التطبيق يظهر كـ"غير محدد".',
+                  ),
+                  style: TextStyle(
+                    color: AppColors.mutedText,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
               ],
             ),
           ),
@@ -658,7 +670,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _caloriesDetail() {
     final value = _caloriesToday;
     final target = _caloriesTarget;
-    if (value == null) return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+    if (value == null) {
+      return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+    }
     if (target == null || target <= 0) {
       return _text('No calorie goal set', 'لا يوجد هدف سعرات');
     }
@@ -671,7 +685,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _waterDetail() {
     final value = _waterTodayMl;
     final target = _waterGoalMl;
-    if (value == null) return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+    if (value == null) {
+      return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+    }
     if (target == null || target <= 0) {
       return _text('No water goal set', 'لا يوجد هدف مياه');
     }
@@ -684,7 +700,9 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   String _sleepDetail() {
     final value = _sleepLastNightMinutes;
     final target = _sleepGoalMinutes;
-    if (value == null) return _text('No night recorded yet', 'لا توجد ليلة مسجلة');
+    if (value == null) {
+      return _text('No night recorded yet', 'لا توجد ليلة مسجلة');
+    }
     return _text(
       '${progressClockDuration(value)} of ${progressClockDuration(target)}',
       '${progressClockDuration(value)} من ${progressClockDuration(target)}',
@@ -702,9 +720,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     String? actionHint,
     bool last = false,
   }) {
-    final (String label, Color statusColor, Color statusBackground) = _statusStyle(
-      reading.status,
-    );
+    final (String label, Color statusColor, Color statusBackground) =
+        _statusStyle(reading.status);
 
     return Material(
       color: Colors.transparent,
@@ -791,11 +808,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         _success,
         _successBackground,
       ),
-      GoalStatus.close => (
-        _text('Close', 'قريب'),
-        _warn,
-        _warnBackground,
-      ),
+      GoalStatus.close => (_text('Close', 'قريب'), _warn, _warnBackground),
       GoalStatus.below => (
         _text('Below goal', 'أقل من الهدف'),
         _danger,
@@ -843,10 +856,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                 flex: 4,
                 child: Text(
                   _text('Metric', 'المقياس'),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
               Expanded(
@@ -868,10 +878,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   previousLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
               const SizedBox(width: 18),
@@ -952,10 +959,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               _metricValue(metric.kind, metric.previous),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.mutedText,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: AppColors.mutedText, fontSize: 13),
             ),
           ),
           SizedBox(
@@ -1000,9 +1004,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     switch (kind) {
       case MonthlyMetricKind.weightChange:
         final signed = weightFormatSignedKg(value);
-        return weightBidiNumber(
-          '$signed ${_text('kg', 'كجم')}',
-        );
+        return weightBidiNumber('$signed ${_text('kg', 'كجم')}');
       case MonthlyMetricKind.workouts:
         return weightBidiNumber(
           '${value.round()} ${progressSessionsLabel(value.round(), isArabic: _isArabic)}',
@@ -1063,11 +1065,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         Expanded(
           child: Text(
             text,
-            style: TextStyle(
-              color: AppColors.text,
-              fontSize: 13,
-              height: 1.5,
-            ),
+            style: TextStyle(color: AppColors.text, fontSize: 13, height: 1.5),
           ),
         ),
       ],
@@ -1196,129 +1194,3 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
 }
 
 /// The weekly workout target the user picks.
-class _WeeklyTargetSheet extends StatefulWidget {
-  const _WeeklyTargetSheet({required this.initial, required this.isArabic});
-
-  final int initial;
-  final bool isArabic;
-
-  @override
-  State<_WeeklyTargetSheet> createState() => _WeeklyTargetSheetState();
-}
-
-class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
-  late int _value = widget.initial;
-
-  String _text(String en, String ar) => widget.isArabic ? ar : en;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 20),
-      decoration: BoxDecoration(
-        color: appPalette.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              _text('Weekly workout target', 'هدف التمارين الأسبوعي'),
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _text(
-                'How many sessions you want to finish each week.',
-                'كم جلسة تريد إكمالها كل أسبوع.',
-              ),
-              style: TextStyle(
-                color: AppColors.mutedText,
-                fontSize: 13,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: <Widget>[
-                _stepButton(Icons.remove_rounded, () {
-                  if (_value > WorkoutGoalRepository.minWeeklyTarget) {
-                    setState(() => _value -= 1);
-                  }
-                }),
-                Expanded(
-                  child: Column(
-                    children: <Widget>[
-                      Text(
-                        '$_value',
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Text(
-                        progressSessionsLabel(_value, isArabic: widget.isArabic),
-                        style: TextStyle(
-                          color: AppColors.mutedText,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _stepButton(Icons.add_rounded, () {
-                  if (_value < WorkoutGoalRepository.maxWeeklyTarget) {
-                    setState(() => _value += 1);
-                  }
-                }),
-              ],
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(_value),
-                child: Text(_text('Save target', 'احفظ الهدف')),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _stepButton(IconData icon, VoidCallback onTap) {
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: Material(
-        color: _softFill,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Icon(icon, size: 22, color: AppColors.text),
-        ),
-      ),
-    );
-  }
-}

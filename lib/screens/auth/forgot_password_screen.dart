@@ -51,7 +51,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           children: [
             Text(
               tr(context, 'forgotPassword'),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 24),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontSize: 24),
             ),
             const SizedBox(height: 9),
             Text(
@@ -67,13 +68,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               validator: _validateEmail,
             ),
             const SizedBox(height: 22),
-            PrimaryButton(label: tr(context, 'resetPassword'), onPressed: _requestReset),
+            PrimaryButton(
+              label: tr(context, 'resetPassword'),
+              onPressed: _requestReset,
+            ),
             const SizedBox(height: 14),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 tr(context, 'backToLogin'),
-                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

@@ -24,8 +24,16 @@ void main() {
     test('a new goal does not rewrite the goal shown for last week', () async {
       final LocalWaterRepository repository = LocalWaterRepository();
       final DateTime today = DateTime.now();
-      final DateTime tenDaysAgo = DateTime(today.year, today.month, today.day - 10);
-      final DateTime twentyDaysAgo = DateTime(today.year, today.month, today.day - 20);
+      final DateTime tenDaysAgo = DateTime(
+        today.year,
+        today.month,
+        today.day - 10,
+      );
+      final DateTime twentyDaysAgo = DateTime(
+        today.year,
+        today.month,
+        today.day - 20,
+      );
 
       await repository.setDailyGoalMl(2000, effectiveFrom: tenDaysAgo);
       await repository.setDailyGoalMl(2500, effectiveFrom: today);
@@ -108,18 +116,23 @@ void main() {
   });
 
   group('water entry retention', () {
-    test('entries older than the retention window are dropped on write', () async {
-      final LocalWaterRepository repository = LocalWaterRepository();
-      final DateTime now = DateTime.now();
-      final DateTime tooOld = now.subtract(Retention.dailyLogs + const Duration(days: 5));
+    test(
+      'entries older than the retention window are dropped on write',
+      () async {
+        final LocalWaterRepository repository = LocalWaterRepository();
+        final DateTime now = DateTime.now();
+        final DateTime tooOld = now.subtract(
+          Retention.dailyLogs + const Duration(days: 5),
+        );
 
-      await repository.addEntry(amountMl: 300, dateTime: tooOld);
-      await repository.addEntry(amountMl: 250, dateTime: now);
+        await repository.addEntry(amountMl: 300, dateTime: tooOld);
+        await repository.addEntry(amountMl: 250, dateTime: now);
 
-      final List<WaterEntry> entries = await repository.getEntries();
-      expect(entries.length, 1);
-      expect(entries.single.amountMl, 250);
-    });
+        final List<WaterEntry> entries = await repository.getEntries();
+        expect(entries.length, 1);
+        expect(entries.single.amountMl, 250);
+      },
+    );
   });
 
   group('WaterGoal.effectiveFor', () {

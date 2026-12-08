@@ -93,8 +93,11 @@ class CardioDay {
 
 /// Seven days ending on [today], oldest first.
 List<CardioDay> cardioWeek(List<CardioSession> sessions, DateTime today) {
-  final start = DateTime(today.year, today.month, today.day)
-      .subtract(const Duration(days: 6));
+  final start = DateTime(
+    today.year,
+    today.month,
+    today.day,
+  ).subtract(const Duration(days: 6));
   final days = <CardioDay>[];
   for (int i = 0; i < 7; i++) {
     final day = DateTime(start.year, start.month, start.day + i);
@@ -113,10 +116,8 @@ List<CardioDay> cardioWeek(List<CardioSession> sessions, DateTime today) {
 }
 
 /// Total minutes across the seven days shown.
-int cardioWeekMinutes(List<CardioDay> week) => week.fold<int>(
-  0,
-  (sum, day) => sum + (day.minutes ?? 0),
-);
+int cardioWeekMinutes(List<CardioDay> week) =>
+    week.fold<int>(0, (sum, day) => sum + (day.minutes ?? 0));
 
 /// The catalogue filtered the way the screen shows it. [query] matches the
 /// Arabic or the English name; the two filters are applied together.

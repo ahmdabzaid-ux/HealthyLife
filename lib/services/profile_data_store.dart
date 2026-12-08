@@ -95,7 +95,8 @@ class ProfileDataStore {
       AccountScope.key('healthylife_profile_weight_kg');
   static String get _targetWeightKey =>
       AccountScope.key('healthylife_profile_target_weight_kg');
-  static String get _genderKey => AccountScope.key('healthylife_profile_gender');
+  static String get _genderKey =>
+      AccountScope.key('healthylife_profile_gender');
   static String get _activityKey =>
       AccountScope.key('healthylife_profile_activity_level');
   static String get _goalKey => AccountScope.key('healthylife_profile_goal');
@@ -131,11 +132,7 @@ class ProfileDataStore {
     await preferences.setString(_phoneKey, profile.phoneNumber.trim());
     await preferences.setString(_emailKey, profile.emailAddress.trim());
     await preferences.setString(_dobKey, profile.dateOfBirth.trim());
-    await _writeOptionalString(
-      preferences,
-      _genderKey,
-      profile.gender?.trim(),
-    );
+    await _writeOptionalString(preferences, _genderKey, profile.gender?.trim());
     await _writeOptionalString(
       preferences,
       _activityKey,

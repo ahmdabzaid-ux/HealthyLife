@@ -65,8 +65,8 @@ class LegalScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: appPalette.surface,
         appBar: AppPageHeader(
-        title: text('Privacy & Terms', 'الخصوصية والشروط'),
-      ),
+          title: text('Privacy & Terms', 'الخصوصية والشروط'),
+        ),
         body: SafeArea(
           top: false,
           child: ListView.separated(

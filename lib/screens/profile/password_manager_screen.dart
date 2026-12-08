@@ -205,8 +205,8 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       child: Scaffold(
         backgroundColor: appPalette.surface,
         appBar: AppPageHeader(
-        title: _text('Password Manager', 'إدارة كلمة المرور'),
-      ),
+          title: _text('Password Manager', 'إدارة كلمة المرور'),
+        ),
         body: SafeArea(
           top: false,
           child: Column(

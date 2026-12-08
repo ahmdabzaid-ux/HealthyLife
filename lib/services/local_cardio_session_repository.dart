@@ -55,7 +55,10 @@ class LocalCardioSessionRepository implements CardioSessionRepository {
           );
           if (session.id.isNotEmpty) sessions.add(session);
         } catch (error) {
-          AppLog.warn('lib/services/local_cardio_session_repository.dart', error);
+          AppLog.warn(
+            'lib/services/local_cardio_session_repository.dart',
+            error,
+          );
           // Keep the rest of the history if one entry is malformed.
         }
       }

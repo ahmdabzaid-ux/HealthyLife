@@ -39,38 +39,41 @@ void main() {
     AccountScope.set(null);
   });
 
-  test('a paused sign-in says it is paused instead of blaming the password', () async {
-    final service = LocalAuthService(iterations: 1000);
-    final signUp = await service.signUp(
-      firstName: 'Ahmed',
-      lastName: 'Test',
-      email: 'ahmed@example.com',
-      phoneNumber: '+201000000000',
-      dateOfBirth: '2000-01-01',
-      password: 'Str0ngPass!',
-    );
-    expect(signUp.ok, isTrue);
-
-    for (var attempt = 0; attempt < 5; attempt++) {
-      final result = await service.signIn(
+  test(
+    'a paused sign-in says it is paused instead of blaming the password',
+    () async {
+      final service = LocalAuthService(iterations: 1000);
+      final signUp = await service.signUp(
+        firstName: 'Ahmed',
+        lastName: 'Test',
         email: 'ahmed@example.com',
-        password: 'wrong-password',
+        phoneNumber: '+201000000000',
+        dateOfBirth: '2000-01-01',
+        password: 'Str0ngPass!',
+      );
+      expect(signUp.ok, isTrue);
+
+      for (var attempt = 0; attempt < 5; attempt++) {
+        final result = await service.signIn(
+          email: 'ahmed@example.com',
+          password: 'wrong-password',
+          rememberMe: false,
+        );
+        expect(result.error, AuthError.invalidCredentials);
+      }
+
+      final paused = await service.signIn(
+        email: 'ahmed@example.com',
+        password: 'Str0ngPass!',
         rememberMe: false,
       );
-      expect(result.error, AuthError.invalidCredentials);
-    }
 
-    final paused = await service.signIn(
-      email: 'ahmed@example.com',
-      password: 'Str0ngPass!',
-      rememberMe: false,
-    );
-
-    // The right password is refused too, so the pause is the reason the
-    // sign-in did not run, not the password.
-    expect(paused.ok, isFalse);
-    expect(paused.error, AuthError.tooManyAttempts);
-  });
+      // The right password is refused too, so the pause is the reason the
+      // sign-in did not run, not the password.
+      expect(paused.ok, isFalse);
+      expect(paused.error, AuthError.tooManyAttempts);
+    },
+  );
 
   test('a fresh service has no pause and no session issue', () {
     final service = LocalAuthService(iterations: 1000);

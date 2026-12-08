@@ -389,11 +389,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
-            Icons.cloud_off_rounded,
-            color: WorkoutColors.muted,
-            size: 42,
-          ),
+          Icon(Icons.cloud_off_rounded, color: WorkoutColors.muted, size: 42),
           const SizedBox(height: 12),
           Text(
             workoutText(
@@ -405,10 +401,7 @@ class _ErrorState extends StatelessWidget {
             style: TextStyle(color: WorkoutColors.text),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(appRetryLabel(context)),
-          ),
+          TextButton(onPressed: onRetry, child: Text(appRetryLabel(context))),
         ],
       ),
     ),

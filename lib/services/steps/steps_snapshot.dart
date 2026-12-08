@@ -30,11 +30,15 @@ class StepsSnapshot {
     return value < 0 ? 0 : (value > 1 ? 1 : value);
   }
 
-  StepsSnapshot copyWith({StepsCardState? state, int? steps, int? goal, DateTime? updatedAt}) =>
-      StepsSnapshot(
-        state: state ?? this.state,
-        steps: steps ?? this.steps,
-        goal: goal ?? this.goal,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  StepsSnapshot copyWith({
+    StepsCardState? state,
+    int? steps,
+    int? goal,
+    DateTime? updatedAt,
+  }) => StepsSnapshot(
+    state: state ?? this.state,
+    steps: steps ?? this.steps,
+    goal: goal ?? this.goal,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

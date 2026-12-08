@@ -99,9 +99,8 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   }
 
   void _openSettings() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
   }
 
   String _displayValue(String value) {
@@ -120,15 +119,15 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
         appBar: AppPageHeader(
-        title: _text('Profile', 'الملف الشخصي'),
-        actions: [
+          title: _text('Profile', 'الملف الشخصي'),
+          actions: [
             IconButton(
               tooltip: _text('Settings', 'الإعدادات'),
               onPressed: _openSettings,
               icon: Icon(Icons.settings_outlined, color: AppColors.primary),
             ),
           ],
-      ),
+        ),
         body: SafeArea(
           top: false,
           child: _isLoading
@@ -147,13 +146,19 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: _profileImage == null
-                            ? Icon(Icons.person_rounded, size: 64, color: AppColors.primary)
+                            ? Icon(
+                                Icons.person_rounded,
+                                size: 64,
+                                color: AppColors.primary,
+                              )
                             : Image.file(_profileImage!, fit: BoxFit.cover),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      _profile.fullName.isEmpty ? _text('Your Name', 'اسمك') : _profile.fullName,
+                      _profile.fullName.isEmpty
+                          ? _text('Your Name', 'اسمك')
+                          : _profile.fullName,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -199,7 +204,8 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                         ),
                       ),
                     ),
-                    if (_contactEmail.isNotEmpty && _contactEmail != _accountEmail)
+                    if (_contactEmail.isNotEmpty &&
+                        _contactEmail != _accountEmail)
                       _ReadOnlyProfileField(
                         label: _text('Contact email', 'بريد للتواصل'),
                         value: _displayValue(_contactEmail),
@@ -223,7 +229,10 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                         ),
                         child: Text(
                           _text('Update Profile', 'تحديث الملف الشخصي'),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -272,7 +281,11 @@ class _ReadOnlyProfileField extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.primary.withValues(alpha: 0.8)),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.primary.withValues(alpha: 0.8),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

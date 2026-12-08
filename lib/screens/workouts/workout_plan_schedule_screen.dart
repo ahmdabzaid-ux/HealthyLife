@@ -122,7 +122,7 @@ class _ScheduleDayCard extends StatelessWidget {
                       : Image.asset(
                           image,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Icon(
+                          errorBuilder: (_, _, _) => Icon(
                             Icons.fitness_center_rounded,
                             color: WorkoutColors.primary,
                           ),

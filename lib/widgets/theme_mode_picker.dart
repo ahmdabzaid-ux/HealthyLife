@@ -120,8 +120,7 @@ class _ThemeModeTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (selected)
-              Icon(Icons.check, color: palette.accent, size: 18),
+            if (selected) Icon(Icons.check, color: palette.accent, size: 18),
           ],
         ),
       ),

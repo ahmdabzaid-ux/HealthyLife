@@ -24,13 +24,14 @@ Future<Uint8List> buildMonthlyReportPdf({
         return pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: <pw.Widget>[
-            pw.Expanded(
-              child: pw.Image(image, fit: pw.BoxFit.contain),
-            ),
+            pw.Expanded(child: pw.Image(image, fit: pw.BoxFit.contain)),
             pw.SizedBox(height: 8),
             pw.Text(
               footer,
-              style: pw.TextStyle(fontSize: 13, color: PdfColor.fromInt(0xFF75819A)),
+              style: pw.TextStyle(
+                fontSize: 13,
+                color: PdfColor.fromInt(0xFF75819A),
+              ),
             ),
           ],
         );

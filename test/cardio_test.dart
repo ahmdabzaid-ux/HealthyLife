@@ -59,7 +59,11 @@ void main() {
     test('every activity carries what the card shows', () {
       final ids = <String>{};
       for (final activity in activities) {
-        expect(ids.add(activity.id), isTrue, reason: 'duplicate ${activity.id}');
+        expect(
+          ids.add(activity.id),
+          isTrue,
+          reason: 'duplicate ${activity.id}',
+        );
         expect(activity.titleEn.trim(), isNotEmpty);
         expect(activity.titleAr.trim(), isNotEmpty);
         expect(activity.descriptionEn.trim(), isNotEmpty);
@@ -89,11 +93,14 @@ void main() {
       }
     });
 
-    test('no activity carries a photo yet, so the card falls back to its icon', () {
-      for (final activity in activities) {
-        expect(activity.imageAsset, isNull, reason: activity.id);
-      }
-    });
+    test(
+      'no activity carries a photo yet, so the card falls back to its icon',
+      () {
+        for (final activity in activities) {
+          expect(activity.imageAsset, isNull, reason: activity.id);
+        }
+      },
+    );
   });
 
   group('filtering', () {
@@ -101,18 +108,24 @@ void main() {
 
     test('search matches the English and the Arabic name', () {
       expect(
-        filterCardioActivities(activities: activities, query: 'burpee')
-            .map((a) => a.id),
+        filterCardioActivities(
+          activities: activities,
+          query: 'burpee',
+        ).map((a) => a.id),
         contains('burpees'),
       );
       expect(
-        filterCardioActivities(activities: activities, query: 'بيربي')
-            .map((a) => a.id),
+        filterCardioActivities(
+          activities: activities,
+          query: 'بيربي',
+        ).map((a) => a.id),
         contains('burpees'),
       );
       expect(
-        filterCardioActivities(activities: activities, query: '  running  ')
-            .map((a) => a.id),
+        filterCardioActivities(
+          activities: activities,
+          query: '  running  ',
+        ).map((a) => a.id),
         contains('treadmill_run'),
       );
       expect(
@@ -163,10 +176,7 @@ void main() {
   group('calories', () {
     test('follows 0.0175 x MET x kg x minutes', () {
       // 0.0175 x 9.3 x 80 x 30 = 390.6
-      expect(
-        cardioCalories(met: 9.3, weightKg: 80, minutes: 30),
-        391,
-      );
+      expect(cardioCalories(met: 9.3, weightKg: 80, minutes: 30), 391);
       expect(cardioCalories(met: 3.5, weightKg: 86.4, minutes: 20), 106);
     });
 

@@ -215,10 +215,7 @@ class SleepSectionTitle extends StatelessWidget {
           onPressed: onAction,
           child: Text(
             actionLabel!,
-            style: TextStyle(
-              color: sleepBlue,
-              fontWeight: FontWeight.w800,
-            ),
+            style: TextStyle(color: sleepBlue, fontWeight: FontWeight.w800),
           ),
         ),
     ],
@@ -312,18 +309,18 @@ class SleepHeroHeader extends StatelessWidget {
               Row(
                 children: <Widget>[
                   IconButton(
-  tooltip: sleepTextFor(
-    context,
-    'Back to Home',
-    'العودة للرئيسية',
-  ),
-  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-  icon: Icon(
-    Icons.arrow_back,
-    color: appPalette.onPrimary,
-    size: 24,
-  ),
-),
+                    tooltip: sleepTextFor(
+                      context,
+                      'Back to Home',
+                      'العودة للرئيسية',
+                    ),
+                    onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: appPalette.onPrimary,
+                      size: 24,
+                    ),
+                  ),
                   const Spacer(),
                   Icon(
                     Icons.nightlight_round,
@@ -401,15 +398,8 @@ class SleepEmptyState extends StatelessWidget {
       Container(
         width: 62,
         height: 62,
-        decoration: BoxDecoration(
-          color: sleepPaleBlue,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          Icons.nights_stay_rounded,
-          color: sleepBlue,
-          size: 31,
-        ),
+        decoration: BoxDecoration(color: sleepPaleBlue, shape: BoxShape.circle),
+        child: Icon(Icons.nights_stay_rounded, color: sleepBlue, size: 31),
       ),
       const SizedBox(height: 12),
       Text(

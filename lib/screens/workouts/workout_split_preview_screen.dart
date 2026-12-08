@@ -43,9 +43,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutSplitTitle(context, split),
-      ),
+      appBar: AppPageHeader(title: workoutSplitTitle(context, split)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[

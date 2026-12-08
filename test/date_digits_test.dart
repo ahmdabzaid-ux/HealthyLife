@@ -43,10 +43,16 @@ void main() {
 
     expect(localizations.formatMonthYear(DateTime(2006, 12, 7)), 'ديسمبر 2006');
     expect(localizations.formatYear(DateTime(2006, 12, 7)), '2006');
-    expect(_arabicIndic.hasMatch(localizations.formatMonthYear(DateTime.now())), isFalse);
+    expect(
+      _arabicIndic.hasMatch(localizations.formatMonthYear(DateTime.now())),
+      isFalse,
+    );
 
     // The wording itself still comes from the Arabic localizations.
-    expect(localizations.formatMonthYear(DateTime(2006, 12, 7)), inner.formatMonthYear(DateTime(2006, 12, 7)).replaceAll('٢٠٠٦', '2006'));
+    expect(
+      localizations.formatMonthYear(DateTime(2006, 12, 7)),
+      inner.formatMonthYear(DateTime(2006, 12, 7)).replaceAll('٢٠٠٦', '2006'),
+    );
     expect(localizations.okButtonLabel, inner.okButtonLabel);
   });
 

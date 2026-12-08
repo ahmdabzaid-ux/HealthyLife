@@ -59,9 +59,7 @@ void main() {
   ) async {
     await pumpDark(tester, const HomeScreen());
 
-    final Text title = tester.widget<Text>(
-      find.text('تقدم الخطوات'),
-    );
+    final Text title = tester.widget<Text>(find.text('تقدم الخطوات'));
     expect(title.style?.color, AppPalette.dark.onPrimary);
   });
 
@@ -85,10 +83,7 @@ void main() {
     for (final Container card in bordered) {
       final BoxDecoration decoration = card.decoration! as BoxDecoration;
       expect(decoration.border, isNotNull);
-      expect(
-        (decoration.border! as Border).top.color,
-        AppPalette.dark.border,
-      );
+      expect((decoration.border! as Border).top.color, AppPalette.dark.border);
     }
   });
 

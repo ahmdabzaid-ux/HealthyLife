@@ -38,7 +38,10 @@ void main() {
   group('goal readings', () {
     test('a counted goal moves from below to reached', () {
       // Nothing logged yet is not a missed goal.
-      expect(countGoalReading(done: 0, target: 4).status, GoalStatus.notStarted);
+      expect(
+        countGoalReading(done: 0, target: 4).status,
+        GoalStatus.notStarted,
+      );
       expect(countGoalReading(done: 1, target: 4).status, GoalStatus.close);
       expect(countGoalReading(done: 3, target: 4).status, GoalStatus.onTrack);
       expect(countGoalReading(done: 4, target: 4).status, GoalStatus.reached);
@@ -158,7 +161,12 @@ void main() {
       sleepRecords: const <SleepRecord>[],
       waterGoalMl: waterGoalMl,
       waterGoalByDay: <DateTime, int?>{
-        for (final entry in water) DateTime(entry.dateTime.year, entry.dateTime.month, entry.dateTime.day): waterGoalMl,
+        for (final entry in water)
+          DateTime(
+            entry.dateTime.year,
+            entry.dateTime.month,
+            entry.dateTime.day,
+          ): waterGoalMl,
       },
       sleepGoalMinutes: 480,
     );

@@ -144,9 +144,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          workoutText(context, 'Session deleted', 'الجلسة اتحذفت'),
-        ),
+        content: Text(workoutText(context, 'Session deleted', 'الجلسة اتحذفت')),
       ),
     );
   }
@@ -278,10 +276,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             'Search cardio activities',
             'ابحث عن نشاط كارديو',
           ),
-          hintStyle: TextStyle(
-            color: WorkoutColors.muted,
-            fontSize: 13,
-          ),
+          hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 13),
           prefixIcon: Icon(
             Icons.search_rounded,
             size: 20,

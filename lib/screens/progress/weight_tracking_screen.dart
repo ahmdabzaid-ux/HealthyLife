@@ -12,6 +12,9 @@ import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
+part 'weight_entry_sheets.dart';
+part 'weight_chart.dart';
+
 Color get _pageColor => appPalette.background;
 Color get _successBackground => appPalette.tint(appPalette.green);
 Color get _dangerBackground => appPalette.tint(appPalette.red);
@@ -195,20 +198,20 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
     final days = _rangeDays[_rangeIndex];
     final cutoff = days == null
         ? null
-        : weightDateOnly(
-            DateTime.now(),
-          ).subtract(Duration(days: days - 1));
+        : weightDateOnly(DateTime.now()).subtract(Duration(days: days - 1));
     final byDay = <DateTime, WeightEntry>{};
     for (final entry in _entries) {
       if (cutoff != null && entry.recordedAt.isBefore(cutoff)) continue;
       byDay.putIfAbsent(weightDateOnly(entry.recordedAt), () => entry);
     }
-    final points = byDay.entries
-        .map(
-          (item) => WeightChartPoint(date: item.key, kg: item.value.weightKg),
-        )
-        .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final points =
+        byDay.entries
+            .map(
+              (item) =>
+                  WeightChartPoint(date: item.key, kg: item.value.weightKg),
+            )
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
     return points;
   }
 
@@ -239,9 +242,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(
-        title: _text('Weight tracking', 'تتبع الوزن'),
-      ),
+      appBar: AppPageHeader(title: _text('Weight tracking', 'تتبع الوزن')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -425,7 +426,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               ),
               _buildStat(
                 _text('Difference', 'الفرق'),
-                hasChange ? weightBidiNumber(weightFormatSignedKg(change)) : '—',
+                hasChange
+                    ? weightBidiNumber(weightFormatSignedKg(change))
+                    : '—',
               ),
             ],
           ),
@@ -499,10 +502,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     'لا توجد قياسات في هذه الفترة. جرّب فترة أطول.',
                   ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
             )
@@ -526,10 +526,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                       'قياس واحد حتى الآن. يحتاج الخط إلى قياسين على الأقل.',
                     ),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                   ),
                 ],
               ),
@@ -555,11 +552,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(
-                Icons.flag_rounded,
-                size: 17,
-                color: AppColors.primary,
-              ),
+              Icon(Icons.flag_rounded, size: 17, color: AppColors.primary),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -622,19 +615,14 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           else ...<Widget>[
             ProgressTrack(
               ratio: goal.ratio,
-              color: goal.reachedTarget
-                  ? appPalette.green
-                  : AppColors.primary,
+              color: goal.reachedTarget ? appPalette.green : AppColors.primary,
             ),
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
                 Text(
                   weightFormatKg(goal.startKg),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
                 const Spacer(),
                 Text(
@@ -648,10 +636,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 const Spacer(),
                 Text(
                   weightFormatKg(goal.targetKg),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
             ),
@@ -745,7 +730,10 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 4),
           for (int i = 0; i < _entries.length; i++)
-            _buildHistoryRow(_entries[i], i + 1 < _entries.length ? _entries[i + 1] : null),
+            _buildHistoryRow(
+              _entries[i],
+              i + 1 < _entries.length ? _entries[i + 1] : null,
+            ),
         ],
       ),
     );
@@ -766,10 +754,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 weightFormatDate(entry.recordedAt, isArabic: _isArabic),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ),
             const SizedBox(width: 6),
@@ -838,826 +823,4 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
       ),
     );
   }
-}
-
-class _WeightEntrySheet extends StatefulWidget {
-  const _WeightEntrySheet({required this.repository, this.entry});
-
-  final WeightRepository repository;
-  final WeightEntry? entry;
-
-  @override
-  State<_WeightEntrySheet> createState() => _WeightEntrySheetState();
-}
-
-class _WeightEntrySheetState extends State<_WeightEntrySheet> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.entry == null ? '' : weightFormatKg(widget.entry!.weightKg),
-  );
-  late DateTime _date = widget.entry?.recordedAt ?? DateTime.now();
-  bool _saving = false;
-  String? _error;
-
-  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date.isAfter(now) ? now : _date,
-      firstDate: DateTime(2000),
-      lastDate: now,
-    );
-    if (picked == null) return;
-    setState(() => _date = picked);
-  }
-
-  Future<void> _save() async {
-    final raw = _controller.text.trim().replaceAll(',', '.');
-    final value = double.tryParse(raw);
-    if (value == null || value < weightMinKg || value > weightMaxKg) {
-      setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
-      });
-      return;
-    }
-    final today = DateTime.now();
-    if (weightDateOnly(_date).isAfter(weightDateOnly(today))) {
-      setState(() {
-        _error = _text(
-          'The date cannot be in the future.',
-          'لا يمكن أن يكون التاريخ في المستقبل.',
-        );
-      });
-      return;
-    }
-
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-
-    try {
-      if (widget.entry == null) {
-        await widget.repository.addEntry(weightKg: value, recordedAt: _date);
-      } else {
-        await widget.repository.updateEntry(
-          widget.entry!.copyWith(weightKg: value, recordedAt: _date),
-        );
-      }
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (error) {
-      AppLog.warn('lib/screens/progress/weight_tracking_screen.dart', error);
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = _text(
-          'Could not save this measurement. Try again.',
-          'تعذر حفظ القياس. حاول مرة أخرى.',
-        );
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: appPalette.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 18, 18),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: appPalette.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                widget.entry == null
-                    ? _text('Add weight', 'إضافة وزن')
-                    : _text('Edit weight', 'تعديل الوزن'),
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _text('Weight in kg', 'الوزن بالكجم'),
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                ],
-                decoration: InputDecoration(
-                  hintText: '86.4',
-                  errorText: _error,
-                ),
-              ),
-              const SizedBox(height: 12),
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: _pickDate,
-                child: Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: appPalette.fieldFill,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.calendar_today_rounded,
-                        size: 17,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        _text('Measurement date', 'تاريخ القياس'),
-                        style: TextStyle(
-                          color: AppColors.mutedText,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        weightFormatDate(_date, isArabic: _isArabic),
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: _saving
-                            ? null
-                            : () => Navigator.of(context).pop(false),
-                        child: Text(_text('Cancel', 'إلغاء')),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: _saving ? null : _save,
-                        child: _saving
-                            ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: appPalette.surface,
-                                ),
-                              )
-                            : Text(_text('Save', 'حفظ')),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WeightTargetSheet extends StatefulWidget {
-  const _WeightTargetSheet({
-    required this.repository,
-    required this.currentTargetKg,
-  });
-
-  final WeightRepository repository;
-  final double? currentTargetKg;
-
-  @override
-  State<_WeightTargetSheet> createState() => _WeightTargetSheetState();
-}
-
-class _WeightTargetSheetState extends State<_WeightTargetSheet> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.currentTargetKg == null
-        ? ''
-        : weightFormatKg(widget.currentTargetKg!),
-  );
-  bool _saving = false;
-  String? _error;
-
-  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save({bool clear = false}) async {
-    if (clear) {
-      await widget.repository.setTargetWeightKg(null);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-      return;
-    }
-    final raw = _controller.text.trim().replaceAll(',', '.');
-    final value = double.tryParse(raw);
-    if (value == null || value < weightMinKg || value > weightMaxKg) {
-      setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
-      });
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.repository.setTargetWeightKg(value);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (error) {
-      AppLog.warn('lib/screens/progress/weight_tracking_screen.dart', error);
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = _text(
-          'Could not save the target. Try again.',
-          'تعذر حفظ الهدف. حاول مرة أخرى.',
-        );
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: appPalette.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 18, 18),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: appPalette.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _text('Target weight', 'هدف الوزن'),
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _text(
-                  'Progress is measured from your starting weight toward this '
-                      'number.',
-                  'يُقاس التقدم من وزن البداية حتى هذا الرقم.',
-                ),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _text('Target in kg', 'الهدف بالكجم'),
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                ],
-                decoration: InputDecoration(
-                  hintText: '80.0',
-                  errorText: _error,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 48,
-                child: FilledButton(
-                  onPressed: _saving ? null : () => _save(),
-                  child: _saving
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: appPalette.surface,
-                          ),
-                        )
-                      : Text(_text('Save target', 'حفظ الهدف')),
-                ),
-              ),
-              if (widget.currentTargetKg != null) ...<Widget>[
-                const SizedBox(height: 4),
-                TextButton(
-                  onPressed: _saving ? null : () => _save(clear: true),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: Text(_text('Remove target', 'إزالة الهدف')),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One point on the weight line.
-class WeightChartPoint {
-  const WeightChartPoint({required this.date, required this.kg});
-
-  final DateTime date;
-  final double kg;
-}
-
-class _Bounds {
-  const _Bounds(this.min, this.max);
-
-  final double min;
-  final double max;
-
-  double get span => max - min;
-}
-
-class _ChartGeometry {
-  const _ChartGeometry({
-    required this.plot,
-    required this.bounds,
-    required this.count,
-  });
-
-  final Rect plot;
-  final _Bounds bounds;
-  final int count;
-
-  double x(int index) => count <= 1
-      ? plot.center.dx
-      : plot.left + plot.width * index / (count - 1);
-
-  double y(double kg) {
-    final ratio = (kg - bounds.min) / bounds.span;
-    return plot.bottom - ratio * plot.height;
-  }
-}
-
-/// A line chart drawn with a CustomPainter so it stays inside the app's own
-/// palette and needs no chart package.
-class WeightTrendChart extends StatefulWidget {
-  const WeightTrendChart({
-    super.key,
-    required this.points,
-    required this.isArabic,
-    this.targetKg,
-  });
-
-  final List<WeightChartPoint> points;
-  final bool isArabic;
-  final double? targetKg;
-
-  @override
-  State<WeightTrendChart> createState() => _WeightTrendChartState();
-}
-
-class _WeightTrendChartState extends State<WeightTrendChart> {
-  static const double _height = 196;
-  static const double _topPadding = 18;
-  static const double _bottomPadding = 26;
-  static const double _sidePadding = 8;
-  static const double _axisLabelWidth = 34;
-
-  int? _selected;
-
-  _Bounds _bounds() {
-    final values = <double>[
-      for (final point in widget.points) point.kg,
-      if (widget.targetKg != null) widget.targetKg!,
-    ];
-    var min = values.reduce(math.min);
-    var max = values.reduce(math.max);
-    if ((max - min).abs() < 0.8) {
-      min -= 0.5;
-      max += 0.5;
-    }
-    final padding = (max - min) * 0.18;
-    return _Bounds(min - padding, max + padding);
-  }
-
-  void _selectNearest(double dx, _ChartGeometry geometry) {
-    var nearest = 0;
-    var best = double.infinity;
-    for (int i = 0; i < widget.points.length; i++) {
-      final distance = (geometry.x(i) - dx).abs();
-      if (distance < best) {
-        best = distance;
-        nearest = i;
-      }
-    }
-    setState(() => _selected = nearest);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bounds = _bounds();
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final width = constraints.maxWidth;
-        final plotLeft = widget.isArabic
-            ? _sidePadding
-            : _sidePadding + _axisLabelWidth;
-        final plotRight = width -
-            (widget.isArabic ? _sidePadding + _axisLabelWidth : _sidePadding);
-        final plot = Rect.fromLTRB(
-          plotLeft,
-          _topPadding,
-          plotRight,
-          _height - _bottomPadding,
-        );
-        final geometry = _ChartGeometry(
-          plot: plot,
-          bounds: bounds,
-          count: widget.points.length,
-        );
-        final selected = _selected;
-        final tooltipWidth = 132.0;
-        final tooltipLeft = selected == null
-            ? 0.0
-            : (geometry.x(selected) - tooltipWidth / 2)
-                  .clamp(0.0, math.max(0.0, width - tooltipWidth))
-                  .toDouble();
-        final tooltipTop = selected == null
-            ? 0.0
-            : (geometry.y(widget.points[selected].kg) - 52)
-                  .clamp(0.0, _height - 52)
-                  .toDouble();
-
-        return SizedBox(
-          height: _height,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (details) =>
-                _selectNearest(details.localPosition.dx, geometry),
-            onHorizontalDragUpdate: (details) =>
-                _selectNearest(details.localPosition.dx, geometry),
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _WeightChartPainter(
-                      points: widget.points,
-                      geometry: geometry,
-                      isArabic: widget.isArabic,
-                      selected: selected,
-                      targetKg: widget.targetKg,
-                      fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-                    ),
-                  ),
-                ),
-                if (selected != null)
-                  Positioned(
-                    left: tooltipLeft,
-                    top: tooltipTop,
-                    width: tooltipWidth,
-                    child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: appPalette.text,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            weightFormatShortDate(
-                              widget.points[selected].date,
-                              isArabic: widget.isArabic,
-                            ),
-                            style: TextStyle(
-                              color: appPalette.muted,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            '${weightFormatKg(widget.points[selected].kg)} '
-                            '${widget.isArabic ? 'كجم' : 'kg'}',
-                            style: TextStyle(
-                              color: appPalette.onPrimary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _WeightChartPainter extends CustomPainter {
-  _WeightChartPainter({
-    required this.points,
-    required this.geometry,
-    required this.isArabic,
-    required this.selected,
-    required this.targetKg,
-    required this.fontFamily,
-  });
-
-  final List<WeightChartPoint> points;
-  final _ChartGeometry geometry;
-  final bool isArabic;
-  final int? selected;
-  final double? targetKg;
-  final String? fontFamily;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintGrid(canvas, size);
-    _paintTargetLine(canvas, size);
-    _paintArea(canvas);
-    _paintLine(canvas);
-    _paintPoints(canvas);
-    _paintAxisLabels(canvas, size);
-  }
-
-  void _paintGrid(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = appPalette.tintBlue
-      ..strokeWidth = 1;
-    for (int i = 0; i < 3; i++) {
-      final y = geometry.plot.top + geometry.plot.height * i / 2;
-      canvas.drawLine(
-        Offset(geometry.plot.left, y),
-        Offset(geometry.plot.right, y),
-        paint,
-      );
-    }
-  }
-
-  void _paintTargetLine(Canvas canvas, Size size) {
-    final target = targetKg;
-    if (target == null) return;
-    final y = geometry.y(target);
-    if (y < geometry.plot.top - 1 || y > geometry.plot.bottom + 1) return;
-    final paint = Paint()
-      ..color = appPalette.muted
-      ..strokeWidth = 1.2;
-    const dashWidth = 5.0;
-    const dashGap = 4.0;
-    var x = geometry.plot.left;
-    while (x < geometry.plot.right) {
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(math.min(x + dashWidth, geometry.plot.right), y),
-        paint,
-      );
-      x += dashWidth + dashGap;
-    }
-    final label = TextPainter(
-      text: TextSpan(
-        text: '${isArabic ? 'الهدف' : 'Target'} '
-            '${weightFormatKg(target)}',
-        style: TextStyle(
-          color: appPalette.muted,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          fontFamily: fontFamily,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final labelX = isArabic
-        ? geometry.plot.left + 2
-        : geometry.plot.right - label.width - 2;
-    label.paint(canvas, Offset(labelX, y - label.height - 1));
-  }
-
-  void _paintArea(Canvas canvas) {
-    final path = _smoothPath();
-    final area = Path.from(path)
-      ..lineTo(geometry.x(points.length - 1), geometry.plot.bottom)
-      ..lineTo(geometry.x(0), geometry.plot.bottom)
-      ..close();
-    final paint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: <Color>[Color(0x33245CFF), Color(0x00245CFF)],
-      ).createShader(geometry.plot);
-    canvas.drawPath(area, paint);
-  }
-
-  void _paintLine(Canvas canvas) {
-    final paint = Paint()
-      ..color = AppColors.primary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(_smoothPath(), paint);
-  }
-
-  /// Quadratic curves through the midpoints keep the line smooth without
-  /// overshooting below the real measurements.
-  Path _smoothPath() {
-    final path = Path();
-    for (int i = 0; i < points.length; i++) {
-      final offset = Offset(geometry.x(i), geometry.y(points[i].kg));
-      if (i == 0) {
-        path.moveTo(offset.dx, offset.dy);
-        continue;
-      }
-      final previous = Offset(geometry.x(i - 1), geometry.y(points[i - 1].kg));
-      final midpoint = Offset(
-        (previous.dx + offset.dx) / 2,
-        (previous.dy + offset.dy) / 2,
-      );
-      path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
-      if (i == points.length - 1) {
-        path.lineTo(offset.dx, offset.dy);
-      }
-    }
-    return path;
-  }
-
-  void _paintPoints(Canvas canvas) {
-    for (int i = 0; i < points.length; i++) {
-      final center = Offset(geometry.x(i), geometry.y(points[i].kg));
-      final isSelected = i == selected;
-      final isNewest = i == points.length - 1;
-      final radius = isSelected ? 5.0 : (isNewest ? 4.5 : 3.2);
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()..color = isNewest ? AppColors.primary : appPalette.surface,
-      );
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..color = AppColors.primary
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-  }
-
-  void _paintAxisLabels(Canvas canvas, Size size) {
-    // Weight labels sit on the reading-end side: right for Arabic.
-    final labelLeft = isArabic
-        ? geometry.plot.right + 6
-        : geometry.plot.left - _WeightTrendChartState._axisLabelWidth - 6;
-    final values = <double>[
-      geometry.bounds.max,
-      (geometry.bounds.max + geometry.bounds.min) / 2,
-      geometry.bounds.min,
-    ];
-    for (int i = 0; i < values.length; i++) {
-      final y = geometry.plot.top + geometry.plot.height * i / 2;
-      final painter = TextPainter(
-        text: TextSpan(
-          text: weightFormatKg(values[i]),
-          style: TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 13,
-            fontFamily: fontFamily,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      painter.paint(
-        canvas,
-        Offset(labelLeft, y - painter.height / 2),
-      );
-    }
-
-    final indices = points.length >= 3
-        ? <int>[0, points.length ~/ 2, points.length - 1]
-        : <int>[0, points.length - 1];
-    for (final index in indices) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: weightFormatShortDate(points[index].date, isArabic: isArabic),
-          style: TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 13,
-            fontFamily: fontFamily,
-          ),
-        ),
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-      )..layout();
-      final x = (geometry.x(index) - painter.width / 2)
-          .clamp(0.0, math.max(0.0, size.width - painter.width))
-          .toDouble();
-      painter.paint(canvas, Offset(x, geometry.plot.bottom + 7));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WeightChartPainter oldDelegate) => true;
 }

@@ -48,11 +48,8 @@ void main() {
   test('a healthy value is read as it was written', () async {
     final backend = _MemoryBackend(<String, String>{key: '["a","b"]'});
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
     expect(value, <Object?>['a', 'b']);
     expect(integrity.hasPending, isFalse);
@@ -62,11 +59,8 @@ void main() {
   test('no value at all is normal and says nothing to the user', () async {
     final backend = _MemoryBackend();
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
     expect(value, isNull);
     expect(integrity.hasPending, isFalse);
@@ -76,11 +70,8 @@ void main() {
   test('an empty value is treated as no data', () async {
     final backend = _MemoryBackend(<String, String>{key: ''});
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
     expect(value, isNull);
     expect(integrity.hasPending, isFalse);
@@ -92,11 +83,8 @@ void main() {
       SafeJsonStore.backupKey(key): '["kept"]',
     });
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
     expect(value, <Object?>['kept']);
     expect(backend.values[key], '["kept"]');
@@ -110,11 +98,8 @@ void main() {
       SafeJsonStore.backupKey(key): '["a","b"]',
     });
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
     expect(value, <Object?>['a', 'b']);
     expect(integrity.hasPending, isFalse);
@@ -126,11 +111,8 @@ void main() {
       SafeJsonStore.backupKey(key): 'also broken',
     });
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'المياه',
-      build: _asList,
-    );
+    final value = await store(backend)
+        .read<List<Object?>>(key, area: 'المياه', build: _asList);
 
     expect(value, isNull);
     expect(integrity.hasPending, isTrue);
@@ -152,21 +134,21 @@ void main() {
     expect(backend.values.containsKey(SafeJsonStore.stagingKey(key)), isFalse);
   });
 
-  test('a write that stopped before promoting is finished on the next read', () async {
-    final backend = _MemoryBackend(<String, String>{
-      SafeJsonStore.stagingKey(key): '["staged"]',
-    });
+  test(
+    'a write that stopped before promoting is finished on the next read',
+    () async {
+      final backend = _MemoryBackend(<String, String>{
+        SafeJsonStore.stagingKey(key): '["staged"]',
+      });
 
-    final value = await store(backend).read<List<Object?>>(
-      key,
-      area: 'الاختبار',
-      build: _asList,
-    );
+      final value = await store(backend)
+          .read<List<Object?>>(key, area: 'الاختبار', build: _asList);
 
-    expect(value, <Object?>['staged']);
-    expect(backend.values[key], '["staged"]');
-    expect(integrity.hasPending, isFalse);
-  });
+      expect(value, <Object?>['staged']);
+      expect(backend.values[key], '["staged"]');
+      expect(integrity.hasPending, isFalse);
+    },
+  );
 
   test('a failed write tells the user and throws', () async {
     final backend = _MemoryBackend(<String, String>{key: '["old"]'})

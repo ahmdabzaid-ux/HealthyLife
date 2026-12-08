@@ -138,7 +138,10 @@ class _WorkoutSessionDetailsScreenState
         ),
       );
     } catch (error) {
-      AppLog.warn('lib/screens/workouts/workout_session_details_screen.dart', error);
+      AppLog.warn(
+        'lib/screens/workouts/workout_session_details_screen.dart',
+        error,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -161,11 +164,7 @@ class _WorkoutSessionDetailsScreenState
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(
-              workoutText(
-                dialogContext,
-                'Delete this session?',
-                'حذف الجلسة؟',
-              ),
+              workoutText(dialogContext, 'Delete this session?', 'حذف الجلسة؟'),
             ),
             content: Text(
               workoutText(
@@ -198,7 +197,10 @@ class _WorkoutSessionDetailsScreenState
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (error) {
-      AppLog.warn('lib/screens/workouts/workout_session_details_screen.dart', error);
+      AppLog.warn(
+        'lib/screens/workouts/workout_session_details_screen.dart',
+        error,
+      );
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -331,7 +333,9 @@ class _WorkoutSessionDetailsScreenState
               child: TextButton.icon(
                 onPressed: _busy ? null : _finish,
                 icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                label: Text(workoutText(context, 'Finish workout', 'إنهاء التمرين')),
+                label: Text(
+                  workoutText(context, 'Finish workout', 'إنهاء التمرين'),
+                ),
               ),
             ),
           ],
@@ -376,7 +380,7 @@ class _WorkoutSessionDetailsScreenState
                               : Image.asset(
                                   exercise.imageAsset!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
+                                  errorBuilder: (_, _, _) => Container(
                                     color: WorkoutColors.paleBlue,
                                     child: Icon(
                                       Icons.fitness_center_rounded,

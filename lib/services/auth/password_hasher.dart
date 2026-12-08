@@ -85,7 +85,11 @@ class PasswordHasher {
   ) {
     const hLen = 32;
     if (iterations < 1) {
-      throw ArgumentError.value(iterations, 'iterations', 'Must be at least 1.');
+      throw ArgumentError.value(
+        iterations,
+        'iterations',
+        'Must be at least 1.',
+      );
     }
     final hmac = crypto.Hmac(crypto.sha256, password);
     final blockCount = (keyLength / hLen).ceil();
@@ -114,7 +118,9 @@ class PasswordHasher {
   }
 
   static Uint8List hmacSha256(List<int> key, List<int> message) =>
-      Uint8List.fromList(crypto.Hmac(crypto.sha256, key).convert(message).bytes);
+      Uint8List.fromList(
+        crypto.Hmac(crypto.sha256, key).convert(message).bytes,
+      );
 
   static Uint8List sha256(List<int> message) =>
       Uint8List.fromList(crypto.sha256.convert(message).bytes);

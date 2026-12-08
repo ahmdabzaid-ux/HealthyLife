@@ -113,13 +113,14 @@ class LocalWeightRepository implements WeightRepository {
       return;
     }
     _checkWeight(targetKg);
-    await prefs.setDouble(_targetKey, double.parse(targetKg.toStringAsFixed(1)));
+    await prefs.setDouble(
+      _targetKey,
+      double.parse(targetKg.toStringAsFixed(1)),
+    );
   }
 
   void _checkWeight(double weightKg) {
-    if (weightKg.isNaN ||
-        weightKg < weightMinKg ||
-        weightKg > weightMaxKg) {
+    if (weightKg.isNaN || weightKg < weightMinKg || weightKg > weightMaxKg) {
       throw ArgumentError.value(
         weightKg,
         'weightKg',

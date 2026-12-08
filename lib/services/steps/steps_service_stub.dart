@@ -5,7 +5,8 @@ class UnsupportedStepsService implements StepsService {
   const UnsupportedStepsService();
 
   @override
-  Future<StepsAvailability> availability() async => StepsAvailability.unsupported;
+  Future<StepsAvailability> availability() async =>
+      StepsAvailability.unsupported;
 
   @override
   Future<StepsPermission> checkPermission() async => StepsPermission.unknown;

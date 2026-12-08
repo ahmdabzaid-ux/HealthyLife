@@ -11,8 +11,8 @@ class StepsController extends ChangeNotifier {
     required StepsService service,
     StepsStore? store,
     DateTime Function()? clock,
-  // A named parameter cannot be private, so the field is assigned here.
-  // ignore: prefer_initializing_formals
+    // A named parameter cannot be private, so the field is assigned here.
+    // ignore: prefer_initializing_formals
   }) : _service = service,
        _store = store ?? StepsStore(),
        _clock = clock ?? DateTime.now;

@@ -77,8 +77,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final phone = (value ?? '').trim();
     if (phone.isEmpty) return tr(context, 'enterPhone');
     final digits = appLatinDigits(phone).replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.length < 7 || digits.length > 15)
+    if (digits.length < 7 || digits.length > 15) {
       return tr(context, 'enterPhone');
+    }
     return null;
   }
 
@@ -265,8 +266,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 validator: (value) {
                   if ((value ?? '').isEmpty) return tr(context, 'required');
-                  if (value != _passwordController.text)
+                  if (value != _passwordController.text) {
                     return tr(context, 'passwordMismatch');
+                  }
                   return null;
                 },
               ),
@@ -302,10 +304,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   liveRegion: true,
                   child: Text(
                     _errorMessage!,
-                    style: TextStyle(
-                      color: AppColors.error,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.error, fontSize: 13),
                   ),
                 ),
               ],
@@ -322,10 +321,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   Text(
                     tr(context, 'alreadyAccount'),
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pushAndRemoveUntil(

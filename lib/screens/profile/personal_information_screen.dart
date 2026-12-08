@@ -16,7 +16,8 @@ class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({super.key});
 
   @override
-  State<PersonalInformationScreen> createState() => _PersonalInformationScreenState();
+  State<PersonalInformationScreen> createState() =>
+      _PersonalInformationScreenState();
 }
 
 class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
@@ -83,11 +84,14 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       await _copyAccountDetailsIntoProfile();
       await ProfileStore.setComplete(true);
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
     } catch (error) {
-      AppLog.warn('lib/screens/profile/personal_information_screen.dart', error);
+      AppLog.warn(
+        'lib/screens/profile/personal_information_screen.dart',
+        error,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -121,9 +125,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       phoneNumber: profile.phoneNumber.trim().isEmpty
           ? account.phoneNumber
           : null,
-      emailAddress: profile.emailAddress.trim().isEmpty
-          ? account.email
-          : null,
+      emailAddress: profile.emailAddress.trim().isEmpty ? account.email : null,
       dateOfBirth: profile.dateOfBirth.trim().isEmpty
           ? account.dateOfBirth
           : null,
@@ -148,7 +150,10 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
           children: [
             Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: appPalette.tintBlue,
                   borderRadius: BorderRadius.circular(30),
@@ -168,20 +173,27 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             Text(
               tr(context, 'personalInfoTitle'),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 23),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontSize: 23),
             ),
             const SizedBox(height: 8),
             Text(
               tr(context, 'personalInfoDescription'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.45),
+              style: TextStyle(
+                color: AppColors.mutedText,
+                fontSize: 13,
+                height: 1.45,
+              ),
             ),
             const SizedBox(height: 25),
             FormInput(
               label: tr(context, 'height'),
               hint: tr(context, 'heightHint'),
               controller: _heightController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               suffixText: _units.heightUnit,
               validator: _validatePositiveNumber,
             ),
@@ -190,7 +202,9 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               label: tr(context, 'currentWeight'),
               hint: tr(context, 'currentWeightHint'),
               controller: _currentWeightController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               suffixText: _units.weightUnit,
               validator: _validatePositiveNumber,
             ),
@@ -199,23 +213,51 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               label: tr(context, 'targetWeight'),
               hint: tr(context, 'targetWeightHint'),
               controller: _targetWeightController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               suffixText: _units.weightUnit,
               validator: _validatePositiveNumber,
             ),
             const SizedBox(height: 18),
-            Text(tr(context, 'gender'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(
+              tr(context, 'gender'),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(child: _GenderButton(label: tr(context, 'male'), icon: Icons.male, selected: _gender == 'male', onTap: () => setState(() { _gender = 'male'; _genderError = false; }))),
+                Expanded(
+                  child: _GenderButton(
+                    label: tr(context, 'male'),
+                    icon: Icons.male,
+                    selected: _gender == 'male',
+                    onTap: () => setState(() {
+                      _gender = 'male';
+                      _genderError = false;
+                    }),
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _GenderButton(label: tr(context, 'female'), icon: Icons.female, selected: _gender == 'female', onTap: () => setState(() { _gender = 'female'; _genderError = false; }))),
+                Expanded(
+                  child: _GenderButton(
+                    label: tr(context, 'female'),
+                    icon: Icons.female,
+                    selected: _gender == 'female',
+                    onTap: () => setState(() {
+                      _gender = 'female';
+                      _genderError = false;
+                    }),
+                  ),
+                ),
               ],
             ),
             if (_genderError) ...[
               const SizedBox(height: 6),
-              Text(tr(context, 'selectGender'), style: TextStyle(color: AppColors.error, fontSize: 13)),
+              Text(
+                tr(context, 'selectGender'),
+                style: TextStyle(color: AppColors.error, fontSize: 13),
+              ),
             ],
             const SizedBox(height: 17),
             _buildDropdown(
@@ -223,9 +265,18 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               hint: tr(context, 'selectActivity'),
               value: _activityLevel,
               items: [
-                DropdownMenuItem(value: 'low', child: Text(tr(context, 'lowActivity'))),
-                DropdownMenuItem(value: 'moderate', child: Text(tr(context, 'moderateActivity'))),
-                DropdownMenuItem(value: 'high', child: Text(tr(context, 'highActivity'))),
+                DropdownMenuItem(
+                  value: 'low',
+                  child: Text(tr(context, 'lowActivity')),
+                ),
+                DropdownMenuItem(
+                  value: 'moderate',
+                  child: Text(tr(context, 'moderateActivity')),
+                ),
+                DropdownMenuItem(
+                  value: 'high',
+                  child: Text(tr(context, 'highActivity')),
+                ),
               ],
               errorMessage: tr(context, 'selectActivityError'),
               onChanged: (value) => setState(() => _activityLevel = value),
@@ -236,9 +287,18 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               hint: tr(context, 'selectGoal'),
               value: _goal,
               items: [
-                DropdownMenuItem(value: 'lose', child: Text(tr(context, 'loseWeight'))),
-                DropdownMenuItem(value: 'maintain', child: Text(tr(context, 'maintainWeight'))),
-                DropdownMenuItem(value: 'gain', child: Text(tr(context, 'gainWeight'))),
+                DropdownMenuItem(
+                  value: 'lose',
+                  child: Text(tr(context, 'loseWeight')),
+                ),
+                DropdownMenuItem(
+                  value: 'maintain',
+                  child: Text(tr(context, 'maintainWeight')),
+                ),
+                DropdownMenuItem(
+                  value: 'gain',
+                  child: Text(tr(context, 'gainWeight')),
+                ),
               ],
               errorMessage: tr(context, 'selectGoalError'),
               onChanged: (value) => setState(() => _goal = value),
@@ -282,7 +342,10 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 7),
         DropdownButtonFormField<String>(
           initialValue: value,
@@ -319,7 +382,9 @@ class _GenderButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(48),
         backgroundColor: selected ? appPalette.tintBlue : appPalette.surface,
         foregroundColor: selected ? AppColors.primary : AppColors.text,
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(

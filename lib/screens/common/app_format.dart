@@ -51,8 +51,18 @@ String appFieldNumber(num? value, {int decimals = 0}) {
 }
 
 const List<String> _appMonthsEn = <String>[
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 const List<String> _appMonthsAr = <String>[
@@ -71,7 +81,13 @@ const List<String> _appMonthsAr = <String>[
 ];
 
 const List<String> _appWeekdaysEn = <String>[
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
 ];
 
 const List<String> _appWeekdaysAr = <String>[

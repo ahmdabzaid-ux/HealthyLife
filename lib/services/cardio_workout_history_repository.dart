@@ -29,10 +29,7 @@ class CardioMergedWorkoutHistoryRepository implements WorkoutHistoryRepository {
     ]);
     final workouts = results[0].cast<WorkoutSession>();
     final cardio = results[1].cast<dynamic>();
-    return mergeCardioIntoWorkouts(
-      workouts: workouts,
-      cardio: cardio.cast(),
-    );
+    return mergeCardioIntoWorkouts(workouts: workouts, cardio: cardio.cast());
   }
 
   @override

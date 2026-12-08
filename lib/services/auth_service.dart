@@ -76,7 +76,11 @@ enum AuthError {
 }
 
 class AuthResult {
-  const AuthResult({required this.ok, this.error = AuthError.none, this.account});
+  const AuthResult({
+    required this.ok,
+    this.error = AuthError.none,
+    this.account,
+  });
 
   final bool ok;
   final AuthError error;
@@ -466,9 +470,7 @@ class LocalAuthService implements AuthService {
     if (count >= _failuresBeforePause) {
       final seconds = 1 << (count - _failuresBeforePause).clamp(0, 5);
       final pause = Duration(seconds: seconds);
-      _pausedUntil = DateTime.now().add(
-        pause > _maxPause ? _maxPause : pause,
-      );
+      _pausedUntil = DateTime.now().add(pause > _maxPause ? _maxPause : pause);
     }
   }
 

@@ -4,12 +4,11 @@ import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
 
 /// The white rounded card every Progress section sits in.
-BoxDecoration progressCardDecoration({Color? color}) =>
-    BoxDecoration(
-      color: color ?? appPalette.surface,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.border),
-    );
+BoxDecoration progressCardDecoration({Color? color}) => BoxDecoration(
+  color: color ?? appPalette.surface,
+  borderRadius: BorderRadius.circular(20),
+  border: Border.all(color: AppColors.border),
+);
 
 /// A thin progress bar. The fill starts from the reading direction, so the
 /// bar fills from the right in Arabic and from the left in English.
@@ -36,7 +35,9 @@ class ProgressTrack extends StatelessWidget {
         height: height,
         child: Stack(
           children: <Widget>[
-            Positioned.fill(child: ColoredBox(color: background ?? appPalette.track)),
+            Positioned.fill(
+              child: ColoredBox(color: background ?? appPalette.track),
+            ),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
@@ -83,7 +84,9 @@ class ProgressChips extends StatelessWidget {
         children: <Widget>[
           for (int i = 0; i < labels.length; i++)
             Padding(
-              padding: EdgeInsetsDirectional.only(end: i == labels.length - 1 ? 0 : 8),
+              padding: EdgeInsetsDirectional.only(
+                end: i == labels.length - 1 ? 0 : 8,
+              ),
               child: _Chip(
                 label: labels[i][isArabic ? 0 : 1],
                 active: i == index,

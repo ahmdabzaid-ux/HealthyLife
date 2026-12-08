@@ -63,8 +63,10 @@ void main() {
 
     await tester.tap(find.text('Low impact').first);
     await tester.pumpAndSettle();
-    expect(find.text('No activity matches this search and these filters.'),
-        findsOneWidget);
+    expect(
+      find.text('No activity matches this search and these filters.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Clear filters'));
     await tester.pumpAndSettle();
@@ -111,8 +113,10 @@ void main() {
     expect(find.byType(CardioActivityScreen), findsOneWidget);
     // No weight on record, so the estimate is a dash, not a zero.
     expect(find.text('\u2014'), findsOneWidget);
-    expect(find.text('Log your weight to work out the calories.'),
-        findsOneWidget);
+    expect(
+      find.text('Log your weight to work out the calories.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Save session'));
     await tester.pumpAndSettle();
@@ -209,10 +213,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      _app(
-        CardioTrainingScreen(today: _today),
-        locale: const Locale('ar'),
-      ),
+      _app(CardioTrainingScreen(today: _today), locale: const Locale('ar')),
     );
     await tester.pumpAndSettle();
 
