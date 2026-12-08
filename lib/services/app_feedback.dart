@@ -27,8 +27,7 @@ class AppFeedback {
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
-    final bool isArabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+    final bool isArabic = Localizations.localeOf(context).languageCode == 'ar';
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(

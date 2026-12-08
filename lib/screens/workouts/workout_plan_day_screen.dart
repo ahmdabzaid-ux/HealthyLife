@@ -40,7 +40,9 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
   }
 
   Future<void> _startWorkout() async {
-    if (_openingWorkout || widget.day.isRestDay || widget.day.exercises.isEmpty) {
+    if (_openingWorkout ||
+        widget.day.isRestDay ||
+        widget.day.exercises.isEmpty) {
       return;
     }
     setState(() => _openingWorkout = true);
@@ -178,7 +180,9 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(workoutText(dialogContext, 'Start new', 'ابدأ من جديد')),
+            child: Text(
+              workoutText(dialogContext, 'Start new', 'ابدأ من جديد'),
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -195,9 +199,7 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
 
     final day = widget.day;
     final totalSets = day.totalSets;
-    final rests = day.exercises
-        .map((exercise) => exercise.restSeconds)
-        .toList()
+    final rests = day.exercises.map((exercise) => exercise.restSeconds).toList()
       ..sort();
     final restRange = rests.isEmpty
         ? '60–120'
@@ -382,7 +384,7 @@ class _ExercisePreviewCard extends StatelessWidget {
             width: 112,
             height: 102,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
+            errorBuilder: (_, _, _) => Container(
               width: 112,
               height: 102,
               color: WorkoutColors.paleBlue,

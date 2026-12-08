@@ -41,14 +41,17 @@ void main() {
     expect(service.requestCount, 1);
   });
 
-  test('a granted permission with no readings yet shows the empty state', () async {
-    final FakeStepsService service = FakeStepsService(steps: null);
-    final StepsController steps = controller(service);
+  test(
+    'a granted permission with no readings yet shows the empty state',
+    () async {
+      final FakeStepsService service = FakeStepsService(steps: null);
+      final StepsController steps = controller(service);
 
-    await steps.load(askPermission: true);
+      await steps.load(askPermission: true);
 
-    expect(steps.snapshot.state, StepsCardState.noData);
-  });
+      expect(steps.snapshot.state, StepsCardState.noData);
+    },
+  );
 
   test('today steps are read, shown and saved', () async {
     final FakeStepsService service = FakeStepsService(steps: 7432);
@@ -79,10 +82,16 @@ void main() {
 
   test('yesterday count is not shown as today', () async {
     final StepsStore store = StepsStore();
-    await store.saveTodaySteps(DateTime.now().subtract(const Duration(days: 1)), 9000);
+    await store.saveTodaySteps(
+      DateTime.now().subtract(const Duration(days: 1)),
+      9000,
+    );
 
     final FakeStepsService service = FakeStepsService(steps: null);
-    final StepsController steps = StepsController(service: service, store: store);
+    final StepsController steps = StepsController(
+      service: service,
+      store: store,
+    );
 
     await steps.load(askPermission: true);
 
@@ -94,7 +103,10 @@ void main() {
     await store.setGoal(8000);
 
     final FakeStepsService service = FakeStepsService(steps: 4000);
-    final StepsController steps = StepsController(service: service, store: store);
+    final StepsController steps = StepsController(
+      service: service,
+      store: store,
+    );
 
     await steps.load(askPermission: true);
 

@@ -458,10 +458,7 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
         ),
         if (_error != null) ...<Widget>[
           const SizedBox(height: 9),
-          Text(
-            _error!,
-            style: TextStyle(color: appPalette.red, fontSize: 13),
-          ),
+          Text(_error!, style: TextStyle(color: appPalette.red, fontSize: 13)),
         ],
       ],
     ),
@@ -484,9 +481,11 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
 String _latestSleepTitle(BuildContext context, SleepRecord record) {
   final DateTime wake = sleepDateOnly(record.wakeUpAt);
   final DateTime today = sleepDateOnly(DateTime.now());
-  final int daysAgo = DateTime.utc(today.year, today.month, today.day)
-      .difference(DateTime.utc(wake.year, wake.month, wake.day))
-      .inDays;
+  final int daysAgo = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(wake.year, wake.month, wake.day)).inDays;
   final bool endedToday = daysAgo == 0;
   final bool lastedANight = record.durationMinutes >= 180;
   if (endedToday && lastedANight) {
@@ -641,10 +640,7 @@ class _SleepHomeError extends StatelessWidget {
           style: TextStyle(color: sleepMuted),
         ),
         const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: onRetry,
-          child: Text(appRetryLabel(context)),
-        ),
+        OutlinedButton(onPressed: onRetry, child: Text(appRetryLabel(context))),
       ],
     ),
   );

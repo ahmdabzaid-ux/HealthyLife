@@ -73,9 +73,11 @@ DateTime sleepDateOnly(DateTime value) =>
 int sleepWallClockMinutes(DateTime startAt, DateTime wakeUpAt) {
   final startMinutes = startAt.hour * 60 + startAt.minute;
   final wakeMinutes = wakeUpAt.hour * 60 + wakeUpAt.minute;
-  final dayGap = DateTime.utc(wakeUpAt.year, wakeUpAt.month, wakeUpAt.day)
-      .difference(DateTime.utc(startAt.year, startAt.month, startAt.day))
-      .inDays;
+  final dayGap = DateTime.utc(
+    wakeUpAt.year,
+    wakeUpAt.month,
+    wakeUpAt.day,
+  ).difference(DateTime.utc(startAt.year, startAt.month, startAt.day)).inDays;
   return dayGap * 24 * 60 + wakeMinutes - startMinutes;
 }
 

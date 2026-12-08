@@ -128,7 +128,8 @@ class WorkoutAnalytics {
 
   bool get hasComparison => previousHasData;
 
-  int? get completedDelta => previousHasData ? completed - previousCompleted : null;
+  int? get completedDelta =>
+      previousHasData ? completed - previousCompleted : null;
 
   int? get activeDaysDelta =>
       previousHasData ? activeDays - previousActiveDays : null;
@@ -246,9 +247,8 @@ class WaterAnalytics {
   int? get achievedDelta =>
       previousHasData ? daysAchieved - previousDaysAchieved : null;
 
-  int? get consistencyPercent => hasGoal && days > 0
-      ? ((daysAchieved / days) * 100).round()
-      : null;
+  int? get consistencyPercent =>
+      hasGoal && days > 0 ? ((daysAchieved / days) * 100).round() : null;
 }
 
 class SleepAnalytics {
@@ -407,11 +407,8 @@ class ProgressAnalytics {
       end: end,
       valueOf: (bucketStart, bucketEnd) {
         final inBucket = current.where(
-          (session) => analyticsInWindow(
-            session.startedAt,
-            bucketStart,
-            bucketEnd,
-          ),
+          (session) =>
+              analyticsInWindow(session.startedAt, bucketStart, bucketEnd),
         );
         if (inBucket.isEmpty) return null;
         return inBucket.length.toDouble();
@@ -457,8 +454,7 @@ class ProgressAnalytics {
         .toList();
     final previous = entries
         .where(
-          (entry) =>
-              analyticsInWindow(entry.date, previousStart, previousEnd),
+          (entry) => analyticsInWindow(entry.date, previousStart, previousEnd),
         )
         .toList();
 
@@ -476,10 +472,7 @@ class ProgressAnalytics {
       return totals;
     }
 
-    final caloriesByDay = totalsOf(
-      current,
-      (values) => values.caloriesKcal,
-    );
+    final caloriesByDay = totalsOf(current, (values) => values.caloriesKcal);
     final previousCaloriesByDay = totalsOf(
       previous,
       (values) => values.caloriesKcal,
@@ -672,7 +665,8 @@ class ProgressAnalytics {
       if (items.isEmpty) return null;
       final total = items.fold<int>(
         0,
-        (sum, record) => sum + record.wakeUpAt.hour * 60 + record.wakeUpAt.minute,
+        (sum, record) =>
+            sum + record.wakeUpAt.hour * 60 + record.wakeUpAt.minute,
       );
       return (total / items.length).round();
     }
@@ -682,8 +676,8 @@ class ProgressAnalytics {
       final values = items
           .map((record) => record.durationMinutes.toDouble())
           .toList();
-      final mean = values.fold<double>(0, (sum, value) => sum + value) /
-          values.length;
+      final mean =
+          values.fold<double>(0, (sum, value) => sum + value) / values.length;
       final variance =
           values.fold<double>(
             0,
@@ -697,10 +691,12 @@ class ProgressAnalytics {
       start: start,
       end: end,
       valueOf: (bucketStart, bucketEnd) {
-        final inBucket = current.where(
-          (record) =>
-              analyticsInWindow(record.wakeUpAt, bucketStart, bucketEnd),
-        ).toList();
+        final inBucket = current
+            .where(
+              (record) =>
+                  analyticsInWindow(record.wakeUpAt, bucketStart, bucketEnd),
+            )
+            .toList();
         if (inBucket.isEmpty) return null;
         final total = inBucket.fold<int>(
           0,

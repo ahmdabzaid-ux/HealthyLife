@@ -1021,7 +1021,10 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   Text(
-                    sleepLocalizedDurationShort(context, record.durationMinutes),
+                    sleepLocalizedDurationShort(
+                      context,
+                      record.durationMinutes,
+                    ),
                     style: TextStyle(
                       color: appPalette.onPrimary,
                       fontSize: 31,
@@ -1065,7 +1068,10 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   _DetailLine(
                     icon: Icons.hourglass_bottom_rounded,
                     label: sleepTextFor(context, 'Sleep Duration', 'مدة النوم'),
-                    value: sleepLocalizedDuration(context, record.durationMinutes),
+                    value: sleepLocalizedDuration(
+                      context,
+                      record.durationMinutes,
+                    ),
                   ),
                   Divider(height: 1, color: sleepBorder),
                   _DetailLine(
@@ -1303,11 +1309,7 @@ class _QualityPicker extends StatelessWidget {
                   ),
                 ),
                 if (isSelected)
-                  Icon(
-                    Icons.check_circle_rounded,
-                    color: sleepBlue,
-                    size: 17,
-                  ),
+                  Icon(Icons.check_circle_rounded, color: sleepBlue, size: 17),
               ],
             ),
           ),

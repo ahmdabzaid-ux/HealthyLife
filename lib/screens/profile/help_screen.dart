@@ -61,9 +61,7 @@ class HelpScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(
-        title: text('Help', 'المساعدة'),
-      ),
+        appBar: AppPageHeader(title: text('Help', 'المساعدة')),
         body: SafeArea(
           top: false,
           child: ListView.separated(

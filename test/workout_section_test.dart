@@ -144,21 +144,23 @@ void main() {
       expect(sessions.map((s) => s.id).toSet(), <String>{'a', 'b'});
     });
 
-    test('a delete running next to a save does not bring the session back',
-        () async {
-      final LocalWorkoutHistoryRepository repository =
-          LocalWorkoutHistoryRepository();
-      await repository.saveSession(_session(id: 'keep'));
-      await repository.saveSession(_session(id: 'gone'));
+    test(
+      'a delete running next to a save does not bring the session back',
+      () async {
+        final LocalWorkoutHistoryRepository repository =
+            LocalWorkoutHistoryRepository();
+        await repository.saveSession(_session(id: 'keep'));
+        await repository.saveSession(_session(id: 'gone'));
 
-      await Future.wait(<Future<void>>[
-        repository.deleteSession('gone'),
-        repository.saveSession(_session(id: 'new')),
-      ]);
+        await Future.wait(<Future<void>>[
+          repository.deleteSession('gone'),
+          repository.saveSession(_session(id: 'new')),
+        ]);
 
-      final List<WorkoutSession> sessions = await repository.getSessions();
-      expect(sessions.map((s) => s.id).toSet(), <String>{'keep', 'new'});
-    });
+        final List<WorkoutSession> sessions = await repository.getSessions();
+        expect(sessions.map((s) => s.id).toSet(), <String>{'keep', 'new'});
+      },
+    );
   });
 
   group('today summary', () {
@@ -247,7 +249,9 @@ void main() {
   });
 
   group('open sessions', () {
-    testWidgets('starting a day with an open session asks first', (tester) async {
+    testWidgets('starting a day with an open session asks first', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -288,7 +292,9 @@ void main() {
 
       final List<WorkoutSession> sessions = await repository.getSessions();
       expect(sessions.length, 2);
-      final WorkoutSession old = sessions.firstWhere((s) => s.id.endsWith('_old'));
+      final WorkoutSession old = sessions.firstWhere(
+        (s) => s.id.endsWith('_old'),
+      );
       expect(old.status, WorkoutSessionStatus.partiallyCompleted);
       expect(old.finishedAt, isNotNull);
     });
@@ -342,21 +348,21 @@ void main() {
   });
 
   group('session details', () {
-    testWidgets('an open session can be finished from the details screen',
-        (tester) async {
+    testWidgets('an open session can be finished from the details screen', (
+      tester,
+    ) async {
       final WorkoutSession open = _session(
         id: 'open',
         status: WorkoutSessionStatus.inProgress,
         completed: 6,
       );
-      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[open]);
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        open,
+      ]);
 
       await tester.pumpWidget(
         _wrap(
-          WorkoutSessionDetailsScreen(
-            session: open,
-            repository: repository,
-          ),
+          WorkoutSessionDetailsScreen(session: open, repository: repository),
           const Locale('ar'),
         ),
       );
@@ -372,17 +378,17 @@ void main() {
       expect(saved.finishedAt, isNotNull);
     });
 
-    testWidgets('deleting a session removes it and closes the screen',
-        (tester) async {
+    testWidgets('deleting a session removes it and closes the screen', (
+      tester,
+    ) async {
       final WorkoutSession saved = _session(id: 'saved');
-      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[saved]);
+      final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
+        saved,
+      ]);
 
       await tester.pumpWidget(
         _wrap(
-          WorkoutSessionDetailsScreen(
-            session: saved,
-            repository: repository,
-          ),
+          WorkoutSessionDetailsScreen(session: saved, repository: repository),
           const Locale('ar'),
         ),
       );
@@ -413,7 +419,8 @@ void main() {
 
       // The compact split cards are 205 px tall and overflow with the wider
       // test font. That happens on main too, so it is not what this test checks.
-      final void Function(FlutterErrorDetails)? originalOnError = FlutterError.onError;
+      final void Function(FlutterErrorDetails)? originalOnError =
+          FlutterError.onError;
       FlutterError.onError = (FlutterErrorDetails details) {
         if (details.exceptionAsString().contains('overflowed')) return;
         originalOnError?.call(details);
@@ -428,12 +435,7 @@ void main() {
       final int expectedMinutes = now.difference(start).inMinutes;
 
       final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
-        _session(
-          id: 'today',
-          startedAt: start,
-          finishedAt: now,
-          completed: 4,
-        ),
+        _session(id: 'today', startedAt: start, finishedAt: now, completed: 4),
       ]);
 
       await tester.pumpWidget(
@@ -449,8 +451,9 @@ void main() {
       expect(find.text('4'), findsWidgets);
     });
 
-    testWidgets('sections sit in the approved order with no featured splits',
-        (tester) async {
+    testWidgets('sections sit in the approved order with no featured splits', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1170, 4200);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -499,8 +502,9 @@ void main() {
       expect(find.text('ابدأ تمرين'), findsNothing);
     });
 
-    testWidgets('recent history shows the newest sessions with an all link',
-        (tester) async {
+    testWidgets('recent history shows the newest sessions with an all link', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1170, 4600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -530,8 +534,9 @@ void main() {
   });
 
   group('cardio rows', () {
-    testWidgets('history shows the duration instead of an exercise count',
-        (tester) async {
+    testWidgets('history shows the duration instead of an exercise count', (
+      tester,
+    ) async {
       final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
         _cardioSession(),
         _session(id: 'strength'),
@@ -555,7 +560,9 @@ void main() {
       addTearDown(tester.view.reset);
 
       final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
-        _cardioSession(startedAt: DateTime.now().subtract(const Duration(hours: 2))),
+        _cardioSession(
+          startedAt: DateTime.now().subtract(const Duration(hours: 2)),
+        ),
       ]);
 
       await tester.pumpWidget(
@@ -572,15 +579,13 @@ void main() {
   });
 
   group('history period filter', () {
-    testWidgets('defaults to all and narrows to the current month',
-        (tester) async {
+    testWidgets('defaults to all and narrows to the current month', (
+      tester,
+    ) async {
       final DateTime now = DateTime.now();
       final _FakeRepository repository = _FakeRepository(<WorkoutSession>[
         _session(id: 'this_month', startedAt: now),
-        _session(
-          id: 'older',
-          startedAt: DateTime(now.year - 1, 3, 4, 7),
-        ),
+        _session(id: 'older', startedAt: DateTime(now.year - 1, 3, 4, 7)),
       ]);
 
       await tester.pumpWidget(

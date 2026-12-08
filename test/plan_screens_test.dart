@@ -54,7 +54,11 @@ void main() {
         expect(plan.trainingDaysPerWeek, greaterThanOrEqualTo(4));
         expect(plan.totalSets, greaterThan(0));
         for (final day in plan.trainingDays) {
-          expect(day.exercises, isNotEmpty, reason: '${plan.splitId}/${day.id}');
+          expect(
+            day.exercises,
+            isNotEmpty,
+            reason: '${plan.splitId}/${day.id}',
+          );
           for (final exercise in day.exercises) {
             expect(exercise.sets, greaterThan(0));
             expect(exercise.restSeconds, greaterThan(0));

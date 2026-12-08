@@ -112,12 +112,8 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
     minutes: _minutes,
   );
 
-  bool get _overCap => cardioWouldExceedCap(
-    _all,
-    _day,
-    _minutes,
-    replacing: widget.session,
-  );
+  bool get _overCap =>
+      cardioWouldExceedCap(_all, _day, _minutes, replacing: widget.session);
 
   int get _remaining => cardioRemainingMinutes(
     _all.where((session) => session.id != widget.session?.id).toList(),
@@ -202,9 +198,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: cardioActivityTitle(context, activity),
-      ),
+      appBar: AppPageHeader(title: cardioActivityTitle(context, activity)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -269,7 +263,10 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                         runSpacing: 6,
                         children: <Widget>[
                           CardioTag(
-                            label: cardioCategoryLabel(context, activity.category),
+                            label: cardioCategoryLabel(
+                              context,
+                              activity.category,
+                            ),
                             icon: switch (activity.category) {
                               CardioCategory.indoor => Icons.home_rounded,
                               CardioCategory.outdoor => Icons.park_rounded,
@@ -333,14 +330,16 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      _fieldLabel(
-                        workoutText(context, 'Duration', 'المدة'),
-                      ),
+                      _fieldLabel(workoutText(context, 'Duration', 'المدة')),
                       const SizedBox(height: 8),
                       _minutesStepper(isArabic),
                       const SizedBox(height: 14),
                       _fieldLabel(
-                        workoutText(context, 'Distance (optional)', 'المسافة (اختياري)'),
+                        workoutText(
+                          context,
+                          'Distance (optional)',
+                          'المسافة (اختياري)',
+                        ),
                       ),
                       const SizedBox(height: 8),
                       _distanceField(isArabic),
@@ -414,10 +413,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       children: <Widget>[
         Icon(icon, size: 14, color: WorkoutColors.muted),
         const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
-        ),
+        Text(label, style: TextStyle(color: WorkoutColors.muted, fontSize: 13)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -470,15 +466,8 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                workoutText(
-                  context,
-                  '5 to 300 minutes',
-                  'من 5 لـ 300 دقيقة',
-                ),
-                style: TextStyle(
-                  color: WorkoutColors.muted,
-                  fontSize: 13,
-                ),
+                workoutText(context, '5 to 300 minutes', 'من 5 لـ 300 دقيقة'),
+                style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
               ),
             ],
           ),
@@ -650,10 +639,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                           'Estimated from ${_weightKg!.toStringAsFixed(1)} kg',
                           'تقديري على أساس ${_weightKg!.toStringAsFixed(1)} كجم',
                         ),
-                  style: TextStyle(
-                    color: WorkoutColors.muted,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
                 ),
               ],
             ),

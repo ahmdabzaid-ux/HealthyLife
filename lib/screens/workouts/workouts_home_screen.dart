@@ -273,10 +273,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
       if (day != lastDay) {
         widgets.add(
           Padding(
-            padding: EdgeInsets.only(
-              top: widgets.isEmpty ? 4 : 12,
-              bottom: 6,
-            ),
+            padding: EdgeInsets.only(top: widgets.isEmpty ? 4 : 12, bottom: 6),
             child: Text(
               day,
               style: TextStyle(
@@ -330,17 +327,9 @@ class _CurrentPlanCard extends StatelessWidget {
       icon = Icons.explore_rounded;
     } else {
       title = workoutText(context, plan.titleEn, plan.titleAr);
-      final dayTitle = workoutText(
-        context,
-        plan.dayTitleEn,
-        plan.dayTitleAr,
-      );
+      final dayTitle = workoutText(context, plan.dayTitleEn, plan.dayTitleAr);
       if (plan.isRestDay) {
-        subtitle = workoutText(
-          context,
-          'Today: $dayTitle',
-          'اليوم: $dayTitle',
-        );
+        subtitle = workoutText(context, 'Today: $dayTitle', 'اليوم: $dayTitle');
         action = workoutText(context, 'Open the plan', 'افتح الخطة');
       } else {
         subtitle = workoutText(
@@ -350,9 +339,7 @@ class _CurrentPlanCard extends StatelessWidget {
         );
         action = workoutText(context, 'Start a workout', 'ابدأ تمرين');
       }
-      icon = plan.isRestDay
-          ? Icons.bedtime_rounded
-          : Icons.play_arrow_rounded;
+      icon = plan.isRestDay ? Icons.bedtime_rounded : Icons.play_arrow_rounded;
     }
 
     return Container(

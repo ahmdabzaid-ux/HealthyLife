@@ -55,7 +55,10 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
         ),
       );
     } catch (error) {
-      AppLog.warn('lib/screens/workouts/workout_plan_overview_screen.dart', error);
+      AppLog.warn(
+        'lib/screens/workouts/workout_plan_overview_screen.dart',
+        error,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -95,7 +98,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                   Image.asset(
                     plan.heroImage,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: WorkoutColors.paleBlue,
                       child: Icon(
                         Icons.fitness_center_rounded,
@@ -200,10 +203,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
           WorkoutGlassCard(
             child: Row(
               children: <Widget>[
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: WorkoutColors.primary,
-                ),
+                Icon(Icons.info_outline_rounded, color: WorkoutColors.primary),
                 const SizedBox(width: 9),
                 Expanded(
                   child: Text(
@@ -322,9 +322,7 @@ class _DayPreviewRow extends StatelessWidget {
             width: 39,
             height: 39,
             decoration: BoxDecoration(
-              color: day.isRestDay
-                  ? appPalette.track
-                  : WorkoutColors.paleBlue,
+              color: day.isRestDay ? appPalette.track : WorkoutColors.paleBlue,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(

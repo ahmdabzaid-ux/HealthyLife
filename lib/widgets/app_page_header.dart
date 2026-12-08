@@ -100,8 +100,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: <Widget>[
-        for (final Widget action in actions)
-          AppIconButtonSpacer(child: action),
+        for (final Widget action in actions) AppIconButtonSpacer(child: action),
         const SizedBox(width: 8),
       ],
     );

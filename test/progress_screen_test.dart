@@ -234,9 +234,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      _app(ProgressScreen(workoutRepository: workouts)),
-    );
+    await tester.pumpWidget(_app(ProgressScreen(workoutRepository: workouts)));
     await tester.pumpAndSettle();
 
     expect(find.text('1 session'), findsOneWidget);
@@ -269,9 +267,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      _app(ProgressScreen(weightRepository: weights)),
-    );
+    await tester.pumpWidget(_app(ProgressScreen(weightRepository: weights)));
     await tester.pumpAndSettle();
 
     // (92 - 86.4) / (92 - 80) = 47%.

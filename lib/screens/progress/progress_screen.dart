@@ -48,7 +48,8 @@ class ProgressScreen extends StatefulWidget {
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
        sleepRepository = sleepRepository ?? LocalSleepRepository(),
-       workoutRepository = workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
+       workoutRepository =
+           workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
        weightRepository = weightRepository ?? LocalWeightRepository();
 
   final VoidCallback? onBack;
@@ -358,9 +359,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(
-        title: _text('Progress', 'التقدم'),
-      ),
+      appBar: AppPageHeader(title: _text('Progress', 'التقدم')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -651,10 +650,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   '${_text('Target', 'الهدف')} ${weightFormatKg(target)} '
                   '${_text('kg', 'كجم')}',
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: appPalette.tintBlue,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: appPalette.tintBlue, fontSize: 13),
                 ),
               ),
               const SizedBox(width: 8),
@@ -730,10 +726,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 4),
               Text(
                 _text('kg', 'كجم'),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
           ),
@@ -741,10 +734,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             const Spacer(),
             Text(
               weightFormatShortDate(latestDate, isArabic: _isArabic),
-              style: TextStyle(
-                color: AppColors.mutedText,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: AppColors.mutedText, fontSize: 13),
             ),
           ],
           if (_weightPoints.length >= 2) ...<Widget>[
@@ -754,9 +744,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               width: double.infinity,
               child: CustomPaint(
                 painter: _SparkPainter(
-                  values: _weightPoints
-                      .map((entry) => entry.weightKg)
-                      .toList(),
+                  values: _weightPoints.map((entry) => entry.weightKg).toList(),
                 ),
               ),
             ),
@@ -816,20 +804,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 4),
               Text(
                 _text('kg', 'كجم'),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
           ),
           const Spacer(),
           Text(
             change == null || from == null
-                ? _text(
-                    'Needs two measurements',
-                    'يحتاج قياسين على الأقل',
-                  )
+                ? _text('Needs two measurements', 'يحتاج قياسين على الأقل')
                 : '${_text('since', 'من')} '
                       '${weightFormatShortDate(from, isArabic: _isArabic)}',
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
@@ -854,13 +836,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 : '$_workouts ${progressSessionsLabel(_workouts, isArabic: _isArabic)}',
             delta: _deltaText(
               _workoutsDelta,
-              progressSessionsLabel(math.max(1, _workoutsDelta?.abs() ?? 1),
-                  isArabic: _isArabic),
+              progressSessionsLabel(
+                math.max(1, _workoutsDelta?.abs() ?? 1),
+                isArabic: _isArabic,
+              ),
             ),
             hasValue: _workouts > 0,
-            onTap: widget.onOpenTab == null
-                ? null
-                : () => widget.onOpenTab!(2),
+            onTap: widget.onOpenTab == null ? null : () => widget.onOpenTab!(2),
           ),
         ),
         const SizedBox(width: 8),
@@ -881,9 +863,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
             ),
             hasValue: _nutritionDays > 0,
-            onTap: widget.onOpenTab == null
-                ? null
-                : () => widget.onOpenTab!(1),
+            onTap: widget.onOpenTab == null ? null : () => widget.onOpenTab!(1),
           ),
         ),
         const SizedBox(width: 8),
@@ -918,14 +898,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ? '—'
                 : '${progressClockDuration(_sleepMinutes)} '
                       '${_text('h', 'ساعة')}',
-            delta: _deltaText(
-              _sleepDeltaMinutes,
-              _text('min', 'دقيقة'),
-            ),
+            delta: _deltaText(_sleepDeltaMinutes, _text('min', 'دقيقة')),
             hasValue: _sleepNights > 0,
-            onTap: widget.onOpenTab == null
-                ? null
-                : () => widget.onOpenTab!(3),
+            onTap: widget.onOpenTab == null ? null : () => widget.onOpenTab!(3),
           ),
         ),
       ],

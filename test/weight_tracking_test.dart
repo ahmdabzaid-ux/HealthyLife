@@ -79,10 +79,7 @@ void main() {
         ),
         throwsArgumentError,
       );
-      expect(
-        () => repository.setTargetWeightKg(1000),
-        throwsArgumentError,
-      );
+      expect(() => repository.setTargetWeightKg(1000), throwsArgumentError);
     });
 
     test('stores the target weight and can clear it', () async {
@@ -126,43 +123,27 @@ void main() {
     });
 
     test('stops at 100% when the weight passes the target', () {
-      const goal = WeightGoalProgress(
-        startKg: 92,
-        currentKg: 79,
-        targetKg: 80,
-      );
+      const goal = WeightGoalProgress(startKg: 92, currentKg: 79, targetKg: 80);
       expect(goal.ratio, 1);
       expect(goal.remainingKg, 0);
       expect(goal.reachedTarget, isTrue);
     });
 
     test('counts up when the goal is to gain weight', () {
-      const goal = WeightGoalProgress(
-        startKg: 60,
-        currentKg: 63,
-        targetKg: 66,
-      );
+      const goal = WeightGoalProgress(startKg: 60, currentKg: 63, targetKg: 66);
       expect(goal.direction, WeightGoalDirection.gain);
       expect(goal.ratio, closeTo(0.5, 0.001));
       expect(goal.remainingKg, closeTo(3, 0.001));
     });
 
     test('measures distance from the target when maintaining', () {
-      const goal = WeightGoalProgress(
-        startKg: 70,
-        currentKg: 71,
-        targetKg: 70,
-      );
+      const goal = WeightGoalProgress(startKg: 70, currentKg: 71, targetKg: 70);
       expect(goal.direction, WeightGoalDirection.maintain);
       expect(goal.ratio, closeTo(0.5, 0.001));
       expect(goal.remainingKg, 0);
       expect(goal.reachedTarget, isTrue);
 
-      const far = WeightGoalProgress(
-        startKg: 70,
-        currentKg: 75,
-        targetKg: 70,
-      );
+      const far = WeightGoalProgress(startKg: 70, currentKg: 75, targetKg: 70);
       expect(far.ratio, 0);
       expect(far.remainingKg, closeTo(3, 0.001));
       expect(far.reachedTarget, isFalse);
@@ -208,10 +189,7 @@ void main() {
       expect(find.text('86.4'), findsWidgets);
       expect(find.textContaining('Latest measurement'), findsOneWidget);
       // One measurement cannot draw a line yet.
-      expect(
-        find.textContaining('A line needs at least two'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('A line needs at least two'), findsOneWidget);
     });
 
     testWidgets('an invalid weight is refused with a message', (
@@ -222,7 +200,9 @@ void main() {
       addTearDown(tester.view.reset);
 
       final repository = LocalWeightRepository();
-      await tester.pumpWidget(_app(WeightTrackingScreen(repository: repository)));
+      await tester.pumpWidget(
+        _app(WeightTrackingScreen(repository: repository)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.textContaining('Add your first weight'));
@@ -253,7 +233,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(WeightTrackingScreen(repository: repository)));
+      await tester.pumpWidget(
+        _app(WeightTrackingScreen(repository: repository)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(WeightTrendChart), findsOneWidget);
@@ -277,7 +259,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(WeightTrackingScreen(repository: repository)));
+      await tester.pumpWidget(
+        _app(WeightTrackingScreen(repository: repository)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.edit_outlined));
@@ -298,34 +282,30 @@ void main() {
     });
 
     for (final locale in <Locale>[const Locale('en'), const Locale('ar')]) {
-      testWidgets(
-        'the weight screen fits a phone (${locale.languageCode})',
-        (WidgetTester tester) async {
-          final now = DateTime.now();
-          final repository = LocalWeightRepository();
-          for (int i = 6; i >= 0; i--) {
-            await repository.addEntry(
-              weightKg: 87.0 - i * 0.1,
-              recordedAt: DateTime(now.year, now.month, now.day - i * 4, 8),
-            );
-          }
-          await repository.setTargetWeightKg(80);
-
-          tester.view.physicalSize = const Size(390, 844);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-
-          await tester.pumpWidget(
-            _app(
-              WeightTrackingScreen(repository: repository),
-              locale: locale,
-            ),
+      testWidgets('the weight screen fits a phone (${locale.languageCode})', (
+        WidgetTester tester,
+      ) async {
+        final now = DateTime.now();
+        final repository = LocalWeightRepository();
+        for (int i = 6; i >= 0; i--) {
+          await repository.addEntry(
+            weightKg: 87.0 - i * 0.1,
+            recordedAt: DateTime(now.year, now.month, now.day - i * 4, 8),
           );
-          await tester.pumpAndSettle();
+        }
+        await repository.setTargetWeightKg(80);
 
-          expect(tester.takeException(), isNull);
-        },
-      );
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _app(WeightTrackingScreen(repository: repository), locale: locale),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+      });
     }
   });
 

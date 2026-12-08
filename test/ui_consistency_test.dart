@@ -43,13 +43,13 @@ void main() {
   });
 
   test('the sleep screens keep the banner and the bars they had', () {
-    final String home = File(
-      'lib/screens/sleep/sleep_home_screen.dart',
-    ).readAsStringSync();
+    final String home = File('lib/screens/sleep/sleep_home_screen.dart')
+        .readAsStringSync();
     expect(home.contains('SleepHeroHeader('), isTrue);
     expect(home.contains('AppPageHeader('), isFalse);
 
-    final String ui = File('lib/screens/sleep/sleep_ui.dart').readAsStringSync();
+    final String ui = File('lib/screens/sleep/sleep_ui.dart')
+        .readAsStringSync();
     expect(ui.contains('class SleepHeroHeader'), isTrue);
   });
 

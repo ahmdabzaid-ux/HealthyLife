@@ -50,21 +50,24 @@ void main() {
     expect(DataIntegrity.instance.history.single.recovered, isTrue);
   });
 
-  test('data that cannot be recovered empties the list and tells the user', () async {
-    final repo = await repositoryWithTwoEntries();
-    final prefs = await SharedPreferences.getInstance();
-    final key = await entriesKey();
+  test(
+    'data that cannot be recovered empties the list and tells the user',
+    () async {
+      final repo = await repositoryWithTwoEntries();
+      final prefs = await SharedPreferences.getInstance();
+      final key = await entriesKey();
 
-    await prefs.setString(key, 'not json');
-    await prefs.setString('$key.bak', 'also not json');
-    PrefsCache.clear();
+      await prefs.setString(key, 'not json');
+      await prefs.setString('$key.bak', 'also not json');
+      PrefsCache.clear();
 
-    final entries = await repo.getEntries();
+      final entries = await repo.getEntries();
 
-    expect(entries, isEmpty);
-    expect(DataIntegrity.instance.hasPending, isTrue);
-    expect(DataIntegrity.instance.next?.area, 'المياه');
-  });
+      expect(entries, isEmpty);
+      expect(DataIntegrity.instance.hasPending, isTrue);
+      expect(DataIntegrity.instance.next?.area, 'المياه');
+    },
+  );
 
   test('an empty stored value is read as no data', () async {
     final repo = LocalWaterRepository();

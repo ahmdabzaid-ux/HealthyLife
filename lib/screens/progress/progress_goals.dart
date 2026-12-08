@@ -84,7 +84,11 @@ GoalReading weightGoalReading({
 /// A goal you count toward: a number done out of a number wanted.
 GoalReading countGoalReading({required int done, required int? target}) {
   if (target == null || target <= 0) {
-    return GoalReading(status: GoalStatus.notSet, ratio: 0, value: done.toDouble());
+    return GoalReading(
+      status: GoalStatus.notSet,
+      ratio: 0,
+      value: done.toDouble(),
+    );
   }
   final ratio = (done / target).clamp(0.0, 1.0).toDouble();
   final status = done <= 0
@@ -297,9 +301,7 @@ class MonthlyReport {
       if (change == null) return;
       final magnitude = (change * scale).abs();
       if (magnitude < 1) return;
-      insights.add(
-        InsightFact(change > 0 ? up : down, magnitude.round()),
-      );
+      insights.add(InsightFact(change > 0 ? up : down, magnitude.round()));
     }
 
     addDelta(
@@ -312,16 +314,8 @@ class MonthlyReport {
       up: InsightKind.nutritionUp,
       down: InsightKind.nutritionDown,
     );
-    addDelta(
-      metrics[3],
-      up: InsightKind.waterUp,
-      down: InsightKind.waterDown,
-    );
-    addDelta(
-      metrics[4],
-      up: InsightKind.sleepUp,
-      down: InsightKind.sleepDown,
-    );
+    addDelta(metrics[3], up: InsightKind.waterUp, down: InsightKind.waterDown);
+    addDelta(metrics[4], up: InsightKind.sleepUp, down: InsightKind.sleepDown);
 
     final weightChange = weightChangeCurrent;
     if (weightChange != null &&

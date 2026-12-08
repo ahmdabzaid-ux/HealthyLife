@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+
 import 'app_feedback.dart';
 
 /// Copies a photo taken for a meal into the app's own folder.
@@ -17,7 +18,8 @@ class NutritionPhotoStore {
       final documents = await getApplicationDocumentsDirectory();
       final folder = Directory('${documents.path}/nutrition_photos');
       if (!await folder.exists()) await folder.create(recursive: true);
-      final name = 'meal_${DateTime.now().millisecondsSinceEpoch}${_extension(sourcePath)}';
+      final name =
+          'meal_${DateTime.now().millisecondsSinceEpoch}${_extension(sourcePath)}';
       final target = File('${folder.path}/$name');
       await File(sourcePath).copy(target.path);
       return target.path;

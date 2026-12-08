@@ -195,20 +195,20 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
     final days = _rangeDays[_rangeIndex];
     final cutoff = days == null
         ? null
-        : weightDateOnly(
-            DateTime.now(),
-          ).subtract(Duration(days: days - 1));
+        : weightDateOnly(DateTime.now()).subtract(Duration(days: days - 1));
     final byDay = <DateTime, WeightEntry>{};
     for (final entry in _entries) {
       if (cutoff != null && entry.recordedAt.isBefore(cutoff)) continue;
       byDay.putIfAbsent(weightDateOnly(entry.recordedAt), () => entry);
     }
-    final points = byDay.entries
-        .map(
-          (item) => WeightChartPoint(date: item.key, kg: item.value.weightKg),
-        )
-        .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final points =
+        byDay.entries
+            .map(
+              (item) =>
+                  WeightChartPoint(date: item.key, kg: item.value.weightKg),
+            )
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
     return points;
   }
 
@@ -239,9 +239,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(
-        title: _text('Weight tracking', 'تتبع الوزن'),
-      ),
+      appBar: AppPageHeader(title: _text('Weight tracking', 'تتبع الوزن')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -425,7 +423,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               ),
               _buildStat(
                 _text('Difference', 'الفرق'),
-                hasChange ? weightBidiNumber(weightFormatSignedKg(change)) : '—',
+                hasChange
+                    ? weightBidiNumber(weightFormatSignedKg(change))
+                    : '—',
               ),
             ],
           ),
@@ -499,10 +499,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     'لا توجد قياسات في هذه الفترة. جرّب فترة أطول.',
                   ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
             )
@@ -526,10 +523,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                       'قياس واحد حتى الآن. يحتاج الخط إلى قياسين على الأقل.',
                     ),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                   ),
                 ],
               ),
@@ -555,11 +549,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(
-                Icons.flag_rounded,
-                size: 17,
-                color: AppColors.primary,
-              ),
+              Icon(Icons.flag_rounded, size: 17, color: AppColors.primary),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -622,19 +612,14 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           else ...<Widget>[
             ProgressTrack(
               ratio: goal.ratio,
-              color: goal.reachedTarget
-                  ? appPalette.green
-                  : AppColors.primary,
+              color: goal.reachedTarget ? appPalette.green : AppColors.primary,
             ),
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
                 Text(
                   weightFormatKg(goal.startKg),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
                 const Spacer(),
                 Text(
@@ -648,10 +633,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 const Spacer(),
                 Text(
                   weightFormatKg(goal.targetKg),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
             ),
@@ -745,7 +727,10 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 4),
           for (int i = 0; i < _entries.length; i++)
-            _buildHistoryRow(_entries[i], i + 1 < _entries.length ? _entries[i + 1] : null),
+            _buildHistoryRow(
+              _entries[i],
+              i + 1 < _entries.length ? _entries[i + 1] : null,
+            ),
         ],
       ),
     );
@@ -766,10 +751,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 weightFormatDate(entry.recordedAt, isArabic: _isArabic),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ),
             const SizedBox(width: 6),
@@ -1358,7 +1340,8 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
         final plotLeft = widget.isArabic
             ? _sidePadding
             : _sidePadding + _axisLabelWidth;
-        final plotRight = width -
+        final plotRight =
+            width -
             (widget.isArabic ? _sidePadding + _axisLabelWidth : _sidePadding);
         final plot = Rect.fromLTRB(
           plotLeft,
@@ -1412,37 +1395,37 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
                     top: tooltipTop,
                     width: tooltipWidth,
                     child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: appPalette.text,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            weightFormatShortDate(
-                              widget.points[selected].date,
-                              isArabic: widget.isArabic,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: appPalette.text,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              weightFormatShortDate(
+                                widget.points[selected].date,
+                                isArabic: widget.isArabic,
+                              ),
+                              style: TextStyle(
+                                color: appPalette.muted,
+                                fontSize: 13,
+                              ),
                             ),
-                            style: TextStyle(
-                              color: appPalette.muted,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            '${weightFormatKg(widget.points[selected].kg)} '
-                            '${widget.isArabic ? 'كجم' : 'kg'}',
-                            style: TextStyle(
-                              color: appPalette.onPrimary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              '${weightFormatKg(widget.points[selected].kg)} '
+                              '${widget.isArabic ? 'كجم' : 'kg'}',
+                              style: TextStyle(
+                                color: appPalette.onPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ],
                         ),
@@ -1520,7 +1503,8 @@ class _WeightChartPainter extends CustomPainter {
     }
     final label = TextPainter(
       text: TextSpan(
-        text: '${isArabic ? 'الهدف' : 'Target'} '
+        text:
+            '${isArabic ? 'الهدف' : 'Target'} '
             '${weightFormatKg(target)}',
         style: TextStyle(
           color: appPalette.muted,
@@ -1577,7 +1561,12 @@ class _WeightChartPainter extends CustomPainter {
         (previous.dx + offset.dx) / 2,
         (previous.dy + offset.dy) / 2,
       );
-      path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
+      path.quadraticBezierTo(
+        previous.dx,
+        previous.dy,
+        midpoint.dx,
+        midpoint.dy,
+      );
       if (i == points.length - 1) {
         path.lineTo(offset.dx, offset.dy);
       }
@@ -1630,10 +1619,7 @@ class _WeightChartPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      painter.paint(
-        canvas,
-        Offset(labelLeft, y - painter.height / 2),
-      );
+      painter.paint(canvas, Offset(labelLeft, y - painter.height / 2));
     }
 
     final indices = points.length >= 3

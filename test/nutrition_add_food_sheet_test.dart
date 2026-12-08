@@ -11,30 +11,39 @@ import 'package:healthylife/services/serial_queue.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('ar')}) => MaterialApp(
-      locale: locale,
-      localizationsDelegates: const <LocalizationsDelegate<Object>>[
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
-      home: child,
-    );
+  locale: locale,
+  localizationsDelegates: const <LocalizationsDelegate<Object>>[
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+  home: child,
+);
 
 /// A page whose button opens the sheet, so the sheet's own result can be read.
-Widget _opener(void Function(NutritionAddFoodChoice?) onResult, {Locale locale = const Locale('ar')}) => _app(
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async {
-              onResult(await showNutritionAddFoodSheet(context, mealId: 'breakfast', date: DateTime(2026, 12, 7)));
-            },
-            child: const Text('open'),
-          ),
-        ),
+Widget _opener(
+  void Function(NutritionAddFoodChoice?) onResult, {
+  Locale locale = const Locale('ar'),
+}) => _app(
+  Scaffold(
+    body: Builder(
+      builder: (context) => TextButton(
+        onPressed: () async {
+          onResult(
+            await showNutritionAddFoodSheet(
+              context,
+              mealId: 'breakfast',
+              date: DateTime(2026, 12, 7),
+            ),
+          );
+        },
+        child: const Text('open'),
       ),
-      locale: locale,
-    );
+    ),
+  ),
+  locale: locale,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +54,9 @@ void main() {
     SerialQueue.resetForTesting();
   });
 
-  testWidgets('the sheet offers the three ways to add food, in Arabic', (WidgetTester tester) async {
+  testWidgets('the sheet offers the three ways to add food, in Arabic', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(_opener((_) {}));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -58,7 +69,9 @@ void main() {
     expect(find.text('إلغاء'), findsOneWidget);
   });
 
-  testWidgets('the sheet follows the app language', (WidgetTester tester) async {
+  testWidgets('the sheet follows the app language', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(_opener((_) {}, locale: const Locale('en')));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -70,7 +83,9 @@ void main() {
     expect(find.text('Enter manually'), findsOneWidget);
   });
 
-  testWidgets('picking a way closes the sheet and reports the choice', (WidgetTester tester) async {
+  testWidgets('picking a way closes the sheet and reports the choice', (
+    WidgetTester tester,
+  ) async {
     NutritionAddFoodChoice? picked;
     await tester.pumpWidget(_opener((choice) => picked = choice));
     await tester.tap(find.text('open'));
@@ -83,13 +98,17 @@ void main() {
     expect(find.text('إضافة طعام'), findsNothing);
   });
 
-  testWidgets('cancel closes the sheet without a choice', (WidgetTester tester) async {
+  testWidgets('cancel closes the sheet without a choice', (
+    WidgetTester tester,
+  ) async {
     NutritionAddFoodChoice? picked;
     var opened = 0;
-    await tester.pumpWidget(_opener((choice) {
-      opened++;
-      picked = choice;
-    }));
+    await tester.pumpWidget(
+      _opener((choice) {
+        opened++;
+        picked = choice;
+      }),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -115,50 +134,78 @@ void main() {
     expect(entries.single.photoPath, '/tmp/meal.jpg');
     expect(entries.single.foodNameSnapshot, 'Pasta');
     // The path survives a save and a reload of the stored JSON.
-    expect(NutritionLogEntry.fromJson(entries.single.toJson()).photoPath, '/tmp/meal.jpg');
+    expect(
+      NutritionLogEntry.fromJson(entries.single.toJson()).photoPath,
+      '/tmp/meal.jpg',
+    );
   });
 
-  test('a meal photo is saved straight away with the calories unknown', () async {
-    final repository = LocalNutritionRepository();
-    final day = DateTime(2026, 12, 7);
-    final entry = await repository.addPhotoEntry(mealId: 'lunch', date: day, photoPath: '/tmp/meal.jpg');
+  test(
+    'a meal photo is saved straight away with the calories unknown',
+    () async {
+      final repository = LocalNutritionRepository();
+      final day = DateTime(2026, 12, 7);
+      final entry = await repository.addPhotoEntry(
+        mealId: 'lunch',
+        date: day,
+        photoPath: '/tmp/meal.jpg',
+      );
 
-    expect(entry.nutrientsSnapshot.caloriesKcal, isNull);
-    expect(entry.photoPath, '/tmp/meal.jpg');
-    final entries = await repository.getEntriesForDate(day);
-    expect(entries.single.photoPath, '/tmp/meal.jpg');
-    expect(entries.single.nutrientsSnapshot.caloriesKcal, isNull);
-  });
+      expect(entry.nutrientsSnapshot.caloriesKcal, isNull);
+      expect(entry.photoPath, '/tmp/meal.jpg');
+      final entries = await repository.getEntriesForDate(day);
+      expect(entries.single.photoPath, '/tmp/meal.jpg');
+      expect(entries.single.nutrientsSnapshot.caloriesKcal, isNull);
+    },
+  );
 
-  testWidgets('a meal saved from a photo shows as being analyzed', (WidgetTester tester) async {
+  testWidgets('a meal saved from a photo shows as being analyzed', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     final repository = LocalNutritionRepository();
-    await repository.addPhotoEntry(mealId: 'breakfast', date: nutritionDateOnly(DateTime.now()), photoPath: '/tmp/meal.jpg');
+    await repository.addPhotoEntry(
+      mealId: 'breakfast',
+      date: nutritionDateOnly(DateTime.now()),
+      photoPath: '/tmp/meal.jpg',
+    );
 
-    await tester.pumpWidget(_app(NutritionHomeScreen(repository: repository, onBack: () {})));
+    await tester.pumpWidget(
+      _app(NutritionHomeScreen(repository: repository, onBack: () {})),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('قيد التحليل'), findsOneWidget);
     expect(find.text('وجبة بصورة'), findsOneWidget);
   });
 
-  testWidgets('the + on a meal card opens the sheet instead of the search page', (WidgetTester tester) async {
-    // Tall enough for the meal cards to be laid out below the summary cards.
-    tester.view.physicalSize = const Size(390, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'the + on a meal card opens the sheet instead of the search page',
+    (WidgetTester tester) async {
+      // Tall enough for the meal cards to be laid out below the summary cards.
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(NutritionHomeScreen(repository: LocalNutritionRepository(), onBack: () {})));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _app(
+          NutritionHomeScreen(
+            repository: LocalNutritionRepository(),
+            onBack: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('إضافة طعام').first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('إضافة طعام').first);
+      await tester.pumpAndSettle();
 
-    expect(find.text('صوّر أكلك'), findsOneWidget);
-    expect(find.text('ابحث عن طعام'), findsOneWidget);
-    expect(find.text('إدخال يدوي'), findsOneWidget);
-  });
+      expect(find.text('صوّر أكلك'), findsOneWidget);
+      expect(find.text('ابحث عن طعام'), findsOneWidget);
+      expect(find.text('إدخال يدوي'), findsOneWidget);
+    },
+  );
 }

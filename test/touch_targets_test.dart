@@ -44,8 +44,9 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
-Finder _buttonOf(IconData icon) =>
-    find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton)).first;
+Finder _buttonOf(IconData icon) => find
+    .ancestor(of: find.byIcon(icon), matching: find.byType(IconButton))
+    .first;
 
 void main() {
   setUp(() {
@@ -90,7 +91,10 @@ void main() {
 
     final Rect a = tester.getRect(_buttonOf(Icons.insights_rounded));
     final Rect b = tester.getRect(_buttonOf(Icons.flag_outlined));
-    expect((a.left - b.right).abs(), greaterThanOrEqualTo(AppIconButton.gap - 0.01));
+    expect(
+      (a.left - b.right).abs(),
+      greaterThanOrEqualTo(AppIconButton.gap - 0.01),
+    );
   });
 
   testWidgets('the nutrition screen has no button under 48', (
@@ -120,7 +124,10 @@ void main() {
 
     for (final Element element in switches.evaluate()) {
       final Finder row = find
-          .ancestor(of: find.byWidget(element.widget), matching: find.byType(InkWell))
+          .ancestor(
+            of: find.byWidget(element.widget),
+            matching: find.byType(InkWell),
+          )
           .first;
       expect(tester.getSize(row).height, greaterThanOrEqualTo(_min));
     }

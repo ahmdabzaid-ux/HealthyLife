@@ -17,9 +17,9 @@ class FakeSleepRepository implements SleepRepository {
   final List<SleepRecord> _records;
 
   @override
-  Future<List<SleepRecord>> getRecords() async =>
-      List<SleepRecord>.from(_records)
-        ..sort((SleepRecord a, SleepRecord b) => b.startAt.compareTo(a.startAt));
+  Future<List<SleepRecord>> getRecords() async => List<SleepRecord>.from(
+    _records,
+  )..sort((SleepRecord a, SleepRecord b) => b.startAt.compareTo(a.startAt));
 
   @override
   Future<List<SleepRecord>> getRecordsForDate(DateTime sleepDate) async =>
@@ -149,42 +149,45 @@ void main() {
       expect((await repository.getRecords()).length, 4);
     });
 
-    test('does not bring back a deleted record when a save runs at once', () async {
-      final LocalSleepRepository repository = LocalSleepRepository();
-      final DateTime now = DateTime.now();
-      final SleepRecord first = await repository.addRecord(
-        startAt: now.subtract(const Duration(hours: 8)),
-        wakeUpAt: now.subtract(const Duration(hours: 1)),
-        quality: SleepQuality.good,
-        notes: '',
-      );
-      final SleepRecord second = await repository.addRecord(
-        startAt: now.subtract(const Duration(days: 1, hours: 8)),
-        wakeUpAt: now.subtract(const Duration(days: 1, hours: 1)),
-        quality: SleepQuality.fair,
-        notes: '',
-      );
+    test(
+      'does not bring back a deleted record when a save runs at once',
+      () async {
+        final LocalSleepRepository repository = LocalSleepRepository();
+        final DateTime now = DateTime.now();
+        final SleepRecord first = await repository.addRecord(
+          startAt: now.subtract(const Duration(hours: 8)),
+          wakeUpAt: now.subtract(const Duration(hours: 1)),
+          quality: SleepQuality.good,
+          notes: '',
+        );
+        final SleepRecord second = await repository.addRecord(
+          startAt: now.subtract(const Duration(days: 1, hours: 8)),
+          wakeUpAt: now.subtract(const Duration(days: 1, hours: 1)),
+          quality: SleepQuality.fair,
+          notes: '',
+        );
 
-      await Future.wait(<Future<void>>[
-        repository.deleteRecord(first.id),
-        repository.updateRecord(
-          SleepRecord(
-            id: second.id,
-            startAt: second.startAt,
-            wakeUpAt: second.wakeUpAt,
-            quality: SleepQuality.excellent,
-            notes: 'edited',
-            createdAt: second.createdAt,
-            updatedAt: DateTime.now(),
+        await Future.wait(<Future<void>>[
+          repository.deleteRecord(first.id),
+          repository.updateRecord(
+            SleepRecord(
+              id: second.id,
+              startAt: second.startAt,
+              wakeUpAt: second.wakeUpAt,
+              quality: SleepQuality.excellent,
+              notes: 'edited',
+              createdAt: second.createdAt,
+              updatedAt: DateTime.now(),
+            ),
           ),
-        ),
-      ]);
+        ]);
 
-      final List<SleepRecord> records = await repository.getRecords();
-      expect(records.length, 1);
-      expect(records.single.id, second.id);
-      expect(records.single.quality, SleepQuality.excellent);
-    });
+        final List<SleepRecord> records = await repository.getRecords();
+        expect(records.length, 1);
+        expect(records.single.id, second.id);
+        expect(records.single.quality, SleepQuality.excellent);
+      },
+    );
 
     test('rejects a wake-up time in the future', () async {
       final LocalSleepRepository repository = LocalSleepRepository();

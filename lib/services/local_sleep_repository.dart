@@ -77,10 +77,11 @@ class LocalSleepRepository implements SleepRepository {
   }
 
   Future<void> _saveRecords(List<SleepRecord> records) async {
-    final kept = records
-        .where((record) => Retention.keepsDailyLog(record.wakeUpAt))
-        .toList()
-      ..sort((a, b) => b.startAt.compareTo(a.startAt));
+    final kept =
+        records
+            .where((record) => Retention.keepsDailyLog(record.wakeUpAt))
+            .toList()
+          ..sort((a, b) => b.startAt.compareTo(a.startAt));
     final safe = await _safeStore;
     final key = _recordsKey;
     await safe.write(
@@ -176,7 +177,9 @@ class LocalSleepRepository implements SleepRepository {
     final savedGoal = prefs.getInt(_goalMinutesKey);
     // The same window [saveSleepGoalMinutes] enforces, so a stored value can
     // never be one the app refuses to save again.
-    if (savedGoal == null || savedGoal < _minGoalMinutes || savedGoal > _maxGoalMinutes) {
+    if (savedGoal == null ||
+        savedGoal < _minGoalMinutes ||
+        savedGoal > _maxGoalMinutes) {
       return _defaultGoalMinutes;
     }
     return savedGoal;

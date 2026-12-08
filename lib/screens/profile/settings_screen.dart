@@ -76,10 +76,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: appPalette.surface,
         title: Text(
           _text(context, 'Language', 'اللغة'),
-          style: TextStyle(
-            color: appPalette.text,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -127,10 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: appPalette.surface,
         title: Text(
           _text(context, 'Units', 'وحدات القياس'),
-          style: TextStyle(
-            color: appPalette.text,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -183,8 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            if (selected)
-              Icon(Icons.check, color: appPalette.accent, size: 18),
+            if (selected) Icon(Icons.check, color: appPalette.accent, size: 18),
           ],
         ),
       ),
@@ -198,10 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: appPalette.surface,
         title: Text(
           _text(context, 'Log out?', 'تسجيل الخروج؟'),
-          style: TextStyle(
-            color: appPalette.text,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Text(
           _text(
@@ -405,9 +395,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.background,
-        appBar: AppPageHeader(
-        title: _text(context, 'Settings', 'الإعدادات'),
-      ),
+        appBar: AppPageHeader(title: _text(context, 'Settings', 'الإعدادات')),
         body: _isLoading
             ? Center(
                 child: SizedBox(

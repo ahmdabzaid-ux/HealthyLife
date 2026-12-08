@@ -134,8 +134,8 @@ class _NotificationSettingsScreenState
       child: Scaffold(
         backgroundColor: appPalette.surface,
         appBar: AppPageHeader(
-        title: _text('Notification Settings', 'إعدادات الإشعارات'),
-      ),
+          title: _text('Notification Settings', 'إعدادات الإشعارات'),
+        ),
         body: SafeArea(
           top: false,
           child: _isLoading
@@ -251,68 +251,74 @@ class _NotificationSettingsScreenState
       onTap: active ? () => onChanged(!value) : null,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: active ? AppColors.text : AppColors.mutedText,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: active ? AppColors.text : AppColors.mutedText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 13,
-                      height: 1.35,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: AppColors.mutedText,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 56,
-              height: 48,
-              child: Center(
-                child: Transform(
-              transform: Matrix4.diagonal3Values(0.86, 0.86, 1),
-              alignment: _isArabic
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
-              // Paint smaller, but keep a full-size touch target.
-              transformHitTests: false,
-              child: Switch(
-                value: value,
-                onChanged: active ? (newValue) => onChanged(newValue) : null,
-                thumbColor: WidgetStatePropertyAll<Color>(appPalette.surface),
-                trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                  if (!active) return appPalette.border;
-                  if (states.contains(WidgetState.selected)) {
-                    return AppColors.primary;
-                  }
-                  return appPalette.border;
-                }),
-                trackOutlineColor: const WidgetStatePropertyAll<Color>(
-                  Colors.transparent,
+                  ],
                 ),
               ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 56,
+                height: 48,
+                child: Center(
+                  child: Transform(
+                    transform: Matrix4.diagonal3Values(0.86, 0.86, 1),
+                    alignment: _isArabic
+                        ? Alignment.centerLeft
+                        : Alignment.centerRight,
+                    // Paint smaller, but keep a full-size touch target.
+                    transformHitTests: false,
+                    child: Switch(
+                      value: value,
+                      onChanged: active
+                          ? (newValue) => onChanged(newValue)
+                          : null,
+                      thumbColor: WidgetStatePropertyAll<Color>(
+                        appPalette.surface,
+                      ),
+                      trackColor: WidgetStateProperty.resolveWith<Color?>((
+                        states,
+                      ) {
+                        if (!active) return appPalette.border;
+                        if (states.contains(WidgetState.selected)) {
+                          return AppColors.primary;
+                        }
+                        return appPalette.border;
+                      }),
+                      trackOutlineColor: const WidgetStatePropertyAll<Color>(
+                        Colors.transparent,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

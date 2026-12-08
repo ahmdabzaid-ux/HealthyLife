@@ -74,10 +74,7 @@ class AnalyticsBarChart extends StatelessWidget {
                   Expanded(
                     child: Text(
                       maxLabel!,
-                      style: TextStyle(
-                        color: appPalette.muted,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: appPalette.muted, fontSize: 13),
                     ),
                   )
                 else
@@ -117,10 +114,7 @@ class AnalyticsBarChart extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: appPalette.muted,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: appPalette.muted, fontSize: 13),
                   ),
                 ),
             ],
@@ -132,10 +126,7 @@ class AnalyticsBarChart extends StatelessWidget {
               for (final label in labels)
                 Text(
                   label,
-                  style: TextStyle(
-                    color: appPalette.muted,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: appPalette.muted, fontSize: 13),
                 ),
             ],
           ),
@@ -202,8 +193,7 @@ class _AnalyticsBarPainter extends CustomPainter {
     final goal = goalValue;
     if (goal != null && goal > 0) {
       final y =
-          size.height -
-          (goal / maxValue).clamp(0.0, 1.0) * (size.height - 2);
+          size.height - (goal / maxValue).clamp(0.0, 1.0) * (size.height - 2);
       final dashPaint = Paint()
         ..color = appPalette.muted
         ..strokeWidth = 1.2

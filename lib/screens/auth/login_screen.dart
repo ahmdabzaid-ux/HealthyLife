@@ -71,8 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final int seconds = AuthService.instance.pauseRemaining.inSeconds < 1
         ? 1
         : AuthService.instance.pauseRemaining.inSeconds;
-    final bool isArabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+    final bool isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return isArabic
         ? 'توقّف تسجيل الدخول مؤقتًا بعد عدة محاولات غير صحيحة. انتظر $seconds ثانية ثم حاول مرة أخرى.'
         : 'Sign-in is paused for a moment after several wrong attempts. Wait $seconds seconds and try again.';
@@ -143,10 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 7),
               Text(
                 tr(context, 'welcomeMessage'),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  height: 1.35,
-                ),
+                style: TextStyle(color: AppColors.mutedText, height: 1.35),
               ),
               const SizedBox(height: 25),
               FormInput(
@@ -183,10 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   liveRegion: true,
                   child: Text(
                     _errorMessage!,
-                    style: TextStyle(
-                      color: AppColors.error,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.error, fontSize: 13),
                   ),
                 ),
               ],
@@ -224,10 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 activeColor: AppColors.primary,
                 title: Text(
                   tr(context, 'rememberMe'),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
               const SizedBox(height: 12),
@@ -283,10 +273,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     tr(context, 'noAccount'),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.mutedText,
-                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.mutedText),
                   ),
                   TextButton(
                     onPressed: () {

@@ -52,7 +52,10 @@ void main() {
   ) async {
     await _pump(tester, FakeStepsService(permission: StepsPermission.denied));
 
-    expect(find.textContaining('الخطوات تحتاج صلاحية صحة الجهاز'), findsOneWidget);
+    expect(
+      find.textContaining('الخطوات تحتاج صلاحية صحة الجهاز'),
+      findsOneWidget,
+    );
     expect(find.text('افتح الإعدادات'), findsOneWidget);
   });
 

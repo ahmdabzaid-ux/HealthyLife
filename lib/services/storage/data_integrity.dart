@@ -2,11 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// One thing that went wrong with the data saved on this device.
 class DataIssue {
-  const DataIssue({
-    required this.area,
-    required this.recovered,
-    this.cause,
-  });
+  const DataIssue({required this.area, required this.recovered, this.cause});
 
   /// The part of the app the data belongs to, in the user's language, such as
   /// "المياه" or "النوم".
@@ -19,7 +15,8 @@ class DataIssue {
   final String? cause;
 
   @override
-  String toString() => 'DataIssue(area: $area, recovered: $recovered, cause: $cause)';
+  String toString() =>
+      'DataIssue(area: $area, recovered: $recovered, cause: $cause)';
 }
 
 /// Collects problems with the data saved on the device so a screen can tell

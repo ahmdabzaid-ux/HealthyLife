@@ -223,11 +223,7 @@ class CardioTag extends StatelessWidget {
 
 /// The seven days ending today, with the total under them.
 class CardioWeekStrip extends StatelessWidget {
-  const CardioWeekStrip({
-    super.key,
-    required this.week,
-    required this.today,
-  });
+  const CardioWeekStrip({super.key, required this.week, required this.today});
 
   final List<CardioDay> week;
   final DateTime today;
@@ -279,7 +275,11 @@ class CardioWeekStrip extends StatelessWidget {
               ),
               Text(
                 total == 0
-                    ? workoutText(context, 'No minutes yet', 'لا توجد دقائق بعد')
+                    ? workoutText(
+                        context,
+                        'No minutes yet',
+                        'لا توجد دقائق بعد',
+                      )
                     : workoutText(
                         context,
                         '${workoutMinutesLabel(context, total)} total',
@@ -440,7 +440,8 @@ class CardioActivityCard extends StatelessWidget {
                     icon: switch (activity.category) {
                       CardioCategory.indoor => Icons.home_rounded,
                       CardioCategory.outdoor => Icons.park_rounded,
-                      CardioCategory.bodyweight => Icons.accessibility_new_rounded,
+                      CardioCategory.bodyweight =>
+                        Icons.accessibility_new_rounded,
                     },
                   ),
                   CardioTag(
@@ -666,10 +667,7 @@ class CardioSessionTile extends StatelessWidget {
                 ),
                 Text(
                   workoutLocalizedDate(context, session.recordedAt),
-                  style: TextStyle(
-                    color: WorkoutColors.muted,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
                 ),
               ],
             ),

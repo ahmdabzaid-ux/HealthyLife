@@ -331,7 +331,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                               : Image.asset(
                                   exercise.imageAsset!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
+                                  errorBuilder: (_, _, _) => Container(
                                     color: WorkoutColors.paleBlue,
                                     child: Icon(
                                       Icons.fitness_center_rounded,

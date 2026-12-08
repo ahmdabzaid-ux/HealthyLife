@@ -103,13 +103,9 @@ class WorkoutPlan {
 
   int get restDaysPerWeek => days.length - trainingDaysPerWeek;
 
-  int get totalExercises => trainingDays.fold<int>(
-    0,
-    (sum, day) => sum + day.exercises.length,
-  );
+  int get totalExercises =>
+      trainingDays.fold<int>(0, (sum, day) => sum + day.exercises.length);
 
-  int get totalSets => trainingDays.fold<int>(
-    0,
-    (sum, day) => sum + day.totalSets,
-  );
+  int get totalSets =>
+      trainingDays.fold<int>(0, (sum, day) => sum + day.totalSets);
 }

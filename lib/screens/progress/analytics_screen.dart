@@ -80,7 +80,8 @@ class AnalyticsScreen extends StatefulWidget {
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
        sleepRepository = sleepRepository ?? LocalSleepRepository(),
-       workoutRepository = workoutRepository ?? CardioMergedWorkoutHistoryRepository();
+       workoutRepository =
+           workoutRepository ?? CardioMergedWorkoutHistoryRepository();
 
   /// Used only to know which links can be offered; the page returns a
   /// [ProgressDestination] for the caller to act on.
@@ -187,9 +188,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       // A goal changed mid-period is judged against the number that was in
       // force on that day, not against today's number.
       final caloriesGoalByDay = <DateTime, double?>{};
-      for (final day in nutrition
-          .map((entry) => weightDateOnly(entry.date))
-          .toSet()) {
+      for (final day
+          in nutrition.map((entry) => weightDateOnly(entry.date)).toSet()) {
         if (day.isBefore(range.start) || !day.isBefore(range.end)) continue;
         final dayTargets = await widget.nutritionRepository.getTargetsForDate(
           day,
@@ -198,9 +198,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       }
 
       final waterGoalByDay = <DateTime, int?>{};
-      for (final day in water
-          .map((entry) => weightDateOnly(entry.dateTime))
-          .toSet()) {
+      for (final day
+          in water.map((entry) => weightDateOnly(entry.dateTime)).toSet()) {
         if (day.isBefore(range.start) || !day.isBefore(range.end)) continue;
         waterGoalByDay[day] = await widget.waterRepository.getDailyGoalMlFor(
           day,
@@ -290,9 +289,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(
-        title: _text('Analytics', 'التحليلات'),
-      ),
+      appBar: AppPageHeader(title: _text('Analytics', 'التحليلات')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -362,7 +359,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         Text(
           _text(
             'Only the days you recorded something count toward an average. '
-            'Nothing on this page is estimated.',
+                'Nothing on this page is estimated.',
             'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد رقم تقديري في هذه الصفحة.',
           ),
           style: TextStyle(
@@ -394,7 +391,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           icon: Icons.fitness_center_rounded,
           color: _workoutColor,
           background: _workoutBackground,
-          title: _text('No workouts recorded yet', 'لم يتم تسجيل أي تمارين بعد'),
+          title: _text(
+            'No workouts recorded yet',
+            'لم يتم تسجيل أي تمارين بعد',
+          ),
           body: _text(
             'Complete your first workout to see your progress here.',
             'أكمل أول تمرين لترى تقدمك هنا.',
@@ -444,10 +444,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 12),
           _miniStats(<Widget>[
-            _miniStat(
-              _text('Partial', 'جزئية'),
-              '${data.partiallyCompleted}',
-            ),
+            _miniStat(_text('Partial', 'جزئية'), '${data.partiallyCompleted}'),
             _miniStat(
               _text('Exercises done', 'تمارين منتهية'),
               '${data.completedExercises}',
@@ -465,10 +462,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     'أيام النشاط: ${data.activeDays} من ${data.days} '
                         '${progressDaysLabel(data.days, isArabic: _isArabic)}',
                   ),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
               Text(
@@ -488,19 +482,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 12),
           Row(
             children: <Widget>[
-              Icon(
-                Icons.flag_outlined,
-                size: 14,
-                color: AppColors.mutedText,
-              ),
+              Icon(Icons.flag_outlined, size: 14, color: AppColors.mutedText),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   target,
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
             ],
@@ -776,10 +763,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       'كربوهيدرات ${_grams(data.carbsTargetG)}، '
                       'دهون ${_grams(data.fatTargetG)} في اليوم',
                 ),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
           ],
@@ -906,10 +890,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         '${progressDaysLabel(data.days, isArabic: _isArabic)} '
                         'وصلت للهدف',
                   ),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
             ),
@@ -925,10 +906,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               children: <Widget>[
                 Text(
                   _text('Hydration consistency', 'الالتزام بشرب المياه'),
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
                 const Spacer(),
                 Text(
@@ -1072,10 +1050,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   '${data.nightsAtGoal} of ${data.nights} at goal',
                   '${data.nightsAtGoal} من ${data.nights} فوق الهدف',
                 ),
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
           ),
@@ -1223,7 +1198,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           ),
         ),
-        if (trailing != null) trailing,
+        ?trailing,
       ],
     );
   }
@@ -1247,10 +1222,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             unit,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppColors.mutedText,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
         ),
       ],
@@ -1411,7 +1383,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return ProgressPill(
       text: text,
       color: liters > 0 ? _success : AppColors.error,
-      background: liters > 0 ? _successBackground : appPalette.tint(appPalette.red),
+      background: liters > 0
+          ? _successBackground
+          : appPalette.tint(appPalette.red),
     );
   }
 
@@ -1432,7 +1406,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              ProgressIconBadge(icon: icon, color: color, background: background),
+              ProgressIconBadge(
+                icon: icon,
+                color: color,
+                background: background,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

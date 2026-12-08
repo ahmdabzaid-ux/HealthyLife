@@ -44,10 +44,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.initialProfile.fullName);
-    _phoneController = TextEditingController(text: widget.initialProfile.phoneNumber);
-    _emailController = TextEditingController(text: widget.initialProfile.emailAddress);
-    _dobController = TextEditingController(text: widget.initialProfile.dateOfBirth);
+    _nameController = TextEditingController(
+      text: widget.initialProfile.fullName,
+    );
+    _phoneController = TextEditingController(
+      text: widget.initialProfile.phoneNumber,
+    );
+    _emailController = TextEditingController(
+      text: widget.initialProfile.emailAddress,
+    );
+    _dobController = TextEditingController(
+      text: widget.initialProfile.dateOfBirth,
+    );
     _loadSavedProfileImage();
   }
 
@@ -102,7 +110,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) setState(() => _profileImage = saved);
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
-      if (mounted) _showMessage(_text('Could not select the image. Please try again.', 'تعذر اختيار الصورة. حاول مرة أخرى.'));
+      if (mounted) {
+        _showMessage(
+          _text(
+            'Could not select the image. Please try again.',
+            'تعذر اختيار الصورة. حاول مرة أخرى.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
     }
@@ -115,7 +130,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final i = path.lastIndexOf('.');
     if (i < 0 || i == path.length - 1) return 'jpg';
     final extension = path.substring(i + 1).toLowerCase();
-    return const {'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'}.contains(extension)
+    return const {
+          'jpg',
+          'jpeg',
+          'png',
+          'webp',
+          'heic',
+          'heif',
+        }.contains(extension)
         ? extension
         : 'jpg';
   }
@@ -134,13 +156,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       helpText: _text('Select date of birth', 'اختر تاريخ الميلاد'),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary),
+          colorScheme: Theme.of(context).colorScheme
+              .copyWith(primary: AppColors.primary),
         ),
         child: child!,
       ),
     );
     if (date == null || !mounted) return;
-    _dobController.text = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    _dobController.text =
+        '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   DateTime? _parseDate(String value) {
@@ -176,7 +200,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       Navigator.of(context).pop(updated);
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
-      if (mounted) _showMessage(_text('Could not save profile changes.', 'تعذر حفظ تعديلات الملف الشخصي.'));
+      if (mounted) {
+        _showMessage(
+          _text(
+            'Could not save profile changes.',
+            'تعذر حفظ تعديلات الملف الشخصي.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -185,7 +216,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+      ..showSnackBar(
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      );
   }
 
   InputDecoration _fieldDecoration({String? hint, Widget? suffixIcon}) {
@@ -195,8 +228,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       filled: true,
       fillColor: appPalette.tintBlue,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppColors.primary, width: 1.3),
@@ -228,7 +267,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
+          Text(
+            label,
+            style: TextStyle(
+              color: AppColors.text,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 7),
           TextFormField(
             controller: controller,
@@ -255,8 +301,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
         appBar: AppPageHeader(
-        title: _text('Edit Profile', 'تعديل الملف الشخصي'),
-      ),
+          title: _text('Edit Profile', 'تعديل الملف الشخصي'),
+        ),
         body: SafeArea(
           top: false,
           child: Form(
@@ -277,9 +323,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           CircleAvatar(
                             radius: 47,
                             backgroundColor: appPalette.tintBlue,
-                            backgroundImage: _profileImage == null ? null : FileImage(_profileImage!),
+                            backgroundImage: _profileImage == null
+                                ? null
+                                : FileImage(_profileImage!),
                             child: _profileImage == null
-                                ? Icon(Icons.person_rounded, color: AppColors.primary, size: 58)
+                                ? Icon(
+                                    Icons.person_rounded,
+                                    color: AppColors.primary,
+                                    size: 58,
+                                  )
                                 : null,
                           ),
                           PositionedDirectional(
@@ -291,15 +343,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: appPalette.surface, width: 2),
+                                border: Border.all(
+                                  color: appPalette.surface,
+                                  width: 2,
+                                ),
                               ),
                               child: Center(
                                 child: _isPickingImage
                                     ? Padding(
                                         padding: EdgeInsets.all(8),
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: appPalette.surface),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: appPalette.surface,
+                                        ),
                                       )
-                                    : Icon(Icons.camera_alt_outlined, size: 18, color: appPalette.onPrimary),
+                                    : Icon(
+                                        Icons.camera_alt_outlined,
+                                        size: 18,
+                                        color: appPalette.onPrimary,
+                                      ),
                               ),
                             ),
                           ),
@@ -335,8 +397,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     if (email.isEmpty) return null;
-                    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-                      return _text('Enter a valid email address.', 'اكتب بريدًا إلكترونيًا صحيحًا.');
+                    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                        .hasMatch(email)) {
+                      return _text(
+                        'Enter a valid email address.',
+                        'اكتب بريدًا إلكترونيًا صحيحًا.',
+                      );
                     }
                     return null;
                   },
@@ -356,7 +422,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             'You sign in with $_accountEmail. That email cannot be changed from here; the field above is only for contact.',
                             'تسجّل الدخول بالبريد $_accountEmail. هذا البريد لا يتغيّر من هنا، والحقل أعلاه للتواصل فقط.',
                           ),
-                    style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.4),
+                    style: TextStyle(
+                      color: AppColors.mutedText,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 _formField(
@@ -364,7 +434,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   controller: _dobController,
                   hint: _text('DD / MM / YYYY', 'يوم / شهر / سنة'),
                   onTap: _pickDate,
-                  suffixIcon: const Icon(Icons.calendar_month_outlined, size: 19),
+                  suffixIcon: const Icon(
+                    Icons.calendar_month_outlined,
+                    size: 19,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 SizedBox(
@@ -373,7 +446,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     onPressed: _isLoading ? null : _saveProfile,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.55),
+                      disabledBackgroundColor: AppColors.primary.withValues(
+                        alpha: 0.55,
+                      ),
                       foregroundColor: appPalette.onPrimary,
                       shape: const StadiumBorder(),
                       elevation: 0,
@@ -382,11 +457,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ? SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: appPalette.surface),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: appPalette.surface,
+                            ),
                           )
                         : Text(
                             _text('Update Profile', 'تحديث الملف الشخصي'),
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                   ),
                 ),

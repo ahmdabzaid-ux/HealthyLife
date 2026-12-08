@@ -58,7 +58,10 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
           );
           if (session.id.isNotEmpty) sessions.add(session);
         } catch (error) {
-          AppLog.warn('lib/services/local_workout_history_repository.dart', error);
+          AppLog.warn(
+            'lib/services/local_workout_history_repository.dart',
+            error,
+          );
           // Ignore a malformed item while keeping the remaining history.
         }
       }

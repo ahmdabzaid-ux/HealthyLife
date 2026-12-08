@@ -250,35 +250,36 @@ void main() {
     expect(find.text('افتح النوم'), findsOneWidget);
   });
 
-  testWidgets('a section with records but no goal says so instead of guessing', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(1200, 9000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'a section with records but no goal says so instead of guessing',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 9000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    final now = DateTime.now();
-    final water = LocalWaterRepository();
-    await water.addEntry(
-      amountMl: 1500,
-      dateTime: DateTime(now.year, now.month, now.day, 12),
-    );
-    final nutrition = LocalNutritionRepository();
-    await nutrition.addQuickCalories(
-      caloriesKcal: 1800,
-      mealId: 'lunch',
-      date: DateTime(now.year, now.month, now.day, 13),
-    );
+      final now = DateTime.now();
+      final water = LocalWaterRepository();
+      await water.addEntry(
+        amountMl: 1500,
+        dateTime: DateTime(now.year, now.month, now.day, 12),
+      );
+      final nutrition = LocalNutritionRepository();
+      await nutrition.addQuickCalories(
+        caloriesKcal: 1800,
+        mealId: 'lunch',
+        date: DateTime(now.year, now.month, now.day, 13),
+      );
 
-    await tester.pumpWidget(_app(AnalyticsScreen()));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(AnalyticsScreen()));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('No calorie goal set'), findsOneWidget);
-    expect(find.textContaining('No water goal set'), findsOneWidget);
-    // The averages are still real numbers from the records.
-    expect(find.textContaining('1,800'), findsWidgets);
-    expect(find.textContaining('1.5'), findsWidgets);
-  });
+      expect(find.textContaining('No calorie goal set'), findsOneWidget);
+      expect(find.textContaining('No water goal set'), findsOneWidget);
+      // The averages are still real numbers from the records.
+      expect(find.textContaining('1,800'), findsWidgets);
+      expect(find.textContaining('1.5'), findsWidgets);
+    },
+  );
 
   testWidgets('a period with nothing before it says there is no comparison', (
     WidgetTester tester,

@@ -103,7 +103,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     _reloadAll();
 
-    _steps = widget.stepsController ?? StepsController(service: createStepsService());
+    _steps =
+        widget.stepsController ??
+        StepsController(service: createStepsService());
     _ownsStepsController = widget.stepsController == null;
     _steps!.addListener(_handleStepsChanged);
     // Opening the app is the moment to ask, and to refresh today's count.
@@ -525,11 +527,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildDateRow() {
     return Row(
       children: [
-        Icon(
-          Icons.calendar_month_rounded,
-          color: appPalette.accent,
-          size: 21,
-        ),
+        Icon(Icons.calendar_month_rounded, color: appPalette.accent, size: 21),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -621,9 +619,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         icon: Icons.water_drop_rounded,
         iconColor: appPalette.waterBlue,
         iconBackground: appPalette.tint(appPalette.waterBlue),
-        progress: _waterSummaryFailed ||
-                _waterGoalMl == null ||
-                _waterGoalMl! <= 0
+        progress:
+            _waterSummaryFailed || _waterGoalMl == null || _waterGoalMl! <= 0
             ? 0.0
             : (_waterConsumedMl / _waterGoalMl!).clamp(0.0, 1.0).toDouble(),
         progressColor: appPalette.waterBlue,
@@ -750,10 +747,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             height: 46,
             child: ElevatedButton.icon(
               onPressed: () => _showMessage(_homeText(context, 'aiLater')),
-              icon: Icon(
-                Icons.arrow_forward_rounded,
-                size: 19,
-              ),
+              icon: Icon(Icons.arrow_forward_rounded, size: 19),
               label: Text(_homeText(context, 'startAnalysis')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: appPalette.primary,
@@ -1305,9 +1299,7 @@ class ActivityDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: appPalette.background,
-      appBar: AppPageHeader(
-        title: _homeText(context, 'activityDetails'),
-      ),
+      appBar: AppPageHeader(title: _homeText(context, 'activityDetails')),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -1420,7 +1412,7 @@ class _ActivityStatCard extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: Color.fromARGB(31, color.red, color.green, color.blue),
+        color: color.withAlpha(31),
         borderRadius: BorderRadius.circular(14),
       ),
       alignment: Alignment.center,

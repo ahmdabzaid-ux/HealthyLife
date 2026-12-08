@@ -473,6 +473,7 @@ class WorkoutFeatureCard extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final String? imageAsset;
+
   /// Defaults to the palette's accent blue.
   final Color? accent;
 
@@ -532,7 +533,11 @@ class WorkoutFeatureCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Icon(Icons.chevron_right_rounded, color: accent ?? appPalette.accent, size: 19),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: accent ?? appPalette.accent,
+                  size: 19,
+                ),
               ],
             ),
           ],
@@ -617,6 +622,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
 
   /// Cardio rows get a running icon so the list reads like the home one.
   final IconData icon;
+
   /// Default to the palette's accent blue on its pale blue.
   final Color? iconColor;
   final Color? iconBackground;
@@ -672,10 +678,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: WorkoutColors.muted,
-                ),
+                Icon(Icons.chevron_right_rounded, color: WorkoutColors.muted),
               ],
             ),
             const SizedBox(height: 12),

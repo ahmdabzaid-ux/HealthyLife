@@ -20,9 +20,7 @@ class AboutScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(
-        title: text('About', 'عن التطبيق'),
-      ),
+        appBar: AppPageHeader(title: text('About', 'عن التطبيق')),
         body: SafeArea(
           top: false,
           child: ListView(
@@ -39,10 +37,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${text('Version', 'الإصدار')} ${AppInfo.version}',
-                style: TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
               const SizedBox(height: 18),
               Text(

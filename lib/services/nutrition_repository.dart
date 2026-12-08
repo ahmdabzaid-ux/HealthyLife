@@ -21,7 +21,10 @@ abstract class NutritionRepository {
   Future<void> setFavorite(FoodItem food, bool favorite);
 
   Future<List<NutritionLogEntry>> getEntriesForDate(DateTime date);
-  Future<List<NutritionLogEntry>> getEntriesBetween(DateTime startInclusive, DateTime endExclusive);
+  Future<List<NutritionLogEntry>> getEntriesBetween(
+    DateTime startInclusive,
+    DateTime endExclusive,
+  );
   Future<List<NutritionLogEntry>> getRecentlyDeletedEntries();
   Future<NutritionLogEntry> addFoodEntry({
     required FoodItem food,
@@ -37,6 +40,7 @@ abstract class NutritionRepository {
     String? note,
     String? photoPath,
   });
+
   /// Saves a meal from a photo straight away, with the calories still unknown
   /// until the photo analyzer reads the picture.
   Future<NutritionLogEntry> addPhotoEntry({

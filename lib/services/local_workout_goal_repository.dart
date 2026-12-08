@@ -5,7 +5,8 @@ import 'workout_goal_repository.dart';
 
 /// Stores the weekly workout target locally, scoped to the signed-in account.
 class LocalWorkoutGoalRepository implements WorkoutGoalRepository {
-  static String get _key => AccountScope.key('healthylife.workouts.weeklyTarget.v1');
+  static String get _key =>
+      AccountScope.key('healthylife.workouts.weeklyTarget.v1');
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 

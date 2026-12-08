@@ -120,9 +120,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     if (destination == _ProfileDestination.help) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
-      );
+      await Navigator.of(
+        context,
+      ).push<void>(MaterialPageRoute<void>(builder: (_) => const HelpScreen()));
       return;
     }
 
@@ -140,7 +140,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
-
   }
 
   Future<void> _confirmLogout() async {
@@ -150,10 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: appPalette.surface,
         title: Text(
           _text('Log out?', 'تسجيل الخروج؟'),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800),
         ),
         content: Text(
           _text(
@@ -198,9 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       textDirection: textDirection,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppPageHeader(
-        title: _text('My Profile', 'ملفي الشخصي'),
-      ),
+        appBar: AppPageHeader(title: _text('My Profile', 'ملفي الشخصي')),
         body: SafeArea(
           top: false,
           bottom: false,

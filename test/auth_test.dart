@@ -275,8 +275,7 @@ void main() {
     expect(PasswordHasher.legacyIterations, 12000);
   });
 
-  test('an account hashed by an older build still signs in and is upgraded',
-      () async {
+  test('an account hashed by an older build still signs in and is upgraded', () async {
     // The real legacy count (12,000) is above the 1,000 this file uses, so the
     // upgrade path is exercised with a count below it. The rule is the same:
     // anything weaker than the current setting is re-hashed on sign-in.
@@ -344,41 +343,43 @@ void main() {
     );
   });
 
-  test('accounts written by an older build are moved out of preferences',
-      () async {
-    final salt = PasswordHasher.newSalt();
-    final account = Account(
-      id: 'acc_old',
-      email: 'moved@example.com',
-      fullName: 'Moved',
-      phoneNumber: '01012345678',
-      dateOfBirth: '01/01/2000',
-      salt: salt,
-      passwordHash: PasswordHasher.hash(
-        'Secret123!',
-        salt,
+  test(
+    'accounts written by an older build are moved out of preferences',
+    () async {
+      final salt = PasswordHasher.newSalt();
+      final account = Account(
+        id: 'acc_old',
+        email: 'moved@example.com',
+        fullName: 'Moved',
+        phoneNumber: '01012345678',
+        dateOfBirth: '01/01/2000',
+        salt: salt,
+        passwordHash: PasswordHasher.hash(
+          'Secret123!',
+          salt,
+          iterations: _testIterations,
+        ),
+        createdAt: '2024-01-01T00:00:00.000',
         iterations: _testIterations,
-      ),
-      createdAt: '2024-01-01T00:00:00.000',
-      iterations: _testIterations,
-    );
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'healthylife.accounts.v1',
-      jsonEncode(<Map<String, dynamic>>[account.toJson()]),
-    );
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'healthylife.accounts.v1',
+        jsonEncode(<Map<String, dynamic>>[account.toJson()]),
+      );
 
-    final auth = _service();
-    final result = await auth.signIn(
-      email: 'moved@example.com',
-      password: 'Secret123!',
-      rememberMe: false,
-    );
-    expect(result.ok, isTrue);
-    expect(prefs.getString('healthylife.accounts.v1'), isNull);
-    expect(
-      await SecureStore.instance.read('healthylife.accounts.v2'),
-      contains('moved@example.com'),
-    );
-  });
+      final auth = _service();
+      final result = await auth.signIn(
+        email: 'moved@example.com',
+        password: 'Secret123!',
+        rememberMe: false,
+      );
+      expect(result.ok, isTrue);
+      expect(prefs.getString('healthylife.accounts.v1'), isNull);
+      expect(
+        await SecureStore.instance.read('healthylife.accounts.v2'),
+        contains('moved@example.com'),
+      );
+    },
+  );
 }

@@ -49,7 +49,9 @@ String waterLitersText(BuildContext context, int amountMl) {
 /// The progress-ring caption, e.g. "1.2 / 2 لتر" or "1.2 / 2 L".
 String waterProgressText(BuildContext context, int consumedMl, int? goalMl) {
   final String literUnit = waterIsArabic(context) ? 'لتر' : 'L';
-  final String goal = goalMl == null || goalMl <= 0 ? '—' : _litersValue(goalMl);
+  final String goal = goalMl == null || goalMl <= 0
+      ? '—'
+      : _litersValue(goalMl);
   return waterLtr('${_litersValue(consumedMl)} / $goal $literUnit');
 }
 
@@ -64,7 +66,10 @@ String waterTimeText(BuildContext context, DateTime dateTime) =>
     appTimeText(context, dateTime);
 
 /// Short weekday labels, Sunday first.
-List<String> waterWeekdayLabels(BuildContext context, {bool singleLetter = false}) {
+List<String> waterWeekdayLabels(
+  BuildContext context, {
+  bool singleLetter = false,
+}) {
   if (waterIsArabic(context)) {
     return singleLetter
         ? const <String>['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س']
@@ -76,29 +81,42 @@ List<String> waterWeekdayLabels(BuildContext context, {bool singleLetter = false
 }
 
 class WaterCard extends StatelessWidget {
-  const WaterCard({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+  const WaterCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: appPalette.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: waterLine.withValues(alpha: 0.75)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(color: appPalette.shadow, blurRadius: 18, offset: Offset(0, 5)),
-          ],
+    width: double.infinity,
+    padding: padding,
+    decoration: BoxDecoration(
+      color: appPalette.surface,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: waterLine.withValues(alpha: 0.75)),
+      boxShadow: <BoxShadow>[
+        BoxShadow(
+          color: appPalette.shadow,
+          blurRadius: 18,
+          offset: Offset(0, 5),
         ),
-        child: child,
-      );
+      ],
+    ),
+    child: child,
+  );
 }
 
 class WaterPrimaryButton extends StatelessWidget {
-  const WaterPrimaryButton({super.key, required this.label, required this.onPressed, this.icon});
+  const WaterPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -106,24 +124,29 @@ class WaterPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
-        height: 52,
-        child: FilledButton.icon(
-          onPressed: onPressed,
-          icon: icon == null ? const SizedBox.shrink() : Icon(icon),
-          label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-          style: FilledButton.styleFrom(
-            backgroundColor: appPalette.primary,
-            disabledBackgroundColor: waterBlue.withValues(alpha: 0.4),
-            foregroundColor: appPalette.onPrimary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          ),
-        ),
-      );
+    width: double.infinity,
+    height: 52,
+    child: FilledButton.icon(
+      onPressed: onPressed,
+      icon: icon == null ? const SizedBox.shrink() : Icon(icon),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      style: FilledButton.styleFrom(
+        backgroundColor: appPalette.primary,
+        disabledBackgroundColor: waterBlue.withValues(alpha: 0.4),
+        foregroundColor: appPalette.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      ),
+    ),
+  );
 }
 
 class WaterSectionTitle extends StatelessWidget {
-  const WaterSectionTitle(this.title, {super.key, this.actionLabel, this.onAction});
+  const WaterSectionTitle(
+    this.title, {
+    super.key,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String title;
   final String? actionLabel;
@@ -131,18 +154,36 @@ class WaterSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: waterText)),
+    children: <Widget>[
+      Expanded(
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: waterText,
           ),
-          if (actionLabel != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!, style: TextStyle(color: waterBlue, fontWeight: FontWeight.w700))),
-        ],
-      );
+        ),
+      ),
+      if (actionLabel != null)
+        TextButton(
+          onPressed: onAction,
+          child: Text(
+            actionLabel!,
+            style: TextStyle(color: waterBlue, fontWeight: FontWeight.w700),
+          ),
+        ),
+    ],
+  );
 }
 
 class WaterProgressRing extends StatelessWidget {
-  const WaterProgressRing({super.key, required this.consumedMl, required this.goalMl, this.size = 205});
+  const WaterProgressRing({
+    super.key,
+    required this.consumedMl,
+    required this.goalMl,
+    this.size = 205,
+  });
 
   final int consumedMl;
   final int? goalMl;
@@ -153,9 +194,15 @@ class WaterProgressRing extends StatelessWidget {
     final bool hasGoal = goalMl != null && goalMl! > 0;
     // The arc stops at a full circle, but the percentage keeps counting so a
     // day over the goal reads 150%, not 100%.
-    final double arc = hasGoal ? (consumedMl / goalMl!).clamp(0.0, 1.0).toDouble() : 0.0;
-    final int? percentValue = hasGoal ? (consumedMl / goalMl! * 100).round() : null;
-    final String percent = percentValue == null ? '—' : waterLtr('$percentValue%');
+    final double arc = hasGoal
+        ? (consumedMl / goalMl!).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final int? percentValue = hasGoal
+        ? (consumedMl / goalMl! * 100).round()
+        : null;
+    final String percent = percentValue == null
+        ? '—'
+        : waterLtr('$percentValue%');
     return SizedBox(
       width: size,
       height: size,
@@ -181,10 +228,21 @@ class WaterProgressRing extends StatelessWidget {
               Text(
                 waterProgressText(context, consumedMl, goalMl),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: waterText, fontSize: 26, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: waterText,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 7),
-              Text(percent, style: TextStyle(color: waterBlue, fontWeight: FontWeight.w800, fontSize: 15)),
+              Text(
+                percent,
+                style: TextStyle(
+                  color: waterBlue,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
             ],
           ),
         ],
@@ -199,11 +257,14 @@ class WaterEntryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: waterPaleBlue, borderRadius: BorderRadius.circular(13)),
-        child: Icon(Icons.water_drop_outlined, color: waterBlue),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: waterPaleBlue,
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Icon(Icons.water_drop_outlined, color: waterBlue),
+  );
 }
 
 /// A [ListTile] that keeps its ink splash and background.
@@ -223,5 +284,7 @@ class WaterTile extends StatelessWidget {
 }
 
 Future<void> showWaterInfo(BuildContext context, String message) async {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+  );
 }

@@ -78,10 +78,11 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   Future<void> _saveEntries(List<WaterEntry> entries) async {
-    final kept = entries
-        .where((entry) => Retention.keepsDailyLog(entry.dateTime))
-        .toList()
-      ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    final kept =
+        entries
+            .where((entry) => Retention.keepsDailyLog(entry.dateTime))
+            .toList()
+          ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
     final safe = await _safeStore;
     final key = _entriesKey;
     await safe.write(
@@ -113,11 +114,12 @@ class LocalWaterRepository implements WaterRepository {
         }
 
         final from = effectiveFrom ?? DateTime.now();
-        final goals = (await _readGoals())
-            .where((goal) => goal.dayKey != waterDayKey(from))
-            .toList()
-          ..add(WaterGoal(effectiveFrom: from, goalMl: goalMl))
-          ..sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
+        final goals =
+            (await _readGoals())
+                .where((goal) => goal.dayKey != waterDayKey(from))
+                .toList()
+              ..add(WaterGoal(effectiveFrom: from, goalMl: goalMl))
+              ..sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));
         await _writeGoals(goals);
         await prefs.remove(_legacyGoalKey);
       });
@@ -148,9 +150,7 @@ class LocalWaterRepository implements WaterRepository {
     // A single goal written before goals had a start date applies to every day.
     final legacy = prefs.getInt(_legacyGoalKey);
     if (goals.isEmpty && legacy != null && legacy > 0) {
-      goals.add(
-        WaterGoal(effectiveFrom: DateTime(2000), goalMl: legacy),
-      );
+      goals.add(WaterGoal(effectiveFrom: DateTime(2000), goalMl: legacy));
     }
 
     goals.sort((a, b) => a.effectiveFrom.compareTo(b.effectiveFrom));

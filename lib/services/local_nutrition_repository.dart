@@ -45,10 +45,9 @@ class LocalNutritionRepository implements NutritionRepository {
   /// food list once per logged entry, so this is what keeps that from becoming
   /// a full JSON parse per row.
   SafeJsonStore? _safe;
-  Future<SafeJsonStore> get _safeStore async =>
-      _safe ??= SafeJsonStore(
-        backend: SharedPrefsBackend(await SharedPreferences.getInstance()),
-      );
+  Future<SafeJsonStore> get _safeStore async => _safe ??= SafeJsonStore(
+    backend: SharedPrefsBackend(await SharedPreferences.getInstance()),
+  );
 
   Future<List<Map<String, dynamic>>> _readMapList(String key) async {
     final cached = PrefsCache.get<List<Map<String, dynamic>>>(key);
