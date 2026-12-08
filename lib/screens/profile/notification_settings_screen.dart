@@ -245,10 +245,15 @@ class _NotificationSettingsScreenState
     required Future<void> Function(bool)? onChanged,
   }) {
     final active = isEnabled && onChanged != null;
-    return Padding(
+    // The whole row is the target, not just the switch: 48 high and easy to
+    // hit with a thumb.
+    return InkWell(
+      onTap: active ? () => onChanged(!value) : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 38),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
             Expanded(
@@ -276,7 +281,11 @@ class _NotificationSettingsScreenState
               ),
             ),
             const SizedBox(width: 10),
-            Transform(
+            SizedBox(
+              width: 56,
+              height: 48,
+              child: Center(
+                child: Transform(
               transform: Matrix4.diagonal3Values(0.86, 0.86, 1),
               alignment: _isArabic
                   ? Alignment.centerLeft
@@ -298,9 +307,12 @@ class _NotificationSettingsScreenState
                   Colors.transparent,
                 ),
               ),
+                ),
+              ),
             ),
           ],
         ),
+      ),
       ),
     );
   }
