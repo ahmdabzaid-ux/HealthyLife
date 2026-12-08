@@ -51,22 +51,56 @@ void main() {
     expect(ProfileTargets.bmr(_profile(gender: 'female'), today: _today), 1634);
   });
 
-  test('daily calories are BMR times the activity level, rounded to 10', () {
-    expect(ProfileTargets.dailyCalories(_profile(), today: _today), 2790);
-    expect(
-      ProfileTargets.dailyCalories(
-        _profile(activityLevel: 'low'),
-        today: _today,
-      ),
-      2480,
-    );
-    expect(
-      ProfileTargets.dailyCalories(
-        _profile(activityLevel: 'high'),
-        today: _today,
-      ),
-      3110,
-    );
+  test(
+    'maintenance calories are BMR times the activity level, rounded to 10',
+    () {
+      expect(
+        ProfileTargets.dailyCalories(_profile(goal: 'maintain'), today: _today),
+        2790,
+      );
+      expect(
+        ProfileTargets.dailyCalories(
+          _profile(goal: 'maintain', activityLevel: 'low'),
+          today: _today,
+        ),
+        2480,
+      );
+      expect(
+        ProfileTargets.dailyCalories(
+          _profile(goal: 'maintain', activityLevel: 'high'),
+          today: _today,
+        ),
+        3110,
+      );
+    },
+  );
+
+  test(
+    'the onboarding goal takes 500 off for cutting and adds 300 for bulking',
+    () {
+      // 2790 maintenance.
+      expect(
+        ProfileTargets.dailyCalories(_profile(goal: 'lose'), today: _today),
+        2290,
+      );
+      expect(
+        ProfileTargets.dailyCalories(_profile(goal: 'gain'), today: _today),
+        3090,
+      );
+      // A missing goal leaves the target at maintenance.
+      expect(
+        ProfileTargets.dailyCalories(_profile(goal: null), today: _today),
+        2790,
+      );
+    },
+  );
+
+  test('macros split the calorie target 30/40/30 into whole grams', () {
+    final MacroTargets? macros = ProfileTargets.macrosFor(2290);
+    expect(macros?.proteinG, 172); // 2290 x 0.30 / 4
+    expect(macros?.carbsG, 229); // 2290 x 0.40 / 4
+    expect(macros?.fatG, 76); // 2290 x 0.30 / 9
+    expect(ProfileTargets.macrosFor(null), isNull);
   });
 
   test('water goal is 35 ml per kilogram, rounded to 50 ml', () {
@@ -133,7 +167,11 @@ void main() {
       await ProfileDataStore.save(_profile());
       final LocalNutritionRepository repository = LocalNutritionRepository();
       final targets = await repository.getTargetsForDate(DateTime.now());
-      expect(targets.caloriesKcal, 2790);
+      // 2790 maintenance minus the 500 of a cutting goal.
+      expect(targets.caloriesKcal, 2290);
+      expect(targets.effectiveProteinG, 172);
+      expect(targets.effectiveCarbsG, 229);
+      expect(targets.effectiveFatG, 76);
     });
 
     test('an empty profile leaves every goal unset', () async {
