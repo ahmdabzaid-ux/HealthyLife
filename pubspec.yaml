@@ -67,6 +67,22 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Cairo, the Arabic interface font. SIL Open Font License, see
+  # assets/fonts/cairo/OFL.txt.
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/cairo/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/cairo/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/cairo/Cairo-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/cairo/Cairo-ExtraBold.ttf
+          weight: 800
+
   assets:
     - assets/workouts/
     - assets/workouts/exercises/
