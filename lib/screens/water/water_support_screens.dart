@@ -323,33 +323,15 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
   }
 
   Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
-        ),
-        content: Text(
-          waterTextFor(
-            context,
-            'This entry will be removed from your water log.',
-            'سيتم حذف هذا التسجيل من سجل المياه.',
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(waterTextFor(context, 'Cancel', 'إلغاء')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              waterTextFor(context, 'Delete', 'حذف'),
-              style: TextStyle(color: appPalette.red),
-            ),
-          ),
-        ],
+    final confirmed = await appConfirmDestructive(
+      context,
+      title: waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
+      message: waterTextFor(
+        context,
+        'This entry will be removed from your water log.',
+        'سيتم حذف هذا التسجيل من سجل المياه.',
       ),
+      confirmLabel: waterTextFor(context, 'Delete', 'حذف'),
     );
     if (confirmed != true) return;
     await widget.repository.deleteEntry(widget.entry.id);

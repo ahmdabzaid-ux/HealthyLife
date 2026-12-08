@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../common/app_surface_card.dart';
+
 import '../../app/app_palette.dart';
 import '../common/app_format.dart';
 
@@ -91,21 +93,9 @@ class WaterCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
+  Widget build(BuildContext context) => AppSurfaceCard(
     padding: padding,
-    decoration: BoxDecoration(
-      color: appPalette.surface,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: waterLine.withValues(alpha: 0.75)),
-      boxShadow: <BoxShadow>[
-        BoxShadow(
-          color: appPalette.shadow,
-          blurRadius: 18,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
+    borderColor: waterLine.withValues(alpha: 0.75),
     child: child,
   );
 }
@@ -286,5 +276,41 @@ class WaterTile extends StatelessWidget {
 Future<void> showWaterInfo(BuildContext context, String message) async {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+  );
+}
+
+/// The soft note block used on the water screens: an info icon beside a short
+/// explanation. The line height differs slightly between screens, so it stays
+/// a parameter.
+class WaterInfoBox extends StatelessWidget {
+  const WaterInfoBox({super.key, required this.text, this.lineHeight = 1.4});
+
+  final String text;
+  final double lineHeight;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: waterPaleBlue,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(Icons.info_outline_rounded, color: waterBlue),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: waterText,
+              height: lineHeight,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }

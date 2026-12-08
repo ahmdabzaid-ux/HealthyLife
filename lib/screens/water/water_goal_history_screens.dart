@@ -151,32 +151,11 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: waterPaleBlue,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(Icons.info_outline_rounded, color: waterBlue),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    waterTextFor(
-                      context,
-                      'Hydration needs vary by person, activity, climate, and health. This is a personal tracking target, not medical advice.',
-                      'احتياجك من المياه يختلف حسب نشاطك والمناخ وحالتك الصحية. هذا هدف شخصي للمتابعة وليس نصيحة طبية.',
-                    ),
-                    style: TextStyle(
-                      color: waterText,
-                      height: 1.4,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
+          WaterInfoBox(
+            text: waterTextFor(
+              context,
+              'Hydration needs vary by person, activity, climate, and health. This is a personal tracking target, not medical advice.',
+              'احتياجك من المياه يختلف حسب نشاطك والمناخ وحالتك الصحية. هذا هدف شخصي للمتابعة وليس نصيحة طبية.',
             ),
           ),
           const SizedBox(height: 28),

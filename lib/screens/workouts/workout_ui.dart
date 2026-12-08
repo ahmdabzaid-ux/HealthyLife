@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
 import '../../app/app_palette.dart';
+import '../common/app_format.dart';
 
 class WorkoutColors {
   WorkoutColors._();
@@ -40,44 +41,10 @@ String cardioActivityDescription(
 /// Arabic text does not flip it to `10–6`.
 String workoutNumericRange(String value) => '\u2066$value\u2069';
 
-const List<String> _workoutMonthsEn = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-const List<String> _workoutMonthsAr = <String>[
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-];
-
 /// Dates follow the app language, like the rest of the app:
 /// "Dec 6, 2026" / "6 ديسمبر 2026".
-String workoutLocalizedDate(BuildContext context, DateTime date) {
-  if (workoutIsArabic(context)) {
-    return '${date.day} ${_workoutMonthsAr[date.month - 1]} ${date.year}';
-  }
-  return '${_workoutMonthsEn[date.month - 1]} ${date.day}, ${date.year}';
-}
+String workoutLocalizedDate(BuildContext context, DateTime date) =>
+    appFormatDate(context, date);
 
 /// Arabic counts take their own forms: one, two, 3–10 and 11 and above.
 String workoutArabicCount(
