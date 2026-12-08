@@ -7,6 +7,7 @@ import 'sleep_support_screens.dart';
 import 'sleep_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../services/app_feedback.dart';
 
@@ -60,11 +61,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
       AppLog.warn('lib/screens/sleep/sleep_home_screen.dart', error);
       if (!mounted) return;
       setState(() {
-        _error = sleepTextFor(
-          context,
-          'Could not load your sleep data.',
-          'تعذر تحميل بيانات النوم.',
-        );
+        _error = tr(context, 'couldNotLoadYourSleepData');
         _loading = false;
       });
     }
@@ -107,15 +104,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
       AppLog.warn('lib/screens/sleep/sleep_home_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            sleepTextFor(
-              context,
-              'Could not save your sleep goal.',
-              'تعذر حفظ هدف النوم.',
-            ),
-          ),
-        ),
+        SnackBar(content: Text(tr(context, 'couldNotSaveYourSleepGoal'))),
       );
     }
   }
@@ -172,15 +161,10 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                               if (_latestRecord == null)
                                 SleepCard(
                                   child: SleepEmptyState(
-                                    title: sleepTextFor(
+                                    title: tr(context, 'noSleepLoggedYet'),
+                                    message: tr(
                                       context,
-                                      'No sleep logged yet',
-                                      'لم يتم تسجيل النوم بعد',
-                                    ),
-                                    message: sleepTextFor(
-                                      context,
-                                      'Add your first sleep record to start tracking your sleep habits.',
-                                      'أضف أول سجل نوم لبدء متابعة عادات نومك.',
+                                      'addYourFirstSleepRecordToStartTrackingYourSleepHabits',
                                     ),
                                   ),
                                 )
@@ -188,21 +172,13 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                 _LatestSleepCard(record: _latestRecord!),
                               const SizedBox(height: 15),
                               SleepPrimaryButton(
-                                label: sleepTextFor(
-                                  context,
-                                  'Log Sleep',
-                                  'تسجيل النوم',
-                                ),
+                                label: tr(context, 'logSleep'),
                                 icon: Icons.add_rounded,
                                 onPressed: () => _openLog(),
                               ),
                               const SizedBox(height: 20),
                               SleepSectionTitle(
-                                sleepTextFor(
-                                  context,
-                                  'Your Sleep Records',
-                                  'سجلات نومك',
-                                ),
+                                tr(context, 'yourSleepRecords'),
                               ),
                               InkWell(
                                 borderRadius: BorderRadius.circular(18),
@@ -224,11 +200,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                               CrossAxisAlignment.start,
                                           children: <Widget>[
                                             Text(
-                                              sleepTextFor(
-                                                context,
-                                                'Sleep History',
-                                                'سجل النوم',
-                                              ),
+                                              tr(context, 'sleepHistory'),
                                               style: TextStyle(
                                                 color: sleepText,
                                                 fontWeight: FontWeight.w900,
@@ -269,11 +241,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                       size: 17,
                                     ),
                                     label: Text(
-                                      sleepTextFor(
-                                        context,
-                                        'Edit latest record',
-                                        'تعديل آخر سجل',
-                                      ),
+                                      tr(context, 'editLatestRecord'),
                                     ),
                                   ),
                                 ),
@@ -314,7 +282,7 @@ class _SleepGoalCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                sleepTextFor(context, 'Sleep Goal', 'هدف النوم'),
+                tr(context, 'sleepGoal2'),
                 style: TextStyle(
                   color: sleepText,
                   fontSize: 13,
@@ -333,8 +301,8 @@ class _SleepGoalCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 isCustom
-                    ? sleepTextFor(context, 'Custom Goal', 'هدف مخصص')
-                    : sleepTextFor(context, 'Recommended', 'مقترح'),
+                    ? tr(context, 'customGoal')
+                    : tr(context, 'recommended'),
                 style: TextStyle(
                   color: sleepMuted,
                   fontSize: 13,
@@ -347,7 +315,7 @@ class _SleepGoalCard extends StatelessWidget {
         TextButton.icon(
           onPressed: onEdit,
           icon: const Icon(Icons.edit_rounded, size: 16),
-          label: Text(sleepTextFor(context, 'Edit', 'تعديل')),
+          label: Text(tr(context, 'edit')),
         ),
       ],
     ),
@@ -395,24 +363,12 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
         hours > 24 ||
         minutes < 0 ||
         minutes > 59) {
-      setState(
-        () => _error = sleepTextFor(
-          context,
-          'Enter valid hours and minutes.',
-          'أدخل عدد ساعات ودقائق صحيحًا.',
-        ),
-      );
+      setState(() => _error = tr(context, 'enterValidHoursAndMinutes'));
       return;
     }
     final totalMinutes = hours * 60 + minutes;
     if (totalMinutes < 60 || totalMinutes > 24 * 60) {
-      setState(
-        () => _error = sleepTextFor(
-          context,
-          'Goal must be between 1 and 24 hours.',
-          'يجب أن يكون الهدف بين ساعة واحدة و24 ساعة.',
-        ),
-      );
+      setState(() => _error = tr(context, 'goalMustBeBetween1And24Hours'));
       return;
     }
     Navigator.of(context).pop(totalMinutes);
@@ -420,18 +376,12 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(sleepTextFor(context, 'Set Sleep Goal', 'تحديد هدف النوم')),
+    title: Text(tr(context, 'setSleepGoal')),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          sleepTextFor(
-            context,
-            'Choose how long you want to sleep each day.',
-            'اختر عدد ساعات النوم الذي تستهدفه يوميًا.',
-          ),
-        ),
+        Text(tr(context, 'chooseHowLongYouWantToSleepEachDay')),
         const SizedBox(height: 16),
         Row(
           children: <Widget>[
@@ -439,9 +389,7 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
               child: TextField(
                 controller: _hoursController,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: sleepTextFor(context, 'Hours', 'ساعات'),
-                ),
+                decoration: InputDecoration(labelText: tr(context, 'hours')),
               ),
             ),
             const SizedBox(width: 10),
@@ -449,9 +397,7 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
               child: TextField(
                 controller: _minutesController,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: sleepTextFor(context, 'Minutes', 'دقائق'),
-                ),
+                decoration: InputDecoration(labelText: tr(context, 'minutes')),
               ),
             ),
           ],
@@ -465,12 +411,9 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: Text(sleepTextFor(context, 'Cancel', 'إلغاء')),
+        child: Text(tr(context, 'cancel')),
       ),
-      FilledButton(
-        onPressed: _save,
-        child: Text(sleepTextFor(context, 'Save', 'حفظ')),
-      ),
+      FilledButton(onPressed: _save, child: Text(tr(context, 'save'))),
     ],
   );
 }
@@ -489,9 +432,9 @@ String _latestSleepTitle(BuildContext context, SleepRecord record) {
   final bool endedToday = daysAgo == 0;
   final bool lastedANight = record.durationMinutes >= 180;
   if (endedToday && lastedANight) {
-    return sleepTextFor(context, "Last Night's Sleep", 'نومك الأخير');
+    return tr(context, 'lastNightSSleep');
   }
-  return sleepTextFor(context, 'Latest Sleep Record', 'آخر سجل نوم');
+  return tr(context, 'latestSleepRecord');
 }
 
 class _LatestSleepCard extends StatelessWidget {
@@ -538,7 +481,7 @@ class _LatestSleepCard extends StatelessWidget {
             Expanded(
               child: _SleepTimeStat(
                 icon: Icons.bedtime_rounded,
-                title: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
+                title: tr(context, 'bedtime'),
                 value: sleepLocalizedTime(context, record.startAt),
               ),
             ),
@@ -546,7 +489,7 @@ class _LatestSleepCard extends StatelessWidget {
             Expanded(
               child: _SleepTimeStat(
                 icon: Icons.alarm_rounded,
-                title: sleepTextFor(context, 'Wake Up', 'الاستيقاظ'),
+                title: tr(context, 'wakeUp'),
                 value: sleepLocalizedTime(context, record.wakeUpAt),
               ),
             ),

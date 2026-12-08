@@ -22,13 +22,9 @@ class SleepRecordDetailsScreen extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final confirmed = await appConfirmDestructive(
       context,
-      title: sleepTextFor(context, 'Delete sleep record?', 'حذف سجل النوم؟'),
-      message: sleepTextFor(
-        context,
-        'This record will be permanently removed from this device.',
-        'سيتم حذف هذا السجل نهائيًا من هذا الجهاز.',
-      ),
-      confirmLabel: sleepTextFor(context, 'Delete', 'حذف'),
+      title: tr(context, 'deleteSleepRecord'),
+      message: tr(context, 'thisRecordWillBePermanentlyRemovedFromThisDevice'),
+      confirmLabel: tr(context, 'delete'),
     );
     if (confirmed != true) return;
     try {
@@ -39,11 +35,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              sleepTextFor(
-                context,
-                'Could not delete this sleep record. Please try again.',
-                'تعذر حذف سجل النوم. حاول مرة أخرى.',
-              ),
+              tr(context, 'couldNotDeleteThisSleepRecordPleaseTryAgain'),
             ),
           ),
         );
@@ -60,9 +52,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(sleepTextFor(context, 'Sleep Details', 'تفاصيل النوم')),
-        ),
+        appBar: AppBar(title: Text(tr(context, 'sleepDetails'))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: <Widget>[
@@ -115,23 +105,19 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                 children: <Widget>[
                   _DetailLine(
                     icon: Icons.bedtime_rounded,
-                    label: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
+                    label: tr(context, 'bedtime'),
                     value: sleepLocalizedTime(context, record.startAt),
                   ),
                   Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.alarm_rounded,
-                    label: sleepTextFor(
-                      context,
-                      'Wake Up Time',
-                      'وقت الاستيقاظ',
-                    ),
+                    label: tr(context, 'wakeUpTime'),
                     value: sleepLocalizedTime(context, record.wakeUpAt),
                   ),
                   Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.hourglass_bottom_rounded,
-                    label: sleepTextFor(context, 'Sleep Duration', 'مدة النوم'),
+                    label: tr(context, 'sleepDuration'),
                     value: sleepLocalizedDuration(
                       context,
                       record.durationMinutes,
@@ -140,7 +126,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   Divider(height: 1, color: sleepBorder),
                   _DetailLine(
                     icon: Icons.equalizer_rounded,
-                    label: sleepTextFor(context, 'Sleep Quality', 'جودة النوم'),
+                    label: tr(context, 'sleepQuality'),
                     value: sleepQualityText(context, record.quality),
                   ),
                 ],
@@ -160,7 +146,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          sleepTextFor(context, 'Notes', 'ملاحظات'),
+                          tr(context, 'notes'),
                           style: TextStyle(
                             color: sleepText,
                             fontWeight: FontWeight.w800,
@@ -185,7 +171,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _edit(context),
                     icon: const Icon(Icons.edit_rounded),
-                    label: Text(sleepTextFor(context, 'Edit', 'تعديل')),
+                    label: Text(tr(context, 'edit')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: sleepBlue,
                       side: BorderSide(color: sleepBlue),
@@ -201,7 +187,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _delete(context),
                     icon: const Icon(Icons.delete_outline_rounded),
-                    label: Text(sleepTextFor(context, 'Delete', 'حذف')),
+                    label: Text(tr(context, 'delete')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: appPalette.red,
                       side: BorderSide(color: appPalette.red),
@@ -242,7 +228,7 @@ class _FormDateTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  sleepTextFor(context, 'Wake-up Date', 'تاريخ الاستيقاظ'),
+                  tr(context, 'wakeUpDate'),
                   style: TextStyle(
                     color: sleepText,
                     fontWeight: FontWeight.w800,
@@ -310,8 +296,7 @@ class _FormTimeTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            time?.format(context) ??
-                sleepTextFor(context, 'Select time', 'اختر الوقت'),
+            time?.format(context) ?? tr(context, 'selectTime'),
             style: TextStyle(
               color: time == null ? sleepMuted : sleepText,
               fontSize: 16,
