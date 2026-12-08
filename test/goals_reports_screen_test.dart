@@ -239,7 +239,7 @@ void main() {
     expect(find.text('أهدافك'), findsOneWidget);
     expect(find.text('تقرير الشهر'), findsOneWidget);
     expect(find.text('تحليلاتك'), findsOneWidget);
-    expect(find.text('مش محدد'), findsNWidgets(4));
+    expect(find.text('غير محدد'), findsNWidgets(4));
     expect(tester.takeException(), isNull);
   });
 }

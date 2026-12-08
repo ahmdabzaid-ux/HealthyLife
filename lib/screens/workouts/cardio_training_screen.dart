@@ -328,7 +328,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             workoutText(
               context,
               'No activity matches this search and these filters.',
-              'مفيش نشاط مطابق للبحث والفلاتر دي.',
+              'لا يوجد نشاط مطابق لهذا البحث وهذه الفلاتر.',
             ),
             style: TextStyle(
               color: WorkoutColors.muted,

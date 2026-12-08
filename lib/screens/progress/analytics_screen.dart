@@ -354,7 +354,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         Text(
           _text(
             'Every change here is compared with the period right before this one.',
-            'كل تغيير هنا مقارنة بالفترة اللي قبلها مباشرة.',
+            'كل تغيير هنا مقارنة بالفترة السابقة مباشرة.',
           ),
           style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
@@ -371,7 +371,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           _text(
             'Only the days you recorded something count toward an average. '
             'Nothing on this page is estimated.',
-            'المتوسطات بتحسب الأيام اللي سجلت فيها بس. مفيش رقم في الصفحة تقديري.',
+            'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد رقم تقديري في هذه الصفحة.',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -402,10 +402,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           icon: Icons.fitness_center_rounded,
           color: _workoutColor,
           background: _workoutBackground,
-          title: _text('No workouts recorded yet', 'لسه مفيش تمارين مسجلة'),
+          title: _text('No workouts recorded yet', 'لم يتم تسجيل أي تمارين بعد'),
           body: _text(
             'Complete your first workout to see your progress here.',
-            'كمّل أول تمرين عشان تشوف تقدمك هنا.',
+            'أكمل أول تمرين لترى تقدمك هنا.',
           ),
           actionLabel: _text('Open workouts', 'افتح التمارين'),
           onAction: _canOpenTab
@@ -417,7 +417,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     final target = _text(
       'Weekly target: not set yet',
-      'الهدف الأسبوعي: مش محدد لسه',
+      'الهدف الأسبوعي: غير محدد بعد',
     );
 
     return <Widget>[
@@ -520,7 +520,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         title: _text('Workout activity', 'نشاط التمارين'),
         subtitle: _text(
           'Sessions per day. A grey line means no session that day.',
-          'جلسات لكل يوم. الخط الرمادي معناه مفيش جلسة اليوم ده.',
+          'جلسات لكل يوم. الخط الرمادي يعني عدم وجود جلسة في ذلك اليوم.',
         ),
         chart: AnalyticsBarChart(
           buckets: data.buckets,
@@ -586,7 +586,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         appPalette.tint(appPalette.orange),
       ),
       WorkoutSessionStatus.inProgress => (
-        _text('In progress', 'لسه شغال'),
+        _text('In progress', 'قيد التشغيل'),
         _workoutColor,
         _workoutBackground,
       ),
@@ -653,10 +653,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           icon: Icons.restaurant_rounded,
           color: _nutritionColor,
           background: _nutritionBackground,
-          title: _text('No meals logged yet', 'لسه مفيش وجبات مسجلة'),
+          title: _text('No meals logged yet', 'لم يتم تسجيل وجبات بعد'),
           body: _text(
             'Log your meals to unlock nutrition analytics.',
-            'سجّل وجباتك عشان تفتح تحليلات التغذية.',
+            'سجّل وجباتك لفتح تحليلات التغذية.',
           ),
           actionLabel: _text('Open nutrition', 'افتح التغذية'),
           onAction: _canOpenTab
@@ -746,7 +746,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               _text(
                 'No calorie goal set. Set one in Nutrition to see how many '
                     'days land on it.',
-                'مفيش هدف سعرات محدد. حدده من التغذية عشان تشوف كام يوم داخل الهدف.',
+                'لا يوجد هدف سعرات محدد. حدده من التغذية لترى عدد الأيام التي بقيت فيها داخل الهدف.',
               ),
             ),
           if (data.hasMacros) ...<Widget>[
@@ -843,10 +843,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           icon: Icons.water_drop_rounded,
           color: _waterColor,
           background: _waterBackground,
-          title: _text('No water logged yet', 'لسه مفيش مياه مسجلة'),
+          title: _text('No water logged yet', 'لم يتم تسجيل أي مياه بعد'),
           body: _text(
             'Start tracking your daily water intake.',
-            'ابدأ تسجيل المياه عشان تشوف متوسطك والتزامك.',
+            'ابدأ تسجيل المياه لترى متوسطك والتزامك.',
           ),
           actionLabel: _text('Open the Water page', 'افتح صفحة المياه'),
           onAction: _canOpenWater
@@ -956,7 +956,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               _text(
                 'No water goal set. Set one on the Water page to see how many '
                     'days reach it.',
-                'مفيش هدف مياه محدد. حدده من صفحة المياه عشان تشوف كام يوم وصلت للهدف.',
+                'لا يوجد هدف مياه محدد. حدده من صفحة المياه لترى عدد الأيام التي وصلت فيها إلى الهدف.',
               ),
             ),
         ],
@@ -1008,10 +1008,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           icon: Icons.nightlight_round,
           color: _sleepColor,
           background: _sleepBackground,
-          title: _text('No sleep recorded yet', 'لسه مفيش نوم مسجل'),
+          title: _text('No sleep recorded yet', 'لم يتم تسجيل نوم بعد'),
           body: _text(
             'Record your sleep to discover your patterns.',
-            'سجّل نومك عشان تكتشف أنماطك.',
+            'سجّل نومك لاكتشاف أنماطك.',
           ),
           actionLabel: _text('Open sleep', 'افتح النوم'),
           onAction: _canOpenTab
@@ -1362,7 +1362,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }) {
     if (delta == null) {
       return ProgressPill(
-        text: _text('No comparison period', 'مفيش فترة مقارنة'),
+        text: _text('No comparison period', 'لا توجد فترة مقارنة'),
         color: AppColors.mutedText,
         background: _softFill,
       );
@@ -1399,7 +1399,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _comparisonPillMl(double? delta) {
     if (delta == null) {
       return ProgressPill(
-        text: _text('No comparison period', 'مفيش فترة مقارنة'),
+        text: _text('No comparison period', 'لا توجد فترة مقارنة'),
         color: AppColors.mutedText,
         background: _softFill,
       );

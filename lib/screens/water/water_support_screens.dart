@@ -485,7 +485,7 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
                       message: waterTextFor(
                         context,
                         'Your daily water goal will be cleared. Your logged water stays.',
-                        'هدف المياه اليومي هيتشال. السجلات اللي سجلتها هتفضل موجودة.',
+                        'سيُزال هدف المياه اليومي. السجلات التي سجّلتها ستبقى موجودة.',
                       ),
                       confirmLabel: waterTextFor(context, 'Remove', 'إزالة'),
                     );
@@ -1142,7 +1142,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
           waterTextFor(
             context,
             'General notifications are off, so water reminders stay paused. Turn them on from Settings › Notifications.',
-            'الإشعارات العامة مقفولة، فتذكيرات المياه هتفضل موقوفة. افتحها من الإعدادات › الإشعارات.',
+            'الإشعارات العامة مغلقة، لذا ستبقى تذكيرات المياه موقوفة. افتحها من الإعدادات › الإشعارات.',
           ),
         );
         return;
@@ -1155,7 +1155,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
           waterTextFor(
             context,
             'Notifications are turned off for this app in the system settings, so reminders cannot arrive. Allow them for HealthyLife and try again.',
-            'الإشعارات مقفولة للتطبيق من إعدادات النظام، فالتذكيرات مش هتوصل. اسمح بيها لـ HealthyLife وحاول تاني.',
+            'الإشعارات مغلقة للتطبيق من إعدادات النظام، فلن تصل التذكيرات. اسمح بها لـ HealthyLife وحاول مرة أخرى.',
           ),
         );
         return;
@@ -1170,7 +1170,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
         waterTextFor(
           context,
           'Water reminders are on. You will get one at each time below.',
-          'تذكيرات المياه اتفتحت. هتوصلك تذكيرات في الأوقات اللي تحت.',
+          'تم تفعيل تذكيرات المياه. ستصلك تذكيرات في الأوقات المحددة أدناه.',
         ),
       );
     }
@@ -1215,11 +1215,11 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Future<void> _removeTime(int index) async {
     final confirmed = await appConfirm(
       context,
-      title: waterTextFor(context, 'Remove this reminder?', 'إزالة التذكير ده؟'),
+      title: waterTextFor(context, 'Remove this reminder?', 'إزالة هذا التذكير؟'),
       message: waterTextFor(
         context,
         'Water reminders will stop at this time.',
-        'تذكيرات المياه هتتوقف في الوقت ده.',
+        'ستتوقف تذكيرات المياه في هذا الوقت.',
       ),
       confirmLabel: waterTextFor(context, 'Remove', 'إزالة'),
     );
@@ -1332,7 +1332,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                                   waterTextFor(
                                     context,
                                     'Reminders are scheduled on your device. You can change the same switch from Settings › Notifications.',
-                                    'التذكيرات بتتجدول على جهازك. نفس المفتاح موجود في الإعدادات › الإشعارات.',
+                                    'تُضبط التذكيرات على جهازك. المفتاح نفسه موجود في الإعدادات › الإشعارات.',
                                   ),
                                   style: TextStyle(color: waterText, fontSize: 13, height: 1.45),
                                 ),
@@ -1464,7 +1464,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                                 style: TextStyle(color: waterText, fontWeight: FontWeight.w800),
                               ),
                               subtitle: Text(
-                                waterTextFor(context, 'Same setting as Settings › Notifications', 'نفس الإعداد اللي في الإعدادات › الإشعارات'),
+                                waterTextFor(context, 'Same setting as Settings › Notifications', 'نفس الإعداد الموجود في الإعدادات › الإشعارات'),
                                 style: TextStyle(color: waterMuted, fontSize: 13),
                               ),
                               trailing: Icon(

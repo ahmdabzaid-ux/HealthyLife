@@ -365,7 +365,7 @@ class _CurrentPlanCard extends StatelessWidget {
       subtitle = workoutText(
         context,
         'Pick the training split that fits your week.',
-        'اختار التقسيمة اللي تناسب أسبوعك.',
+        'اختر التقسيمة التي تناسب أسبوعك.',
       );
       action = workoutText(context, 'Explore plans', 'استكشف الخطط');
       icon = Icons.explore_rounded;
@@ -380,14 +380,14 @@ class _CurrentPlanCard extends StatelessWidget {
         subtitle = workoutText(
           context,
           'Today: $dayTitle',
-          'النهاردة: $dayTitle',
+          'اليوم: $dayTitle',
         );
         action = workoutText(context, 'Open the plan', 'افتح الخطة');
       } else {
         subtitle = workoutText(
           context,
           'Today: $dayTitle · ${plan.exerciseCount} exercises',
-          'النهاردة: $dayTitle · ${plan.exerciseCount} تمارين',
+          'اليوم: $dayTitle · ${plan.exerciseCount} تمارين',
         );
         action = workoutText(context, 'Start a workout', 'ابدأ تمرين');
       }
@@ -644,7 +644,7 @@ class _EmptyHistory extends StatelessWidget {
               workoutText(
                 context,
                 'No workouts saved yet. Your first session shows up here.',
-                'لسه مفيش تمارين محفوظة. أول جلسة هتظهر هنا.',
+                'لم يتم تسجيل أي تمارين بعد. ستظهر أول جلسة هنا.',
               ),
               style: TextStyle(
                 color: WorkoutColors.muted,

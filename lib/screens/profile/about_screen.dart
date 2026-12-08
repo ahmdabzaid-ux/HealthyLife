@@ -71,7 +71,7 @@ class AboutScreen extends StatelessWidget {
                   'Accounts and health data are stored on this device. '
                       'Connecting the account server is the next step.',
                   'الحساب وبياناتك الصحية محفوظين على هذا الجهاز. '
-                      'الخطوة الجاية ربط السيرفر.',
+                      'الخطوة التالية ربط الخادم.',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,

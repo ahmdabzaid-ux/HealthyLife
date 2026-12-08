@@ -32,7 +32,7 @@ class UpperLowerPlan {
         'twice a week, which makes it a good starting point for a new lifter.',
     scheduleNoteAr:
         'أربعة أيام تدريب وثلاثة أيام راحة. كل مجموعة عضلية تتدرب مرتين '
-        'أسبوعيًا، وده يخليها نقطة بداية مناسبة للمبتدئ.',
+        'أسبوعيًا، وهذا يجعلها نقطة بداية مناسبة للمبتدئ.',
     days: <WorkoutPlanDay>[
       WorkoutPlanDay(
         id: 'sat_upper_a',

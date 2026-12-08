@@ -666,7 +666,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
       return nutritionTextFor(
         context,
         'Enter a calorie goal above 0, or leave it blank for no goal.',
-        'اكتب هدف سعرات أكبر من صفر، أو اتركه فاضي لو مش عايز هدف.',
+        'اكتب هدف سعرات أكبر من صفر، أو اتركه فارغاً إن لم تكن تريد هدفاً.',
       );
     }
     return null;
@@ -756,7 +756,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                     if (next == _mode) return;
                     final calories = _parse(_calories);
                     if (next == 'percent' && (calories == null || calories <= 0)) {
-                      _nutritionMessage(context, nutritionTextFor(context, 'Set a calorie target first: percentages are a share of it.', 'حدد هدف السعرات الأول: النسب بتتحسب منه.'));
+                      _nutritionMessage(context, nutritionTextFor(context, 'Set a calorie target first: percentages are a share of it.', 'حدد هدف السعرات أولاً: النسب تُحسَب منه.'));
                       return;
                     }
                     setState(() {

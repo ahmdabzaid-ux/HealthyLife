@@ -17,14 +17,14 @@ class HelpScreen extends StatelessWidget {
 
     final sections = <List<String>>[
       [
-        text('Where your data lives', 'بياناتك فين'),
+        text('Where your data lives', 'مكان بياناتك'),
         text(
           'Your profile, water, nutrition, sleep and workout records are '
               'stored on this device only. There is no server copy, so there '
               'is no automatic backup. Uninstalling the app removes them.',
           'بياناتك الشخصية وسجلات المياه والتغذية والنوم والتمارين محفوظة على '
-              'الجهاز ده بس. مفيش نسخة على أي سيرفر، فمفيش نسخ احتياطي تلقائي. '
-              'مسح التطبيق بيمسحها.',
+              'هذا الجهاز فقط. لا توجد نسخة على أي خادم، فلا يوجد نسخ احتياطي تلقائي. '
+              'حذف التطبيق يحذفها.',
         ),
       ],
       [
@@ -33,7 +33,7 @@ class HelpScreen extends StatelessWidget {
           'Reminders are scheduled on your device and need the system '
               'notification permission to arrive. You can turn them off at any '
               'time from Settings.',
-          'التذكيرات بتتجدول على جهازك ولازم إذن الإشعارات من النظام عشان توصل. '
+          'تُضبط التذكيرات على جهازك، وتحتاج إلى إذن الإشعارات من النظام لتصل. '
               'تقدر تقفلها في أي وقت من الإعدادات.',
         ),
       ],
@@ -42,16 +42,16 @@ class HelpScreen extends StatelessWidget {
         text(
           'You can delete your account and everything it stored from '
               'Settings > Account.',
-          'تقدر تحذف حسابك وكل اللي اتحفظ بسببه من الإعدادات > الحساب.',
+          'يمكنك حذف حسابك وكل ما حُفظ بسببه من الإعدادات > الحساب.',
         ),
       ],
       [
-        text('Not available yet', 'لسه مش متاح'),
+        text('Not available yet', 'غير متاح بعد'),
         text(
           'Food search, cardio workouts and the exercise assistant need the '
               'account server. They will work here once it is connected.',
-          'بحث الأكل وتمارين الكارديو والمساعد الذكي محتاجين السيرفر. '
-              'هيشتغلوا هنا لما يتوصل.',
+          'بحث الأطعمة وتمارين الكارديو والمساعد الذكي تحتاج إلى الخادم. '
+              'ستعمل هنا عند الاتصال.',
         ),
       ],
     ];

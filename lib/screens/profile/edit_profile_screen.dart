@@ -347,7 +347,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: Text(
                     _text(
                       'This is the email shown in your profile. It does not change the email you sign in with.',
-                      'ده البريد اللي بيظهر في ملفك الشخصي، ومش بيغيّر البريد اللي بتسجل الدخول بيه.',
+                      'هذا البريد يظهر في ملفك الشخصي، ولا يغيّر البريد الذي تسجّل الدخول به.',
                     ),
                     style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.4),
                   ),

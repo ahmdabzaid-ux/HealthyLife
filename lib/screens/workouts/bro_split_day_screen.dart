@@ -149,19 +149,19 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          workoutText(dialogContext, 'Open workout found', 'فيه تمرين مفتوح'),
+          workoutText(dialogContext, 'Open workout found', 'يوجد تمرين مفتوح'),
         ),
         content: Text(
           earlierDay
               ? workoutText(
                   dialogContext,
                   'You started this workout on $dateLabel and stopped at $progress. Continuing it dates it today. Starting a new one saves the old session as partially completed.',
-                  'فيه تمرين بدأته يوم $dateLabel ووقفت عند $progress. لو كمّلت هيتسجل بتاريخ النهارده، ولو بدأت جديد القديم هيتحفظ في السجل كمكتمل جزئيًا.',
+                  'يوجد تمرين بدأته يوم $dateLabel وتوقفت عند $progress. إذا أكملت، سيُسجَّل بتاريخ اليوم؛ وإذا بدأت تمريناً جديداً، سيُحفَظ القديم في السجل كمكتمل جزئياً.',
                 )
               : workoutText(
                   dialogContext,
                   'You started this workout on $dateLabel and stopped at $progress. Continue it or start a new one?',
-                  'بدأت التمرين ده يوم $dateLabel ووقفت عند $progress. تكمّل ولا تبدأ واحد جديد؟',
+                  'بدأت هذا التمرين يوم $dateLabel وتوقفت عند $progress. هل تريد إكماله أم بدء تمرين جديد؟',
                 ),
         ),
         actions: <Widget>[
@@ -171,7 +171,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(workoutText(dialogContext, 'Continue', 'كمّل التمرين')),
+            child: Text(workoutText(dialogContext, 'Continue', 'أكمل التمرين')),
           ),
         ],
       ),
@@ -337,7 +337,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
               workoutText(
                 context,
                 'This is a preview. Exercise checkmarks appear only after you start the workout.',
-                'دي معاينة للتمارين فقط. علامات الإنجاز هتظهر بعد بدء التمرين.',
+                'هذه معاينة للتمارين فقط. علامات الإنجاز ستظهر بعد بدء التمرين.',
               ),
               textAlign: TextAlign.center,
               style: TextStyle(

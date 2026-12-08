@@ -264,7 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _text(
               context,
               'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep, nutrition and settings. This action cannot be undone. Do you want to continue?',
-              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمية والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
+              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمياه والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
             ),
             style: TextStyle(color: appPalette.muted, height: 1.45),
           ),

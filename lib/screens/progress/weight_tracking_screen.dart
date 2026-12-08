@@ -162,7 +162,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_text('Delete this measurement?', 'تحذف القياس ده؟')),
+        title: Text(_text('Delete this measurement?', 'حذف هذا القياس؟')),
         content: Text(
           '${weightFormatKg(entry.weightKg)} ${_text('kg', 'كجم')} · '
           '${weightFormatDate(entry.recordedAt, isArabic: _isArabic)}',
@@ -323,7 +323,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           _text(
             'Every number here comes from a measurement you saved. Days with '
                 'no measurement are left out of the averages.',
-            'كل رقم هنا جاي من قياس سجلته. الأيام اللي مفيهاش قياس مش داخلة في '
+            'كل رقم هنا من قياس سجّلته. الأيام التي لا تحتوي على قياس لا تدخل في '
                 'المتوسطات.',
           ),
           style: TextStyle(
@@ -363,7 +363,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
             _text(
               'Save your first measurement and this page shows your trend, '
                   'your goal progress and your history.',
-              'سجّل أول قياس، والصفحة دي هتوريك اتجاهك وتقدمك للهدف وسجلك.',
+              'سجّل أول قياس، وستُظهر لك هذه الصفحة اتجاهك وتقدمك نحو الهدف وسجلك.',
             ),
             style: TextStyle(
               color: AppColors.mutedText,
@@ -513,7 +513,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 child: Text(
                   _text(
                     'No measurements in this period. Try a longer range.',
-                    'مفيش قياسات في الفترة دي. جرّب فترة أطول.',
+                    'لا توجد قياسات في هذه الفترة. جرّب فترة أطول.',
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -540,7 +540,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   Text(
                     _text(
                       'One measurement so far. A line needs at least two.',
-                      'قياس واحد لحد الآن. الخط محتاج قياسين على الأقل.',
+                      'قياس واحد حتى الآن. يحتاج الخط إلى قياسين على الأقل.',
                     ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -617,7 +617,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   _text(
                     'Set the weight you want to reach and the bar shows how '
                         'close you are.',
-                    'حدد الوزن اللي عايز توصله، والشريط هيوريك قربت منه قد إيه.',
+                    'حدد الوزن الذي تريد الوصول إليه، وسيُظهر لك الشريط مدى قربك منه.',
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
@@ -712,22 +712,22 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         return _text(
           'Progress counts down from your starting weight to the target. '
               'Weighing in below the target stops the bar at 100%.',
-          'التقدم بيتحسب من وزن البداية لحد الهدف. لو نزلت تحت الهدف، الشريط '
-              'بيقف عند 100%.',
+          'يُحسَب التقدم من وزن البداية حتى الهدف. إذا نزلت تحت الهدف، فالشريط '
+              'يتوقف عند 100%.',
         );
       case WeightGoalDirection.gain:
         return _text(
           'Progress counts up from your starting weight to the target. '
               'Going above the target stops the bar at 100%.',
-          'التقدم بيتحسب من وزن البداية طالع للهدف. لو زودت عن الهدف، الشريط '
-              'بيقف عند 100%.',
+          'يُحسَب التقدم من وزن البداية صعوداً إلى الهدف. إذا تجاوزت الهدف، فالشريط '
+              'يتوقف عند 100%.',
         );
       case WeightGoalDirection.maintain:
         return _text(
           'Your goal is to stay around ${weightFormatKg(goal.targetKg)} kg. '
               'The bar measures how close you are, not how much you lose.',
           'هدفك إنك تفضل حوالين ${weightFormatKg(goal.targetKg)} كجم. الشريط '
-              'بيقيس قربك من الهدف مش مقدار النزول.',
+              'يقيس قربك من الهدف لا مقدار النزول.',
         );
     }
   }
@@ -915,7 +915,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
       setState(() {
         _error = _text(
           'The date cannot be in the future.',
-          'التاريخ مينفعش يكون في المستقبل.',
+          'لا يمكن أن يكون التاريخ في المستقبل.',
         );
       });
       return;
@@ -942,7 +942,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
         _saving = false;
         _error = _text(
           'Could not save this measurement. Try again.',
-          'تعذر حفظ القياس. جرّب تاني.',
+          'تعذر حفظ القياس. حاول مرة أخرى.',
         );
       });
     }
@@ -1157,7 +1157,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
         _saving = false;
         _error = _text(
           'Could not save the target. Try again.',
-          'تعذر حفظ الهدف. جرّب تاني.',
+          'تعذر حفظ الهدف. حاول مرة أخرى.',
         );
       });
     }
@@ -1203,7 +1203,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                 _text(
                   'Progress is measured from your starting weight toward this '
                       'number.',
-                  'التقدم بيتقاس من وزن البداية لحد الرقم ده.',
+                  'يُقاس التقدم من وزن البداية حتى هذا الرقم.',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,

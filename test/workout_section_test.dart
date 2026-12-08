@@ -280,7 +280,7 @@ void main() {
       await tester.tap(find.text('ابدأ التمرين'));
       await tester.pumpAndSettle();
 
-      expect(find.text('فيه تمرين مفتوح'), findsOneWidget);
+      expect(find.text('يوجد تمرين مفتوح'), findsOneWidget);
 
       // Starting fresh closes the abandoned session instead of leaving it open.
       await tester.tap(find.text('ابدأ من جديد'));
@@ -327,7 +327,7 @@ void main() {
       await tester.tap(find.text('ابدأ التمرين'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('كمّل التمرين'));
+      await tester.tap(find.text('أكمل التمرين'));
       await tester.pumpAndSettle();
 
       final WorkoutSession? resumed = await repository.getSessionById(openId);
@@ -591,7 +591,7 @@ void main() {
       expect(find.text('الكل'), findsOneWidget);
       expect(find.text('جلستان محفوظتان'), findsOneWidget);
 
-      await tester.tap(find.text('الشهر ده'));
+      await tester.tap(find.text('هذا الشهر'));
       await tester.pumpAndSettle();
 
       expect(find.text('جلسة واحدة محفوظة'), findsOneWidget);

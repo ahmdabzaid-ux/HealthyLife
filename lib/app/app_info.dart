@@ -11,5 +11,5 @@ class AppInfo {
       'HealthyLife helps you follow your workouts, water, sleep and nutrition '
       'in one place.';
   static const String descriptionAr =
-      'HealthyLife بيساعدك تتابع التمارين والمية والنوم والتغذية في مكان واحد.';
+      'HealthyLife يساعدك على متابعة التمارين والمياه والنوم والتغذية في مكان واحد.';
 }

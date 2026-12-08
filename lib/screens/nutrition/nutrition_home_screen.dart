@@ -214,7 +214,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       return;
     }
     if (!mounted) return;
-    _message(nutritionTextFor(context, 'Meal saved with its photo.', 'الوجبة اتحفظت مع الصورة.'));
+    _message(nutritionTextFor(context, 'Meal saved with its photo.', 'تم حفظ الوجبة مع الصورة.'));
     await _load();
     await _fillFromPhoto(entry);
   }
