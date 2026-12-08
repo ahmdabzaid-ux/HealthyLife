@@ -19,6 +19,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.muted,
     required this.border,
     required this.accent,
+    required this.navActive,
     required this.primary,
     required this.primaryDark,
     required this.onPrimary,
@@ -54,6 +55,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   /// Blue used for text and icons.
   final Color accent;
+
+  /// The colour of the active tab in the bottom bar. On a dark background the
+  /// pale accent reads as grey, so it gets its own stronger blue.
+  final Color navActive;
 
   /// Blue used for filled buttons and highlights.
   final Color primary;
@@ -100,6 +105,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     muted: Color(0xFF5F6B82),
     border: Color(0xFFE4EBF7),
     accent: Color(0xFF245BFF),
+    navActive: Color(0xFF245BFF),
     primary: Color(0xFF245BFF),
     primaryDark: Color(0xFF1748D8),
     onPrimary: Color(0xFFFFFFFF),
@@ -127,6 +133,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     muted: Color(0xFF93A0B8),
     border: Color(0xFF33415E),
     accent: Color(0xFF7A9BFF),
+    navActive: Color(0xFF4C82FF),
     primary: Color(0xFF2F62FF),
     primaryDark: Color(0xFF2F62FF),
     onPrimary: Color(0xFFFFFFFF),
@@ -176,6 +183,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? muted,
     Color? border,
     Color? accent,
+    Color? navActive,
     Color? primary,
     Color? primaryDark,
     Color? onPrimary,
@@ -202,6 +210,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       muted: muted ?? this.muted,
       border: border ?? this.border,
       accent: accent ?? this.accent,
+      navActive: navActive ?? this.navActive,
       primary: primary ?? this.primary,
       primaryDark: primaryDark ?? this.primaryDark,
       onPrimary: onPrimary ?? this.onPrimary,
