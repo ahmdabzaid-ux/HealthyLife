@@ -239,16 +239,22 @@ class LatinDigitsMaterialLocalizations implements MaterialLocalizations {
   @override
   String get showAccountsLabel => _inner.showAccountsLabel;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemToStart => _inner.reorderItemToStart;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemToEnd => _inner.reorderItemToEnd;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemUp => _inner.reorderItemUp;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemDown => _inner.reorderItemDown;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemLeft => _inner.reorderItemLeft;
   @override
+  // ignore: deprecated_member_use
   String get reorderItemRight => _inner.reorderItemRight;
   @override
   String get expandedIconTapHint => _inner.expandedIconTapHint;
