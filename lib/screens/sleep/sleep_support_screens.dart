@@ -491,7 +491,7 @@ class _SleepGoalProgressCard extends StatelessWidget {
             status,
             style: TextStyle(
               color: sleepMuted,
-              fontSize: 11,
+              fontSize: 13,
               height: 1.35,
               fontWeight: FontWeight.w600,
             ),
@@ -658,7 +658,7 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: sleepMuted,
-                        fontSize: 10,
+                        fontSize: 13,
                         height: 1.4,
                       ),
                     ),
@@ -753,7 +753,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   '${sleepTextFor(context, 'Goal', 'الهدف')}: ${sleepLocalizedDuration(context, goalMinutes)}',
                   style: TextStyle(
                     color: sleepBlue,
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -781,7 +781,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: sleepMuted,
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -869,7 +869,7 @@ class _WeeklySleepChart extends StatelessWidget {
                                     maxLines: 1,
                                     style: TextStyle(
                                       color: sleepMuted,
-                                      fontSize: 9,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -902,7 +902,7 @@ class _WeeklySleepChart extends StatelessWidget {
                 sleepTextFor(context, 'Sleep goal', 'هدف النوم'),
                 style: TextStyle(
                   color: sleepMuted,
-                  fontSize: 10,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1011,14 +1011,14 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                 children: <Widget>[
                   Icon(
                     Icons.nights_stay_rounded,
-                    color: appPalette.surface,
+                    color: appPalette.onPrimary,
                     size: 48,
                   ),
                   const SizedBox(height: 9),
                   Text(
                     sleepLocalizedDurationShort(context, record.durationMinutes),
                     style: TextStyle(
-                      color: appPalette.surface,
+                      color: appPalette.onPrimary,
                       fontSize: 31,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1027,7 +1027,7 @@ class SleepRecordDetailsScreen extends StatelessWidget {
                   Text(
                     sleepLocalizedDate(context, record.wakeUpAt),
                     style: TextStyle(
-                      color: appPalette.surface.withValues(alpha: 0.92),
+                      color: appPalette.onPrimary.withValues(alpha: 0.92),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1226,7 +1226,7 @@ class _FormTimeTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: sleepText,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1292,7 +1292,7 @@ class _QualityPicker extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: isSelected ? sleepBlue : sleepText,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -1336,7 +1336,7 @@ class _HistoryRecordCard extends StatelessWidget {
                   sleepLocalizedDate(context, record.wakeUpAt),
                   style: TextStyle(
                     color: sleepText,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1398,7 +1398,7 @@ class _TinyTime extends StatelessWidget {
         value,
         style: TextStyle(
           color: sleepMuted,
-          fontSize: 10,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
       ),

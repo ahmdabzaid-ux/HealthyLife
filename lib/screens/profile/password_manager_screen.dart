@@ -272,7 +272,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                             child: Text(
                               _text('Forgot Password?', 'نسيت كلمة المرور؟'),
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 decoration: TextDecoration.underline,
                               ),

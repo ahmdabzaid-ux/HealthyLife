@@ -164,8 +164,8 @@ class _CardioChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? appPalette.surface : WorkoutColors.text,
-                fontSize: 12.5,
+                color: active ? appPalette.onPrimary : WorkoutColors.text,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -211,7 +211,7 @@ class CardioTag extends StatelessWidget {
             label,
             style: TextStyle(
               color: textColor,
-              fontSize: 10.5,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -272,7 +272,7 @@ class CardioWeekStrip extends StatelessWidget {
                   workoutText(context, 'Last 7 days', 'آخر 7 أيام'),
                   style: TextStyle(
                     color: WorkoutColors.text,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -287,7 +287,7 @@ class CardioWeekStrip extends StatelessWidget {
                       ),
                 style: TextStyle(
                   color: WorkoutColors.muted,
-                  fontSize: 10.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -335,7 +335,7 @@ class _DayCell extends StatelessWidget {
           label,
           style: TextStyle(
             color: isToday ? WorkoutColors.primary : WorkoutColors.muted,
-            fontSize: 10.5,
+            fontSize: 13,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -358,7 +358,7 @@ class _DayCell extends StatelessWidget {
             hasMinutes ? '${minutes!}' : '\u2014',
             style: TextStyle(
               color: hasMinutes ? WorkoutColors.primary : WorkoutColors.muted,
-              fontSize: 11.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -421,7 +421,7 @@ class CardioActivityCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: WorkoutColors.muted,
-                            fontSize: 11,
+                            fontSize: 13,
                             height: 1.3,
                           ),
                         ),
@@ -464,7 +464,7 @@ class CardioActivityCard extends StatelessWidget {
                     cardioDurationRange(context, activity),
                     style: TextStyle(
                       color: WorkoutColors.muted,
-                      fontSize: 10.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -482,7 +482,7 @@ class CardioActivityCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: WorkoutColors.muted,
-                        fontSize: 10.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -492,7 +492,7 @@ class CardioActivityCard extends StatelessWidget {
                     workoutText(context, 'Details', 'تفاصيل'),
                     style: TextStyle(
                       color: WorkoutColors.primary,
-                      fontSize: 10.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -647,7 +647,7 @@ class CardioSessionTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: WorkoutColors.text,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -658,7 +658,7 @@ class CardioSessionTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: WorkoutColors.muted,
-                          fontSize: 10.5,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -668,7 +668,7 @@ class CardioSessionTile extends StatelessWidget {
                   workoutLocalizedDate(context, session.recordedAt),
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 10,
+                    fontSize: 13,
                   ),
                 ),
               ],

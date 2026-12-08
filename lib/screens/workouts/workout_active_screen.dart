@@ -227,7 +227,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                   splitTitle,
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -253,7 +253,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                         style: TextStyle(
                           color: WorkoutColors.muted,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -372,7 +372,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                               '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
                               style: TextStyle(
                                 color: WorkoutColors.muted,
-                                fontSize: 10.5,
+                                fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 7),
@@ -429,7 +429,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: WorkoutColors.muted,
-              fontSize: 10.5,
+              fontSize: 13,
               height: 1.45,
             ),
           ),
@@ -455,7 +455,7 @@ class _TargetChip extends StatelessWidget {
       label,
       style: TextStyle(
         color: WorkoutColors.primaryDark,
-        fontSize: 9.5,
+        fontSize: 13,
         fontWeight: FontWeight.w800,
       ),
     ),

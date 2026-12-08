@@ -233,7 +233,7 @@ class WorkoutSectionTitle extends StatelessWidget {
           ),
           child: Text(
             actionLabel!,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
           ),
         ),
     ],
@@ -412,7 +412,7 @@ class WorkoutSplitCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: WorkoutColors.muted,
-                  fontSize: 10.5,
+                  fontSize: 13,
                   height: 1.35,
                 ),
               ),
@@ -442,7 +442,7 @@ class WorkoutSplitCard extends StatelessWidget {
                           workoutText(context, 'Active plan', 'الخطة النشطة'),
                           style: TextStyle(
                             color: WorkoutColors.primaryDark,
-                            fontSize: 9.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -458,7 +458,7 @@ class WorkoutSplitCard extends StatelessWidget {
                     workoutText(context, 'View overview', 'عرض النبذة'),
                     style: TextStyle(
                       color: WorkoutColors.primary,
-                      fontSize: 10.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -537,7 +537,7 @@ class WorkoutFeatureCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: WorkoutColors.muted,
-                fontSize: 10.5,
+                fontSize: 13,
                 height: 1.3,
               ),
             ),
@@ -549,7 +549,7 @@ class WorkoutFeatureCard extends StatelessWidget {
                   style: TextStyle(
                     color: accent ?? appPalette.accent,
                     fontWeight: FontWeight.w800,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
                 const Spacer(),
@@ -598,7 +598,7 @@ class WorkoutSummaryMetric extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: WorkoutColors.muted,
-              fontSize: 9.5,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -687,7 +687,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           color: WorkoutColors.muted,
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -708,7 +708,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                     style: TextStyle(
                       color: WorkoutColors.primary,
                       fontWeight: FontWeight.w800,
-                      fontSize: 11,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -716,7 +716,7 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
                   progressLabel,
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -155,7 +155,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                   tr(context, 'yourHealthJourney'),
                   style: TextStyle(
                     color: AppColors.primary,
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
                   ),
@@ -172,7 +172,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             Text(
               tr(context, 'personalInfoDescription'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.mutedText, fontSize: 12.5, height: 1.45),
+              style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.45),
             ),
             const SizedBox(height: 25),
             FormInput(
@@ -213,7 +213,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
             ),
             if (_genderError) ...[
               const SizedBox(height: 6),
-              Text(tr(context, 'selectGender'), style: TextStyle(color: AppColors.error, fontSize: 12)),
+              Text(tr(context, 'selectGender'), style: TextStyle(color: AppColors.error, fontSize: 13)),
             ],
             const SizedBox(height: 17),
             _buildDropdown(
@@ -258,7 +258,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                   child: Text(
                     tr(context, 'privateInfo'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                   ),
                 ),
               ],

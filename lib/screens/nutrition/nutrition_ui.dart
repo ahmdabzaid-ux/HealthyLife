@@ -331,7 +331,7 @@ class NutritionProgressRing extends StatelessWidget {
                 Text(
                   nutritionTextFor(context, 'of $targetText kcal', 'من $targetText ${nutritionUnit(context, 'kcal')}'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: nutritionMuted, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: nutritionMuted, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(target == null || target! <= 0 ? '—' : '${(progress * 100).round()}%',
@@ -363,7 +363,7 @@ class NutritionMacroTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(children: <Widget>[Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)), const SizedBox(width: 5), Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 11, fontWeight: FontWeight.w700))) ]),
+            Row(children: <Widget>[Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)), const SizedBox(width: 5), Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 13, fontWeight: FontWeight.w700))) ]),
             const SizedBox(height: 7),
             Text('${nutritionNumber(consumed, decimals: 1)} $localizedUnit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900, fontSize: 13)),
             const SizedBox(height: 6),
@@ -373,7 +373,7 @@ class NutritionMacroTile extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(target == null ? nutritionTextFor(context, 'Goal not set', 'لم يُحدد الهدف') : nutritionTextFor(context, '/ ${nutritionNumber(target, decimals: 1)} $localizedUnit', 'من ${nutritionNumber(target, decimals: 1)} $localizedUnit'),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 10)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 13)),
           ],
         ),
       ),
@@ -440,7 +440,7 @@ class NutritionFoodRow extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: NutritionFoodThumb(imageUrl: food.imageUrl, size: 50),
         title: Text(food.nameFor(Localizations.localeOf(context).languageCode), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
-        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 12)),
+        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 13)),
         trailing: trailing ?? (onAdd != null
             ? IconButton(onPressed: onAdd, tooltip: nutritionTextFor(context, 'Add food', 'إضافة الطعام'), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 28))
             : Icon(isFavorite ? Icons.favorite_rounded : Icons.chevron_right_rounded, color: isFavorite ? appPalette.purple : nutritionMuted)),

@@ -273,7 +273,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
               const SizedBox(height: 2),
               Text(
                 waterTextFor(context, 'Stay hydrated for a healthier you', 'اشرب مياه كفاية لصحة أفضل'),
-                style: TextStyle(color: waterMuted, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(color: waterMuted, fontSize: 13, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -503,7 +503,7 @@ class _DateNavigator extends StatelessWidget {
                             )
                           : waterDateText(context, date),
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w700, color: waterText, fontSize: 12.5),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: waterText, fontSize: 13),
                     ),
                   ),
                 ],
@@ -578,7 +578,7 @@ class _WaterEntryRow extends StatelessWidget {
             waterAmountText(context, entry.amountMl),
             style: TextStyle(fontWeight: FontWeight.w800, color: waterText, fontSize: 14),
           ),
-          subtitle: Text(waterTimeText(context, entry.dateTime), style: TextStyle(color: waterMuted, fontSize: 12)),
+          subtitle: Text(waterTimeText(context, entry.dateTime), style: TextStyle(color: waterMuted, fontSize: 13)),
           onTap: onTap,
           trailing: IconButton(
             tooltip: waterTextFor(context, 'Delete entry', 'حذف التسجيل'),

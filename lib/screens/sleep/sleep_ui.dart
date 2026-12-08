@@ -266,7 +266,7 @@ class SleepQualityBadge extends StatelessWidget {
             sleepQualityText(context, quality),
             style: TextStyle(
               color: color,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -303,7 +303,7 @@ class SleepHeroHeader extends StatelessWidget {
             child: Icon(
               Icons.nights_stay_rounded,
               size: 88,
-              color: appPalette.surface.withValues(alpha: 0.17),
+              color: appPalette.onPrimary.withValues(alpha: 0.17),
             ),
           ),
           Column(
@@ -320,14 +320,14 @@ class SleepHeroHeader extends StatelessWidget {
   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
   icon: Icon(
     Icons.arrow_back,
-    color: appPalette.surface,
+    color: appPalette.onPrimary,
     size: 24,
   ),
 ),
                   const Spacer(),
                   Icon(
                     Icons.nightlight_round,
-                    color: appPalette.surface.withValues(alpha: 0.9),
+                    color: appPalette.onPrimary.withValues(alpha: 0.9),
                     size: 21,
                   ),
                 ],
@@ -338,7 +338,7 @@ class SleepHeroHeader extends StatelessWidget {
                 children: <Widget>[
                   Icon(
                     Icons.nights_stay_rounded,
-                    color: appPalette.surface,
+                    color: appPalette.onPrimary,
                     size: 53,
                   ),
                   const SizedBox(width: 13),
@@ -349,7 +349,7 @@ class SleepHeroHeader extends StatelessWidget {
                         Text(
                           sleepTextFor(context, 'Sleep', 'النوم'),
                           style: TextStyle(
-                            color: appPalette.surface,
+                            color: appPalette.onPrimary,
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
                           ),
@@ -362,8 +362,8 @@ class SleepHeroHeader extends StatelessWidget {
                             'تابع نومك وابنِ عادات صحية أفضل',
                           ),
                           style: TextStyle(
-                            color: appPalette.surface.withValues(alpha: 0.94),
-                            fontSize: 12,
+                            color: appPalette.onPrimary.withValues(alpha: 0.94),
+                            fontSize: 13,
                             height: 1.4,
                             fontWeight: FontWeight.w500,
                           ),
@@ -425,7 +425,7 @@ class SleepEmptyState extends StatelessWidget {
       Text(
         message,
         textAlign: TextAlign.center,
-        style: TextStyle(color: sleepMuted, fontSize: 12, height: 1.5),
+        style: TextStyle(color: sleepMuted, fontSize: 13, height: 1.5),
       ),
       if (actionLabel != null) ...<Widget>[
         const SizedBox(height: 14),

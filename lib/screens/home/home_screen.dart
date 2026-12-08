@@ -447,7 +447,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: appPalette.muted,
-                              fontSize: 12,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -645,7 +645,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [appPalette.surface, appPalette.tintBlue],
+          colors: [appPalette.surface, appPalette.tintBlueSolid],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: appPalette.border),
@@ -690,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: appPalette.muted,
-                        fontSize: 12,
+                        fontSize: 13,
                         height: 1.3,
                       ),
                     ),
@@ -770,8 +770,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           elevation: 0,
           selectedItemColor: appPalette.accent,
           unselectedItemColor: appPalette.muted,
-          selectedFontSize: 10.5,
-          unselectedFontSize: 10,
+          selectedFontSize: 12,
+          unselectedFontSize: 12,
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
           showUnselectedLabels: true,
@@ -843,7 +843,7 @@ class _LanguageToggle extends StatelessWidget {
             isArabic ? 'ع | EN' : 'EN | ع',
             style: TextStyle(
               color: appPalette.accent,
-              fontSize: 10,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -894,7 +894,7 @@ class _StepsProgressCard extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.directions_walk_rounded,
-                    color: appPalette.surface,
+                    color: appPalette.onPrimary,
                     size: 27,
                   ),
                   const SizedBox(width: 8),
@@ -904,7 +904,7 @@ class _StepsProgressCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: appPalette.surface,
+                        color: appPalette.onPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -928,8 +928,8 @@ class _StepsProgressCard extends StatelessWidget {
                             Text(
                               _homeText(context, 'viewActivity'),
                               style: TextStyle(
-                                color: appPalette.surface,
-                                fontSize: 11,
+                                color: appPalette.onPrimary,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -937,7 +937,7 @@ class _StepsProgressCard extends StatelessWidget {
                             Icon(
                               Icons.chevron_right_rounded,
                               size: 17,
-                              color: appPalette.surface,
+                              color: appPalette.onPrimary,
                             ),
                           ],
                         ),
@@ -972,13 +972,13 @@ class _StepsProgressCard extends StatelessWidget {
                             Icon(
                               Icons.directions_walk_rounded,
                               size: 28,
-                              color: appPalette.surface,
+                              color: appPalette.onPrimary,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               _homeText(context, 'stepsNoValue'),
                               style: TextStyle(
-                                color: appPalette.surface,
+                                color: appPalette.onPrimary,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -999,7 +999,7 @@ class _StepsProgressCard extends StatelessWidget {
                           child: Text(
                             _homeText(context, 'stepsNoValue'),
                             style: TextStyle(
-                              color: appPalette.surface,
+                              color: appPalette.onPrimary,
                               fontSize: 31,
                               fontWeight: FontWeight.w800,
                               height: 1.0,
@@ -1012,8 +1012,8 @@ class _StepsProgressCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: appPalette.surface,
-                            fontSize: 12.5,
+                            color: appPalette.onPrimary,
+                            fontSize: 13,
                           ),
                         ),
                         const SizedBox(height: 9),
@@ -1024,8 +1024,8 @@ class _StepsProgressCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: appPalette.surface,
-                            fontSize: 12,
+                            color: appPalette.onPrimary,
+                            fontSize: 13,
                             height: 1.3,
                           ),
                         ),
@@ -1117,7 +1117,7 @@ class _MetricCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: appPalette.text,
-                        fontSize: 11.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1156,7 +1156,7 @@ class _MetricCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: appPalette.muted,
-                  fontSize: 10.5,
+                  fontSize: 13,
                   height: 1.2,
                 ),
               ),
@@ -1255,7 +1255,7 @@ class ActivityDetailsScreen extends StatelessWidget {
                 _homeText(context, 'sampleDataNotice'),
                 style: TextStyle(
                   color: appPalette.muted,
-                  fontSize: 11,
+                  fontSize: 13,
                   height: 1.4,
                 ),
               ),
@@ -1327,7 +1327,7 @@ class _ActivityStatCard extends StatelessWidget {
           label,
           style: TextStyle(
             color: appPalette.muted,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),

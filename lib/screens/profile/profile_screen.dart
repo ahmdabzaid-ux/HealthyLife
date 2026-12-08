@@ -305,7 +305,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           _text('HealthyLife member', 'عضو في HealthyLife'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.mutedText, fontSize: 12),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
       ],
     );
@@ -441,7 +441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: selected
                               ? AppColors.primary
                               : AppColors.mutedText,
-                          fontSize: 10,
+                          fontSize: 13,
                           fontWeight: selected
                               ? FontWeight.w700
                               : FontWeight.w500,

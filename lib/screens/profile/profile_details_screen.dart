@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
+import '../common/app_format.dart';
 import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
@@ -165,7 +166,9 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                     ),
                     _ReadOnlyProfileField(
                       label: _text('Phone Number', 'رقم الهاتف'),
-                      value: _displayValue(_profile.phoneNumber),
+                      // A phone number keeps its left-to-right order, so the
+                      // plus stays in front of the digits in Arabic.
+                      value: appLtr(_displayValue(_profile.phoneNumber)),
                       icon: Icons.phone_outlined,
                     ),
                     _ReadOnlyProfileField(

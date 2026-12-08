@@ -75,7 +75,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.5,
                 ),
               ),

@@ -442,7 +442,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           _monthName(_today),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 11.5,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -475,7 +475,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           ),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 11,
+            fontSize: 13,
             height: 1.4,
           ),
         ),
@@ -525,7 +525,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                         ),
                   style: TextStyle(
                     color: AppColors.primary,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -743,7 +743,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.text,
-                            fontSize: 12,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -752,7 +752,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                             actionHint,
                             style: TextStyle(
                               color: AppColors.mutedText,
-                              fontSize: 9,
+                              fontSize: 13,
                             ),
                           ),
                       ],
@@ -766,7 +766,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                       textAlign: TextAlign.end,
                       style: TextStyle(
                         color: AppColors.mutedText,
-                        fontSize: 10,
+                        fontSize: 13,
                       ),
                     ),
                   ),
@@ -853,7 +853,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   _text('Metric', 'المقياس'),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 9.5,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -865,7 +865,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 9.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -878,7 +878,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 9.5,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -936,7 +936,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: 11.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -949,7 +949,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: 11.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -962,7 +962,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 10.5,
+                fontSize: 13,
               ),
             ),
           ),
@@ -1073,7 +1073,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             text,
             style: TextStyle(
               color: AppColors.text,
-              fontSize: 11,
+              fontSize: 13,
               height: 1.5,
             ),
           ),
@@ -1192,7 +1192,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               text,
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 11,
+                fontSize: 13,
                 height: 1.45,
               ),
             ),
@@ -1260,7 +1260,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
               ),
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 11.5,
+                fontSize: 13,
                 height: 1.4,
               ),
             ),
@@ -1287,7 +1287,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
                         progressSessionsLabel(_value, isArabic: widget.isArabic),
                         style: TextStyle(
                           color: AppColors.mutedText,
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       ),
                     ],

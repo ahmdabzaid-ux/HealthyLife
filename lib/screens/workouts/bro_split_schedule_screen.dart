@@ -49,7 +49,7 @@ class BroSplitScheduleScreen extends StatelessWidget {
             ),
             style: TextStyle(
               color: WorkoutColors.muted,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.45,
             ),
           ),
@@ -127,7 +127,7 @@ class _ScheduleDayCard extends StatelessWidget {
                       dayLabel,
                       style: TextStyle(
                         color: WorkoutColors.muted,
-                        fontSize: 10.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -147,7 +147,7 @@ class _ScheduleDayCard extends StatelessWidget {
                           : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')} • ${day.totalSets} ${workoutText(context, 'sets', 'مجموعات')}',
                       style: TextStyle(
                         color: WorkoutColors.muted,
-                        fontSize: 10.5,
+                        fontSize: 13,
                       ),
                     ),
                   ],

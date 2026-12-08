@@ -200,7 +200,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
-                    style: TextStyle(color: nutritionMuted, fontSize: 12),
+                    style: TextStyle(color: nutritionMuted, fontSize: 13),
                   ),
                 ),
               ),
@@ -469,7 +469,7 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
                     _nutrientFact(nutritionTextFor(context, 'Sugar', 'سكر'), _preview.sugarG, 'g'),
                     _nutrientFact(nutritionTextFor(context, 'Saturated fat', 'دهون مشبعة'), _preview.saturatedFatG, 'g'),
                     _nutrientFact(nutritionTextFor(context, 'Sodium', 'صوديوم'), _preview.sodiumMg, 'mg'),
-                    Text(nutritionTextFor(context, 'Values are calculated from the available food record. Missing values are not assumed to be zero.', 'القيم محسوبة من بيانات الطعام المتاحة. القيم غير المتوفرة لا تُعتبر صفرًا.'), style: TextStyle(color: nutritionMuted, fontSize: 11)),
+                    Text(nutritionTextFor(context, 'Values are calculated from the available food record. Missing values are not assumed to be zero.', 'القيم محسوبة من بيانات الطعام المتاحة. القيم غير المتوفرة لا تُعتبر صفرًا.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -493,8 +493,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
           decoration: BoxDecoration(color: nutritionPaleBlue, borderRadius: BorderRadius.circular(12)),
           child: Column(children: <Widget>[
             Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: nutritionText, fontWeight: FontWeight.w900)),
-            Text(nutritionUnit(context, unit), style: TextStyle(fontSize: 10, color: nutritionMuted)),
-            Text(nutritionTextFor(context, enLabel, arLabel), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: nutritionMuted)),
+            Text(nutritionUnit(context, unit), style: TextStyle(fontSize: 13, color: nutritionMuted)),
+            Text(nutritionTextFor(context, enLabel, arLabel), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: nutritionMuted)),
           ]),
         ),
       );
@@ -542,7 +542,7 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w700)),
-      subtitle: missing > 0 ? Text('$missing ${nutritionTextFor(context, 'entries missing this value', 'سجلات تفتقد هذه القيمة')}', style: TextStyle(color: nutritionMuted, fontSize: 11)) : null,
+      subtitle: missing > 0 ? Text('$missing ${nutritionTextFor(context, 'entries missing this value', 'سجلات تفتقد هذه القيمة')}', style: TextStyle(color: nutritionMuted, fontSize: 13)) : null,
       trailing: Text(value, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w800)),
     );
   }
@@ -557,7 +557,7 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
               : _failed
                   ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this day.', 'تعذر تحميل هذا اليوم. حاول مرة أخرى.'), onRetry: _load))
                   : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-            Text(nutritionFormatDate(context, widget.date), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+            Text(nutritionFormatDate(context, widget.date), style: TextStyle(color: nutritionMuted, fontSize: 13)),
             const SizedBox(height: 10),
             NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(nutritionTextFor(context, 'Macronutrients', 'العناصر الغذائية الرئيسية'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
@@ -580,7 +580,7 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
               const Divider(height: 1),
               _nutrientRow(nutritionTextFor(context, 'Sodium', 'الصوديوم'), (value) => value.sodiumMg, 'mg'),
               const SizedBox(height: 8),
-              Text(nutritionTextFor(context, 'Unavailable values remain unknown, not zero. Totals can be partial when some food records lack a nutrient.', 'القيم غير المتوفرة تظل مجهولة وليست صفرًا. قد تكون الإجماليات جزئية عندما تفتقد بعض السجلات عنصرًا غذائيًا.'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+              Text(nutritionTextFor(context, 'Unavailable values remain unknown, not zero. Totals can be partial when some food records lack a nutrient.', 'القيم غير المتوفرة تظل مجهولة وليست صفرًا. قد تكون الإجماليات جزئية عندما تفتقد بعض السجلات عنصرًا غذائيًا.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
             ])),
           ]),
         ),
@@ -739,7 +739,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                 const SizedBox(height: 8),
                 TextFormField(controller: _calories, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: _calorieValidator, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Calories (kcal)', 'السعرات (سعرة)'), hintText: nutritionTextFor(context, 'e.g. 2000', 'مثال 2000'))),
                 const SizedBox(height: 8),
-                Text(nutritionTextFor(context, 'Leave blank when you have not set a target. The app will not assign a universal default.', 'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+                Text(nutritionTextFor(context, 'Leave blank when you have not set a target. The app will not assign a universal default.', 'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
               ])),
               const SizedBox(height: 14),
               NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
@@ -779,10 +779,10 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                 _targetField(_carbs, _mode == 'grams' ? nutritionTextFor(context, 'Carbohydrates (g)', 'كربوهيدرات (جم)') : nutritionTextFor(context, 'Carbohydrates (%)', 'كربوهيدرات (٪)')),
                 const SizedBox(height: 10),
                 _targetField(_fat, _mode == 'grams' ? nutritionTextFor(context, 'Fat (g)', 'دهون (جم)') : nutritionTextFor(context, 'Fat (%)', 'دهون (٪)')),
-                if (_mode == 'percent') Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Percent-based targets are converted to gram targets using stored calorie goal and standard energy factors.', 'تُحوّل النسب المئوية إلى جرامات اعتمادًا على هدف السعرات وعوامل الطاقة المعتادة.'), style: TextStyle(color: nutritionMuted, fontSize: 12))),
+                if (_mode == 'percent') Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Percent-based targets are converted to gram targets using stored calorie goal and standard energy factors.', 'تُحوّل النسب المئوية إلى جرامات اعتمادًا على هدف السعرات وعوامل الطاقة المعتادة.'), style: TextStyle(color: nutritionMuted, fontSize: 13))),
               ])),
               const SizedBox(height: 12),
-              Text(nutritionTextFor(context, 'Targets are saved with an effective date, so previous-day comparisons can use the target that applied then.', 'تُحفظ الأهداف بتاريخ سريان، حتى تستخدم المقارنات التاريخية الهدف الذي كان مطبقًا في ذلك اليوم.'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+              Text(nutritionTextFor(context, 'Targets are saved with an effective date, so previous-day comparisons can use the target that applied then.', 'تُحفظ الأهداف بتاريخ سريان، حتى تستخدم المقارنات التاريخية الهدف الذي كان مطبقًا في ذلك اليوم.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
               const SizedBox(height: 18),
               NutritionPrimaryButton(onPressed: _saving ? null : _save, icon: Icons.save_rounded, label: _saving ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…') : nutritionTextFor(context, 'Save Goals', 'حفظ الأهداف')),
             ]),
@@ -956,7 +956,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
               const SizedBox(height: 10),
               _numberField(_sodium, nutritionTextFor(context, 'Sodium (mg)', 'صوديوم (مجم)')),
               const SizedBox(height: 8),
-              Text(nutritionTextFor(context, 'Optional values left blank remain unknown, not zero. The saved record is normalized to 100 g.', 'القيم الاختيارية المتروكة فارغة تظل غير معروفة وليست صفرًا. تُحفظ البيانات محسوبة لكل 100 جرام.'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+              Text(nutritionTextFor(context, 'Optional values left blank remain unknown, not zero. The saved record is normalized to 100 g.', 'القيم الاختيارية المتروكة فارغة تظل غير معروفة وليست صفرًا. تُحفظ البيانات محسوبة لكل 100 جرام.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
             ])),
             const SizedBox(height: 18),
             NutritionPrimaryButton(onPressed: _saving ? null : _save, icon: Icons.save_rounded, label: _saving ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…') : nutritionTextFor(context, 'Save Custom Food', 'حفظ الطعام المخصص')),
@@ -1131,14 +1131,14 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
                 ? Center(child: NutritionErrorState(message: nutritionTextFor(context, 'Could not load this week.', 'تعذر تحميل هذا الأسبوع. حاول مرة أخرى.'), onRetry: _load))
                 : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
           NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text('${nutritionFormatDate(context, _dayAt(0))} – ${nutritionFormatDate(context, _dayAt(6))}', style: TextStyle(color: nutritionMuted, fontSize: 12)),
+            Text('${nutritionFormatDate(context, _dayAt(0))} – ${nutritionFormatDate(context, _dayAt(6))}', style: TextStyle(color: nutritionMuted, fontSize: 13)),
             const SizedBox(height: 12),
             Row(children: <Widget>[
               Expanded(child: _summaryValue(nutritionTextFor(context, 'Daily average', 'المتوسط اليومي'), nutritionAmount(context, average, 'kcal'))),
               Expanded(child: _summaryValue(nutritionTextFor(context, 'Days logged', 'أيام مسجلة'), nutritionFraction(context, loggedDays, 7))),
             ]),
             const SizedBox(height: 8),
-            Text(nutritionTextFor(context, 'Average uses days with recorded entries only. A day without records is not treated as confirmed zero intake.', 'المتوسط يحسب الأيام التي بها سجلات فقط. اليوم الفارغ لا يُعتبر يومًا مؤكدًا باستهلاك صفر.'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+            Text(nutritionTextFor(context, 'Average uses days with recorded entries only. A day without records is not treated as confirmed zero intake.', 'المتوسط يحسب الأيام التي بها سجلات فقط. اليوم الفارغ لا يُعتبر يومًا مؤكدًا باستهلاك صفر.'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
           ])),
           const SizedBox(height: 14),
           NutritionSectionTitle(nutritionTextFor(context, 'Calories by day', 'السعرات حسب اليوم')),
@@ -1147,12 +1147,12 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
             final calories = _calories(_days[index]);
             final ratio = calories / maxValue;
             return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
-              Text(_days[index].isEmpty ? '—' : nutritionNumber(calories), style: TextStyle(fontSize: 9, color: nutritionMuted)),
+              Text(_days[index].isEmpty ? '—' : nutritionNumber(calories), style: TextStyle(fontSize: 13, color: nutritionMuted)),
               const SizedBox(height: 5),
               Container(height: 145 * ratio.clamp(0.02, 1.0), decoration: BoxDecoration(color: _days[index].isEmpty ? nutritionBorder : nutritionBlue.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(7))),
               const SizedBox(height: 8),
               Text(nutritionWeekdayLetter(context, date), style: TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
-              Text(date.day.toString(), style: TextStyle(fontSize: 10, color: nutritionMuted)),
+              Text(date.day.toString(), style: TextStyle(fontSize: 13, color: nutritionMuted)),
             ])));
           })))),
           const SizedBox(height: 14),
@@ -1170,7 +1170,7 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
                 'A macro average includes only logged days where every entry has that nutrient. Complete days: protein ${_completeMacroDays((value) => value.proteinG)}/7, carbs ${_completeMacroDays((value) => value.carbsG)}/7, fat ${_completeMacroDays((value) => value.fatG)}/7.',
                 'يُحسب متوسط الماكرو من الأيام المسجلة التي تتوفر فيها القيمة لكل عنصر. الأيام المكتملة: البروتين ${nutritionRatio(context, _completeMacroDays((value) => value.proteinG), 7)}، الكربوهيدرات ${nutritionRatio(context, _completeMacroDays((value) => value.carbsG), 7)}، الدهون ${nutritionRatio(context, _completeMacroDays((value) => value.fatG), 7)}.',
               ),
-              style: TextStyle(color: nutritionMuted, fontSize: 11, height: 1.4),
+              style: TextStyle(color: nutritionMuted, fontSize: 13, height: 1.4),
             ),
           ])),
           const SizedBox(height: 14),
@@ -1190,7 +1190,7 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
     );
   }
 
-  Widget _summaryValue(String label, String value) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[Text(label, style: TextStyle(color: nutritionMuted, fontSize: 12)), const SizedBox(height: 4), Text(value, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900, fontSize: 19))]);
+  Widget _summaryValue(String label, String value) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[Text(label, style: TextStyle(color: nutritionMuted, fontSize: 13)), const SizedBox(height: 4), Text(value, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900, fontSize: 19))]);
 }
 
 class NutritionCopyEntriesScreen extends StatefulWidget {
@@ -1259,7 +1259,7 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
   Widget _dateButton(String label, DateTime date, VoidCallback onTap) => ListTile(
         onTap: onTap,
         contentPadding: EdgeInsets.zero,
-        title: Text(label, style: TextStyle(color: nutritionMuted, fontSize: 12)),
+        title: Text(label, style: TextStyle(color: nutritionMuted, fontSize: 13)),
         subtitle: Text(nutritionFormatDate(context, date), style: TextStyle(color: nutritionText, fontWeight: FontWeight.w800, fontSize: 15)),
         trailing: Icon(Icons.calendar_month_rounded, color: nutritionBlue),
       );
@@ -1412,7 +1412,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                       Text(meal.name, style: TextStyle(fontWeight: FontWeight.w800, color: nutritionText)),
-                      Text(nutritionCountText(context, meal.items.length, nutritionItemsNoun), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+                      Text(nutritionCountText(context, meal.items.length, nutritionItemsNoun), style: TextStyle(color: nutritionMuted, fontSize: 13)),
                     ])),
                     IconButton(tooltip: nutritionTextFor(context, 'Add this food', 'إضافة هذا الطعام'), onPressed: () => _log(meal), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue)),
                     PopupMenuButton<String>(onSelected: (value) { if (value == 'delete') _delete(meal); }, itemBuilder: (_) => <PopupMenuEntry<String>>[PopupMenuItem(value: 'delete', child: Text(nutritionTextFor(context, 'Delete', 'حذف')))]),
@@ -1508,7 +1508,7 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
             if (_results.isEmpty && _search.text.isNotEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(nutritionTextFor(context, 'No matching foods. Connect the food source or create a Custom Food first.', 'لا توجد أطعمة مطابقة. اربط مصدر الأطعمة أو أنشئ طعامًا مخصصًا أولًا.'), style: TextStyle(color: nutritionMuted))),
             ..._results.map((food) => Card(
-                  color: appPalette.surface,
+                  color: appPalette.onPrimary,
                   child: ListTile(
                     title: Text(food.nameFor(Localizations.localeOf(context).languageCode)),
                     subtitle: Text(nutritionFoodFactsLabel(context, food)),
@@ -1633,7 +1633,7 @@ class _NutritionPhotoReference extends StatelessWidget {
                         'The photo is saved with this entry as a reference. Type the name and the calories yourself.',
                         'الصورة بتتحفظ مع الوجبة كمرجع. اكتب اسم الأكل والسعرات بنفسك.',
                       ),
-                      style: TextStyle(color: nutritionMuted, fontSize: 11, height: 1.4),
+                      style: TextStyle(color: nutritionMuted, fontSize: 13, height: 1.4),
                     ),
                   ),
                 ],

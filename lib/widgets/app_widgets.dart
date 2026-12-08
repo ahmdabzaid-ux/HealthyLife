@@ -167,7 +167,7 @@ class AppBrand extends StatelessWidget {
           Text(
             tr(context, 'tagline'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.mutedText, fontSize: 12),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
         ],
       ],
@@ -193,6 +193,7 @@ class FormInput extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.inputFormatters,
+    this.textDirection,
   });
 
   final String label;
@@ -210,6 +211,11 @@ class FormInput extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Left-to-right when the field holds a number with a sign or a code, such as
+  /// a phone number: in an Arabic layout "+201013540817" would otherwise draw
+  /// the plus at the end. Phone fields get it without asking.
+  final TextDirection? textDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +240,9 @@ class FormInput extends StatelessWidget {
           readOnly: readOnly,
           onTap: onTap,
           textCapitalization: textCapitalization,
+          textDirection:
+              textDirection ??
+              (keyboardType == TextInputType.phone ? TextDirection.ltr : null),
           autofillHints: autofillHints,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
@@ -244,7 +253,7 @@ class FormInput extends StatelessWidget {
             suffixStyle: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: 13,
             ),
             suffixIcon: onToggleVisibility == null
                 ? null

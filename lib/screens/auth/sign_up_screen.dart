@@ -284,7 +284,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Text(
                       tr(context, 'passwordRequirements'),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -304,7 +304,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     _errorMessage!,
                     style: TextStyle(
                       color: AppColors.error,
-                      fontSize: 12,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -324,7 +324,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     tr(context, 'alreadyAccount'),
                     style: TextStyle(
                       color: AppColors.mutedText,
-                      fontSize: 12,
+                      fontSize: 13,
                     ),
                   ),
                   TextButton(
@@ -335,7 +335,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Text(
                       tr(context, 'signIn'),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -373,7 +373,7 @@ class _RequirementRow extends StatelessWidget {
               text,
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 11.5,
+                fontSize: 13,
                 height: 1.35,
               ),
             ),

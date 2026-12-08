@@ -283,7 +283,7 @@ class _WorkoutSessionDetailsScreenState
                         ),
                         style: TextStyle(
                           color: WorkoutColors.muted,
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -414,7 +414,7 @@ class _WorkoutSessionDetailsScreenState
                               '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
                               style: TextStyle(
                                 color: WorkoutColors.muted,
-                                fontSize: 10.5,
+                                fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -426,7 +426,7 @@ class _WorkoutSessionDetailsScreenState
                               ),
                               style: TextStyle(
                                 color: WorkoutColors.primary,
-                                fontSize: 10.5,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -460,7 +460,7 @@ class _WorkoutSessionDetailsScreenState
                     'ده سجل محفوظ لجلسة تمرين منتهية، وتقدر تحذفه من السجل.',
                   ),
             textAlign: TextAlign.center,
-            style: TextStyle(color: WorkoutColors.muted, fontSize: 10.5),
+            style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
           ),
         ],
       ),
@@ -490,7 +490,7 @@ class _InfoChip extends StatelessWidget {
           label,
           style: TextStyle(
             color: WorkoutColors.primaryDark,
-            fontSize: 10.5,
+            fontSize: 13,
             fontWeight: FontWeight.w800,
           ),
         ),

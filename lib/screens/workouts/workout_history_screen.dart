@@ -171,7 +171,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 12,
+                    fontSize: 13,
                     height: 1.5,
                   ),
                 ),
@@ -236,7 +236,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       ),
                       style: TextStyle(
                         color: WorkoutColors.muted,
-                        fontSize: 12,
+                        fontSize: 13,
                         height: 1.5,
                       ),
                     ),
@@ -364,8 +364,8 @@ class _PeriodChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? appPalette.surface : WorkoutColors.text,
-                fontSize: 12.5,
+                color: active ? appPalette.onPrimary : WorkoutColors.text,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
             ),

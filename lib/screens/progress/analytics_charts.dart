@@ -76,7 +76,7 @@ class AnalyticsBarChart extends StatelessWidget {
                       maxLabel!,
                       style: TextStyle(
                         color: appPalette.muted,
-                        fontSize: 9.5,
+                        fontSize: 13,
                       ),
                     ),
                   )
@@ -87,7 +87,7 @@ class AnalyticsBarChart extends StatelessWidget {
                     goalLabel!,
                     style: TextStyle(
                       color: appPalette.muted,
-                      fontSize: 9.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -119,7 +119,7 @@ class AnalyticsBarChart extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: appPalette.muted,
-                      fontSize: 9,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -134,7 +134,7 @@ class AnalyticsBarChart extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: appPalette.muted,
-                    fontSize: 9,
+                    fontSize: 13,
                   ),
                 ),
             ],
