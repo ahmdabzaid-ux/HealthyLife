@@ -769,7 +769,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           type: BottomNavigationBarType.fixed,
           backgroundColor: appPalette.elevated,
           elevation: 0,
-          selectedItemColor: appPalette.accent,
+          selectedItemColor: appPalette.navActive,
           unselectedItemColor: appPalette.muted,
           selectedFontSize: 12,
           unselectedFontSize: 12,
@@ -780,23 +780,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           iconSize: 23,
           items: [
             BottomNavigationBarItem(
-              icon: const Icon(Icons.home_rounded),
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home_rounded),
               label: _homeText(context, 'navHome'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.restaurant_rounded),
+              icon: const Icon(Icons.restaurant_outlined),
+              activeIcon: const Icon(Icons.restaurant_rounded),
               label: _homeText(context, 'nutrition'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.fitness_center_rounded),
+              icon: const Icon(Icons.fitness_center_outlined),
+              activeIcon: const Icon(Icons.fitness_center_rounded),
               label: _homeText(context, 'workouts'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.bedtime_rounded),
+              icon: const Icon(Icons.bedtime_outlined),
+              activeIcon: const Icon(Icons.bedtime_rounded),
               label: _homeText(context, 'sleep'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.insights_rounded),
+              icon: const Icon(Icons.insights_outlined),
+              activeIcon: const Icon(Icons.insights_rounded),
               label: _homeText(context, 'progress'),
             ),
           ],
