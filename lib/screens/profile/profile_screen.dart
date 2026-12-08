@@ -16,6 +16,7 @@ import '../auth/login_screen.dart';
 import 'profile_details_screen.dart';
 import '../../services/account_scope.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// HealthyLife profile hub.
 ///
@@ -195,29 +196,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       textDirection: textDirection,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppBar(
-          backgroundColor: AppColors.pageBackground,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: _text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: AppColors.primary,
-              size: 21,
-            ),
-          ),
-          title: Text(
-            _text('My Profile', 'ملفي الشخصي'),
-            style: TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 20,
-            ),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: _text('My Profile', 'ملفي الشخصي'),
+      ),
         body: SafeArea(
           top: false,
           bottom: false,

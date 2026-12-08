@@ -8,6 +8,7 @@ import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class BroSplitDayScreen extends StatefulWidget {
   const BroSplitDayScreen({super.key, required this.day, this.repository});
@@ -195,7 +196,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
               : '${rests.first}–${rests.last}');
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, day.titleEn, day.titleAr),
       ),
       body: ListView(

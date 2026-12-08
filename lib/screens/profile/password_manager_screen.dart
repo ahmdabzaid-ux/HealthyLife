@@ -4,6 +4,7 @@ import '../../app/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../auth/forgot_password_screen.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Password Manager screen UI.
 ///
@@ -203,30 +204,9 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppBar(
-          backgroundColor: appPalette.surface,
-          foregroundColor: AppColors.primary,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          title: Text(
-            _text('Password Manager', 'إدارة كلمة المرور'),
-            style: TextStyle(
-              color: AppColors.primary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          leading: IconButton(
-            tooltip: _text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 20,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: _text('Password Manager', 'إدارة كلمة المرور'),
+      ),
         body: SafeArea(
           top: false,
           child: Column(

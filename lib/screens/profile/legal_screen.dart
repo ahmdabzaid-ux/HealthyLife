@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Settings > Privacy & Terms.
 class LegalScreen extends StatelessWidget {
@@ -63,22 +64,9 @@ class LegalScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppBar(
-          backgroundColor: appPalette.surface,
-          foregroundColor: AppColors.primary,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          ),
-          title: Text(
-            text('Privacy & Terms', 'الخصوصية والشروط'),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: text('Privacy & Terms', 'الخصوصية والشروط'),
+      ),
         body: SafeArea(
           top: false,
           child: ListView.separated(

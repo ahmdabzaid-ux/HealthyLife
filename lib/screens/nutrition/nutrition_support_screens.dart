@@ -9,6 +9,7 @@ import '../../services/nutrition_repository.dart';
 import 'nutrition_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 void _nutritionMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -190,21 +191,10 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(nutritionTextFor(context, 'Add Food', 'إضافة طعام')),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(28),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
-                    style: TextStyle(color: nutritionMuted, fontSize: 13),
-                  ),
-                ),
-              ),
-            ),
+          appBar: AppPageHeader(
+            title: nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
+            subtitle:
+                '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
           ),
           body: SafeArea(
             child: Column(
@@ -293,9 +283,9 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
                   child: Row(children: <Widget>[
-                    Expanded(child: OutlinedButton.icon(onPressed: _createCustomFood, icon: const Icon(Icons.add_box_outlined), label: Text(nutritionTextFor(context, 'Custom Food', 'طعام مخصص')))),
+                    Expanded(child: TextButton.icon(onPressed: _createCustomFood, icon: const Icon(Icons.add_box_outlined, size: 18), label: Text(nutritionTextFor(context, 'Custom Food', 'طعام مخصص')))),
                     const SizedBox(width: 10),
-                    Expanded(child: OutlinedButton.icon(onPressed: _openQuickCalories, icon: const Icon(Icons.bolt_rounded), label: Text(nutritionTextFor(context, 'Quick Calories', 'سعرات سريعة')))),
+                    Expanded(child: TextButton.icon(onPressed: _openQuickCalories, icon: const Icon(Icons.bolt_rounded, size: 18), label: Text(nutritionTextFor(context, 'Quick Calories', 'سعرات سريعة')))),
                   ]),
                 ),
               ],
@@ -400,12 +390,12 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(widget.entry == null ? nutritionTextFor(context, 'Food Details', 'تفاصيل الطعام') : nutritionTextFor(context, 'Edit Entry', 'تعديل السجل')),
-            actions: <Widget>[
+          appBar: AppPageHeader(
+        title: widget.entry == null ? nutritionTextFor(context, 'Food Details', 'تفاصيل الطعام') : nutritionTextFor(context, 'Edit Entry', 'تعديل السجل'),
+        actions: <Widget>[
               IconButton(onPressed: _toggleFavorite, tooltip: nutritionTextFor(context, 'Toggle favorite', 'تغيير المفضلة'), icon: Icon(_favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: _favorite ? appPalette.purple : nutritionText,)),
             ],
-          ),
+      ),
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(16),
@@ -551,7 +541,9 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Macro Details', 'تفاصيل العناصر الغذائية'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Macro Details', 'تفاصيل العناصر الغذائية'),
+      ),
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
@@ -726,7 +718,9 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'),
+      ),
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
@@ -923,7 +917,9 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(widget.initialFood == null ? nutritionTextFor(context, 'Create Custom Food', 'إنشاء طعام مخصص') : nutritionTextFor(context, 'Edit Custom Food', 'تعديل طعام مخصص'))),
+          appBar: AppPageHeader(
+        title: widget.initialFood == null ? nutritionTextFor(context, 'Create Custom Food', 'إنشاء طعام مخصص') : nutritionTextFor(context, 'Edit Custom Food', 'تعديل طعام مخصص'),
+      ),
           body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             NutritionCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(nutritionTextFor(context, 'Food Information', 'بيانات الطعام'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -1032,7 +1028,9 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Quick Add Calories', 'إضافة سعرات سريعًا'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Quick Add Calories', 'إضافة سعرات سريعًا'),
+      ),
           body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             if (_photoPath != null) ...<Widget>[
               _NutritionPhotoReference(path: _photoPath!),
@@ -1124,7 +1122,9 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
     return Theme(
       data: nutritionTheme(),
       child: Scaffold(
-        appBar: AppBar(title: Text(nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'))),
+        appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'),
+      ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _failed
@@ -1268,7 +1268,9 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Copy Food Log', 'نسخ سجل التغذية'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Copy Food Log', 'نسخ سجل التغذية'),
+      ),
           body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             NutritionCard(child: Column(children: <Widget>[
               _dateButton(nutritionTextFor(context, 'From date', 'من تاريخ'), _sourceDate, () => _changeDate(true)),
@@ -1394,7 +1396,10 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Saved Meals & Recipes', 'الوجبات والوصفات المحفوظة')), actions: <Widget>[IconButton(onPressed: _createFromToday, tooltip: nutritionTextFor(context, 'Save a logged meal', 'حفظ وجبة مسجلة'), icon: const Icon(Icons.bookmark_add_outlined))]),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Saved Meals & Recipes', 'الوجبات والوصفات المحفوظة'),
+        actions: <Widget>[IconButton(onPressed: _createFromToday, tooltip: nutritionTextFor(context, 'Save a logged meal', 'حفظ وجبة مسجلة'), icon: const Icon(Icons.bookmark_add_outlined))],
+      ),
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _failed
@@ -1497,7 +1502,9 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Recipe Builder', 'إنشاء وصفة'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Recipe Builder', 'إنشاء وصفة'),
+      ),
           body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             TextField(controller: _name, decoration: InputDecoration(labelText: nutritionTextFor(context, 'Recipe name', 'اسم الوصفة'))),
             const SizedBox(height: 12),
@@ -1569,7 +1576,9 @@ class NutritionSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Theme(
         data: nutritionTheme(),
         child: Scaffold(
-          appBar: AppBar(title: Text(nutritionTextFor(context, 'Nutrition Settings', 'إعدادات التغذية'))),
+          appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Nutrition Settings', 'إعدادات التغذية'),
+      ),
           body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
             NutritionCard(padding: EdgeInsets.zero, child: Column(children: <Widget>[
               ListTile(leading: Icon(Icons.flag_outlined, color: nutritionBlue), title: Text(nutritionTextFor(context, 'Calorie & Macro Goals', 'أهداف السعرات والماكروز')), subtitle: Text(nutritionTextFor(context, 'Manage targets and target history', 'إدارة الأهداف وتاريخها')), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => NutritionGoalsScreen(repository: repository, date: date)))),

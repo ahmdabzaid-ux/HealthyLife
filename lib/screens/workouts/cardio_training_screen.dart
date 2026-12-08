@@ -12,6 +12,7 @@ import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// The cardio catalogue: search, two filters that work together, the last
 /// seven days, and the sessions logged in them.
@@ -167,7 +168,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Cardio Training', 'تمارين الكارديو'),
       ),
       body: _loading

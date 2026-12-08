@@ -6,6 +6,7 @@ import 'workout_plan_schedule_screen.dart';
 import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Overview for any implemented split in [WorkoutPlanCatalog].
 ///
@@ -76,7 +77,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
     final isSelected = _selectedSplitId == plan.splitId;
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, plan.titleEn, plan.titleAr),
       ),
       body: ListView(

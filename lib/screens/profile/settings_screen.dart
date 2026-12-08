@@ -14,6 +14,7 @@ import '../../widgets/theme_mode_picker.dart';
 import 'notification_settings_screen.dart';
 import 'password_manager_screen.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Shared Settings screen used by the Settings row in My Profile and the
 /// settings icon on Profile Details.
@@ -404,27 +405,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.background,
-        appBar: AppBar(
-          backgroundColor: appPalette.background,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          title: Text(
-            _text(context, 'Settings', 'الإعدادات'),
-            style: TextStyle(
-              color: appPalette.accent,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          leading: IconButton(
-            tooltip: _text(context, 'Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: appPalette.accent,
-            ),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: _text(context, 'Settings', 'الإعدادات'),
+      ),
         body: _isLoading
             ? Center(
                 child: SizedBox(

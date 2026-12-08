@@ -4,6 +4,7 @@ import '../../models/bro_split_plan.dart';
 import 'bro_split_day_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class BroSplitScheduleScreen extends StatelessWidget {
   const BroSplitScheduleScreen({super.key});
@@ -20,7 +21,7 @@ class BroSplitScheduleScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Bro Split Schedule', 'جدول Bro Split'),
       ),
       body: ListView(

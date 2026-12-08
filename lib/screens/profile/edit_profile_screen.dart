@@ -9,6 +9,7 @@ import '../../app/app_theme.dart';
 import '../../services/account_scope.dart';
 import '../../services/profile_data_store.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.initialProfile});
@@ -240,25 +241,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       textDirection: direction,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppBar(
-          backgroundColor: AppColors.pageBackground,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          title: Text(
-            _text('Edit Profile', 'تعديل الملف الشخصي'),
-            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20),
-          ),
-          leading: IconButton(
-            tooltip: _text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: _text('Edit Profile', 'تعديل الملف الشخصي'),
+      ),
         body: SafeArea(
           top: false,
           child: Form(

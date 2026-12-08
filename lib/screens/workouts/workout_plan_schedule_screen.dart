@@ -4,6 +4,7 @@ import '../../models/workout_plan.dart';
 import 'workout_plan_day_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Weekly schedule for any implemented split. Same layout as the Bro Split
 /// schedule screen; the plan supplies the days and the cover image.
@@ -26,7 +27,7 @@ class WorkoutPlanScheduleScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(
           context,
           '${plan.titleEn} Schedule',

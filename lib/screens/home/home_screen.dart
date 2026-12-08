@@ -24,6 +24,7 @@ import '../sleep/sleep_ui.dart';
 import '../water/water_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/theme_mode_picker.dart';
+import '../../widgets/app_page_header.dart';
 
 /// HealthyLife Home Page.
 ///
@@ -1193,12 +1194,8 @@ class ActivityDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: appPalette.background,
-      appBar: AppBar(
-        title: Text(_homeText(context, 'activityDetails')),
-        backgroundColor: appPalette.background,
-        foregroundColor: appPalette.text,
-        elevation: 0,
-        centerTitle: false,
+      appBar: AppPageHeader(
+        title: _homeText(context, 'activityDetails'),
       ),
       body: SafeArea(
         top: false,
