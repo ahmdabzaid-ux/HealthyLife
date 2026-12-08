@@ -6,6 +6,7 @@ import '../../services/workout_plan_selection_repository.dart';
 import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -70,13 +71,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(
-          context,
-          'Strength Training Plans',
-          'خطط تمارين الحديد',
-        ),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'strengthTrainingPlans')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -84,20 +79,12 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: workoutText(
-                context,
-                'Search workout splits...',
-                'ابحث عن تقسيمة...',
-              ),
+              hintText: tr(context, 'searchWorkoutSplits'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: workoutText(
-                        context,
-                        'Clear search',
-                        'مسح البحث',
-                      ),
+                      tooltip: tr(context, 'clearSearch'),
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _query = '');

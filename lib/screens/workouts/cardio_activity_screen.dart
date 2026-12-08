@@ -12,6 +12,7 @@ import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -290,19 +291,19 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                       const SizedBox(height: 12),
                       _metaRow(
                         Icons.flag_outlined,
-                        workoutText(context, 'Goal', 'الهدف'),
+                        tr(context, 'goal'),
                         cardioActivityGoal(context, activity),
                       ),
                       const SizedBox(height: 7),
                       _metaRow(
                         Icons.timer_outlined,
-                        workoutText(context, 'Suggested', 'المدة المقترحة'),
+                        tr(context, 'suggested'),
                         cardioDurationRange(context, activity),
                       ),
                       const SizedBox(height: 7),
                       _metaRow(
                         Icons.speed_rounded,
-                        workoutText(context, 'MET', 'معامل الجهد'),
+                        tr(context, 'met'),
                         workoutNumericRange(
                           '${activity.met.toStringAsFixed(1)} '
                           '\u00b7 Compendium ${activity.metCode}',
@@ -330,21 +331,15 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      _fieldLabel(workoutText(context, 'Duration', 'المدة')),
+                      _fieldLabel(tr(context, 'duration')),
                       const SizedBox(height: 8),
                       _minutesStepper(isArabic),
                       const SizedBox(height: 14),
-                      _fieldLabel(
-                        workoutText(
-                          context,
-                          'Distance (optional)',
-                          'المسافة (اختياري)',
-                        ),
-                      ),
+                      _fieldLabel(tr(context, 'distanceOptional')),
                       const SizedBox(height: 8),
                       _distanceField(isArabic),
                       const SizedBox(height: 14),
-                      _fieldLabel(workoutText(context, 'Day', 'اليوم')),
+                      _fieldLabel(tr(context, 'day2')),
                       const SizedBox(height: 8),
                       _dayRow(),
                       const SizedBox(height: 16),
@@ -448,7 +443,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       children: <Widget>[
         _stepButton(
           icon: Icons.remove_rounded,
-          tooltip: workoutText(context, 'Less', 'أقل'),
+          tooltip: tr(context, 'less'),
           onTap: _minutes <= cardioMinSessionMinutes
               ? null
               : () => _setMinutes(_minutes - 5),
@@ -466,7 +461,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                workoutText(context, '5 to 300 minutes', 'من 5 لـ 300 دقيقة'),
+                tr(context, '5To300Minutes'),
                 style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
               ),
             ],
@@ -474,7 +469,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
         ),
         _stepButton(
           icon: Icons.add_rounded,
-          tooltip: workoutText(context, 'More', 'أكثر'),
+          tooltip: tr(context, 'more'),
           onTap: _minutes >= cardioMaxSessionMinutes
               ? null
               : () => _setMinutes(_minutes + 5),
@@ -527,7 +522,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
           horizontal: 12,
           vertical: 13,
         ),
-        hintText: workoutText(context, 'e.g. 3.5 km', 'مثال 3.5 كم'),
+        hintText: tr(context, 'eG35Km'),
         hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -577,7 +572,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 ),
               ),
               Text(
-                workoutText(context, 'Change', 'تغيير'),
+                tr(context, 'change'),
                 style: TextStyle(
                   color: WorkoutColors.primary,
                   fontSize: 13,
@@ -613,11 +608,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 Text(
                   calories == null
                       ? '\u2014'
-                      : workoutText(
-                          context,
-                          '$calories kcal',
-                          '$calories سعرة',
-                        ),
+                      : trArgs(context, 'caloriesKcal', <String>['$calories']),
                   style: TextStyle(
                     color: calories == null
                         ? WorkoutColors.muted
@@ -629,15 +620,11 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 const SizedBox(height: 2),
                 Text(
                   calories == null
-                      ? workoutText(
+                      ? tr(context, 'logYourWeightToWorkOutTheCalories')
+                      : trArgs(
                           context,
-                          'Log your weight to work out the calories.',
-                          'سجّل وزنك لنحسب السعرات.',
-                        )
-                      : workoutText(
-                          context,
-                          'Estimated from ${_weightKg!.toStringAsFixed(1)} kg',
-                          'تقديري على أساس ${_weightKg!.toStringAsFixed(1)} كجم',
+                          'estimatedFromWeightkgTostringasfixed1Kg',
+                          <String>[(_weightKg!.toStringAsFixed(1))],
                         ),
                   style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
                 ),

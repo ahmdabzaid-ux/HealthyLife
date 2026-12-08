@@ -5,6 +5,7 @@ import 'workout_plan_day_screen.dart';
 import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// Weekly schedule for any implemented split. Same layout as the Bro Split
@@ -45,7 +46,7 @@ class WorkoutPlanScheduleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            workoutText(context, 'Your training week', 'أسبوعك التدريبي'),
+            tr(context, 'yourTrainingWeek'),
             style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 20,
@@ -54,10 +55,9 @@ class WorkoutPlanScheduleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            workoutText(
+            tr(
               context,
-              'Choose a training day to review its exercises. Rest days are included in the schedule.',
-              'اختر يوم تدريب لمراجعة تمارينه. أيام الراحة موجودة ضمن الجدول.',
+              'chooseATrainingDayToReviewItsExercisesRestDaysAreIncludedInTheSchedule',
             ),
             style: TextStyle(
               color: WorkoutColors.muted,

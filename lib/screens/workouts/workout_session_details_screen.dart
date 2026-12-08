@@ -6,6 +6,7 @@ import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -40,11 +41,11 @@ class _WorkoutSessionDetailsScreenState
   String _statusLabel(BuildContext context) {
     switch (_session.status) {
       case WorkoutSessionStatus.completed:
-        return workoutText(context, 'Completed', 'مكتمل');
+        return tr(context, 'completed');
       case WorkoutSessionStatus.partiallyCompleted:
-        return workoutText(context, 'Partially completed', 'مكتمل جزئيًا');
+        return tr(context, 'partiallyCompleted');
       case WorkoutSessionStatus.inProgress:
-        return workoutText(context, 'In progress', 'قيد التنفيذ');
+        return tr(context, 'inProgress2');
     }
   }
 
@@ -130,13 +131,8 @@ class _WorkoutSessionDetailsScreenState
       await _repository.saveSession(finished);
       if (!mounted) return;
       setState(() => _session = finished);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            workoutText(context, 'Workout saved', 'تم حفظ التمرين'),
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr(context, 'workoutSaved'))));
     } catch (error) {
       AppLog.warn(
         'lib/screens/workouts/workout_session_details_screen.dart',
@@ -146,11 +142,7 @@ class _WorkoutSessionDetailsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            workoutText(
-              context,
-              'Could not finish and save this workout. Please try again.',
-              'تعذر إنهاء التمرين وحفظه. حاول مرة أخرى.',
-            ),
+            tr(context, 'couldNotFinishAndSaveThisWorkoutPleaseTryAgain'),
           ),
         ),
       );
@@ -205,13 +197,7 @@ class _WorkoutSessionDetailsScreenState
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            workoutText(
-              context,
-              'Could not delete this session. Please try again.',
-              'تعذر حذف الجلسة. حاول مرة أخرى.',
-            ),
-          ),
+          content: Text(tr(context, 'couldNotDeleteThisSessionPleaseTryAgain')),
         ),
       );
     }
@@ -235,9 +221,7 @@ class _WorkoutSessionDetailsScreenState
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Workout Details', 'تفاصيل التمرين'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'workoutDetails')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -282,11 +266,7 @@ class _WorkoutSessionDetailsScreenState
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        workoutText(
-                          context,
-                          'Exercises completed',
-                          'التمارين المكتملة',
-                        ),
+                        tr(context, 'exercisesCompleted'),
                         style: TextStyle(
                           color: WorkoutColors.muted,
                           fontSize: 13,
@@ -324,7 +304,7 @@ class _WorkoutSessionDetailsScreenState
           if (inProgress) ...<Widget>[
             const SizedBox(height: 14),
             WorkoutPrimaryButton(
-              label: workoutText(context, 'Resume Workout', 'استكمال التمرين'),
+              label: tr(context, 'resumeWorkout'),
               icon: Icons.play_arrow_rounded,
               onPressed: _busy ? () {} : _resume,
             ),
@@ -333,25 +313,17 @@ class _WorkoutSessionDetailsScreenState
               child: TextButton.icon(
                 onPressed: _busy ? null : _finish,
                 icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                label: Text(
-                  workoutText(context, 'Finish workout', 'إنهاء التمرين'),
-                ),
+                label: Text(tr(context, 'finishWorkout2')),
               ),
             ),
           ],
           const SizedBox(height: 18),
-          WorkoutSectionTitle(
-            title: workoutText(context, 'Exercise list', 'قائمة التمارين'),
-          ),
+          WorkoutSectionTitle(title: tr(context, 'exerciseList2')),
           const SizedBox(height: 10),
           if (_session.exercises.isEmpty)
             WorkoutGlassCard(
               child: Text(
-                workoutText(
-                  context,
-                  'No exercise details were saved for this session.',
-                  'لم يتم حفظ تفاصيل تمارين لهذه الجلسة.',
-                ),
+                tr(context, 'noExerciseDetailsWereSavedForThisSession'),
                 style: TextStyle(color: WorkoutColors.muted),
               ),
             )
@@ -427,10 +399,14 @@ class _WorkoutSessionDetailsScreenState
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              workoutText(
+                              trArgs(
                                 context,
-                                '${exercise.sets} sets × ${workoutNumericRange(exercise.reps)} reps  •  Rest ${exercise.restSeconds}s',
-                                '${exercise.sets} مجموعات × ${workoutNumericRange(exercise.reps)} تكرار  •  راحة ${exercise.restSeconds} ثانية',
+                                'exerciseSetsSetsWorkoutnumericrangeExerciseRepsRepsRestExerciseRestsecondsS',
+                                <String>[
+                                  '${exercise.sets}',
+                                  (workoutNumericRange(exercise.reps)),
+                                  '${exercise.restSeconds}',
+                                ],
                               ),
                               style: TextStyle(
                                 color: WorkoutColors.primary,
@@ -451,21 +427,16 @@ class _WorkoutSessionDetailsScreenState
             child: TextButton.icon(
               onPressed: _busy ? null : _delete,
               icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: Text(workoutText(context, 'Delete session', 'حذف الجلسة')),
+              label: Text(tr(context, 'deleteSession')),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             inProgress
-                ? workoutText(
+                ? tr(context, 'youCanResumeFinishOrDeleteThisSession')
+                : tr(
                     context,
-                    'You can resume, finish or delete this session.',
-                    'يمكنك إكمال التمرين أو إنهاؤه أو حذف الجلسة.',
-                  )
-                : workoutText(
-                    context,
-                    'This is a saved record of a finished workout session. You can delete it from your history.',
-                    'هذا سجل محفوظ لجلسة تمرين منتهية، ويمكنك حذفه من السجل.',
+                    'thisIsASavedRecordOfAFinishedWorkoutSessionYouCanDeleteItFromYourHistory',
                   ),
             textAlign: TextAlign.center,
             style: TextStyle(color: WorkoutColors.muted, fontSize: 13),

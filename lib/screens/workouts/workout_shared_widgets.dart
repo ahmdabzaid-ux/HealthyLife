@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../models/workout_plan_view.dart';
 import 'workout_ui.dart';
 
@@ -141,19 +142,16 @@ class WorkoutExercisePreviewCard extends StatelessWidget {
                 runSpacing: 5,
                 children: <Widget>[
                   WorkoutMiniChip(
-                    text:
-                        '${exercise.sets} ${workoutText(context, 'Sets', 'مجموعات')}',
+                    text: '${exercise.sets} ${tr(context, 'sets')}',
                   ),
                   WorkoutMiniChip(
                     text:
-                        '${workoutNumericRange(exercise.reps)} ${workoutText(context, 'Reps', 'تكرار')}',
+                        '${workoutNumericRange(exercise.reps)} ${tr(context, 'reps')}',
                   ),
                   WorkoutMiniChip(
-                    text: workoutText(
-                      context,
-                      'Rest ${exercise.restSeconds}s',
-                      'راحة ${exercise.restSeconds} ثانية',
-                    ),
+                    text: trArgs(context, 'restExerciseRestsecondsS', <String>[
+                      '${exercise.restSeconds}',
+                    ]),
                   ),
                 ],
               ),
@@ -222,8 +220,8 @@ class WorkoutDayPreviewRow extends StatelessWidget {
           ),
           Text(
             day.isRestDay
-                ? workoutText(context, 'Recovery', 'استشفاء')
-                : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')}',
+                ? tr(context, 'recovery')
+                : '${day.exercises.length} ${tr(context, 'exercises2')}',
             style: TextStyle(
               color: WorkoutColors.primary,
               fontSize: 13,
@@ -314,8 +312,8 @@ class WorkoutScheduleDayCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       day.isRestDay
-                          ? workoutText(context, 'Recovery day', 'يوم استشفاء')
-                          : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')} • ${day.totalSets} ${workoutText(context, 'sets', 'مجموعات')}',
+                          ? tr(context, 'recoveryDay2')
+                          : '${day.exercises.length} ${tr(context, 'exercises2')} • ${day.totalSets} ${tr(context, 'sets2')}',
                       style: TextStyle(
                         color: WorkoutColors.muted,
                         fontSize: 13,
