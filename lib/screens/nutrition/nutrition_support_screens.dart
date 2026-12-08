@@ -9,6 +9,7 @@ import '../../services/nutrition_repository.dart';
 import 'nutrition_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -129,11 +130,9 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
     if (result is String) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            nutritionTextFor(context, 'Food added', 'تمت إضافة الطعام'),
-          ),
+          content: Text(tr(context, 'foodAdded')),
           action: SnackBarAction(
-            label: nutritionTextFor(context, 'Undo', 'تراجع'),
+            label: tr(context, 'undo'),
             onPressed: () async {
               await widget.repository.deleteEntry(result);
               if (mounted) await _loadResults();
@@ -165,14 +164,14 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            nutritionTextFor(
+            trArgs(
               context,
-              'Added to ${nutritionFormatMeal(widget.mealId, context)}',
-              'تمت الإضافة إلى ${nutritionFormatMeal(widget.mealId, context)}',
+              'addedToNutritionformatmealWidgetMealidContext',
+              <String>[(nutritionFormatMeal(widget.mealId, context))],
             ),
           ),
           action: SnackBarAction(
-            label: nutritionTextFor(context, 'Undo', 'تراجع'),
+            label: tr(context, 'undo'),
             onPressed: () async {
               await widget.repository.deleteEntry(entry.id);
               if (mounted) await _loadResults();
@@ -187,14 +186,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
         error,
       );
       if (mounted) {
-        _nutritionMessage(
-          context,
-          nutritionTextFor(
-            context,
-            'Could not add this food. Try again.',
-            'تعذرت إضافة هذا الطعام. حاول مرة أخرى.',
-          ),
-        );
+        _nutritionMessage(context, tr(context, 'couldNotAddThisFoodTryAgain'));
       }
     }
   }
@@ -223,11 +215,9 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
     if (result is String) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            nutritionTextFor(context, 'Calories added', 'تمت إضافة السعرات'),
-          ),
+          content: Text(tr(context, 'caloriesAdded')),
           action: SnackBarAction(
-            label: nutritionTextFor(context, 'Undo', 'تراجع'),
+            label: tr(context, 'undo'),
             onPressed: () async {
               await widget.repository.deleteEntry(result);
               if (mounted) await _loadResults();
@@ -255,24 +245,18 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          nutritionTextFor(
-            context,
-            'Delete custom food?',
-            'حذف الطعام المخصص؟',
-          ),
-        ),
+        title: Text(tr(context, 'deleteCustomFood')),
         content: Text(
           food.nameFor(Localizations.localeOf(context).languageCode),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(nutritionTextFor(context, 'Delete', 'حذف')),
+            child: Text(tr(context, 'delete')),
           ),
         ],
       ),
@@ -288,9 +272,9 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
     data: nutritionTheme(),
     child: Scaffold(
       appBar: AppPageHeader(
-        title: nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
+        title: tr(context, 'addFood'),
         subtitle:
-            '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
+            '${tr(context, 'addTo')} ${nutritionFormatMeal(widget.mealId, context)} · ${nutritionFormatDate(context, widget.date)}',
       ),
       body: SafeArea(
         child: Column(
@@ -302,18 +286,10 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                 onChanged: (_) => _scheduleSearch(),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: nutritionTextFor(
-                    context,
-                    'Search foods',
-                    'ابحث عن الطعام',
-                  ),
+                  hintText: tr(context, 'searchFoods'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
-                    tooltip: nutritionTextFor(
-                      context,
-                      'Clear search',
-                      'مسح البحث',
-                    ),
+                    tooltip: tr(context, 'clearSearch'),
                     icon: const Icon(Icons.clear_rounded),
                     onPressed: () {
                       _searchController.clear();
@@ -329,10 +305,10 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
               child: Row(
                 children:
                     <String>[
-                          nutritionTextFor(context, 'All', 'الكل'),
-                          nutritionTextFor(context, 'Recent', 'الأخيرة'),
-                          nutritionTextFor(context, 'Favorites', 'المفضلة'),
-                          nutritionTextFor(context, 'My Foods', 'أطعمتِي'),
+                          tr(context, 'all'),
+                          tr(context, 'recent'),
+                          tr(context, 'favorites'),
+                          tr(context, 'myFoods'),
                         ]
                         .asMap()
                         .entries
@@ -370,11 +346,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
                   ? NutritionErrorState(
-                      message: nutritionTextFor(
-                        context,
-                        'Could not load foods.',
-                        'تعذر تحميل الأطعمة. حاول مرة أخرى.',
-                      ),
+                      message: tr(context, 'couldNotLoadFoods'),
                       onRetry: _loadResults,
                     )
                   : _results.isEmpty
@@ -395,29 +367,18 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                                 ? 'لا توجد أطعمة مفضلة بعد'
                                 : 'لم يتم العثور على أطعمة',
                           ),
-                          message: nutritionTextFor(
+                          message: tr(
                             context,
-                            'Foods will appear here when the food database is connected or you create a custom food. No sample foods are inserted.',
-                            'ستظهر الأطعمة هنا عند ربط قاعدة البيانات أو إنشاء طعام مخصص. لا تتم إضافة أطعمة تجريبية.',
+                            'foodsWillAppearHereWhenTheFoodDatabaseIsConnectedOrYouCreateACustomFoodNoSampleFoodsAreInserted',
                           ),
-                          actionLabel: nutritionTextFor(
-                            context,
-                            'Create Custom Food',
-                            'إنشاء طعام مخصص',
-                          ),
+                          actionLabel: tr(context, 'createCustomFood'),
                           onAction: _createCustomFood,
                         ),
                         const SizedBox(height: 12),
                         OutlinedButton.icon(
                           onPressed: _openQuickCalories,
                           icon: const Icon(Icons.bolt_rounded),
-                          label: Text(
-                            nutritionTextFor(
-                              context,
-                              'Quick Add Calories',
-                              'إضافة سعرات سريعًا',
-                            ),
-                          ),
+                          label: Text(tr(context, 'quickAddCalories')),
                         ),
                       ],
                     )
@@ -434,11 +395,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                           child: NutritionFoodRow(
                             food: food,
                             subtitle: kcal == null
-                                ? nutritionTextFor(
-                                    context,
-                                    '100 g · calories unavailable',
-                                    '100 جم · السعرات غير متاحة',
-                                  )
+                                ? tr(context, '100GCaloriesUnavailable')
                                 : nutritionFoodFactsLabel(context, food),
                             onTap: () => _openFood(food),
                             onAdd: () => _quickAdd(food),
@@ -457,21 +414,13 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                                           PopupMenuItem(
                                             value: 'edit',
                                             child: Text(
-                                              nutritionTextFor(
-                                                context,
-                                                'Edit food',
-                                                'تعديل الطعام',
-                                              ),
+                                              tr(context, 'editFood'),
                                             ),
                                           ),
                                           PopupMenuItem(
                                             value: 'delete',
                                             child: Text(
-                                              nutritionTextFor(
-                                                context,
-                                                'Delete food',
-                                                'حذف الطعام',
-                                              ),
+                                              tr(context, 'deleteFood'),
                                             ),
                                           ),
                                         ],
@@ -490,9 +439,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _createCustomFood,
                       icon: const Icon(Icons.add_box_outlined),
-                      label: Text(
-                        nutritionTextFor(context, 'Custom Food', 'طعام مخصص'),
-                      ),
+                      label: Text(tr(context, 'customFood')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -500,13 +447,7 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _openQuickCalories,
                       icon: const Icon(Icons.bolt_rounded),
-                      label: Text(
-                        nutritionTextFor(
-                          context,
-                          'Quick Calories',
-                          'سعرات سريعة',
-                        ),
-                      ),
+                      label: Text(tr(context, 'quickCalories')),
                     ),
                   ),
                 ],

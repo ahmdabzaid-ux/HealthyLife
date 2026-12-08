@@ -6,6 +6,7 @@ import '../../app/app_theme.dart';
 import '../../models/nutrition_models.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 
 Color get nutritionBlue => appPalette.accent;
 Color get nutritionBackground => appPalette.background;
@@ -198,10 +199,10 @@ String nutritionEntryTitle(
 }) {
   if (foodName != null && foodName.trim().isNotEmpty) return foodName;
   if (entry.photoPath != null && entry.foodNameSnapshot == 'Photo meal') {
-    return nutritionTextFor(context, 'Meal photo', 'وجبة بصورة');
+    return tr(context, 'mealPhoto');
   }
   if (entry.isQuickCalories && entry.foodNameSnapshot == 'Quick Add Calories') {
-    return nutritionTextFor(context, 'Quick Add Calories', 'سعرات سريعة');
+    return tr(context, 'quickAddCalories2');
   }
   return entry.foodNameSnapshot;
 }
@@ -216,13 +217,13 @@ String nutritionFoodFactsLabel(BuildContext context, FoodItem food) {
 String nutritionFormatMeal(String mealId, BuildContext context) {
   switch (mealId) {
     case 'breakfast':
-      return nutritionTextFor(context, 'Breakfast', 'الفطار');
+      return tr(context, 'breakfast');
     case 'lunch':
-      return nutritionTextFor(context, 'Lunch', 'الغداء');
+      return tr(context, 'lunch');
     case 'dinner':
-      return nutritionTextFor(context, 'Dinner', 'العشاء');
+      return tr(context, 'dinner');
     default:
-      return nutritionTextFor(context, 'Snacks', 'وجبات خفيفة');
+      return tr(context, 'snacks');
   }
 }
 
@@ -521,11 +522,14 @@ class NutritionMacroTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               target == null
-                  ? nutritionTextFor(context, 'Goal not set', 'لم يُحدد الهدف')
-                  : nutritionTextFor(
+                  ? tr(context, 'goalNotSet')
+                  : trArgs(
                       context,
-                      '/ ${nutritionNumber(target, decimals: 1)} $localizedUnit',
-                      'من ${nutritionNumber(target, decimals: 1)} $localizedUnit',
+                      'nutritionnumberTargetDecimals1Localizedunit',
+                      <String>[
+                        (nutritionNumber(target, decimals: 1)),
+                        localizedUnit,
+                      ],
                     ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -659,7 +663,7 @@ class NutritionFoodRow extends StatelessWidget {
         (onAdd != null
             ? IconButton(
                 onPressed: onAdd,
-                tooltip: nutritionTextFor(context, 'Add food', 'إضافة الطعام'),
+                tooltip: tr(context, 'addFood3'),
                 icon: Icon(
                   Icons.add_circle_rounded,
                   color: nutritionBlue,

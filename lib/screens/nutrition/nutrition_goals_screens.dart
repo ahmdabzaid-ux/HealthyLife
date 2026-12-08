@@ -111,11 +111,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
     if (value == null || value.trim().isEmpty) return null;
     final parsed = appParseNumber(value);
     if (parsed == null || parsed < 0) {
-      return nutritionTextFor(
-        context,
-        'Enter a valid non-negative number.',
-        'أدخل رقمًا صحيحًا غير سالب.',
-      );
+      return tr(context, 'enterAValidNonNegativeNumber');
     }
     return null;
   }
@@ -128,11 +124,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
     if (text.isEmpty) return null;
     final parsed = appParseNumber(text);
     if (parsed != null && parsed <= 0) {
-      return nutritionTextFor(
-        context,
-        'Enter a calorie goal above 0, or leave it blank for no goal.',
-        'اكتب هدف سعرات أكبر من صفر، أو اتركه فارغاً إن لم تكن تريد هدفاً.',
-      );
+      return tr(context, 'enterACalorieGoalAbove0OrLeaveItBlankForNoGoal');
     }
     return null;
   }
@@ -164,11 +156,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
     if (_mode == 'percent' && (a ?? 0) + (b ?? 0) + (c ?? 0) > 100.1) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'Macro percentages cannot total more than 100%.',
-          'مجموع نسب الماكروز لا يمكن أن يتجاوز 100%.',
-        ),
+        tr(context, 'macroPercentagesCannotTotalMoreThan100'),
       );
       return;
     }
@@ -177,11 +165,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         (a != null || b != null || c != null)) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'Set a calorie target before using percentage targets.',
-          'حدد هدف السعرات قبل استخدام النسب المئوية.',
-        ),
+        tr(context, 'setACalorieTargetBeforeUsingPercentageTargets'),
       );
       return;
     }
@@ -207,14 +191,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         ),
       );
       if (mounted) {
-        _nutritionMessage(
-          context,
-          nutritionTextFor(
-            context,
-            'Nutrition targets saved.',
-            'تم حفظ أهداف التغذية.',
-          ),
-        );
+        _nutritionMessage(context, tr(context, 'nutritionTargetsSaved'));
         Navigator.of(context).pop();
       }
     } catch (error) {
@@ -225,11 +202,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not save your goals. Try again.',
-            'تعذر حفظ الأهداف. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotSaveYourGoalsTryAgain'),
         );
       }
     } finally {
@@ -241,19 +214,13 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'nutritionGoals')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failed
           ? Center(
               child: NutritionErrorState(
-                message: nutritionTextFor(
-                  context,
-                  'Could not load your goals.',
-                  'تعذر تحميل الأهداف. حاول مرة أخرى.',
-                ),
+                message: tr(context, 'couldNotLoadYourGoals2'),
                 onRetry: _load,
               ),
             )
@@ -267,11 +234,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          nutritionTextFor(
-                            context,
-                            'Daily Calorie Goal',
-                            'هدف السعرات اليومي',
-                          ),
+                          tr(context, 'dailyCalorieGoal'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -285,24 +248,15 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                           ),
                           validator: _calorieValidator,
                           decoration: InputDecoration(
-                            labelText: nutritionTextFor(
-                              context,
-                              'Calories (kcal)',
-                              'السعرات (سعرة)',
-                            ),
-                            hintText: nutritionTextFor(
-                              context,
-                              'e.g. 2000',
-                              'مثال 2000',
-                            ),
+                            labelText: tr(context, 'caloriesKcal2'),
+                            hintText: tr(context, 'eG2000'),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          nutritionTextFor(
+                          tr(
                             context,
-                            'Leave blank when you have not set a target. The app will not assign a universal default.',
-                            'اترك الحقل فارغًا إذا لم تحدد هدفًا. لن يفرض التطبيق هدفًا موحدًا على الجميع.',
+                            'leaveBlankWhenYouHaveNotSetATargetTheAppWillNotAssignAUniversalDefault',
                           ),
                           style: TextStyle(color: nutritionMuted, fontSize: 13),
                         ),
@@ -315,11 +269,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          nutritionTextFor(
-                            context,
-                            'Macronutrient Targets',
-                            'أهداف العناصر الغذائية',
-                          ),
+                          tr(context, 'macronutrientTargets'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -330,19 +280,11 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                           segments: <ButtonSegment<String>>[
                             ButtonSegment(
                               value: 'grams',
-                              label: Text(
-                                nutritionTextFor(context, 'Grams', 'جرامات'),
-                              ),
+                              label: Text(tr(context, 'grams')),
                             ),
                             ButtonSegment(
                               value: 'percent',
-                              label: Text(
-                                nutritionTextFor(
-                                  context,
-                                  '% of calories',
-                                  '٪ من السعرات',
-                                ),
-                              ),
+                              label: Text(tr(context, 'ofCalories')),
                             ),
                           ],
                           selected: <String>{_mode},
@@ -354,10 +296,9 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                                 (calories == null || calories <= 0)) {
                               _nutritionMessage(
                                 context,
-                                nutritionTextFor(
+                                tr(
                                   context,
-                                  'Set a calorie target first: percentages are a share of it.',
-                                  'حدد هدف السعرات أولاً: النسب تُحسَب منه.',
+                                  'setACalorieTargetFirstPercentagesAreAShareOfIt',
                                 ),
                               );
                               return;
@@ -404,55 +345,30 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                         _targetField(
                           _protein,
                           _mode == 'grams'
-                              ? nutritionTextFor(
-                                  context,
-                                  'Protein (g)',
-                                  'بروتين (جم)',
-                                )
-                              : nutritionTextFor(
-                                  context,
-                                  'Protein (%)',
-                                  'بروتين (٪)',
-                                ),
+                              ? tr(context, 'proteinG')
+                              : tr(context, 'protein2'),
                         ),
                         const SizedBox(height: 10),
                         _targetField(
                           _carbs,
                           _mode == 'grams'
-                              ? nutritionTextFor(
-                                  context,
-                                  'Carbohydrates (g)',
-                                  'كربوهيدرات (جم)',
-                                )
-                              : nutritionTextFor(
-                                  context,
-                                  'Carbohydrates (%)',
-                                  'كربوهيدرات (٪)',
-                                ),
+                              ? tr(context, 'carbohydratesG')
+                              : tr(context, 'carbohydrates2'),
                         ),
                         const SizedBox(height: 10),
                         _targetField(
                           _fat,
                           _mode == 'grams'
-                              ? nutritionTextFor(
-                                  context,
-                                  'Fat (g)',
-                                  'دهون (جم)',
-                                )
-                              : nutritionTextFor(
-                                  context,
-                                  'Fat (%)',
-                                  'دهون (٪)',
-                                ),
+                              ? tr(context, 'fatG')
+                              : tr(context, 'fat2'),
                         ),
                         if (_mode == 'percent')
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
                             child: Text(
-                              nutritionTextFor(
+                              tr(
                                 context,
-                                'Percent-based targets are converted to gram targets using stored calorie goal and standard energy factors.',
-                                'تُحوّل النسب المئوية إلى جرامات اعتمادًا على هدف السعرات وعوامل الطاقة المعتادة.',
+                                'percentBasedTargetsAreConvertedToGramTargetsUsingStoredCalorieGoalAndStandardEnergyFactors',
                               ),
                               style: TextStyle(
                                 color: nutritionMuted,
@@ -465,10 +381,9 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    nutritionTextFor(
+                    tr(
                       context,
-                      'Targets are saved with an effective date, so previous-day comparisons can use the target that applied then.',
-                      'تُحفظ الأهداف بتاريخ سريان، حتى تستخدم المقارنات التاريخية الهدف الذي كان مطبقًا في ذلك اليوم.',
+                      'targetsAreSavedWithAnEffectiveDateSoPreviousDayComparisonsCanUseTheTargetThatAppliedThen',
                     ),
                     style: TextStyle(color: nutritionMuted, fontSize: 13),
                   ),
@@ -477,12 +392,8 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
                     onPressed: _saving ? null : _save,
                     icon: Icons.save_rounded,
                     label: _saving
-                        ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…')
-                        : nutritionTextFor(
-                            context,
-                            'Save Goals',
-                            'حفظ الأهداف',
-                          ),
+                        ? tr(context, 'saving')
+                        : tr(context, 'saveGoals'),
                   ),
                 ],
               ),
@@ -500,11 +411,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
           if (_mode == 'percent' && value != null && value.trim().isNotEmpty) {
             final number = appParseNumber(value) ?? -1;
             if (number > 100) {
-              return nutritionTextFor(
-                context,
-                'Maximum is 100%.',
-                'الحد الأقصى 100٪.',
-              );
+              return tr(context, 'maximumIs100');
             }
           }
           return null;
@@ -597,15 +504,11 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
 
   String? _validateNumber(String? value, {bool required = false}) {
     if (value == null || value.trim().isEmpty) {
-      return required ? nutritionTextFor(context, 'Required', 'مطلوب') : null;
+      return required ? tr(context, 'required2') : null;
     }
     final number = appParseNumber(value);
     if (number == null || number < 0) {
-      return nutritionTextFor(
-        context,
-        'Enter a valid non-negative number.',
-        'أدخل رقمًا صحيحًا غير سالب.',
-      );
+      return tr(context, 'enterAValidNonNegativeNumber');
     }
     return null;
   }
@@ -616,11 +519,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
     if (grams <= 0) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'Serving grams must be greater than zero.',
-          'وزن الحصة يجب أن يكون أكبر من صفر.',
-        ),
+        tr(context, 'servingGramsMustBeGreaterThanZero'),
       );
       return;
     }
@@ -671,14 +570,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
         error,
       );
       if (mounted) {
-        _nutritionMessage(
-          context,
-          nutritionTextFor(
-            context,
-            'Could not save this food. Try again.',
-            'تعذر حفظ هذا الطعام. حاول مرة أخرى.',
-          ),
-        );
+        _nutritionMessage(context, tr(context, 'couldNotSaveThisFoodTryAgain'));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -693,7 +585,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
   }) => TextFormField(
     controller: controller,
     validator: (value) => required && (value == null || value.trim().isEmpty)
-        ? nutritionTextFor(context, 'Required', 'مطلوب')
+        ? tr(context, 'required2')
         : null,
     decoration: InputDecoration(labelText: label, hintText: hint),
   );
@@ -715,8 +607,8 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
     child: Scaffold(
       appBar: AppPageHeader(
         title: widget.initialFood == null
-            ? nutritionTextFor(context, 'Create Custom Food', 'إنشاء طعام مخصص')
-            : nutritionTextFor(context, 'Edit Custom Food', 'تعديل طعام مخصص'),
+            ? tr(context, 'createCustomFood')
+            : tr(context, 'editCustomFood'),
       ),
       body: Form(
         key: _formKey,
@@ -728,48 +620,22 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    nutritionTextFor(
-                      context,
-                      'Food Information',
-                      'بيانات الطعام',
-                    ),
+                    tr(context, 'foodInformation'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _field(
-                    _name,
-                    nutritionTextFor(context, 'Food name', 'اسم الطعام'),
-                    required: true,
-                  ),
+                  _field(_name, tr(context, 'foodName'), required: true),
                   const SizedBox(height: 10),
-                  _field(
-                    _localizedName,
-                    nutritionTextFor(
-                      context,
-                      'Localized name (optional)',
-                      'الاسم المحلي (اختياري)',
-                    ),
-                  ),
+                  _field(_localizedName, tr(context, 'localizedNameOptional')),
                   const SizedBox(height: 10),
-                  _field(
-                    _imageUrl,
-                    nutritionTextFor(
-                      context,
-                      'Image URL (optional)',
-                      'رابط الصورة (اختياري)',
-                    ),
-                  ),
+                  _field(_imageUrl, tr(context, 'imageUrlOptional')),
                   const SizedBox(height: 10),
                   _numberField(
                     _grams,
-                    nutritionTextFor(
-                      context,
-                      'Serving size in grams',
-                      'وزن الحصة بالجرام',
-                    ),
+                    tr(context, 'servingSizeInGrams'),
                     required: true,
                   ),
                 ],
@@ -781,11 +647,7 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    nutritionTextFor(
-                      context,
-                      'Nutrition Facts for the serving above',
-                      'المعلومات الغذائية للحصة المحددة',
-                    ),
+                    tr(context, 'nutritionFactsForTheServingAbove'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
@@ -794,62 +656,28 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
                   const SizedBox(height: 12),
                   _numberField(
                     _calories,
-                    nutritionTextFor(
-                      context,
-                      'Calories (kcal)',
-                      'السعرات (سعرة)',
-                    ),
+                    tr(context, 'caloriesKcal2'),
                     required: true,
                   ),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _protein,
-                    nutritionTextFor(context, 'Protein (g)', 'بروتين (جم)'),
-                  ),
+                  _numberField(_protein, tr(context, 'proteinG')),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _carbs,
-                    nutritionTextFor(
-                      context,
-                      'Carbohydrates (g)',
-                      'كربوهيدرات (جم)',
-                    ),
-                  ),
+                  _numberField(_carbs, tr(context, 'carbohydratesG')),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _fat,
-                    nutritionTextFor(context, 'Fat (g)', 'دهون (جم)'),
-                  ),
+                  _numberField(_fat, tr(context, 'fatG')),
                   const Divider(height: 24),
-                  _numberField(
-                    _fiber,
-                    nutritionTextFor(context, 'Fiber (g)', 'ألياف (جم)'),
-                  ),
+                  _numberField(_fiber, tr(context, 'fiberG')),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _sugar,
-                    nutritionTextFor(context, 'Sugar (g)', 'سكر (جم)'),
-                  ),
+                  _numberField(_sugar, tr(context, 'sugarG')),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _saturatedFat,
-                    nutritionTextFor(
-                      context,
-                      'Saturated fat (g)',
-                      'دهون مشبعة (جم)',
-                    ),
-                  ),
+                  _numberField(_saturatedFat, tr(context, 'saturatedFatG')),
                   const SizedBox(height: 10),
-                  _numberField(
-                    _sodium,
-                    nutritionTextFor(context, 'Sodium (mg)', 'صوديوم (مجم)'),
-                  ),
+                  _numberField(_sodium, tr(context, 'sodiumMg')),
                   const SizedBox(height: 8),
                   Text(
-                    nutritionTextFor(
+                    tr(
                       context,
-                      'Optional values left blank remain unknown, not zero. The saved record is normalized to 100 g.',
-                      'القيم الاختيارية المتروكة فارغة تظل غير معروفة وليست صفرًا. تُحفظ البيانات محسوبة لكل 100 جرام.',
+                      'optionalValuesLeftBlankRemainUnknownNotZeroTheSavedRecordIsNormalizedTo100G',
                     ),
                     style: TextStyle(color: nutritionMuted, fontSize: 13),
                   ),
@@ -861,12 +689,8 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
               onPressed: _saving ? null : _save,
               icon: Icons.save_rounded,
               label: _saving
-                  ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…')
-                  : nutritionTextFor(
-                      context,
-                      'Save Custom Food',
-                      'حفظ الطعام المخصص',
-                    ),
+                  ? tr(context, 'saving')
+                  : tr(context, 'saveCustomFood'),
             ),
           ],
         ),
@@ -966,11 +790,7 @@ class _NutritionQuickCaloriesScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not save these calories. Try again.',
-            'تعذر حفظ هذه السعرات. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotSaveTheseCaloriesTryAgain'),
         );
       }
     } finally {
@@ -982,13 +802,7 @@ class _NutritionQuickCaloriesScreenState
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(
-          context,
-          'Quick Add Calories',
-          'إضافة سعرات سريعًا',
-        ),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'quickAddCalories')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -1003,11 +817,7 @@ class _NutritionQuickCaloriesScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    nutritionTextFor(
-                      context,
-                      'Log calories without selecting a food',
-                      'سجّل السعرات دون اختيار طعام',
-                    ),
+                    tr(context, 'logCaloriesWithoutSelectingAFood'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
@@ -1015,10 +825,9 @@ class _NutritionQuickCaloriesScreenState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    nutritionTextFor(
+                    tr(
                       context,
-                      'Macros will remain unknown for this entry. No protein, carbs, or fat values will be invented.',
-                      'ستظل الماكروز غير معروفة لهذا السجل، ولن يتم اختراع قيم للبروتين أو الكربوهيدرات أو الدهون.',
+                      'macrosWillRemainUnknownForThisEntryNoProteinCarbsOrFatValuesWillBeInvented',
                     ),
                     style: TextStyle(color: nutritionMuted),
                   ),
@@ -1031,43 +840,25 @@ class _NutritionQuickCaloriesScreenState
                     validator: (value) {
                       final number = appParseNumber(value);
                       return number == null || number <= 0
-                          ? nutritionTextFor(
-                              context,
-                              'Enter calories greater than zero.',
-                              'أدخل سعرات أكبر من صفر.',
-                            )
+                          ? tr(context, 'enterCaloriesGreaterThanZero')
                           : null;
                     },
                     decoration: InputDecoration(
-                      labelText: nutritionTextFor(
-                        context,
-                        'Calories (kcal)',
-                        'السعرات (سعرة)',
-                      ),
-                      hintText: nutritionTextFor(
-                        context,
-                        'e.g. 350',
-                        'مثال 350',
-                      ),
+                      labelText: tr(context, 'caloriesKcal2'),
+                      hintText: tr(context, 'eG350'),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: _note,
                     decoration: InputDecoration(
-                      labelText: nutritionTextFor(
-                        context,
-                        'Note (optional)',
-                        'ملاحظة (اختيارية)',
-                      ),
+                      labelText: tr(context, 'noteOptional'),
                     ),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: _mealId,
-                    decoration: InputDecoration(
-                      labelText: nutritionTextFor(context, 'Meal', 'الوجبة'),
-                    ),
+                    decoration: InputDecoration(labelText: tr(context, 'meal')),
                     items: nutritionMealIds
                         .map(
                           (id) => DropdownMenuItem(
@@ -1088,8 +879,8 @@ class _NutritionQuickCaloriesScreenState
               onPressed: _saving ? null : _save,
               icon: Icons.bolt_rounded,
               label: _saving
-                  ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…')
-                  : nutritionTextFor(context, 'Save Calories', 'حفظ السعرات'),
+                  ? tr(context, 'saving')
+                  : tr(context, 'saveCalories'),
             ),
           ],
         ),
