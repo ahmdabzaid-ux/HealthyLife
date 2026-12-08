@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import '../app_feedback.dart';
 
 /// A reminder the app repeats every day at the given local times.
 class DailyReminder {
@@ -86,7 +87,8 @@ class LocalReminderScheduler implements ReminderScheduler {
       try {
         final name = await FlutterTimezone.getLocalTimezone();
         tz.setLocalLocation(tz.getLocation(name.identifier));
-      } catch (_) {
+      } catch (error) {
+        AppLog.warn('lib/services/reminders/reminder_scheduler.dart', error);
         // Keep the default location when the device zone cannot be read.
       }
       await _plugin.initialize(

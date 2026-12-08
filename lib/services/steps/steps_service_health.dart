@@ -4,6 +4,7 @@ import 'package:app_settings/app_settings.dart';
 import 'package:health/health.dart';
 
 import 'steps_service.dart';
+import '../app_feedback.dart';
 
 /// Reads steps from Apple Health on iOS and Health Connect on Android.
 class HealthStepsService implements StepsService {
@@ -37,7 +38,8 @@ class HealthStepsService implements StepsService {
         return StepsAvailability.unsupported;
       }
       return StepsAvailability.available;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/steps/steps_service_health.dart', error);
       return StepsAvailability.unsupported;
     }
   }
@@ -52,7 +54,8 @@ class HealthStepsService implements StepsService {
       );
       if (granted == null) return StepsPermission.unknown;
       return granted ? StepsPermission.granted : StepsPermission.denied;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/steps/steps_service_health.dart', error);
       return StepsPermission.unknown;
     }
   }
@@ -66,7 +69,8 @@ class HealthStepsService implements StepsService {
         permissions: _readOnly,
       );
       return granted ? StepsPermission.granted : StepsPermission.denied;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/steps/steps_service_health.dart', error);
       return StepsPermission.denied;
     }
   }
@@ -79,7 +83,8 @@ class HealthStepsService implements StepsService {
       final DateTime start = DateTime(now.year, now.month, now.day);
       final int total = await _health.getTotalStepsInInterval(start, now);
       return total <= 0 ? null : total;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/steps/steps_service_health.dart', error);
       return null;
     }
   }
@@ -98,7 +103,8 @@ class HealthStepsService implements StepsService {
       }
       // The permission lives in the system settings, so open this app's page.
       await AppSettings.openAppSettings();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/steps/steps_service_health.dart', error);
       // Opening settings is best effort: the button stays harmless if the
       // system refuses.
     }

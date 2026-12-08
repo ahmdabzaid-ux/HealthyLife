@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/weight_entry.dart';
 import 'account_scope.dart';
 import 'serial_queue.dart';
+import 'storage/safe_json_store.dart';
 import 'weight_repository.dart';
+import 'app_feedback.dart';
 
 /// Weight measurements on this device, scoped to the signed-in account.
 ///
@@ -22,37 +24,39 @@ class LocalWeightRepository implements WeightRepository {
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
+  SafeJsonStore? _safe;
+  Future<SafeJsonStore> get _safeStore async =>
+      _safe ??= SafeJsonStore(backend: SharedPrefsBackend(await _prefs));
+
   @override
   Future<List<WeightEntry>> getEntries() async {
-    final prefs = await _prefs;
-    final raw = prefs.getString(_entriesKey);
-    if (raw == null || raw.isEmpty) return <WeightEntry>[];
+    final safe = await _safeStore;
+    final decoded = await safe.readList(_entriesKey, area: 'الوزن');
+    if (decoded == null) return <WeightEntry>[];
 
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return <WeightEntry>[];
+    {
       final entries = <WeightEntry>[];
       for (final item in decoded) {
         if (item is! Map) continue;
         try {
           final entry = WeightEntry.fromJson(Map<String, dynamic>.from(item));
           if (entry.id.isNotEmpty && entry.weightKg > 0) entries.add(entry);
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_weight_repository.dart', error);
           // Skip one malformed record but keep the rest of the history.
         }
       }
       entries.sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
       return entries;
-    } catch (_) {
-      return <WeightEntry>[];
     }
   }
 
   Future<void> _save(List<WeightEntry> entries) async {
-    final prefs = await _prefs;
-    await prefs.setString(
+    final safe = await _safeStore;
+    await safe.write(
       _entriesKey,
       jsonEncode(entries.map((entry) => entry.toJson()).toList()),
+      area: 'الوزن',
     );
   }
 

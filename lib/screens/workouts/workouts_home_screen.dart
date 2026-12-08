@@ -11,6 +11,7 @@ import 'workout_history_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Main Workouts tab. The parent HomeScreen still owns the app bottom navigation.
 ///
@@ -51,7 +52,8 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
     ActivePlanDay? plan;
     try {
       plan = await loadActivePlanDay();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workouts_home_screen.dart', error);
       plan = null;
     }
     try {

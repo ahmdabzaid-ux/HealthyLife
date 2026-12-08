@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'app_feedback.dart';
 
 /// Copies a photo taken for a meal into the app's own folder.
 ///
@@ -20,7 +21,8 @@ class NutritionPhotoStore {
       final target = File('${folder.path}/$name');
       await File(sourcePath).copy(target.path);
       return target.path;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/nutrition_photo_store.dart', error);
       return null;
     }
   }

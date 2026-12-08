@@ -8,6 +8,7 @@ import 'sleep_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
+import '../../services/app_feedback.dart';
 
 /// Sleep tab for HealthyLife. The parent app owns the bottom navigation.
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
@@ -55,7 +56,8 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
         _hasCustomGoal = hasCustomGoal;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_home_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _error = sleepTextFor(
@@ -101,7 +103,8 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
         _sleepGoalMinutes = updatedGoal;
         _hasCustomGoal = true;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_home_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

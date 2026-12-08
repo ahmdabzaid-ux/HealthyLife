@@ -10,6 +10,7 @@ import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Main Water page. Open this screen from the existing HealthyLife dashboard.
 /// It intentionally does not create a sixth global bottom-navigation tab.
@@ -87,7 +88,8 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
         _quickAddAmounts = quickAdd;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_home_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -149,7 +151,8 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
           ),
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_home_screen.dart', error);
       if (mounted) {
         showWaterInfo(
           context,

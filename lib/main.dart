@@ -15,6 +15,7 @@ import 'services/auth_service.dart';
 import 'services/profile_store.dart';
 import 'services/reminders/reminder_coordinator.dart';
 import 'services/reminders/reminder_scheduler.dart';
+import 'services/storage/data_integrity.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,16 +62,44 @@ class HealthyLifeApp extends StatefulWidget {
 
 class _HealthyLifeAppState extends State<HealthyLifeApp>
     with WidgetsBindingObserver {
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    DataIntegrity.instance.addListener(_showDataIssue);
+    // Data read before the first frame can already have failed; the message
+    // waits here until there is a screen to show it on.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showDataIssue());
   }
 
   @override
   void dispose() {
+    DataIntegrity.instance.removeListener(_showDataIssue);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// Tells the user once when saved data could not be recovered, instead of
+  /// letting it disappear without a word.
+  void _showDataIssue() {
+    if (!mounted || !DataIntegrity.instance.hasPending) return;
+    final messenger = _messengerKey.currentState;
+    if (messenger == null) return;
+    final bool isArabic = AppLocale.current.value.languageCode == 'ar';
+    final message = isArabic
+        ? 'تعذّر استرجاع بعض البيانات المحفوظة على هذا الجهاز، وقد تظهر بيانات ناقصة.'
+        : 'Some saved data on this device could not be recovered, so parts of it may be missing.';
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 6),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    DataIntegrity.instance.dismiss();
   }
 
   /// "Follow the system" has to repaint when the system itself changes.
@@ -104,6 +133,7 @@ class _HealthyLifeAppState extends State<HealthyLifeApp>
 
             return MaterialApp(
               title: 'HealthyLife',
+              scaffoldMessengerKey: _messengerKey,
               debugShowCheckedModeBanner: false,
               locale: locale,
               supportedLocales: const [Locale('en'), Locale('ar')],

@@ -9,6 +9,7 @@ import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class BroSplitDayScreen extends StatefulWidget {
   const BroSplitDayScreen({super.key, required this.day, this.repository});
@@ -114,7 +115,8 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
               WorkoutActiveScreen(session: session!, repository: _repository),
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/bro_split_day_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

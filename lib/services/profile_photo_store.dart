@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
+import 'app_feedback.dart';
 
 /// The profile photo on disk, one file per account.
 ///
@@ -123,7 +124,8 @@ class ProfilePhotoStore {
   static Future<Directory?> _documentsDirectory() async {
     try {
       return await getApplicationDocumentsDirectory();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/profile_photo_store.dart', error);
       return null;
     }
   }

@@ -7,6 +7,7 @@ import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class BroSplitOverviewScreen extends StatefulWidget {
   const BroSplitOverviewScreen({super.key});
@@ -44,7 +45,8 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const BroSplitScheduleScreen()),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/bro_split_overview_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

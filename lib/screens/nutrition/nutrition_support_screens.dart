@@ -10,6 +10,7 @@ import 'nutrition_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 void _nutritionMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -141,7 +142,8 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
         ),
       ));
       await _loadResults();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not add this food. Try again.', 'تعذرت إضافة هذا الطعام. حاول مرة أخرى.'));
     }
   }
@@ -338,7 +340,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
     try {
       await widget.repository.setFavorite(widget.food, !_favorite);
       if (mounted) setState(() => _favorite = !_favorite);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not update favorites. Try again.', 'تعذر تحديث المفضلة. حاول مرة أخرى.'));
     }
   }
@@ -363,7 +366,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
         await widget.repository.updateEntry(updated);
         if (mounted) Navigator.of(context).pop(true);
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save this entry. Try again.', 'تعذر حفظ هذا السجل. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -376,7 +380,8 @@ class _NutritionFoodDetailsScreenState extends State<NutritionFoodDetailsScreen>
     try {
       await widget.repository.deleteEntry(entry.id);
       if (mounted) Navigator.of(context).pop('deleted:${entry.id}');
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not remove this entry. Try again.', 'تعذر حذف هذا السجل. حاول مرة أخرى.'));
     }
   }
@@ -512,7 +517,8 @@ class _NutritionMacroDetailsScreenState extends State<NutritionMacroDetailsScree
     try {
       final entries = await widget.repository.getEntriesForDate(widget.date);
       if (mounted) setState(() { _entries = entries; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
   }
@@ -629,7 +635,8 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         if (_fat.text.isEmpty) _fat.text = _mode == 'percent' ? (targets.fatPercent == null ? '' : nutritionFieldNumber(targets.fatPercent, decimals: 1)) : (targets.fatG == null ? '' : nutritionFieldNumber(targets.fatG));
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
   }
@@ -707,7 +714,8 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         _nutritionMessage(context, nutritionTextFor(context, 'Nutrition targets saved.', 'تم حفظ أهداف التغذية.'));
         Navigator.of(context).pop();
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save your goals. Try again.', 'تعذر حفظ الأهداف. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -893,7 +901,8 @@ class _NutritionCustomFoodScreenState extends State<NutritionCustomFoodScreen> {
       );
       await widget.repository.saveCustomFood(food);
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save this food. Try again.', 'تعذر حفظ هذا الطعام. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -1017,7 +1026,8 @@ class _NutritionQuickCaloriesScreenState extends State<NutritionQuickCaloriesScr
         ));
         if (mounted) Navigator.of(context).pop();
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save these calories. Try again.', 'تعذر حفظ هذه السعرات. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -1094,7 +1104,8 @@ class _NutritionWeeklySummaryScreenState extends State<NutritionWeeklySummaryScr
       final targets = await widget.repository.getTargetsForDate(_dayAt(6));
       if (!mounted) return;
       setState(() { _days = days; _targets = targets; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
   }
@@ -1249,7 +1260,8 @@ class _NutritionCopyEntriesScreenState extends State<NutritionCopyEntriesScreen>
       if (!mounted) return;
       _nutritionMessage(context, count == 0 ? nutritionTextFor(context, 'No entries were available to copy.', 'لا توجد سجلات لنسخها.') : '${nutritionCountText(context, count, nutritionEntriesNoun)} ${nutritionTextFor(context, 'copied.', 'تم نسخها.')}');
       if (count > 0) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not copy the entries. Try again.', 'تعذر نسخ السجلات. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -1318,7 +1330,8 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
     try {
       final meals = await widget.repository.getSavedMeals();
       if (mounted) setState(() { _meals = meals; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
   }
@@ -1344,7 +1357,8 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
     try {
       await widget.repository.logSavedMeal(savedMealId: meal.id, date: widget.date, mealId: selected);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Saved meal added.', 'تمت إضافة الوجبة المحفوظة.'));
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not add this saved meal. Try again.', 'تعذرت إضافة الوجبة المحفوظة. حاول مرة أخرى.'));
     }
   }
@@ -1378,7 +1392,8 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
     try {
       await widget.repository.saveMealTemplate(name: result['name']!, sourceDate: widget.date, sourceMealId: result['meal']!);
       await _load();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'That meal has no entries to save.', 'لا توجد سجلات في هذه الوجبة لحفظها.'));
     }
   }
@@ -1458,7 +1473,8 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
     try {
       final results = await widget.repository.searchFoods(query);
       if (mounted) setState(() { _results = results; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) setState(() { _results = <FoodItem>[]; _failed = true; _loading = false; });
     }
   }
@@ -1493,7 +1509,8 @@ class _NutritionRecipeBuilderScreenState extends State<NutritionRecipeBuilderScr
     try {
       await widget.repository.createSavedMeal(name: _name.text.trim(), items: _items, isRecipe: true);
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not save the recipe. Try again.', 'تعذر حفظ الوصفة. حاول مرة أخرى.'));
     }
   }
@@ -1553,7 +1570,8 @@ class NutritionSettingsScreen extends StatelessWidget {
       final data = await repository.exportNutritionData();
       await Clipboard.setData(ClipboardData(text: data));
       if (context.mounted) _nutritionMessage(context, nutritionTextFor(context, 'Nutrition data JSON copied to clipboard.', 'تم نسخ بيانات التغذية بصيغة JSON.'));
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_support_screens.dart', error);
       if (context.mounted) _nutritionMessage(context, nutritionTextFor(context, 'Could not export Nutrition data. Try again.', 'تعذر تصدير بيانات التغذية. حاول مرة أخرى.'));
     }
   }

@@ -6,11 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/app_theme.dart';
 import '../common/app_format.dart';
 import '../../services/account_scope.dart';
+import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Read-only profile details. The user edits these fields on EditProfileScreen.
 class ProfileDetailsScreen extends StatefulWidget {
@@ -30,6 +32,12 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   File? _profileImage;
   bool _isLoading = true;
 
+  /// The email the account signs in with. It is shown apart from the contact
+  /// email so the two can never be confused.
+  String _accountEmail = '';
+
+  String get _contactEmail => _profile.emailAddress.trim();
+
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
   String _text(String en, String ar) => _isArabic ? ar : en;
@@ -43,6 +51,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   Future<void> _loadProfile() async {
     try {
       final profile = await ProfileDataStore.load();
+      final accountEmail = AuthService.instance.currentAccount?.email ?? '';
       final preferences = await SharedPreferences.getInstance();
       final savedPath = preferences.getString(_profileImagePathKey);
       File? image;
@@ -54,10 +63,25 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       setState(() {
         _profile = profile;
         _profileImage = image;
+        _accountEmail = accountEmail;
         _isLoading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/profile_details_screen.dart', error);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      // The screen falls back to empty fields; say so instead of showing a
+      // blank profile as if it were the user's own.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppFeedback.failure(
+          context,
+          message: _text(
+            'Could not load your profile. Go back and try again.',
+            'تعذّر تحميل بيانات الملف الشخصي. ارجع وحاول مرة أخرى.',
+          ),
+        );
+      });
     }
   }
 
@@ -153,10 +177,34 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                       icon: Icons.phone_outlined,
                     ),
                     _ReadOnlyProfileField(
-                      label: _text('Email Address', 'البريد الإلكتروني'),
-                      value: _displayValue(_profile.emailAddress),
-                      icon: Icons.email_outlined,
+                      label: _text('Sign-in email', 'بريد الحساب'),
+                      value: _displayValue(_accountEmail),
+                      icon: Icons.lock_outline_rounded,
                     ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 4,
+                        end: 4,
+                        bottom: 14,
+                      ),
+                      child: Text(
+                        _text(
+                          'This is the email you sign in with. It cannot be changed from here.',
+                          'هذا البريد الذي تسجّل الدخول به، ولا يمكن تغييره من هنا.',
+                        ),
+                        style: TextStyle(
+                          color: AppColors.mutedText,
+                          fontSize: 12.5,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    if (_contactEmail.isNotEmpty && _contactEmail != _accountEmail)
+                      _ReadOnlyProfileField(
+                        label: _text('Contact email', 'بريد للتواصل'),
+                        value: _displayValue(_contactEmail),
+                        icon: Icons.email_outlined,
+                      ),
                     _ReadOnlyProfileField(
                       label: _text('Date Of Birth', 'تاريخ الميلاد'),
                       value: _displayValue(_profile.dateOfBirth),

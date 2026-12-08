@@ -10,6 +10,7 @@ import '../../services/weight_repository.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -112,7 +113,8 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         _targetKg = target;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/progress/weight_tracking_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -917,7 +919,8 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/progress/weight_tracking_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _saving = false;
@@ -1132,7 +1135,8 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
       await widget.repository.setTargetWeightKg(value);
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/progress/weight_tracking_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _saving = false;

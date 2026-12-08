@@ -7,7 +7,9 @@ import 'account_scope.dart';
 import 'nutrition_repository.dart';
 import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
+import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
+import 'app_feedback.dart';
 
 /// Local prototype repository. It contains NO preloaded or fake foods.
 /// Foods appear in search only if returned/cached by a future API integration
@@ -42,27 +44,34 @@ class LocalNutritionRepository implements NutritionRepository {
   /// The decoded list, parsed once per key. The nutrition screen reads the
   /// food list once per logged entry, so this is what keeps that from becoming
   /// a full JSON parse per row.
+  SafeJsonStore? _safe;
+  Future<SafeJsonStore> get _safeStore async =>
+      _safe ??= SafeJsonStore(
+        backend: SharedPrefsBackend(await SharedPreferences.getInstance()),
+      );
+
   Future<List<Map<String, dynamic>>> _readMapList(String key) async {
     final cached = PrefsCache.get<List<Map<String, dynamic>>>(key);
     if (cached != null) return _copy(cached);
 
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(key);
-    if (raw == null || raw.trim().isEmpty) {
+    final safe = await _safeStore;
+    final decoded = await safe.readList(key, area: 'التغذية');
+    if (decoded == null) {
       PrefsCache.put(key, <Map<String, dynamic>>[]);
       return <Map<String, dynamic>>[];
     }
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final values = decoded
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
-      PrefsCache.put(key, values);
-      return _copy(values);
-    } catch (_) {
-      PrefsCache.put(key, <Map<String, dynamic>>[]);
-      return <Map<String, dynamic>>[];
+    final values = <Map<String, dynamic>>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      try {
+        values.add(Map<String, dynamic>.from(item));
+      } catch (error) {
+        AppLog.warn('lib/services/local_nutrition_repository.dart', error);
+        // Skip one unreadable row instead of dropping the whole list.
+      }
     }
+    PrefsCache.put(key, values);
+    return _copy(values);
   }
 
   /// A shallow copy, so a caller that mutates the list cannot change what is
@@ -74,8 +83,8 @@ class LocalNutritionRepository implements NutritionRepository {
     String key,
     List<Map<String, dynamic>> values,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, jsonEncode(values));
+    final safe = await _safeStore;
+    await safe.write(key, jsonEncode(values), area: 'التغذية');
     PrefsCache.put(key, _copy(values));
   }
 
@@ -482,14 +491,18 @@ class LocalNutritionRepository implements NutritionRepository {
 
   @override
   Future<NutritionFoodSelection?> getLastUsedSelection(String foodId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('${_key('last_selection')}_$foodId');
-    if (raw == null) return null;
+    final safe = await _safeStore;
+    final decoded = await safe.readMap(
+      '${_key('last_selection')}_$foodId',
+      area: 'التغذية',
+    );
+    if (decoded == null) return null;
     try {
       return NutritionFoodSelection.fromJson(
-        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+        Map<String, dynamic>.from(decoded),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/local_nutrition_repository.dart', error);
       return null;
     }
   }
@@ -512,8 +525,8 @@ class LocalNutritionRepository implements NutritionRepository {
     required String servingId,
     required double quantity,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
+    final safe = await _safeStore;
+    await safe.write(
       '${_key('last_selection')}_$foodId',
       jsonEncode(
         NutritionFoodSelection(
@@ -521,6 +534,7 @@ class LocalNutritionRepository implements NutritionRepository {
           quantity: quantity,
         ).toJson(),
       ),
+      area: 'التغذية',
     );
   }
 

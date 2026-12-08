@@ -7,9 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
 import '../../services/account_scope.dart';
+import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.initialProfile});
@@ -21,6 +23,10 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  /// The email the account signs in with; the field on this screen cannot
+  /// change it.
+  String get _accountEmail => AuthService.instance.currentAccount?.email ?? '';
+
   static String get _profileImagePathKey =>
       AccountScope.key('healthylife_profile_image_path');
   final _formKey = GlobalKey<FormState>();
@@ -61,7 +67,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (path == null) return;
       final file = File(path);
       if (await file.exists() && mounted) setState(() => _profileImage = file);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       // Keep the default avatar if local photo cannot be loaded.
     }
   }
@@ -93,7 +100,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
       await prefs.setString(_profileImagePathKey, saved.path);
       if (mounted) setState(() => _profileImage = saved);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) _showMessage(_text('Could not select the image. Please try again.', 'تعذر اختيار الصورة. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
@@ -166,7 +174,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await ProfileDataStore.save(updated);
       if (!mounted) return;
       Navigator.of(context).pop(updated);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) _showMessage(_text('Could not save profile changes.', 'تعذر حفظ تعديلات الملف الشخصي.'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -211,6 +220,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String? Function(String?)? validator,
     VoidCallback? onTap,
     Widget? suffixIcon,
+    TextDirection? textDirection,
+    TextAlign? textAlign,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -225,6 +236,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             validator: validator,
             onTap: onTap,
             readOnly: onTap != null,
+            textDirection: textDirection,
+            textAlign: textAlign ?? TextAlign.start,
             decoration: _fieldDecoration(hint: hint, suffixIcon: suffixIcon),
           ),
         ],
@@ -309,9 +322,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   controller: _phoneController,
                   hint: _text('Enter phone number', 'اكتب رقم الهاتف'),
                   keyboardType: TextInputType.phone,
+                  // A phone number keeps its left-to-right order, so the plus
+                  // stays in front of the digits in Arabic.
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
                 ),
                 _formField(
-                  label: _text('Email Address', 'البريد الإلكتروني'),
+                  label: _text('Contact email', 'بريد للتواصل'),
                   controller: _emailController,
                   hint: _text('you@example.com', 'you@example.com'),
                   keyboardType: TextInputType.emailAddress,
@@ -330,10 +347,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(bottom: 18, top: 6),
                   child: Text(
-                    _text(
-                      'This is the email shown in your profile. It does not change the email you sign in with.',
-                      'هذا البريد يظهر في ملفك الشخصي، ولا يغيّر البريد الذي تسجّل الدخول به.',
-                    ),
+                    _accountEmail.isEmpty
+                        ? _text(
+                            'This address is only for contact. It does not change the email you sign in with.',
+                            'هذا البريد للتواصل فقط، ولا يغيّر البريد الذي تسجّل الدخول به.',
+                          )
+                        : _text(
+                            'You sign in with $_accountEmail. That email cannot be changed from here; the field above is only for contact.',
+                            'تسجّل الدخول بالبريد $_accountEmail. هذا البريد لا يتغيّر من هنا، والحقل أعلاه للتواصل فقط.',
+                          ),
                     style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.4),
                   ),
                 ),

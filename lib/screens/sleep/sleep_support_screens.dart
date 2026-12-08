@@ -6,6 +6,7 @@ import 'sleep_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
+import '../../services/app_feedback.dart';
 
 class SleepLogScreen extends StatefulWidget {
   const SleepLogScreen({super.key, required this.repository, this.record});
@@ -105,7 +106,8 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     try {
       final goal = await widget.repository.getSleepGoalMinutes();
       if (mounted) setState(() => _sleepGoalMinutes = goal);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       // Keep the recommended 8-hour fallback if local settings cannot be read.
     }
   }
@@ -241,7 +243,8 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       if (!mounted) return;
       _showMessage(
         sleepTextFor(
@@ -561,7 +564,8 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
         _goalMinutes = goal;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       if (!mounted) return;
       setState(() {
         _error = sleepTextFor(
@@ -965,7 +969,8 @@ class SleepRecordDetailsScreen extends StatelessWidget {
     if (confirmed != true) return;
     try {
       await repository.deleteRecord(record.id);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -6,8 +6,10 @@ import '../models/water_entry.dart';
 import 'account_scope.dart';
 import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
+import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
 import 'water_repository.dart';
+import 'app_feedback.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
 /// Reminder preferences are stored here; scheduling them is ReminderCoordinator's
@@ -42,6 +44,10 @@ class LocalWaterRepository implements WaterRepository {
 
   Future<SharedPreferences> get _prefs async => SharedPreferences.getInstance();
 
+  SafeJsonStore? _safe;
+  Future<SafeJsonStore> get _safeStore async =>
+      _safe ??= SafeJsonStore(backend: SharedPrefsBackend(await _prefs));
+
   @override
   Future<List<WaterEntry>> getEntries() async {
     final key = _entriesKey;
@@ -49,31 +55,26 @@ class LocalWaterRepository implements WaterRepository {
     final cached = PrefsCache.get<List<WaterEntry>>(cacheKey);
     if (cached != null) return List<WaterEntry>.of(cached);
 
-    final prefs = await _prefs;
-    final raw = prefs.getString(key);
-    if (raw == null || raw.isEmpty) {
+    final safe = await _safeStore;
+    final decoded = await safe.readList(key, area: 'المياه');
+    if (decoded == null) {
       PrefsCache.put(cacheKey, <WaterEntry>[]);
       return <WaterEntry>[];
     }
 
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final entries =
-          decoded
-              .map(
-                (item) => WaterEntry.fromJson(
-                  Map<String, dynamic>.from(item as Map),
-                ),
-              )
-              .toList()
-            ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
-      PrefsCache.put(cacheKey, entries);
-      return List<WaterEntry>.of(entries);
-    } catch (_) {
-      // Corrupted local data should not crash the Water screen.
-      PrefsCache.put(cacheKey, <WaterEntry>[]);
-      return <WaterEntry>[];
+    final entries = <WaterEntry>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      try {
+        entries.add(WaterEntry.fromJson(Map<String, dynamic>.from(item)));
+      } catch (error) {
+        AppLog.warn('lib/services/local_water_repository.dart', error);
+        // Skip one unreadable entry instead of hiding the rest.
+      }
     }
+    entries.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    PrefsCache.put(cacheKey, entries);
+    return List<WaterEntry>.of(entries);
   }
 
   Future<void> _saveEntries(List<WaterEntry> entries) async {
@@ -81,11 +82,12 @@ class LocalWaterRepository implements WaterRepository {
         .where((entry) => Retention.keepsDailyLog(entry.dateTime))
         .toList()
       ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
-    final prefs = await _prefs;
+    final safe = await _safeStore;
     final key = _entriesKey;
-    await prefs.setString(
+    await safe.write(
       key,
       jsonEncode(kept.map((entry) => entry.toJson()).toList()),
+      area: 'المياه',
     );
     PrefsCache.put(_entriesCacheKey(key), kept);
   }
@@ -128,25 +130,18 @@ class LocalWaterRepository implements WaterRepository {
     if (cached != null) return List<WaterGoal>.of(cached);
 
     final prefs = await _prefs;
+    final safe = await _safeStore;
     final goals = <WaterGoal>[];
-    final raw = prefs.getString(key);
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          for (final item in decoded) {
-            if (item is! Map) continue;
-            try {
-              goals.add(
-                WaterGoal.fromJson(Map<String, dynamic>.from(item)),
-              );
-            } catch (_) {
-              // Skip one unreadable goal instead of losing the rest.
-            }
-          }
+    final decoded = await safe.readList(key, area: 'هدف المياه');
+    if (decoded != null) {
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        try {
+          goals.add(WaterGoal.fromJson(Map<String, dynamic>.from(item)));
+        } catch (error) {
+          AppLog.warn('lib/services/local_water_repository.dart', error);
+          // Skip one unreadable goal instead of losing the rest.
         }
-      } catch (_) {
-        goals.clear();
       }
     }
 
@@ -164,11 +159,12 @@ class LocalWaterRepository implements WaterRepository {
   }
 
   Future<void> _writeGoals(List<WaterGoal> goals) async {
-    final prefs = await _prefs;
+    final safe = await _safeStore;
     final key = _goalsKey;
-    await prefs.setString(
+    await safe.write(
       key,
       jsonEncode(goals.map((goal) => goal.toJson()).toList()),
+      area: 'هدف المياه',
     );
     PrefsCache.put(_goalsCacheKey(key), goals);
   }
@@ -227,7 +223,8 @@ class LocalWaterRepository implements WaterRepository {
       final parsed = stored.map(int.parse).toList();
       if (parsed.any((value) => value <= 0)) return <int>[250, 500, 1000];
       return parsed;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/local_water_repository.dart', error);
       return <int>[250, 500, 1000];
     }
   }

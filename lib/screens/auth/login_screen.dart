@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
+import '../../services/app_feedback.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_store.dart';
 import '../../widgets/app_widgets.dart';
@@ -28,8 +29,29 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _errorMessage;
 
   @override
+  void initState() {
+    super.initState();
+    // A saved account that could not be restored is the reason the user is
+    // back here, so say it once instead of leaving them guessing.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final issue = AuthService.instance.lastSessionIssue;
+      if (issue == null) return;
+      AuthService.instance.clearSessionIssue();
+      final bool isArabic =
+          Localizations.localeOf(context).languageCode == 'ar';
+      setState(() {
+        _errorMessage = isArabic
+            ? 'تعذّر فتح الحساب المحفوظ على هذا الجهاز، فسجّل الدخول مرة أخرى.'
+            : 'Your saved account could not be opened on this device, so please sign in again.';
+      });
+    });
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
+    super.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -41,6 +63,19 @@ class _LoginScreenState extends State<LoginScreen> {
       return tr(context, 'invalidEmail');
     }
     return null;
+  }
+
+  /// Says why the sign-in is paused and for how long, instead of reporting a
+  /// wrong password that the user did not enter.
+  String _pausedMessage() {
+    final int seconds = AuthService.instance.pauseRemaining.inSeconds < 1
+        ? 1
+        : AuthService.instance.pauseRemaining.inSeconds;
+    final bool isArabic =
+        Localizations.localeOf(context).languageCode == 'ar';
+    return isArabic
+        ? 'توقّف تسجيل الدخول مؤقتًا بعد عدة محاولات غير صحيحة. انتظر $seconds ثانية ثم حاول مرة أخرى.'
+        : 'Sign-in is paused for a moment after several wrong attempts. Wait $seconds seconds and try again.';
   }
 
   Future<void> _signIn() async {
@@ -58,7 +93,11 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (!result.ok) {
-        setState(() => _errorMessage = tr(context, 'invalidCredentials'));
+        setState(() {
+          _errorMessage = result.error == AuthError.tooManyAttempts
+              ? _pausedMessage()
+              : tr(context, 'invalidCredentials');
+        });
         return;
       }
 
@@ -73,7 +112,8 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (_) => const PersonalInformationScreen()),
         );
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('sign in', error);
       if (mounted) {
         setState(() => _errorMessage = tr(context, 'signInFailed'));
       }

@@ -10,6 +10,7 @@ import 'bro_split_overview_screen.dart';
 import 'workout_plan_day_screen.dart';
 import 'workout_plan_overview_screen.dart';
 import 'workout_splits_screen.dart';
+import '../../services/app_feedback.dart';
 
 /// The plan the user picked, and the day that plan holds for today.
 ///
@@ -59,7 +60,8 @@ Future<ActivePlanDay?> loadActivePlanDay({DateTime? today}) async {
   final String? selected;
   try {
     selected = await WorkoutPlanSelectionRepository().getSelectedSplitId();
-  } catch (_) {
+  } catch (error) {
+    AppLog.warn('lib/screens/workouts/workout_active_plan.dart', error);
     return null;
   }
   if (selected == null || selected.isEmpty) return null;
