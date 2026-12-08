@@ -6,6 +6,7 @@ import '../../services/reminders/notification_preferences.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import '../../services/reminders/reminder_scheduler.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// HealthyLife notification preferences.
@@ -72,10 +73,7 @@ class _NotificationSettingsScreenState
       final granted = await ReminderScheduler.instance.requestPermission();
       if (!granted && mounted) {
         _showMessage(
-          _text(
-            'Notifications are turned off for this app in the system settings.',
-            'الإشعارات مقفولة للتطبيق من إعدادات النظام.',
-          ),
+          tr(context, 'notificationsAreTurnedOffForThisAppInTheSystemSettings'),
         );
       }
     }
@@ -105,16 +103,13 @@ class _NotificationSettingsScreenState
 
   String get _waterSubtitle {
     if (!_preferences.generalEnabled) {
-      return _text(
-        'Paused until general notifications are on.',
-        'موقوفة لحد ما الإشعارات العامة تتفتح.',
-      );
+      return tr(context, 'pausedUntilGeneralNotificationsAreOn');
     }
     if (!_waterEnabled) {
-      return _text('Off', 'مقفولة');
+      return tr(context, 'off');
     }
     if (_waterTimes.isEmpty) {
-      return _text('On', 'مفتوحة');
+      return tr(context, 'on');
     }
     return _text(
       'Every day at ${_waterTimes.join(', ')}',
@@ -133,9 +128,7 @@ class _NotificationSettingsScreenState
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(
-          title: _text('Notification Settings', 'إعدادات الإشعارات'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'notificationSettings')),
         body: SafeArea(
           top: false,
           child: _isLoading
@@ -153,54 +146,37 @@ class _NotificationSettingsScreenState
                   padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 20),
                   children: [
                     _toggleRow(
-                      title: _text('General Notification', 'الإشعارات العامة'),
-                      subtitle: _text(
-                        'Turn all reminders on or off.',
-                        'تشغيل أو إيقاف كل التذكيرات.',
-                      ),
+                      title: tr(context, 'generalNotification'),
+                      subtitle: tr(context, 'turnAllRemindersOnOrOff'),
                       value: generalEnabled,
                       onChanged: _setGeneral,
                     ),
                     _toggleRow(
-                      title: _text('Sound', 'الصوت'),
-                      subtitle: _text(
-                        'Play a sound with each reminder.',
-                        'نغمة مع كل تذكير.',
-                      ),
+                      title: tr(context, 'sound'),
+                      subtitle: tr(context, 'playASoundWithEachReminder'),
                       value: _preferences.soundEnabled,
                       enabled: generalEnabled,
                       onChanged: _setSound,
                     ),
                     _toggleRow(
-                      title: _text('Vibration', 'الاهتزاز'),
-                      subtitle: _text(
-                        'Vibrate with each reminder.',
-                        'اهتزاز مع كل تذكير.',
-                      ),
+                      title: tr(context, 'vibration'),
+                      subtitle: tr(context, 'vibrateWithEachReminder'),
                       value: _preferences.vibrationEnabled,
                       enabled: generalEnabled,
                       onChanged: _setVibration,
                     ),
                     const SizedBox(height: 10),
                     _toggleRow(
-                      title: _text('Water Reminders', 'تذكيرات شرب المياه'),
+                      title: tr(context, 'waterReminders'),
                       subtitle: _waterSubtitle,
                       value: _waterEnabled,
                       enabled: generalEnabled,
                       onChanged: _setWater,
                     ),
-                    _unavailableRow(
-                      title: _text('Activity Reminders', 'تذكيرات النشاط'),
-                    ),
-                    _unavailableRow(
-                      title: _text('Workout Reminders', 'تذكيرات التمارين'),
-                    ),
-                    _unavailableRow(
-                      title: _text('Sleep Reminders', 'تذكيرات النوم'),
-                    ),
-                    _unavailableRow(
-                      title: _text('Meal Reminders', 'تذكيرات الوجبات'),
-                    ),
+                    _unavailableRow(title: tr(context, 'activityReminders')),
+                    _unavailableRow(title: tr(context, 'workoutReminders')),
+                    _unavailableRow(title: tr(context, 'sleepReminders')),
+                    _unavailableRow(title: tr(context, 'mealReminders')),
                   ],
                 ),
         ),
@@ -227,9 +203,9 @@ class _NotificationSettingsScreenState
   Widget _unavailableRow({required String title}) {
     return _row(
       title: title,
-      subtitle: _text(
-        'Needs the account server. Turns on once accounts are connected.',
-        'يحتاج إلى الخادم. سيُفعَّل عند ربط الحساب.',
+      subtitle: tr(
+        context,
+        'needsTheAccountServerTurnsOnOnceAccountsAreConnected',
       ),
       value: false,
       isEnabled: false,

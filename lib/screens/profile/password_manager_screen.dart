@@ -4,6 +4,7 @@ import '../../app/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../auth/forgot_password_screen.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// Password Manager screen UI.
@@ -31,8 +32,6 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void dispose() {
     _currentPasswordController.dispose();
@@ -43,7 +42,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
 
   String? _validateCurrentPassword(String? value) {
     if ((value ?? '').isEmpty) {
-      return _text('Enter your current password.', 'أدخل كلمة المرور الحالية.');
+      return tr(context, 'enterYourCurrentPassword');
     }
     return null;
   }
@@ -51,44 +50,32 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
   String? _validateNewPassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) {
-      return _text('Enter a new password.', 'أدخل كلمة مرور جديدة.');
+      return tr(context, 'enterANewPassword');
     }
     if (password.length < 8) {
-      return _text('Use at least 8 characters.', 'استخدم 8 أحرف على الأقل.');
+      return tr(context, 'useAtLeast8Characters');
     }
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return _text(
-        'Include at least one uppercase letter (A-Z).',
-        'يجب أن تحتوي على حرف إنجليزي كبير واحد على الأقل (A-Z).',
-      );
+      return tr(context, 'includeAtLeastOneUppercaseLetterAZ');
     }
     if (!RegExp(r'[!@#\$%^&*(),.?":{}|<>_\-+\[\]\\/;=~`]').hasMatch(password)) {
-      return _text(
-        'Include at least one special character.',
-        'يجب أن تحتوي على رمز خاص واحد على الأقل.',
-      );
+      return tr(context, 'includeAtLeastOneSpecialCharacter');
     }
     if (RegExp(r'\s').hasMatch(password)) {
-      return _text(
-        'Your password cannot contain spaces.',
-        'لا يمكن أن تحتوي كلمة المرور على مسافات.',
-      );
+      return tr(context, 'yourPasswordCannotContainSpaces');
     }
     if (password == _currentPasswordController.text) {
-      return _text(
-        'The new password must differ from the current password.',
-        'يجب أن تختلف كلمة المرور الجديدة عن الحالية.',
-      );
+      return tr(context, 'theNewPasswordMustDifferFromTheCurrentPassword');
     }
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     if ((value ?? '').isEmpty) {
-      return _text('Confirm your new password.', 'أكد كلمة المرور الجديدة.');
+      return tr(context, 'confirmYourNewPassword');
     }
     if (value != _newPasswordController.text) {
-      return _text('Passwords do not match.', 'كلمتا المرور غير متطابقتين.');
+      return tr(context, 'passwordsDoNotMatch');
     }
     return null;
   }
@@ -111,20 +98,13 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       );
       if (!mounted) return;
       if (!changed) {
-        _showMessage(
-          _text(
-            'The current password is incorrect.',
-            'كلمة المرور الحالية غير صحيحة.',
-          ),
-        );
+        _showMessage(tr(context, 'theCurrentPasswordIsIncorrect'));
         return;
       }
       _currentPasswordController.clear();
       _newPasswordController.clear();
       _confirmPasswordController.clear();
-      _showMessage(
-        _text('Your password has been changed.', 'تم تغيير كلمة المرور.'),
-      );
+      _showMessage(tr(context, 'yourPasswordHasBeenChanged'));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -168,8 +148,8 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       ),
       suffixIcon: IconButton(
         tooltip: isHidden
-            ? _text('Show password', 'إظهار كلمة المرور')
-            : _text('Hide password', 'إخفاء كلمة المرور'),
+            ? tr(context, 'showPassword')
+            : tr(context, 'hidePassword'),
         onPressed: onToggle,
         icon: Icon(
           isHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -204,9 +184,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(
-          title: _text('Password Manager', 'إدارة كلمة المرور'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'passwordManager')),
         body: SafeArea(
           top: false,
           child: Column(
@@ -219,9 +197,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _fieldLabel(
-                          _text('Current Password', 'كلمة المرور الحالية'),
-                        ),
+                        _fieldLabel(tr(context, 'currentPassword')),
                         TextFormField(
                           controller: _currentPasswordController,
                           obscureText: _hideCurrentPassword,
@@ -250,7 +226,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             child: Text(
-                              _text('Forgot Password?', 'نسيت كلمة المرور؟'),
+                              tr(context, 'forgotPassword'),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -260,9 +236,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        _fieldLabel(
-                          _text('New Password', 'كلمة المرور الجديدة'),
-                        ),
+                        _fieldLabel(tr(context, 'newPassword')),
                         TextFormField(
                           controller: _newPasswordController,
                           obscureText: _hideNewPassword,
@@ -276,12 +250,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                           ),
                         ),
                         const SizedBox(height: 22),
-                        _fieldLabel(
-                          _text(
-                            'Confirm New Password',
-                            'تأكيد كلمة المرور الجديدة',
-                          ),
-                        ),
+                        _fieldLabel(tr(context, 'confirmNewPassword')),
                         TextFormField(
                           controller: _confirmPasswordController,
                           obscureText: _hideConfirmPassword,
@@ -329,7 +298,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                             ),
                           )
                         : Text(
-                            _text('Change Password', 'تغيير كلمة المرور'),
+                            tr(context, 'changePassword'),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,

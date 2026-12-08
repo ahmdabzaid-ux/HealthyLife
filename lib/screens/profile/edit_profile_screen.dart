@@ -10,6 +10,7 @@ import '../../services/account_scope.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -39,7 +40,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isPickingImage = false;
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-  String _text(String en, String ar) => _isArabic ? ar : en;
 
   @override
   void initState() {
@@ -111,12 +111,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) {
-        _showMessage(
-          _text(
-            'Could not select the image. Please try again.',
-            'تعذر اختيار الصورة. حاول مرة أخرى.',
-          ),
-        );
+        _showMessage(tr(context, 'couldNotSelectTheImagePleaseTryAgain'));
       }
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
@@ -153,7 +148,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       initialDate: initial,
       firstDate: DateTime(1900),
       lastDate: now,
-      helpText: _text('Select date of birth', 'اختر تاريخ الميلاد'),
+      helpText: tr(context, 'selectDateOfBirth'),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: Theme.of(context).colorScheme
@@ -201,12 +196,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) {
-        _showMessage(
-          _text(
-            'Could not save profile changes.',
-            'تعذر حفظ تعديلات الملف الشخصي.',
-          ),
-        );
+        _showMessage(tr(context, 'couldNotSaveProfileChanges'));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -300,9 +290,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       textDirection: direction,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppPageHeader(
-          title: _text('Edit Profile', 'تعديل الملف الشخصي'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'editProfile')),
         body: SafeArea(
           top: false,
           child: Form(
@@ -372,17 +360,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 const SizedBox(height: 28),
                 _formField(
-                  label: _text('Full Name', 'الاسم بالكامل'),
+                  label: tr(context, 'fullName'),
                   controller: _nameController,
-                  hint: _text('Enter your full name', 'اكتب اسمك بالكامل'),
+                  hint: tr(context, 'enterYourFullName'),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? _text('Please enter your name.', 'من فضلك اكتب اسمك.')
+                      ? tr(context, 'pleaseEnterYourName')
                       : null,
                 ),
                 _formField(
-                  label: _text('Phone Number', 'رقم الهاتف'),
+                  label: tr(context, 'phoneNumber'),
                   controller: _phoneController,
-                  hint: _text('Enter phone number', 'اكتب رقم الهاتف'),
+                  hint: tr(context, 'enterPhoneNumber'),
                   keyboardType: TextInputType.phone,
                   // A phone number keeps its left-to-right order, so the plus
                   // stays in front of the digits in Arabic.
@@ -390,19 +378,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   textAlign: TextAlign.right,
                 ),
                 _formField(
-                  label: _text('Contact email', 'بريد للتواصل'),
+                  label: tr(context, 'contactEmail'),
                   controller: _emailController,
-                  hint: _text('you@example.com', 'you@example.com'),
+                  hint: tr(context, 'youExampleCom'),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     if (email.isEmpty) return null;
                     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
                         .hasMatch(email)) {
-                      return _text(
-                        'Enter a valid email address.',
-                        'اكتب بريدًا إلكترونيًا صحيحًا.',
-                      );
+                      return tr(context, 'enterAValidEmailAddress');
                     }
                     return null;
                   },
@@ -414,13 +399,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   padding: const EdgeInsetsDirectional.only(bottom: 18, top: 6),
                   child: Text(
                     _accountEmail.isEmpty
-                        ? _text(
-                            'This address is only for contact. It does not change the email you sign in with.',
-                            'هذا البريد للتواصل فقط، ولا يغيّر البريد الذي تسجّل الدخول به.',
+                        ? tr(
+                            context,
+                            'thisAddressIsOnlyForContactItDoesNotChangeTheEmailYouSignInWith',
                           )
-                        : _text(
-                            'You sign in with $_accountEmail. That email cannot be changed from here; the field above is only for contact.',
-                            'تسجّل الدخول بالبريد $_accountEmail. هذا البريد لا يتغيّر من هنا، والحقل أعلاه للتواصل فقط.',
+                        : trArgs(
+                            context,
+                            'youSignInWithAccountemailThatEmailCannotBeChangedFromHereTheFieldAboveIsOnlyForContact',
+                            <String>[_accountEmail],
                           ),
                     style: TextStyle(
                       color: AppColors.mutedText,
@@ -430,9 +416,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
                 _formField(
-                  label: _text('Date Of Birth', 'تاريخ الميلاد'),
+                  label: tr(context, 'dateOfBirth2'),
                   controller: _dobController,
-                  hint: _text('DD / MM / YYYY', 'يوم / شهر / سنة'),
+                  hint: tr(context, 'ddMmYyyy'),
                   onTap: _pickDate,
                   suffixIcon: const Icon(
                     Icons.calendar_month_outlined,
@@ -463,7 +449,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           )
                         : Text(
-                            _text('Update Profile', 'تحديث الملف الشخصي'),
+                            tr(context, 'updateProfile'),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
