@@ -39,7 +39,8 @@ android {
         multiDexEnabled = true
         // flutter_secure_storage, which holds the password hashes and the
         // session, needs API 24.
-        minSdk = 24
+        // Health Connect, the step source on Android, needs Android 8 (API 26).
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

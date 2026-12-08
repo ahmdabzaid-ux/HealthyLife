@@ -53,6 +53,8 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>يقرأ HealthyLife عدد خطواتك اليوم من تطبيق الصحة لعرض تقدمك في كارت الخطوات. لا نكتب أي بيانات في تطبيق الصحة. / HealthyLife reads today's step count from Health to show your progress on the steps card. We never write anything back to Health.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

@@ -12,6 +12,8 @@ import 'package:healthylife/screens/progress/analytics_screen.dart';
 import 'package:healthylife/screens/progress/goals_reports_screen.dart';
 import 'package:healthylife/screens/progress/progress_screen.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
+import 'package:healthylife/services/steps/fake_steps_service.dart';
+import 'package:healthylife/services/steps/steps_controller.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
 import 'package:healthylife/services/local_water_repository.dart';
 import 'package:healthylife/services/local_weight_repository.dart';
@@ -281,15 +283,21 @@ void main() {
   testWidgets('the dashboard steps card shows no invented step count', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(_app(const HomeScreen()));
+    // No reading from the device yet: the card must say so, never a number.
+    await tester.pumpWidget(
+      _app(
+        HomeScreen(
+          stepsController: StepsController(
+            service: FakeStepsService(steps: null),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('7,250'), findsNothing);
     expect(find.text('73%'), findsNothing);
-    expect(
-      find.textContaining('Step counting is not connected yet'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No step data yet'), findsOneWidget);
   });
 
   // The copy is longer than the numbers it replaced, so check it still fits a

@@ -23,6 +23,9 @@ import '../nutrition/nutrition_ui.dart';
 import '../sleep/sleep_ui.dart';
 import '../water/water_ui.dart';
 import '../../app/app_palette.dart';
+import '../../services/steps/steps_controller.dart';
+import '../../services/steps/steps_service_factory.dart';
+import '../../services/steps/steps_snapshot.dart';
 import '../../widgets/theme_mode_picker.dart';
 import '../../widgets/app_page_header.dart';
 
@@ -32,7 +35,11 @@ import '../../widgets/app_page_header.dart';
 /// their tabs write to. Steps have no data source yet, so that card says so
 /// instead of showing a number.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.stepsController});
+
+  /// Tests and previews pass their own controller so the screen never touches
+  /// the phone's health store.
+  final StepsController? stepsController;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -43,6 +50,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // Reloads the dashboard when the calendar day changes under an open app.
   late final DayWatcher _dayWatcher = DayWatcher((_) => _reloadAll());
+
+  // Steps from the phone's health store.
+  StepsController? _steps;
+  bool _ownsStepsController = false;
 
   // Water repository and daily summary
   final LocalWaterRepository _waterRepository = LocalWaterRepository();
@@ -91,19 +102,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     HomeTabController.requested.addListener(_handleTabRequest);
 
     _reloadAll();
+
+    _steps = widget.stepsController ?? StepsController(service: createStepsService());
+    _ownsStepsController = widget.stepsController == null;
+    _steps!.addListener(_handleStepsChanged);
+    // Opening the app is the moment to ask, and to refresh today's count.
+    _steps!.load(askPermission: true);
+  }
+
+  void _handleStepsChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     HomeTabController.requested.removeListener(_handleTabRequest);
     WidgetsBinding.instance.removeObserver(this);
+    _steps?.removeListener(_handleStepsChanged);
+    if (_ownsStepsController) _steps?.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Coming back to the app is the usual way an overnight day change shows up.
-    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+    if (state == AppLifecycleState.resumed && mounted) {
+      setState(() {});
+      // The step count moves while the app is in the background.
+      _steps?.load();
+    }
   }
 
   void _reloadAll() {
@@ -361,7 +388,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 16),
                 _buildDateRow(),
                 const SizedBox(height: 14),
-                _StepsProgressCard(onTap: _openActivityDetails),
+                _StepsProgressCard(
+                  snapshot: _steps?.snapshot ?? const StepsSnapshot.loading(),
+                  onTap: _handleStepsTap,
+                  onOpenSettings: _steps?.openSettings,
+                ),
                 const SizedBox(height: 20),
                 Text(
                   _homeText(context, 'healthSummary'),
@@ -810,6 +841,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// A tap on the steps card asks for the health permission while the card has
+  /// no count to show, and opens the activity details once it has one.
+  void _handleStepsTap() {
+    final StepsCardState? state = _steps?.snapshot.state;
+    if (state == StepsCardState.data) {
+      _openActivityDetails();
+      return;
+    }
+    _steps?.requestAccess();
+  }
+
   void _openActivityDetails() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ActivityDetailsScreen()),
@@ -861,15 +903,55 @@ class _LanguageToggle extends StatelessWidget {
 
 class _StepsProgressCard extends StatelessWidget {
   const _StepsProgressCard({
-    required this.onTap,
+    required this.snapshot,
+    this.onTap,
+    this.onOpenSettings,
     this.showAction = true,
   });
 
+  final StepsSnapshot snapshot;
   final VoidCallback? onTap;
+  final VoidCallback? onOpenSettings;
   final bool showAction;
+
+  String _number(BuildContext context, int value) {
+    final String digits = value.toString();
+    final StringBuffer out = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
+      out.write(digits[i]);
+    }
+    return out.toString();
+  }
+
+  String _goalLine(BuildContext context, int goal) {
+    final String number = _number(context, goal);
+    return Localizations.localeOf(context).languageCode == 'ar'
+        ? 'من $number خطوة'
+        : 'of $number steps';
+  }
+
+  String _statusText(BuildContext context) {
+    switch (snapshot.state) {
+      case StepsCardState.data:
+        return _homeText(context, 'stepsToday');
+      case StepsCardState.denied:
+        return _homeText(context, 'stepsDenied');
+      case StepsCardState.unsupported:
+        return _homeText(context, 'stepsUnsupported');
+      case StepsCardState.noData:
+      case StepsCardState.loading:
+        return _homeText(context, 'stepsNoData');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final bool denied = snapshot.state == StepsCardState.denied;
+    final String value = snapshot.state == StepsCardState.data
+        ? _number(context, snapshot.steps)
+        : _homeText(context, 'stepsNoValue');
+
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(24),
@@ -964,7 +1046,7 @@ class _StepsProgressCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.all(3),
                           child: CircularProgressIndicator(
-                            value: 0,
+                            value: snapshot.progress,
                             strokeWidth: 9,
                             backgroundColor: const Color(0x667DB6FF),
                             valueColor: AlwaysStoppedAnimation<Color>(
@@ -982,7 +1064,7 @@ class _StepsProgressCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _homeText(context, 'stepsNoValue'),
+                              value,
                               style: TextStyle(
                                 color: appPalette.onPrimary,
                                 fontSize: 19,
@@ -1003,7 +1085,7 @@ class _StepsProgressCard extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            _homeText(context, 'stepsNoValue'),
+                            value,
                             style: TextStyle(
                               color: appPalette.onPrimary,
                               fontSize: 31,
@@ -1014,7 +1096,7 @@ class _StepsProgressCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          _homeText(context, 'stepGoal'),
+                          _goalLine(context, snapshot.goal),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1026,7 +1108,7 @@ class _StepsProgressCard extends StatelessWidget {
                         Container(height: 1, color: const Color(0x55FFFFFF)),
                         const SizedBox(height: 8),
                         Text(
-                          _homeText(context, 'stepsNotConnected'),
+                          _statusText(context),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1035,6 +1117,30 @@ class _StepsProgressCard extends StatelessWidget {
                             height: 1.3,
                           ),
                         ),
+                        if (denied && onOpenSettings != null) ...[
+                          const SizedBox(height: 6),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: onOpenSettings,
+                              style: TextButton.styleFrom(
+                                foregroundColor: appPalette.onPrimary,
+                                backgroundColor: const Color(0x2EFFFFFF),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
+                                minimumSize: const Size(0, 40),
+                              ),
+                              child: Text(
+                                _homeText(context, 'stepsOpenSettings'),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1210,6 +1316,7 @@ class ActivityDetailsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _StepsProgressCard(
+                snapshot: StepsSnapshot(state: StepsCardState.noData),
                 onTap: null,
                 showAction: false,
               ),
@@ -1364,9 +1471,19 @@ const Map<String, List<String>> _homeStrings = {
   'viewActivity': ['View Activity', 'عرض النشاط'],
   'stepGoal': ['of 10,000 steps', 'من 10,000 خطوة'],
   'stepsNoValue': ['—', '—'],
-  'stepsNotConnected': [
-    'Step counting is not connected yet. Your daily total will appear here once a step source is added.',
-    'عدّ الخطوات غير متصل حتى الآن. سيظهر مجموعك اليومي هنا عند اتصال مصدر للخطوات.',
+  'stepsToday': ['Today so far', 'اليوم حتى الآن'],
+  'stepsNoData': [
+    'No step data yet. Walk a little, then open the app again.',
+    'لا توجد بيانات خطوات بعد. امشِ قليلًا ثم افتح التطبيق مرة أخرى.',
+  ],
+  'stepsDenied': [
+    'Steps need permission from the phone health app.',
+    'الخطوات تحتاج صلاحية صحة الجهاز.',
+  ],
+  'stepsOpenSettings': ['Open Settings', 'افتح الإعدادات'],
+  'stepsUnsupported': [
+    'Step counting is not supported on this device.',
+    'هذا الجهاز لا يدعم قراءة الخطوات.',
   ],
   'nutrition': ['Nutrition', 'التغذية'],
   'sleep': ['Sleep', 'النوم'],
