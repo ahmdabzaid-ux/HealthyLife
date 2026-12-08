@@ -50,6 +50,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   String _languageCode = 'en';
   bool _started = false;
   Map<String, FoodItem> _foodsById = <String, FoodItem>{};
+  final Set<String> _photosBeingRead = <String>{};
 
   @override
   void initState() {
@@ -267,8 +268,15 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   Future<void> _fillFromPhoto(NutritionLogEntry entry) async {
     final photoPath = entry.photoPath;
     if (photoPath == null) return;
+    setState(() => _photosBeingRead.add(photoPath));
     final values = await widget.mealPhotoAnalyzer.analyze(photoPath);
-    if (values == null || !mounted) return;
+    if (!mounted) return;
+    if (values == null) {
+      setState(() => _photosBeingRead.remove(photoPath));
+      _message(tr(context, 'photoAnalysisUnavailable'));
+      return;
+    }
+    setState(() => _photosBeingRead.remove(photoPath));
     try {
       await widget.repository.updateEntry(
         entry.copyWith(nutrientsSnapshot: values),
@@ -1157,7 +1165,12 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     final calories = entry.nutrientsSnapshot.caloriesKcal;
     if (calories != null) return nutritionAmount(context, calories, 'kcal');
     if (entry.photoPath != null) {
-      return tr(context, 'analyzing');
+      return tr(
+        context,
+        _photosBeingRead.contains(entry.photoPath)
+            ? 'analyzing'
+            : 'photoAnalysisUnavailableShort',
+      );
     }
     return '— ${nutritionUnit(context, 'kcal')}';
   }

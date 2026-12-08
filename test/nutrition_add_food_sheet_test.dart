@@ -159,7 +159,7 @@ void main() {
     },
   );
 
-  testWidgets('a meal saved from a photo shows as being analyzed', (
+  testWidgets('a meal saved from a photo says analysis is not available', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1600);
@@ -178,7 +178,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('قيد التحليل'), findsOneWidget);
+    expect(find.text('التحليل غير متاح'), findsOneWidget);
     expect(find.text('وجبة بصورة'), findsOneWidget);
   });
 
