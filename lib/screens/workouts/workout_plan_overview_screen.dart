@@ -7,6 +7,7 @@ import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Overview for any implemented split in [WorkoutPlanCatalog].
 ///
@@ -53,7 +54,8 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
           builder: (_) => WorkoutPlanScheduleScreen(plan: widget.plan),
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_plan_overview_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

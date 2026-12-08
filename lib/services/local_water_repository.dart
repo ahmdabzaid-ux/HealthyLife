@@ -9,6 +9,7 @@ import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
 import 'water_repository.dart';
+import 'app_feedback.dart';
 
 /// Local prototype storage. All amounts are stored canonically in millilitres.
 /// Reminder preferences are stored here; scheduling them is ReminderCoordinator's
@@ -66,7 +67,8 @@ class LocalWaterRepository implements WaterRepository {
       if (item is! Map) continue;
       try {
         entries.add(WaterEntry.fromJson(Map<String, dynamic>.from(item)));
-      } catch (_) {
+      } catch (error) {
+        AppLog.warn('lib/services/local_water_repository.dart', error);
         // Skip one unreadable entry instead of hiding the rest.
       }
     }
@@ -136,7 +138,8 @@ class LocalWaterRepository implements WaterRepository {
         if (item is! Map) continue;
         try {
           goals.add(WaterGoal.fromJson(Map<String, dynamic>.from(item)));
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_water_repository.dart', error);
           // Skip one unreadable goal instead of losing the rest.
         }
       }
@@ -220,7 +223,8 @@ class LocalWaterRepository implements WaterRepository {
       final parsed = stored.map(int.parse).toList();
       if (parsed.any((value) => value <= 0)) return <int>[250, 500, 1000];
       return parsed;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/local_water_repository.dart', error);
       return <int>[250, 500, 1000];
     }
   }

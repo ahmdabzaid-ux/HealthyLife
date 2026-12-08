@@ -17,6 +17,7 @@ import 'profile_details_screen.dart';
 import '../../services/account_scope.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// HealthyLife profile hub.
 ///
@@ -75,7 +76,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (await savedFile.exists() && mounted) {
         setState(() => _profileImage = savedFile);
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/profile_screen.dart', error);
       // If a saved image cannot be loaded, keep the default avatar.
     }
   }

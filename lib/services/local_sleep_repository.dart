@@ -9,6 +9,7 @@ import 'sleep_repository.dart';
 import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
+import 'app_feedback.dart';
 
 /// Local prototype storage for Sleep records and the user's sleep goal.
 ///
@@ -63,7 +64,8 @@ class LocalSleepRepository implements SleepRepository {
               record.durationMinutes <= 24 * 60) {
             records.add(record);
           }
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_sleep_repository.dart', error);
           // Skip an invalid individual item without hiding valid records.
         }
       }

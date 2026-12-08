@@ -9,6 +9,7 @@ import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Exercise list for one day of any implemented split. Same layout and session
 /// handling as the Bro Split day screen.
@@ -122,7 +123,8 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
               WorkoutActiveScreen(session: session!, repository: _repository),
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_plan_day_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

@@ -7,6 +7,7 @@ import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class WorkoutSplitsScreen extends StatefulWidget {
   const WorkoutSplitsScreen({super.key});
@@ -40,7 +41,8 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
       final String? selected = await _selectionRepository.getSelectedSplitId();
       if (!mounted) return;
       setState(() => _selectedSplitId = selected);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_splits_screen.dart', error);
       // A missing selection just means no plan is marked.
     }
   }

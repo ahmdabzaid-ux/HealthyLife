@@ -22,6 +22,7 @@ import 'progress_widgets.dart';
 import 'weight_tracking_screen.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -283,7 +284,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
         _weightPoints = periodWeights.reversed.toList();
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/progress/progress_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _loading = false;

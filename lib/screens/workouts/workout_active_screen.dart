@@ -6,6 +6,7 @@ import '../../services/workout_history_repository.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Exercise-level completion only: no weight inputs, per-set checkboxes,
 /// rep-entry controls, or workout/rest countdown timers are shown here.
@@ -43,7 +44,8 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
   Future<void> _persistSession() async {
     try {
       await _repository.saveSession(_session);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_active_screen.dart', error);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -76,7 +78,8 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
     });
     try {
       await _repository.saveSession(_session);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_active_screen.dart', error);
       if (!mounted) return;
       setState(() {
         updatedExercises[index] = updatedExercises[index].copyWith(
@@ -180,7 +183,8 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_active_screen.dart', error);
       if (!mounted) return;
       setState(() => _finishing = false);
       ScaffoldMessenger.of(context).showSnackBar(

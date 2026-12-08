@@ -14,6 +14,7 @@ import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Nutrition tab/screen. No Water Tracking is included here.
 /// Inject a backend-backed NutritionRepository when the API contract is ready.
@@ -198,7 +199,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     XFile? photo;
     try {
       photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1920, imageQuality: 85);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
       if (mounted) _message(nutritionTextFor(context, 'Could not open the camera.', 'تعذر فتح الكاميرا.'));
       return;
     }
@@ -210,7 +212,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     final NutritionLogEntry entry;
     try {
       entry = await widget.repository.addPhotoEntry(mealId: mealId, date: _selectedDate, photoPath: storedPath);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
       if (mounted) _message(nutritionTextFor(context, 'Could not save the photo.', 'تعذر حفظ الصورة.'));
       return;
     }
@@ -230,7 +233,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     try {
       await widget.repository.updateEntry(entry.copyWith(nutrientsSnapshot: values));
       if (mounted) await _load();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
       // The meal is already saved; a failed fill leaves the calories unknown.
     }
   }
@@ -332,7 +336,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     try {
       await widget.repository.saveMealTemplate(name: name, sourceDate: _selectedDate, sourceMealId: mealId);
       if (mounted) _message(nutritionTextFor(context, 'Meal saved for reuse.', 'تم حفظ الوجبة لإعادة استخدامها.'));
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
       if (mounted) _message(nutritionTextFor(context, 'There are no entries in this meal to save.', 'لا توجد أطعمة في هذه الوجبة لحفظها.'));
     }
   }

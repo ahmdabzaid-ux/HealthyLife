@@ -10,6 +10,7 @@ import '../../widgets/app_widgets.dart';
 import '../home/home_screen.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../services/app_feedback.dart';
 
 class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({super.key});
@@ -85,7 +86,8 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/personal_information_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()

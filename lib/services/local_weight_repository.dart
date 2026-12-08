@@ -7,6 +7,7 @@ import 'account_scope.dart';
 import 'serial_queue.dart';
 import 'storage/safe_json_store.dart';
 import 'weight_repository.dart';
+import 'app_feedback.dart';
 
 /// Weight measurements on this device, scoped to the signed-in account.
 ///
@@ -40,7 +41,8 @@ class LocalWeightRepository implements WeightRepository {
         try {
           final entry = WeightEntry.fromJson(Map<String, dynamic>.from(item));
           if (entry.id.isNotEmpty && entry.weightKg > 0) entries.add(entry);
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_weight_repository.dart', error);
           // Skip one malformed record but keep the rest of the history.
         }
       }

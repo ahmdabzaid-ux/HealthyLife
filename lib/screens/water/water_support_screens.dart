@@ -11,6 +11,7 @@ import '../common/app_dialogs.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class WaterAddSheet extends StatefulWidget {
   const WaterAddSheet({super.key, required this.quickAddAmountsMl});
@@ -223,7 +224,8 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
     try {
       await widget.repository.updateEntry(widget.entry.copyWith(amountMl: amount, dateTime: updatedDate));
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
         showWaterInfo(
           context,
@@ -369,7 +371,8 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
     try {
       await widget.repository.setDailyGoalMl(_goalMl);
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
         showWaterInfo(
           context,
@@ -534,7 +537,8 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
       final goal = await widget.repository.getDailyGoalMl();
       if (!mounted) return;
       setState(() { _entries = entries; _goalMl = goal; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
     }
@@ -728,7 +732,8 @@ class _WaterDayDetailsScreenState extends State<WaterDayDetailsScreen> {
         _goalMl = goal;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
     }
@@ -755,7 +760,8 @@ class _WaterDayDetailsScreenState extends State<WaterDayDetailsScreen> {
     try {
       await widget.repository.addEntry(amountMl: amount, dateTime: stamp);
       await _load();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
         showWaterInfo(
           context,
@@ -879,7 +885,8 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
       final goal = await widget.repository.getDailyGoalMl();
       if (!mounted) return;
       setState(() { _entries = entries; _goalMl = goal; _loading = false; });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
     }
@@ -1109,7 +1116,8 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
         _generalEnabled = preferences.generalEnabled;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
     }
@@ -1372,7 +1380,8 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
         _controllers[i].text = '${amounts[i]}';
       }
       setState(() => _loading = false);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (!mounted) return;
       setState(() { _loading = false; _failed = true; });
     }
@@ -1405,7 +1414,8 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
       if (mounted) {
         showWaterInfo(context, waterTextFor(context, 'Quick Add amounts saved.', 'تم حفظ كميات الإضافة السريعة.'));
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
         showWaterInfo(
           context,

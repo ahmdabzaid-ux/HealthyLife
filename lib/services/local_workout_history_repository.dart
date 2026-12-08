@@ -9,6 +9,7 @@ import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
 import 'workout_history_repository.dart';
+import 'app_feedback.dart';
 
 /// Stores workout-history snapshots locally on this device.
 ///
@@ -56,7 +57,8 @@ class LocalWorkoutHistoryRepository implements WorkoutHistoryRepository {
             Map<String, dynamic>.from(item),
           );
           if (session.id.isNotEmpty) sessions.add(session);
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_workout_history_repository.dart', error);
           // Ignore a malformed item while keeping the remaining history.
         }
       }

@@ -13,6 +13,7 @@ import 'cardio_ui.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// One cardio activity: what it is, and the form that logs a session of it.
 class CardioActivityScreen extends StatefulWidget {
@@ -93,7 +94,8 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
     List<WeightEntry> entries = <WeightEntry>[];
     try {
       entries = await _weights.getEntries();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/cardio_activity_screen.dart', error);
       entries = <WeightEntry>[];
     }
     if (!mounted) return;

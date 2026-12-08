@@ -19,6 +19,7 @@ import 'progress_format.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _success => appPalette.green;
@@ -226,7 +227,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _customSleepGoal = customSleepGoal;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/progress/analytics_screen.dart', error);
       if (!mounted) return;
       setState(() {
         _loading = false;

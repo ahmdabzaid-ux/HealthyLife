@@ -7,6 +7,7 @@ import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class WorkoutSessionDetailsScreen extends StatefulWidget {
   const WorkoutSessionDetailsScreen({
@@ -136,7 +137,8 @@ class _WorkoutSessionDetailsScreenState
           ),
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_session_details_screen.dart', error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -195,7 +197,8 @@ class _WorkoutSessionDetailsScreenState
       await _repository.deleteSession(_session.id);
       if (!mounted) return;
       Navigator.of(context).pop();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/workout_session_details_screen.dart', error);
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(

@@ -9,6 +9,7 @@ import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
+import 'app_feedback.dart';
 
 /// Stores cardio sessions locally on this device, per account.
 ///
@@ -53,7 +54,8 @@ class LocalCardioSessionRepository implements CardioSessionRepository {
             Map<String, dynamic>.from(item),
           );
           if (session.id.isNotEmpty) sessions.add(session);
-        } catch (_) {
+        } catch (error) {
+          AppLog.warn('lib/services/local_cardio_session_repository.dart', error);
           // Keep the rest of the history if one entry is malformed.
         }
       }

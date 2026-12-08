@@ -9,6 +9,7 @@ import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
 import 'storage/retention.dart';
+import 'app_feedback.dart';
 
 /// Local prototype repository. It contains NO preloaded or fake foods.
 /// Foods appear in search only if returned/cached by a future API integration
@@ -64,7 +65,8 @@ class LocalNutritionRepository implements NutritionRepository {
       if (item is! Map) continue;
       try {
         values.add(Map<String, dynamic>.from(item));
-      } catch (_) {
+      } catch (error) {
+        AppLog.warn('lib/services/local_nutrition_repository.dart', error);
         // Skip one unreadable row instead of dropping the whole list.
       }
     }
@@ -499,7 +501,8 @@ class LocalNutritionRepository implements NutritionRepository {
       return NutritionFoodSelection.fromJson(
         Map<String, dynamic>.from(decoded),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/local_nutrition_repository.dart', error);
       return null;
     }
   }

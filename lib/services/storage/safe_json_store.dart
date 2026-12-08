@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data_integrity.dart';
+import '../app_feedback.dart';
 
 /// The little bit of SharedPreferences the JSON stores need, so tests can
 /// make a write fail on purpose.
@@ -179,7 +180,8 @@ class SafeJsonStore {
   _Parsed<T>? _tryBuild<T>(String raw, T Function(Object? decoded) build) {
     try {
       return _Parsed<T>(build(jsonDecode(raw)));
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/storage/safe_json_store.dart', error);
       return null;
     }
   }

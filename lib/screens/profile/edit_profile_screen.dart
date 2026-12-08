@@ -11,6 +11,7 @@ import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.initialProfile});
@@ -66,7 +67,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (path == null) return;
       final file = File(path);
       if (await file.exists() && mounted) setState(() => _profileImage = file);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       // Keep the default avatar if local photo cannot be loaded.
     }
   }
@@ -98,7 +100,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
       await prefs.setString(_profileImagePathKey, saved.path);
       if (mounted) setState(() => _profileImage = saved);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) _showMessage(_text('Could not select the image. Please try again.', 'تعذر اختيار الصورة. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
@@ -171,7 +174,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await ProfileDataStore.save(updated);
       if (!mounted) return;
       Navigator.of(context).pop(updated);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       if (mounted) _showMessage(_text('Could not save profile changes.', 'تعذر حفظ تعديلات الملف الشخصي.'));
     } finally {
       if (mounted) setState(() => _isLoading = false);

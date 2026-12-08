@@ -12,6 +12,7 @@ import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../services/app_feedback.dart';
 
 /// Read-only profile details. The user edits these fields on EditProfileScreen.
 class ProfileDetailsScreen extends StatefulWidget {
@@ -65,8 +66,22 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
         _accountEmail = accountEmail;
         _isLoading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+    } catch (error) {
+      AppLog.warn('lib/screens/profile/profile_details_screen.dart', error);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      // The screen falls back to empty fields; say so instead of showing a
+      // blank profile as if it were the user's own.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppFeedback.failure(
+          context,
+          message: _text(
+            'Could not load your profile. Go back and try again.',
+            'تعذّر تحميل بيانات الملف الشخصي. ارجع وحاول مرة أخرى.',
+          ),
+        );
+      });
     }
   }
 

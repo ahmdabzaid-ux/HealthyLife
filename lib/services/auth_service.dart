@@ -8,6 +8,7 @@ import 'profile_photo_store.dart';
 import 'reminders/reminder_coordinator.dart';
 import 'reminders/reminder_scheduler.dart';
 import 'storage/secure_store.dart';
+import 'app_feedback.dart';
 
 /// One account stored on this device.
 class Account {
@@ -63,7 +64,16 @@ class Account {
   );
 }
 
-enum AuthError { none, invalidCredentials, emailExists, weakPassword, unknown }
+enum AuthError {
+  none,
+  invalidCredentials,
+  emailExists,
+  weakPassword,
+  unknown,
+
+  /// Too many wrong attempts in a row: the sign-in is paused for a moment.
+  tooManyAttempts,
+}
 
 class AuthResult {
   const AuthResult({required this.ok, this.error = AuthError.none, this.account});
@@ -107,6 +117,17 @@ abstract class AuthService {
 
   Future<Account?> restoreSession();
   Account? get currentAccount;
+
+  /// How much of the sign-in pause is left, or zero when there is none.
+  Duration get pauseRemaining;
+
+  /// Why a saved session could not be restored, so the sign-in screen can say
+  /// it instead of dropping the user there without a word. Null when the last
+  /// launch had no saved session to restore.
+  String? get lastSessionIssue;
+
+  /// Clears [lastSessionIssue] once the sign-in screen has shown it.
+  void clearSessionIssue();
   Future<AuthResult> signIn({
     required String email,
     required String password,
@@ -163,6 +184,20 @@ class LocalAuthService implements AuthService {
   Account? get currentAccount => _active;
 
   @override
+  String? lastSessionIssue;
+
+  @override
+  void clearSessionIssue() => lastSessionIssue = null;
+
+  @override
+  Duration get pauseRemaining {
+    final until = _pausedUntil;
+    if (until == null) return Duration.zero;
+    final left = until.difference(DateTime.now());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  @override
   Future<Account?> restoreSession() async {
     final store = SecureStore.instance;
     String? raw;
@@ -171,9 +206,11 @@ class LocalAuthService implements AuthService {
       if (raw == null || raw.isEmpty) {
         raw = await _migrateLegacySession(store);
       }
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       // An unreadable keystore (restored backup, cleared credentials) must not
-      // trap the user: fall through to the sign-in screen.
+      // trap the user: fall through to the sign-in screen, but say why.
+      lastSessionIssue = 'unreadable';
       return null;
     }
     if (raw == null || raw.isEmpty) return null;
@@ -192,11 +229,13 @@ class LocalAuthService implements AuthService {
       }
       if (account == null) {
         await store.delete(_sessionKey);
+        lastSessionIssue = 'missing';
         return null;
       }
       _activate(account);
       return account;
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       await store.delete(_sessionKey);
       return null;
     }
@@ -210,7 +249,9 @@ class LocalAuthService implements AuthService {
   }) async {
     final normalized = _normalizeEmail(email);
     if (_isPaused()) {
-      return const AuthResult(ok: false, error: AuthError.invalidCredentials);
+      // Saying "wrong password" here would be untrue: the pause is the reason
+      // the sign-in did not run.
+      return const AuthResult(ok: false, error: AuthError.tooManyAttempts);
     }
 
     final accounts = await _loadAccounts();
@@ -439,7 +480,8 @@ class LocalAuthService implements AuthService {
   Future<void> _syncReminders() async {
     try {
       await ReminderCoordinator.sync();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       // Reminders are not worth failing a sign-in over; the coordinator is
       // retried from the notifications screen and at the next launch.
     }
@@ -448,7 +490,8 @@ class LocalAuthService implements AuthService {
   Future<void> _cancelReminders() async {
     try {
       await ReminderScheduler.instance.cancelAll();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       // Same reasoning as _syncReminders.
     }
   }
@@ -469,7 +512,8 @@ class LocalAuthService implements AuthService {
     String? raw;
     try {
       raw = await store.read(_accountsKey);
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       raw = null;
     }
     if (raw == null || raw.isEmpty) {
@@ -485,7 +529,8 @@ class LocalAuthService implements AuthService {
           .map(Account.fromJson)
           .where((account) => account.id.isNotEmpty)
           .toList();
-    } catch (_) {
+    } catch (error) {
+      AppLog.warn('lib/services/auth_service.dart', error);
       return <Account>[];
     }
   }
