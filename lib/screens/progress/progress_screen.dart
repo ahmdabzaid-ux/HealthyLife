@@ -431,7 +431,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         const SizedBox(height: 8),
         Text(
           _rangeLabel(range),
-          style: TextStyle(color: AppColors.mutedText, fontSize: 11.5),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const SizedBox(height: 14),
         _buildWeightSection(),
@@ -445,7 +445,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             'The change is compared with the period right before this one.',
             'التغيير مقارنة بالفترة اللي قبلها مباشرة.',
           ),
-          style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const SizedBox(height: 14),
         _buildWeightLink(),
@@ -472,7 +472,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           ),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 11,
+            fontSize: 13,
             height: 1.4,
           ),
         ),
@@ -546,7 +546,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
             style: TextStyle(
               color: AppColors.mutedText,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.4,
             ),
           ),
@@ -586,7 +586,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 12,
+                  fontSize: 13,
                   height: 1.35,
                 ),
               ),
@@ -620,21 +620,24 @@ class _ProgressScreenState extends State<ProgressScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(Icons.flag_rounded, size: 17, color: appPalette.surface),
+              Icon(Icons.flag_rounded, size: 17, color: appPalette.onPrimary),
               const SizedBox(width: 7),
-              Text(
-                _text('Your weight goal', 'هدفك: الوزن'),
-                style: TextStyle(
-                  color: appPalette.surface,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  _text('Your weight goal', 'هدفك: الوزن'),
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: appPalette.onPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '${goal.percent}%',
                 style: TextStyle(
-                  color: appPalette.surface,
+                  color: appPalette.onPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                 ),
@@ -646,38 +649,45 @@ class _ProgressScreenState extends State<ProgressScreen> {
             alignment: AlignmentDirectional.centerEnd,
             child: Text(
               _text('of the way to the goal', 'من الطريق للهدف'),
-              style: TextStyle(color: appPalette.tintBlue, fontSize: 10.5),
+              style: TextStyle(color: appPalette.tintBlue, fontSize: 13),
             ),
           ),
           const SizedBox(height: 10),
           ProgressTrack(
             ratio: goal.ratio,
-            color: appPalette.surface,
+            color: appPalette.onPrimary,
             background: const Color(0x332A62FF),
           ),
           const SizedBox(height: 10),
           Row(
             children: <Widget>[
-              Text(
-                '${_text('Target', 'الهدف')} ${weightFormatKg(target)} '
-                '${_text('kg', 'كجم')}',
-                style: TextStyle(
-                  color: appPalette.tintBlue,
-                  fontSize: 10.5,
+              Flexible(
+                child: Text(
+                  '${_text('Target', 'الهدف')} ${weightFormatKg(target)} '
+                  '${_text('kg', 'كجم')}',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: appPalette.tintBlue,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                goal.reachedTarget
-                    ? _text('Target reached', 'وصلت للهدف')
-                    : _text(
-                        '${weightFormatKg(goal.remainingKg)} kg to go',
-                        'ناقصك ${weightFormatKg(goal.remainingKg)} كجم',
-                      ),
-                style: TextStyle(
-                  color: appPalette.surface,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  goal.reachedTarget
+                      ? _text('Target reached', 'وصلت للهدف')
+                      : _text(
+                          '${weightFormatKg(goal.remainingKg)} kg to go',
+                          'ناقصك ${weightFormatKg(goal.remainingKg)} كجم',
+                        ),
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: appPalette.onPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -712,7 +722,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -737,7 +747,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 _text('kg', 'كجم'),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 11,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -748,7 +758,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               weightFormatShortDate(latestDate, isArabic: _isArabic),
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 10,
+                fontSize: 13,
               ),
             ),
           ],
@@ -796,7 +806,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -823,7 +833,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 _text('kg', 'كجم'),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 11,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -837,7 +847,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   )
                 : '${_text('since', 'من')} '
                       '${weightFormatShortDate(from, isArabic: _isArabic)}',
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
         ],
       ),
@@ -989,7 +999,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 9.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1001,7 +1011,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   value,
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1017,7 +1027,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           : _text('no data yet', 'مفيش بيانات')),
                   style: TextStyle(
                     color: delta == null ? AppColors.mutedText : deltaColor,
-                    fontSize: 9.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1128,7 +1138,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 11.5,
+                  fontSize: 13,
                   height: 1.55,
                 ),
               ),
@@ -1189,7 +1199,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                     height: 1.45,
                   ),
                 ),
@@ -1237,7 +1247,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.text,
-                        fontSize: 11.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1251,7 +1261,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 10.5,
+                  fontSize: 13,
                   height: 1.4,
                 ),
               ),
@@ -1262,7 +1272,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     action,
                     style: TextStyle(
                       color: color,
-                      fontSize: 10,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1304,7 +1314,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   _text('Open weight tracking', 'افتح تتبع الوزن'),
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

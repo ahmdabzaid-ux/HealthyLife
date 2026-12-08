@@ -251,7 +251,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                                   cardioActivityDescription(context, activity),
                                   style: TextStyle(
                                     color: WorkoutColors.muted,
-                                    fontSize: 11.5,
+                                    fontSize: 13,
                                     height: 1.4,
                                   ),
                                 ),
@@ -353,7 +353,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                           _error!,
                           style: TextStyle(
                             color: cardioHighText,
-                            fontSize: 11.5,
+                            fontSize: 13,
                             height: 1.45,
                           ),
                         ),
@@ -394,7 +394,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                         ),
                         style: TextStyle(
                           color: WorkoutColors.muted,
-                          fontSize: 10.5,
+                          fontSize: 13,
                           height: 1.5,
                         ),
                       ),
@@ -413,7 +413,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: TextStyle(color: WorkoutColors.muted, fontSize: 11),
+          style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -424,7 +424,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: WorkoutColors.text,
-              fontSize: 11.5,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -438,7 +438,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       text,
       style: TextStyle(
         color: WorkoutColors.text,
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: FontWeight.w800,
       ),
     );
@@ -474,7 +474,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 ),
                 style: TextStyle(
                   color: WorkoutColors.muted,
-                  fontSize: 10,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -536,7 +536,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
           vertical: 13,
         ),
         hintText: workoutText(context, 'e.g. 3.5 km', 'مثال 3.5 كم'),
-        hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 12),
+        hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: WorkoutColors.border),
@@ -579,7 +579,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                   workoutLocalizedDate(context, _day),
                   style: TextStyle(
                     color: WorkoutColors.text,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -588,7 +588,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                 workoutText(context, 'Change', 'تغيير'),
                 style: TextStyle(
                   color: WorkoutColors.primary,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -649,7 +649,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                         ),
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
               ],

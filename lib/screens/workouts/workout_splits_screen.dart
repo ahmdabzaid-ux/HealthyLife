@@ -97,7 +97,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
                       icon: const Icon(Icons.close_rounded),
                     ),
               filled: true,
-              fillColor: appPalette.surface,
+              fillColor: appPalette.onPrimary,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 12,

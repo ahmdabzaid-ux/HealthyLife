@@ -494,7 +494,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       option.subtitle!,
                                       style: TextStyle(
                                         color: appPalette.muted,
-                                        fontSize: 11.5,
+                                        fontSize: 13,
                                       ),
                                     ),
                                   ],

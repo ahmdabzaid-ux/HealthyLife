@@ -75,7 +75,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} $meal · ${nutritionFormatDate(context, date)}',
-              style: TextStyle(color: nutritionMuted, fontSize: 12),
+              style: TextStyle(color: nutritionMuted, fontSize: 13),
             ),
             const SizedBox(height: 16),
             _NutritionAddFoodOption(
@@ -195,7 +195,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     description,
-                    style: TextStyle(color: nutritionMuted, fontSize: 11),
+                    style: TextStyle(color: nutritionMuted, fontSize: 13),
                   ),
                 ],
               ),

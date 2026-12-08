@@ -219,7 +219,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                   ),
                   style: TextStyle(
                     color: WorkoutColors.text,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -264,7 +264,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: WorkoutColors.muted,
-                      fontSize: 12,
+                      fontSize: 13,
                       height: 1.55,
                     ),
                   ),
@@ -342,7 +342,7 @@ class _BroSplitDayScreenState extends State<BroSplitDayScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: WorkoutColors.muted,
-                fontSize: 10.5,
+                fontSize: 13,
                 height: 1.45,
               ),
             ),
@@ -392,7 +392,7 @@ class _ExercisePreviewCard extends StatelessWidget {
                 '$index. ${workoutText(context, exercise.nameEn, exercise.nameAr)}',
                 style: TextStyle(
                   color: WorkoutColors.text,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -401,7 +401,7 @@ class _ExercisePreviewCard extends StatelessWidget {
                 '${workoutText(context, exercise.muscleEn, exercise.muscleAr)} • ${workoutText(context, exercise.equipmentEn, exercise.equipmentAr)}',
                 style: TextStyle(
                   color: WorkoutColors.muted,
-                  fontSize: 10,
+                  fontSize: 13,
                   height: 1.35,
                 ),
               ),
@@ -456,7 +456,7 @@ class _MiniChip extends StatelessWidget {
       text,
       style: TextStyle(
         color: WorkoutColors.primaryDark,
-        fontSize: 9.5,
+        fontSize: 13,
         fontWeight: FontWeight.w800,
       ),
     ),

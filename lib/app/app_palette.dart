@@ -97,7 +97,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     elevated: Color(0xFFFFFFFF),
     fieldFill: Color(0xFFEDF3FF),
     text: Color(0xFF172033),
-    muted: Color(0xFF75819A),
+    muted: Color(0xFF5F6B82),
     border: Color(0xFFE4EBF7),
     accent: Color(0xFF245BFF),
     primary: Color(0xFF245BFF),
@@ -120,12 +120,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   static const AppPalette dark = AppPalette(
     isDark: true,
     background: Color(0xFF0B111C),
-    surface: Color(0xFF151C2B),
-    elevated: Color(0xFF182031),
+    surface: Color(0xFF1A2334),
+    elevated: Color(0xFF202B40),
     fieldFill: Color(0xFF182031),
     text: Color(0xFFE8EDF7),
     muted: Color(0xFF93A0B8),
-    border: Color(0xFF26304A),
+    border: Color(0xFF33415E),
     accent: Color(0xFF7A9BFF),
     primary: Color(0xFF2F62FF),
     primaryDark: Color(0xFF2F62FF),
@@ -141,7 +141,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     track: Color(0xFF1E2638),
     chevron: Color(0xFF93A0B8),
     shadow: Color(0x59000000),
-    hero: Color(0xE6151C2B),
+    hero: Color(0xE61A2334),
   );
 
   /// The palette of the theme on screen.
@@ -158,6 +158,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// A pale background for an icon or chip drawn in [color].
   Color tint(Color color) =>
       isDark ? color.withValues(alpha: 0.15) : color.withValues(alpha: 0.10);
+
+  /// [tintBlue] laid over [surface], so a card that ends its gradient here
+  /// stays opaque instead of letting a pale parent show through in dark.
+  Color get tintBlueSolid => Color.alphaBlend(tintBlue, surface);
+
+  Color get tintPurpleSolid => Color.alphaBlend(tintPurple, surface);
 
   @override
   AppPalette copyWith({

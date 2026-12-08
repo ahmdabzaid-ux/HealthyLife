@@ -348,7 +348,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         const SizedBox(height: 8),
         Text(
           _rangeLabel(),
-          style: TextStyle(color: AppColors.mutedText, fontSize: 11.5),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const SizedBox(height: 4),
         Text(
@@ -356,7 +356,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             'Every change here is compared with the period right before this one.',
             'كل تغيير هنا مقارنة بالفترة اللي قبلها مباشرة.',
           ),
-          style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const SizedBox(height: 18),
         ..._workoutSection(analytics.workouts),
@@ -375,7 +375,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 11,
+            fontSize: 13,
             height: 1.4,
           ),
         ),
@@ -475,7 +475,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -485,7 +485,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     : '${data.consistencyPercent}%',
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -507,7 +507,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   target,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -540,7 +540,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               _text('Recent workouts', 'آخر التمارين'),
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -616,7 +616,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.text,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -627,7 +627,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.mutedText,
-                        fontSize: 10.5,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -702,7 +702,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               'على $loggedDays '
                   '${progressDaysLabel(loggedDays, isArabic: _isArabic)} مسجل',
             ),
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
           if (goal != null && goal > 0)
@@ -722,7 +722,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                       style: TextStyle(
                         color: AppColors.text,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -786,7 +786,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 10.5,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -886,7 +886,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               'على ${data.loggedDays} '
                   '${progressDaysLabel(data.loggedDays, isArabic: _isArabic)} مسجل',
             ),
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
           if (goal != null && goal > 0) ...<Widget>[
@@ -900,7 +900,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ),
                     style: TextStyle(
                       color: AppColors.text,
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -916,7 +916,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -935,7 +935,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   _text('Hydration consistency', 'الالتزام بشرب المياه'),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
                 const Spacer(),
@@ -945,7 +945,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       : '${data.consistencyPercent}%',
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: 11.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1055,7 +1055,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               '${data.nights} '
                   '${progressNightsLabel(data.nights, isArabic: _isArabic)} مسجلة',
             ),
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
           Row(
@@ -1070,7 +1070,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1082,7 +1082,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 10.5,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -1187,14 +1187,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             title,
             style: TextStyle(
               color: AppColors.text,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
           chart,
@@ -1226,7 +1226,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.mutedText,
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1257,7 +1257,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.mutedText,
-              fontSize: 11,
+              fontSize: 13,
             ),
           ),
         ),
@@ -1301,7 +1301,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             value,
             style: TextStyle(
               color: AppColors.text,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1312,7 +1312,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           maxLines: 2,
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 9.5,
+            fontSize: 13,
             height: 1.2,
           ),
         ),
@@ -1341,7 +1341,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               text,
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 10.5,
+                fontSize: 13,
                 height: 1.35,
               ),
             ),
@@ -1459,7 +1459,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             body,
             style: TextStyle(
               color: AppColors.mutedText,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.4,
             ),
           ),

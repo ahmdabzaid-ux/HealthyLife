@@ -288,7 +288,7 @@ class _NotificationSettingsScreenState
                     subtitle,
                     style: TextStyle(
                       color: AppColors.mutedText,
-                      fontSize: 11.5,
+                      fontSize: 13,
                       height: 1.35,
                     ),
                   ),

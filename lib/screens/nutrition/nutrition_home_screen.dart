@@ -441,15 +441,15 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                               Text(nutritionTextFor(context, 'Daily Calories', 'السعرات اليومية'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: nutritionText)),
                               const SizedBox(height: 12),
-                              Text(nutritionTextFor(context, 'Consumed', 'المستهلك'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+                              Text(nutritionTextFor(context, 'Consumed', 'المستهلك'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
                               Text(nutritionAmount(context, calories, 'kcal'), style: TextStyle(fontSize: 21, color: nutritionText, fontWeight: FontWeight.w900)),
                               const SizedBox(height: 8),
-                              Text(nutritionTextFor(context, 'Remaining', 'المتبقي'), style: TextStyle(color: nutritionMuted, fontSize: 12)),
+                              Text(nutritionTextFor(context, 'Remaining', 'المتبقي'), style: TextStyle(color: nutritionMuted, fontSize: 13)),
                               Text(calorieGoal == null ? nutritionTextFor(context, 'Set your goal', 'حدد هدفك') : nutritionAmount(context, remaining, 'kcal'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: remaining != null && remaining < 0 ? appPalette.red : nutritionBlue)),
                               if (calorieGoal != null && remaining != null && remaining < 0)
-                                Padding(padding: const EdgeInsets.only(top: 4), child: Text(nutritionTextFor(context, 'Target exceeded', 'تم تجاوز الهدف'), style: TextStyle(color: nutritionMuted, fontSize: 11))),
+                                Padding(padding: const EdgeInsets.only(top: 4), child: Text(nutritionTextFor(context, 'Target exceeded', 'تم تجاوز الهدف'), style: TextStyle(color: nutritionMuted, fontSize: 13))),
                               if (missingCalories > 0)
-                                Padding(padding: const EdgeInsets.only(top: 6), child: Text(nutritionMissingCaloriesLine(context, missingCalories), style: TextStyle(color: nutritionMuted, fontSize: 11))),
+                                Padding(padding: const EdgeInsets.only(top: 6), child: Text(nutritionMissingCaloriesLine(context, missingCalories), style: TextStyle(color: nutritionMuted, fontSize: 13))),
                             ])),
                             NutritionProgressRing(consumed: calories, target: calorieGoal, size: 134),
                           ]),
@@ -471,7 +471,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                             NutritionMacroTile(label: nutritionTextFor(context, 'Fat', 'دهون'), consumed: _sumMacro(_entries, (value) => value.fatG), target: _positiveOrNull(_targets?.effectiveFatG), unit: 'g', color: nutritionFat),
                           ]),
                           if (_missing(_entries, (value) => value.proteinG) > 0 || _missing(_entries, (value) => value.carbsG) > 0 || _missing(_entries, (value) => value.fatG) > 0)
-                            Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Some entries have missing macro values. Known totals may be partial.', 'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.'), style: TextStyle(color: nutritionMuted, fontSize: 11))),
+                            Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Some entries have missing macro values. Known totals may be partial.', 'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.'), style: TextStyle(color: nutritionMuted, fontSize: 13))),
                         ])),
                         const SizedBox(height: 18),
                         NutritionSectionTitle(nutritionTextFor(context, 'Today’s Meals', 'وجبات اليوم'), actionLabel: nutritionTextFor(context, 'Add calories', 'إضافة سعرات'), onAction: () => _quickCalories('snacks')),
@@ -514,9 +514,9 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       );
 
   Widget _calorieStat(String label, String value) => Column(children: <Widget>[
-        Text(label, style: TextStyle(color: nutritionMuted, fontSize: 11)),
+        Text(label, style: TextStyle(color: nutritionMuted, fontSize: 13)),
         const SizedBox(height: 4),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionText, fontSize: 13, fontWeight: FontWeight.w800)),
       ]);
 
   Widget _mealCard(String mealId) {
@@ -531,7 +531,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text(nutritionFormatMeal(mealId, context), style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900)),
-            Text('${nutritionAmount(context, calories, 'kcal')} · ${nutritionCountText(context, entries.length, nutritionItemsNoun)}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: TextStyle(color: nutritionMuted, fontSize: 11)),
+            Text('${nutritionAmount(context, calories, 'kcal')} · ${nutritionCountText(context, entries.length, nutritionItemsNoun)}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: TextStyle(color: nutritionMuted, fontSize: 13)),
           ])),
           IconButton(tooltip: nutritionTextFor(context, 'Add food', 'إضافة طعام'), onPressed: () => _addFood(mealId), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 29)),
           PopupMenuButton<String>(
@@ -558,10 +558,10 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                     contentPadding: EdgeInsets.zero,
                   onTap: () => _editEntry(entry),
                   title: Text(_entryTitle(entry), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w700, fontSize: 13)),
-                  subtitle: Text(nutritionServingWithQuantity(context, nutritionServingLabel(context, entry.servingLabelSnapshot), nutritionNumber(entry.quantity, decimals: 2)), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 11)),
+                  subtitle: Text(nutritionServingWithQuantity(context, nutritionServingLabel(context, entry.servingLabelSnapshot), nutritionNumber(entry.quantity, decimals: 2)), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: nutritionMuted, fontSize: 13)),
                   leading: entry.photoPath == null ? null : _entryPhoto(entry.photoPath!),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                    Text(_entryCaloriesLabel(entry), style: TextStyle(color: nutritionText, fontSize: 12, fontWeight: FontWeight.w800)),
+                    Text(_entryCaloriesLabel(entry), style: TextStyle(color: nutritionText, fontSize: 13, fontWeight: FontWeight.w800)),
                     const SizedBox(width: 4),
                     Icon(Icons.chevron_right_rounded, color: nutritionMuted, size: 18),
                   ]),
@@ -569,7 +569,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                 ),
               )),
         ] else
-          Padding(padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 10), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(nutritionTextFor(context, 'No items yet. Add food to this meal.', 'لا توجد عناصر بعد. أضف طعامًا لهذه الوجبة.'), style: TextStyle(color: nutritionMuted, fontSize: 12)))),
+          Padding(padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 10), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(nutritionTextFor(context, 'No items yet. Add food to this meal.', 'لا توجد عناصر بعد. أضف طعامًا لهذه الوجبة.'), style: TextStyle(color: nutritionMuted, fontSize: 13)))),
       ])),
     );
   }

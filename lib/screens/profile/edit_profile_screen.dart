@@ -301,7 +301,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         padding: EdgeInsets.all(8),
                                         child: CircularProgressIndicator(strokeWidth: 2, color: appPalette.surface),
                                       )
-                                    : Icon(Icons.camera_alt_outlined, size: 18, color: appPalette.surface),
+                                    : Icon(Icons.camera_alt_outlined, size: 18, color: appPalette.onPrimary),
                               ),
                             ),
                           ),
@@ -349,7 +349,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       'This is the email shown in your profile. It does not change the email you sign in with.',
                       'ده البريد اللي بيظهر في ملفك الشخصي، ومش بيغيّر البريد اللي بتسجل الدخول بيه.',
                     ),
-                    style: TextStyle(color: AppColors.mutedText, fontSize: 11, height: 1.4),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 13, height: 1.4),
                   ),
                 ),
                 _formField(

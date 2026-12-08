@@ -38,7 +38,7 @@ void main() {
     expect(palette, isNotNull);
     expect(palette!.background, const Color(0xFFF7F9FC));
     expect(palette.text, const Color(0xFF172033));
-    expect(palette.muted, const Color(0xFF75819A));
+    expect(palette.muted, const Color(0xFF5F6B82));
     expect(palette.border, const Color(0xFFE4EBF7));
     expect(palette.accent, const Color(0xFF245BFF));
     expect(theme.scaffoldBackgroundColor, Colors.white);
@@ -51,11 +51,11 @@ void main() {
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, const Color(0xFF0B111C));
     expect(palette.background, const Color(0xFF0B111C));
-    expect(palette.surface, const Color(0xFF151C2B));
-    expect(palette.elevated, const Color(0xFF182031));
+    expect(palette.surface, const Color(0xFF1A2334));
+    expect(palette.elevated, const Color(0xFF202B40));
     expect(palette.text, const Color(0xFFE8EDF7));
     expect(palette.muted, const Color(0xFF93A0B8));
-    expect(palette.border, const Color(0xFF26304A));
+    expect(palette.border, const Color(0xFF33415E));
     expect(palette.accent, const Color(0xFF7A9BFF));
     expect(palette.primary, const Color(0xFF2F62FF));
     expect(palette.orange, const Color(0xFFFFA25C));

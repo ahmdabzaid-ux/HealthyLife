@@ -80,7 +80,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
               ),
               style: TextStyle(
                 color: WorkoutColors.muted,
-                fontSize: 12,
+                fontSize: 13,
                 height: 1.5,
               ),
             ),

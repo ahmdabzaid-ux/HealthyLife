@@ -163,7 +163,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                   ),
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 12,
+                    fontSize: 13,
                     height: 1.4,
                   ),
                 ),
@@ -272,7 +272,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                     child: Text(
                       workoutText(context, 'All history', 'كل السجل'),
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -322,7 +322,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
               day,
               style: TextStyle(
                 color: WorkoutColors.muted,
-                fontSize: 10.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -419,8 +419,8 @@ class _CurrentPlanCard extends StatelessWidget {
           Text(
             workoutText(context, 'Your current plan', 'خطتك الحالية'),
             style: TextStyle(
-              color: appPalette.tintBlue,
-              fontSize: 11,
+              color: appPalette.onPrimary.withValues(alpha: 0.92),
+              fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -434,7 +434,7 @@ class _CurrentPlanCard extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        color: appPalette.surface,
+                        color: appPalette.onPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                       ),
@@ -443,8 +443,8 @@ class _CurrentPlanCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: appPalette.tintBlue,
-                        fontSize: 11.5,
+                        color: appPalette.onPrimary.withValues(alpha: 0.92),
+                        fontSize: 13,
                         height: 1.4,
                       ),
                     ),
@@ -460,7 +460,7 @@ class _CurrentPlanCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(17),
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, color: appPalette.surface, size: 31),
+                child: Icon(icon, color: appPalette.onPrimary, size: 31),
               ),
             ],
           ),
@@ -471,8 +471,11 @@ class _CurrentPlanCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onStart,
               style: ElevatedButton.styleFrom(
-                backgroundColor: appPalette.surface,
-                foregroundColor: WorkoutColors.primary,
+                // The card is a blue gradient in both themes, so the button
+                // stays white with the brand blue on it instead of following
+                // the surface colour into the dark theme.
+                backgroundColor: appPalette.onPrimary,
+                foregroundColor: const Color(0xFF1748D8),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22),
@@ -483,7 +486,7 @@ class _CurrentPlanCard extends StatelessWidget {
               child: Text(
                 action,
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -573,7 +576,7 @@ class _RecentSessionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: WorkoutColors.text,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -585,7 +588,7 @@ class _RecentSessionRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: WorkoutColors.muted,
-                          fontSize: 10.5,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -645,7 +648,7 @@ class _EmptyHistory extends StatelessWidget {
               ),
               style: TextStyle(
                 color: WorkoutColors.muted,
-                fontSize: 11,
+                fontSize: 13,
                 height: 1.45,
               ),
             ),

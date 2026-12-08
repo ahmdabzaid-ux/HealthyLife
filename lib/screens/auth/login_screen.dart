@@ -145,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     _errorMessage!,
                     style: TextStyle(
                       color: AppColors.error,
-                      fontSize: 12,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Text(
                     tr(context, 'forgotPassword'),
-                    style: const TextStyle(fontSize: 12),
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ),
               ),
@@ -206,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       tr(context, 'orDivider'),
                       style: TextStyle(
                         color: AppColors.mutedText,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -244,7 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     tr(context, 'noAccount'),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: AppColors.mutedText,
                     ),
                   ),
@@ -261,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text(
                       tr(context, 'createAccount'),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

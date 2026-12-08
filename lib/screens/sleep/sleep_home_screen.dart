@@ -239,7 +239,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
                                               ),
                                               style: TextStyle(
                                                 color: sleepMuted,
-                                                fontSize: 11,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
@@ -334,7 +334,7 @@ class _SleepGoalCard extends StatelessWidget {
                     : sleepTextFor(context, 'Recommended', 'مقترح'),
                 style: TextStyle(
                   color: sleepMuted,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -457,7 +457,7 @@ class _SleepGoalDialogState extends State<_SleepGoalDialog> {
           const SizedBox(height: 9),
           Text(
             _error!,
-            style: TextStyle(color: appPalette.red, fontSize: 12),
+            style: TextStyle(color: appPalette.red, fontSize: 13),
           ),
         ],
       ],
@@ -555,7 +555,7 @@ class _LatestSleepCard extends StatelessWidget {
           sleepLocalizedDate(context, record.wakeUpAt),
           style: TextStyle(
             color: sleepMuted,
-            fontSize: 11,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -597,7 +597,7 @@ class _SleepTimeStat extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: sleepMuted,
-                  fontSize: 10,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),

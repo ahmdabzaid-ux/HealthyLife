@@ -231,7 +231,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                       cardioCountLabel(context, visible.length),
                       style: TextStyle(
                         color: WorkoutColors.muted,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -279,7 +279,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
           ),
           hintStyle: TextStyle(
             color: WorkoutColors.muted,
-            fontSize: 12.5,
+            fontSize: 13,
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
@@ -307,7 +307,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
       text,
       style: TextStyle(
         color: WorkoutColors.text,
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: FontWeight.w900,
       ),
     );
@@ -332,7 +332,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             ),
             style: TextStyle(
               color: WorkoutColors.muted,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.5,
             ),
           ),

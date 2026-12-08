@@ -110,7 +110,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                         Text(
                           workoutText(context, 'Bro Split', 'Bro Split'),
                           style: TextStyle(
-                            color: appPalette.surface,
+                            color: appPalette.onPrimary,
                             fontSize: 25,
                             fontWeight: FontWeight.w900,
                           ),
@@ -123,8 +123,8 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                             'مجموعة عضلية أساسية واحدة في كل يوم تدريب',
                           ),
                           style: TextStyle(
-                            color: appPalette.surface,
-                            fontSize: 12,
+                            color: appPalette.onPrimary,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -209,7 +209,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                     ),
                     style: TextStyle(
                       color: WorkoutColors.muted,
-                      fontSize: 11,
+                      fontSize: 13,
                       height: 1.45,
                     ),
                   ),
@@ -246,7 +246,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
               child: Text(
                 workoutText(context, 'Change plan', 'تغيير الخطة'),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -290,7 +290,7 @@ class _PlanStat extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: WorkoutColors.muted,
-            fontSize: 9.5,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -340,7 +340,7 @@ class _DayPreviewRow extends StatelessWidget {
                   dayLabel,
                   style: TextStyle(
                     color: WorkoutColors.muted,
-                    fontSize: 10.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -362,7 +362,7 @@ class _DayPreviewRow extends StatelessWidget {
                 : '${day.exercises.length} ${workoutText(context, 'exercises', 'تمارين')}',
             style: TextStyle(
               color: WorkoutColors.primary,
-              fontSize: 10.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),

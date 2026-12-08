@@ -7,6 +7,7 @@ import 'app/app_locale.dart';
 import 'app/app_palette.dart';
 import 'app/app_theme.dart';
 import 'app/app_theme_mode.dart';
+import 'app/latin_digits_localizations.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/profile/personal_information_screen.dart';
@@ -107,7 +108,9 @@ class _HealthyLifeAppState extends State<HealthyLifeApp>
               locale: locale,
               supportedLocales: const [Locale('en'), Locale('ar')],
               localizationsDelegates: const [
-                GlobalMaterialLocalizations.delegate,
+                // Arabic dates with Latin digits, so the date picker matches
+                // the numbers the rest of the app prints.
+                LatinDigitsMaterialLocalizationsDelegate(),
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],

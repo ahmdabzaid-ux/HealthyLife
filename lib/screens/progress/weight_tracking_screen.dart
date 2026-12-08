@@ -328,7 +328,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 11,
+            fontSize: 13,
             height: 1.4,
           ),
         ),
@@ -367,7 +367,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
             ),
             style: TextStyle(
               color: AppColors.mutedText,
-              fontSize: 12.5,
+              fontSize: 13,
               height: 1.45,
             ),
           ),
@@ -415,7 +415,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 _text('kg', 'كجم'),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -425,7 +425,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           Text(
             '${_text('Latest measurement', 'آخر قياس')} · '
             '${weightFormatDate(latest.recordedAt, isArabic: _isArabic)}',
-            style: TextStyle(color: AppColors.mutedText, fontSize: 11.5),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 14),
           Divider(height: 1, color: AppColors.border),
@@ -458,7 +458,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         children: <Widget>[
           Text(
             label,
-            style: TextStyle(color: AppColors.mutedText, fontSize: 10.5),
+            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -518,7 +518,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 12,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -545,7 +545,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.mutedText,
-                      fontSize: 11.5,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -621,7 +621,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 12,
+                    fontSize: 13,
                     height: 1.4,
                   ),
                 ),
@@ -650,7 +650,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   weightFormatKg(goal.startKg),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
                 const Spacer(),
@@ -658,7 +658,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   '${goal.percent}%',
                   style: TextStyle(
                     color: AppColors.primary,
-                    fontSize: 10.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -667,7 +667,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   weightFormatKg(goal.targetKg),
                   style: TextStyle(
                     color: AppColors.mutedText,
-                    fontSize: 10.5,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -677,7 +677,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               _goalExplanation(goal),
               style: TextStyle(
                 color: AppColors.mutedText,
-                fontSize: 11.5,
+                fontSize: 13,
                 height: 1.45,
               ),
             ),
@@ -694,7 +694,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 child: Text(
                   _text('Change target', 'تغيير الهدف'),
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -754,7 +754,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 _entries.length.toString(),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 11.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -785,7 +785,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 11,
+                  fontSize: 13,
                 ),
               ),
             ),
@@ -811,7 +811,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                       _text('kg', 'كجم'),
                       style: TextStyle(
                         color: AppColors.mutedText,
-                        fontSize: 10.5,
+                        fontSize: 13,
                       ),
                     ),
                     if (change != null && change.abs() >= 0.05) ...<Widget>[
@@ -990,7 +990,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                 _text('Weight in kg', 'الوزن بالكجم'),
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1032,7 +1032,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                         _text('Measurement date', 'تاريخ القياس'),
                         style: TextStyle(
                           color: AppColors.mutedText,
-                          fontSize: 12.5,
+                          fontSize: 13,
                         ),
                       ),
                       const Spacer(),
@@ -1040,7 +1040,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                         weightFormatDate(_date, isArabic: _isArabic),
                         style: TextStyle(
                           color: AppColors.text,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1207,7 +1207,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 12,
+                  fontSize: 13,
                   height: 1.4,
                 ),
               ),
@@ -1216,7 +1216,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                 _text('Target in kg', 'الهدف بالكجم'),
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1446,7 +1446,7 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
                             ),
                             style: TextStyle(
                               color: appPalette.muted,
-                              fontSize: 9.5,
+                              fontSize: 13,
                             ),
                           ),
                           const SizedBox(height: 1),
@@ -1454,8 +1454,8 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
                             '${weightFormatKg(widget.points[selected].kg)} '
                             '${widget.isArabic ? 'كجم' : 'kg'}',
                             style: TextStyle(
-                              color: appPalette.surface,
-                              fontSize: 11,
+                              color: appPalette.onPrimary,
+                              fontSize: 13,
                               fontWeight: FontWeight.w800,
                             ),
                             ),
@@ -1539,7 +1539,7 @@ class _WeightChartPainter extends CustomPainter {
             '${weightFormatKg(target)}',
         style: TextStyle(
           color: appPalette.muted,
-          fontSize: 9,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           fontFamily: fontFamily,
         ),
@@ -1639,7 +1639,7 @@ class _WeightChartPainter extends CustomPainter {
           text: weightFormatKg(values[i]),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 9,
+            fontSize: 13,
             fontFamily: fontFamily,
           ),
         ),
@@ -1660,7 +1660,7 @@ class _WeightChartPainter extends CustomPainter {
           text: weightFormatShortDate(points[index].date, isArabic: isArabic),
           style: TextStyle(
             color: AppColors.mutedText,
-            fontSize: 9,
+            fontSize: 13,
             fontFamily: fontFamily,
           ),
         ),

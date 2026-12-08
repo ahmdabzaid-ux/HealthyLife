@@ -127,8 +127,8 @@ class _Chip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: active ? appPalette.surface : AppColors.mutedText,
-                fontSize: 12,
+                color: active ? appPalette.onPrimary : AppColors.mutedText,
+                fontSize: 13,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
@@ -184,7 +184,7 @@ class ProgressSectionTitle extends StatelessWidget {
             ),
             child: Text(
               trailing!,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ),
       ],
@@ -260,7 +260,7 @@ class ProgressLinkTile extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -305,7 +305,7 @@ class ProgressPill extends StatelessWidget {
         text,
         style: TextStyle(
           color: color,
-          fontSize: 11,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
       ),
