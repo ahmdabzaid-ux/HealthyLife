@@ -416,12 +416,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  _text(
-                    'Active days: ${data.activeDays} of ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)}',
-                    'أيام النشاط: ${data.activeDays} من ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)}',
-                  ),
+                  trArgs(context, 'progressActiveDaysOfRange', [
+                    '${data.activeDays}',
+                    '${data.days}',
+                    progressDaysLabel(data.days, isArabic: _isArabic),
+                  ]),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
@@ -630,12 +629,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              'Over $loggedDays logged '
-                  '${progressDaysLabel(loggedDays, isArabic: _isArabic)}',
-              'على $loggedDays '
-                  '${progressDaysLabel(loggedDays, isArabic: _isArabic)} مسجل',
-            ),
+            trArgs(context, 'progressOverLoggedDays', [
+              '$loggedDays',
+              progressDaysLabel(loggedDays, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -664,12 +661,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                   if (data.daysWithGoal > 0)
                     ProgressPill(
-                      text: _text(
-                        '${data.daysInsideTarget} of ${data.daysWithGoal} '
-                            'on target',
-                        '${data.daysInsideTarget} من ${data.daysWithGoal} '
-                            'داخل الهدف',
-                      ),
+                      text: trArgs(context, 'progressDaysInsideTarget', [
+                        '${data.daysInsideTarget}',
+                        '${data.daysWithGoal}',
+                      ]),
                       color: _success,
                       background: _successBackground,
                     ),
@@ -710,14 +705,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 data.fatTargetG != null) ...<Widget>[
               const SizedBox(height: 8),
               Text(
-                _text(
-                  'Targets: protein ${_grams(data.proteinTargetG)}, '
-                      'carbs ${_grams(data.carbsTargetG)}, '
-                      'fat ${_grams(data.fatTargetG)} per day',
-                  'الهدف: بروتين ${_grams(data.proteinTargetG)}، '
-                      'كربوهيدرات ${_grams(data.carbsTargetG)}، '
-                      'دهون ${_grams(data.fatTargetG)} في اليوم',
-                ),
+                trArgs(context, 'progressMacroTargetsLine', [
+                  _grams(data.proteinTargetG),
+                  _grams(data.carbsTargetG),
+                  _grams(data.fatTargetG),
+                ]),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -805,12 +797,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              'Over ${data.loggedDays} logged '
-                  '${progressDaysLabel(data.loggedDays, isArabic: _isArabic)}',
-              'على ${data.loggedDays} '
-                  '${progressDaysLabel(data.loggedDays, isArabic: _isArabic)} مسجل',
-            ),
+            trArgs(context, 'progressOverLoggedDays', [
+              '${data.loggedDays}',
+              progressDaysLabel(data.loggedDays, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -830,14 +820,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ),
                 Text(
-                  _text(
-                    '${data.daysAchieved} of ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)} '
-                        'reached',
-                    '${data.daysAchieved} من ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)} '
-                        'وصلت للهدف',
-                  ),
+                  trArgs(context, 'progressDaysReachedGoal', [
+                    '${data.daysAchieved}',
+                    '${data.days}',
+                    progressDaysLabel(data.days, isArabic: _isArabic),
+                  ]),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
@@ -959,13 +946,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              '${data.nights} '
-                  '${progressNightsLabel(data.nights, isArabic: _isArabic)} '
-                  'recorded',
-              '${data.nights} '
-                  '${progressNightsLabel(data.nights, isArabic: _isArabic)} مسجلة',
-            ),
+            trArgs(context, 'progressNightsRecorded', [
+              '${data.nights}',
+              progressNightsLabel(data.nights, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),

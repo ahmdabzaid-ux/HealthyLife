@@ -594,12 +594,11 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             color: _workoutColor,
             background: _workoutBackground,
             title: tr(context, 'weeklyWorkouts'),
-            detail: _text(
-              '$_workoutsDone of $_weeklyTarget '
-                  '${progressSessionsLabel(_weeklyTarget, isArabic: _isArabic)}',
-              '$_workoutsDone من $_weeklyTarget '
-                  '${progressSessionsLabel(_weeklyTarget, isArabic: _isArabic)}',
-            ),
+            detail: trArgs(context, 'progressWeeklySessionsSummary', [
+              '$_workoutsDone',
+              '$_weeklyTarget',
+              progressSessionsLabel(_weeklyTarget, isArabic: _isArabic),
+            ]),
             reading: _workoutGoal,
             onTap: _editWeeklyTarget,
             actionHint: _customWeeklyTarget

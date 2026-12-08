@@ -93,8 +93,6 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void initState() {
     super.initState();
@@ -670,12 +668,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           'progressCountsUpFromYourStartingWeightToTheTargetGoingAboveTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.maintain:
-        return _text(
-          'Your goal is to stay around ${weightFormatKg(goal.targetKg)} kg. '
-              'The bar measures how close you are, not how much you lose.',
-          'هدفك إنك تفضل حوالين ${weightFormatKg(goal.targetKg)} كجم. الشريط '
-              'يقيس قربك من الهدف لا مقدار النزول.',
-        );
+        return trArgs(context, 'progressWeightGoalHint', [
+          weightFormatKg(goal.targetKg),
+        ]);
     }
   }
 

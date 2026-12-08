@@ -20,8 +20,6 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -45,11 +43,10 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
     final value = double.tryParse(raw);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
+        _error = trArgs(context, 'progressWeightRangeError', [
+          '${weightMinKg.toInt()}',
+          '${weightMaxKg.toInt()}',
+        ]);
       });
       return;
     }
@@ -252,10 +249,6 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
   bool _saving = false;
   String? _error;
 
-  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -273,11 +266,10 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
     final value = double.tryParse(raw);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
+        _error = trArgs(context, 'progressWeightRangeError', [
+          '${weightMinKg.toInt()}',
+          '${weightMaxKg.toInt()}',
+        ]);
       });
       return;
     }

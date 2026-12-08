@@ -1692,4 +1692,28 @@ const Map<String, List<String>> _strings = {
     'No water goal set. Set one on the Water page to see how many days reach it.',
     'لا يوجد هدف مياه محدد. حدده من صفحة المياه لترى عدد الأيام التي وصلت فيها إلى الهدف.',
   ],
+  'progressActiveDaysOfRange': [
+    'Active days: {0} of {1} {2}',
+    'أيام النشاط: {0} من {1} {2}',
+  ],
+  'progressOverLoggedDays': ['Over {0} logged {1}', 'على {0} {1} مسجل'],
+  'progressDaysInsideTarget': ['{0} of {1} on target', '{0} من {1} داخل الهدف'],
+  'progressMacroTargetsLine': [
+    'Targets: protein {0}, carbs {1}, fat {2} per day',
+    'الهدف: بروتين {0}، كربوهيدرات {1}، دهون {2} في اليوم',
+  ],
+  'progressDaysReachedGoal': [
+    '{0} of {1} {2} reached',
+    '{0} من {1} {2} وصلت للهدف',
+  ],
+  'progressNightsRecorded': ['{0} {1} recorded', '{0} {1} مسجلة'],
+  'progressWeeklySessionsSummary': ['{0} of {1} {2}', '{0} من {1} {2}'],
+  'progressWeightRangeError': [
+    'Enter a weight between {0} and {1} kg.',
+    'اكتب وزن بين {0} و{1} كجم.',
+  ],
+  'progressWeightGoalHint': [
+    'Your goal is to stay around {0} kg. The bar measures how close you are, not how much you lose.',
+    'هدفك إنك تفضل حوالين {0} كجم. الشريط يقيس قربك من الهدف لا مقدار النزول.',
+  ],
 };
