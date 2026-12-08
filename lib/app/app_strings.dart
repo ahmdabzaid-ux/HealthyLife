@@ -1618,4 +1618,14 @@ const Map<String, List<String>> _strings = {
   'addSavedMealTo': ['Add saved meal to', 'إضافة الوجبة المحفوظة إلى'],
   'add': ['Add', 'إضافة'],
   'templateName': ['Template name', 'اسم القالب'],
+  'noMatchingSplitsFound': [
+    'No matching splits found.',
+    'لا توجد نتائج مطابقة.',
+  ],
+  'yourSavedAccountCouldNotBeOpenedOnThisDeviceSoPleaseSignInAgain': [
+    'Your saved account could not be opened on this device, so please sign in again.',
+    'تعذّر فتح الحساب المحفوظ على هذا الجهاز، فسجّل الدخول مرة أخرى.',
+  ],
+  'there': ['there', 'صديقي'],
+  'back': ['Back', 'رجوع'],
 };

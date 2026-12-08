@@ -61,7 +61,6 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
   Widget build(BuildContext context) {
     watchAppPalette(context);
 
-    final isArabic = workoutIsArabic(context);
     final query = _query.trim().toLowerCase();
     final splits = WorkoutCatalog.splits.where((split) {
       if (query.isEmpty) return true;
@@ -115,9 +114,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
           if (splits.isEmpty)
             WorkoutGlassCard(
               child: Text(
-                isArabic
-                    ? 'لا توجد نتائج مطابقة.'
-                    : 'No matching splits found.',
+                tr(context, 'noMatchingSplitsFound'),
                 style: TextStyle(color: WorkoutColors.muted),
               ),
             )
