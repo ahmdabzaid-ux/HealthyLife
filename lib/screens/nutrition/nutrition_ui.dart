@@ -4,6 +4,7 @@ import '../../app/app_theme.dart';
 import '../../models/nutrition_models.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 Color get nutritionBlue => appPalette.accent;
 Color get nutritionBackground => appPalette.background;
@@ -390,21 +391,13 @@ class NutritionEmptyState extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 12),
-        child: Column(
-          children: <Widget>[
-            Container(width: 66, height: 66, decoration: BoxDecoration(color: nutritionPaleBlue, shape: BoxShape.circle), child: Icon(icon, color: nutritionBlue, size: 30)),
-            const SizedBox(height: 12),
-            Text(title, textAlign: TextAlign.center, style: TextStyle(color: nutritionText, fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: 6),
-            Text(message, textAlign: TextAlign.center, style: TextStyle(color: nutritionMuted, height: 1.4)),
-            if (actionLabel != null) ...<Widget>[
-              const SizedBox(height: 14),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
-        ),
+  Widget build(BuildContext context) => AppEmptyState(
+        icon: icon,
+        color: nutritionBlue,
+        message: title,
+        detail: message,
+        actionLabel: actionLabel,
+        onAction: onAction,
       );
 }
 

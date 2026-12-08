@@ -6,6 +6,7 @@ import 'bro_split_schedule_screen.dart';
 import 'workout_splits_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class BroSplitOverviewScreen extends StatefulWidget {
   const BroSplitOverviewScreen({super.key});
@@ -66,7 +67,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
     final isSelected = _selectedSplitId == BroSplitPlan.splitId;
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Bro Split', 'Bro Split'),
       ),
       body: ListView(

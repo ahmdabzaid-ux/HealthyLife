@@ -6,6 +6,7 @@ import '../../services/workout_plan_selection_repository.dart';
 import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class WorkoutSplitsScreen extends StatefulWidget {
   const WorkoutSplitsScreen({super.key});
@@ -67,7 +68,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(
           context,
           'Strength Training Plans',

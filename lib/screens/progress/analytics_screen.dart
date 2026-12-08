@@ -18,6 +18,7 @@ import 'progress_analytics.dart';
 import 'progress_format.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _success => appPalette.green;
@@ -287,19 +288,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppBar(
-        backgroundColor: _pageColor,
-        foregroundColor: AppColors.text,
-        elevation: 0,
-        centerTitle: false,
-        title: Text(
-          _text('Analytics', 'التحليلات'),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+      appBar: AppPageHeader(
+        title: _text('Analytics', 'التحليلات'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

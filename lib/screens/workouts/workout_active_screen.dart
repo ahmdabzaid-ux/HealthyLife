@@ -5,6 +5,7 @@ import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Exercise-level completion only: no weight inputs, per-set checkboxes,
 /// rep-entry controls, or workout/rest countdown timers are shown here.
@@ -213,7 +214,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Active Workout', 'التمرين الحالي'),
       ),
       body: ListView(

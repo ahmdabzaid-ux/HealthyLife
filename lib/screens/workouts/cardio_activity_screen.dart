@@ -12,6 +12,7 @@ import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// One cardio activity: what it is, and the form that logs a session of it.
 class CardioActivityScreen extends StatefulWidget {
@@ -199,7 +200,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: cardioActivityTitle(context, activity),
       ),
       body: _loading

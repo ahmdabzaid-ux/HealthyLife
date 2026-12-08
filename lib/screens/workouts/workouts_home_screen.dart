@@ -10,6 +10,7 @@ import 'workout_active_plan.dart';
 import 'workout_history_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Main Workouts tab. The parent HomeScreen still owns the app bottom navigation.
 ///
@@ -107,6 +108,15 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
+      appBar: AppPageHeader(
+        title: workoutText(context, 'Workouts', 'التمارين'),
+        subtitle: workoutText(
+          context,
+          'Plan your training and keep track of your activity.',
+          'نظّم تدريباتك وتابع نشاطك الرياضي.',
+        ),
+        onBack: widget.onBack,
+      ),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -115,59 +125,6 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Material(
-                    color: appPalette.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      onTap: widget.onBack,
-                      borderRadius: BorderRadius.circular(14),
-                      child: SizedBox(
-                        width: 42,
-                        height: 42,
-                        child: Center(
-                          child: IconTheme(
-                            data: IconThemeData(
-                              color: WorkoutColors.text,
-                              size: 23,
-                            ),
-                            child: BackButtonIcon(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      workoutText(context, 'Workouts', 'التمارين'),
-                      style: TextStyle(
-                        color: WorkoutColors.text,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 52),
-                child: Text(
-                  workoutText(
-                    context,
-                    'Plan your training and keep track of your activity.',
-                    'نظّم تدريباتك وتابع نشاطك الرياضي.',
-                  ),
-                  style: TextStyle(
-                    color: WorkoutColors.muted,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-              ),
               const SizedBox(height: 16),
               _CurrentPlanCard(
                 active: _activePlan,

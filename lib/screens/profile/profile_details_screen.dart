@@ -10,6 +10,7 @@ import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Read-only profile details. The user edits these fields on EditProfileScreen.
 class ProfileDetailsScreen extends StatefulWidget {
@@ -94,36 +95,16 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       textDirection: direction,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppBar(
-          backgroundColor: AppColors.pageBackground,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: _text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            _text('Profile', 'الملف الشخصي'),
-            style: TextStyle(
-              color: AppColors.primary,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          actions: [
+        appBar: AppPageHeader(
+        title: _text('Profile', 'الملف الشخصي'),
+        actions: [
             IconButton(
               tooltip: _text('Settings', 'الإعدادات'),
               onPressed: _openSettings,
               icon: Icon(Icons.settings_outlined, color: AppColors.primary),
             ),
           ],
-        ),
+      ),
         body: SafeArea(
           top: false,
           child: _isLoading

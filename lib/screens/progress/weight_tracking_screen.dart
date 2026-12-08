@@ -9,6 +9,7 @@ import '../../models/weight_goal.dart';
 import '../../services/weight_repository.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -236,28 +237,8 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppBar(
-        backgroundColor: _pageColor,
-        foregroundColor: AppColors.text,
-        elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            }
-          },
-          icon: const BackButtonIcon(),
-        ),
-        title: Text(
-          _text('Weight tracking', 'تتبع الوزن'),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+      appBar: AppPageHeader(
+        title: _text('Weight tracking', 'تتبع الوزن'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

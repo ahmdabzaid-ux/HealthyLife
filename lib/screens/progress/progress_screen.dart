@@ -21,6 +21,7 @@ import 'progress_format.dart';
 import 'progress_widgets.dart';
 import 'weight_tracking_screen.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -355,26 +356,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppBar(
-        backgroundColor: _pageColor,
-        foregroundColor: AppColors.text,
-        elevation: 0,
-        centerTitle: false,
-        leading: widget.onBack == null
-            ? null
-            : IconButton(
-                tooltip: _text('Back to Home', 'العودة للرئيسية'),
-                onPressed: widget.onBack,
-                icon: const BackButtonIcon(),
-              ),
-        title: Text(
-          _text('Progress', 'التقدم'),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+      appBar: AppPageHeader(
+        title: _text('Progress', 'التقدم'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

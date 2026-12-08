@@ -8,6 +8,7 @@ import 'workout_session_details_screen.dart';
 import 'workout_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class WorkoutHistoryScreen extends StatefulWidget {
   const WorkoutHistoryScreen({super.key, this.repository});
@@ -113,7 +114,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Workout History', 'سجل التمارين'),
       ),
       body: FutureBuilder<List<WorkoutSession>>(

@@ -13,6 +13,7 @@ import 'nutrition_add_food_sheet.dart';
 import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Nutrition tab/screen. No Water Tracking is included here.
 /// Inject a backend-backed NutritionRepository when the API contract is ready.
@@ -392,18 +393,9 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     return Theme(
       data: nutritionTheme(),
       child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-  tooltip: nutritionTextFor(
-    context,
-    'Back to Home',
-    'العودة للرئيسية',
-  ),
-  onPressed: widget.onBack,
-  icon: const BackButtonIcon(),
-),
-          title: Text(nutritionTextFor(context, 'Nutrition', 'التغذية')),
-          actions: <Widget>[
+        appBar: AppPageHeader(
+        title: nutritionTextFor(context, 'Nutrition', 'التغذية'),
+        actions: <Widget>[
             IconButton(tooltip: nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'), onPressed: _openWeekly, icon: const Icon(Icons.insights_rounded)),
             IconButton(tooltip: nutritionTextFor(context, 'Nutrition Goals', 'أهداف التغذية'), onPressed: _openGoals, icon: const Icon(Icons.flag_outlined)),
             PopupMenuButton<String>(
@@ -423,6 +415,11 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
               ],
             ),
           ],
+      ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+        floatingActionButton: AppAddButton(
+          label: nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
+          onPressed: () => _addFood('breakfast'),
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -474,7 +471,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                             Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Some entries have missing macro values. Known totals may be partial.', 'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.'), style: TextStyle(color: nutritionMuted, fontSize: 13))),
                         ])),
                         const SizedBox(height: 18),
-                        NutritionSectionTitle(nutritionTextFor(context, 'Today’s Meals', 'وجبات اليوم'), actionLabel: nutritionTextFor(context, 'Add calories', 'إضافة سعرات'), onAction: () => _quickCalories('snacks')),
+                        NutritionSectionTitle(nutritionTextFor(context, 'Today’s Meals', 'وجبات اليوم')),
                         if (_entries.isEmpty)
                           NutritionCard(child: NutritionEmptyState(
                             title: nutritionTextFor(context, 'No food logged yet', 'لم يتم تسجيل طعام بعد'),
@@ -533,7 +530,6 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
             Text(nutritionFormatMeal(mealId, context), style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900)),
             Text('${nutritionAmount(context, calories, 'kcal')} · ${nutritionCountText(context, entries.length, nutritionItemsNoun)}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: TextStyle(color: nutritionMuted, fontSize: 13)),
           ])),
-          IconButton(tooltip: nutritionTextFor(context, 'Add food', 'إضافة طعام'), onPressed: () => _addFood(mealId), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 29)),
           PopupMenuButton<String>(
             onSelected: (value) { if (value == 'quick') _quickCalories(mealId); if (value == 'save') _saveMeal(mealId); if (value == 'copy') _copyMeal(mealId); },
             itemBuilder: (_) => <PopupMenuEntry<String>>[

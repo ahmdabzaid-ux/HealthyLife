@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// Profile > Help. Real answers about where the data lives and what still
 /// needs the account server.
@@ -60,22 +61,9 @@ class HelpScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppBar(
-          backgroundColor: appPalette.surface,
-          foregroundColor: AppColors.primary,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          ),
-          title: Text(
-            text('Help', 'المساعدة'),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: text('Help', 'المساعدة'),
+      ),
         body: SafeArea(
           top: false,
           child: ListView.separated(

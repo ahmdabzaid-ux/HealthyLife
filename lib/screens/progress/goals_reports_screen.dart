@@ -29,6 +29,7 @@ import 'progress_goals.dart';
 import 'report_pdf.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 Color get _pageColor => appPalette.background;
 Color get _success => appPalette.green;
@@ -382,19 +383,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppBar(
-        backgroundColor: _pageColor,
-        foregroundColor: AppColors.text,
-        elevation: 0,
-        centerTitle: false,
-        title: Text(
-          _text('Goals & reports', 'الأهداف والتقارير'),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-          ),
-        ),
+      appBar: AppPageHeader(
+        title: _text('Goals & reports', 'الأهداف والتقارير'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

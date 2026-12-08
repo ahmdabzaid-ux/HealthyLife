@@ -6,6 +6,7 @@ import '../../services/workout_history_repository.dart';
 import 'workout_active_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 class WorkoutSessionDetailsScreen extends StatefulWidget {
   const WorkoutSessionDetailsScreen({
@@ -229,7 +230,7 @@ class _WorkoutSessionDetailsScreenState
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: WorkoutPageAppBar(
+      appBar: AppPageHeader(
         title: workoutText(context, 'Workout Details', 'تفاصيل التمرين'),
       ),
       body: ListView(

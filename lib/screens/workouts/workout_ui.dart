@@ -178,27 +178,6 @@ String workoutTodayDetailLabel(
       '${workoutExercisesDoneLabel(context, exercises)}';
 }
 
-class WorkoutPageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const WorkoutPageAppBar({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) => AppBar(
-    title: Text(
-      title,
-      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-    ),
-    backgroundColor: WorkoutColors.background,
-    foregroundColor: WorkoutColors.text,
-    elevation: 0,
-    centerTitle: false,
-  );
-}
-
 class WorkoutSectionTitle extends StatelessWidget {
   const WorkoutSectionTitle({
     super.key,

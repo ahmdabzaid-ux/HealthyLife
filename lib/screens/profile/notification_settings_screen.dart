@@ -6,6 +6,7 @@ import '../../services/reminders/notification_preferences.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import '../../services/reminders/reminder_scheduler.dart';
 import '../../app/app_palette.dart';
+import '../../widgets/app_page_header.dart';
 
 /// HealthyLife notification preferences.
 ///
@@ -132,30 +133,9 @@ class _NotificationSettingsScreenState
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppBar(
-          backgroundColor: appPalette.surface,
-          foregroundColor: AppColors.primary,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: _text('Back', 'رجوع'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            _text('Notification Settings', 'إعدادات الإشعارات'),
-            style: TextStyle(
-              color: AppColors.primary,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
+        appBar: AppPageHeader(
+        title: _text('Notification Settings', 'إعدادات الإشعارات'),
+      ),
         body: SafeArea(
           top: false,
           child: _isLoading

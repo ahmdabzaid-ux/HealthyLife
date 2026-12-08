@@ -10,6 +10,7 @@ import '../common/app_format.dart';
 import '../common/app_dialogs.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_theme.dart';
+import '../../widgets/app_page_header.dart';
 
 class WaterAddSheet extends StatefulWidget {
   const WaterAddSheet({super.key, required this.quickAddAmountsMl});
@@ -265,16 +266,16 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
   Widget build(BuildContext context) => Theme(
         data: AppTheme.of(appPalette),
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(waterTextFor(context, 'Edit Water Entry', 'تعديل تسجيل المياه')),
-            actions: <Widget>[
+          appBar: AppPageHeader(
+        title: waterTextFor(context, 'Edit Water Entry', 'تعديل تسجيل المياه'),
+        actions: <Widget>[
               IconButton(
                 onPressed: _delete,
                 icon: const Icon(Icons.delete_outline_rounded),
                 tooltip: waterTextFor(context, 'Delete entry', 'حذف التسجيل'),
               ),
             ],
-          ),
+      ),
           body: ListView(
             padding: const EdgeInsets.all(18),
             children: <Widget>[
@@ -384,7 +385,9 @@ class _WaterGoalScreenState extends State<WaterGoalScreen> {
   Widget build(BuildContext context) => Theme(
         data: AppTheme.of(appPalette),
         child: Scaffold(
-          appBar: AppBar(title: Text(waterTextFor(context, 'Daily Water Goal', 'هدف المياه اليومي'))),
+          appBar: AppPageHeader(
+        title: waterTextFor(context, 'Daily Water Goal', 'هدف المياه اليومي'),
+      ),
           body: ListView(
             padding: const EdgeInsets.all(18),
             children: <Widget>[
@@ -559,7 +562,9 @@ class _WaterHistoryScreenState extends State<WaterHistoryScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppBar(title: Text(waterTextFor(context, 'Water History', 'سجل المياه'))),
+        appBar: AppPageHeader(
+        title: waterTextFor(context, 'Water History', 'سجل المياه'),
+      ),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: waterBlue))
             : _failed
@@ -769,22 +774,9 @@ class _WaterDayDetailsScreenState extends State<WaterDayDetailsScreen> {
   Widget build(BuildContext context) => Theme(
         data: AppTheme.of(appPalette),
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(waterTextFor(context, 'Day Details', 'تفاصيل اليوم')),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(24),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    waterDateText(context, widget.date),
-                    style: TextStyle(color: waterMuted, fontSize: 13),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          appBar: AppPageHeader(
+        title: waterTextFor(context, 'Day Details', 'تفاصيل اليوم'),
+      ),
           body: _loading
               ? Center(child: CircularProgressIndicator(color: waterBlue))
               : _failed
@@ -920,7 +912,9 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppBar(title: Text(waterTextFor(context, 'Weekly Insights', 'الملخص الأسبوعي'))),
+        appBar: AppPageHeader(
+        title: waterTextFor(context, 'Weekly Insights', 'الملخص الأسبوعي'),
+      ),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: waterBlue))
             : _failed
@@ -1240,7 +1234,9 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Widget build(BuildContext context) => Theme(
         data: AppTheme.of(appPalette),
         child: Scaffold(
-          appBar: AppBar(title: Text(waterTextFor(context, 'Water Reminders', 'تذكيرات المياه'))),
+          appBar: AppPageHeader(
+        title: waterTextFor(context, 'Water Reminders', 'تذكيرات المياه'),
+      ),
           body: _loading
               ? Center(child: CircularProgressIndicator(color: waterBlue))
               : _failed
@@ -1425,7 +1421,9 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
   Widget build(BuildContext context) => Theme(
         data: AppTheme.of(appPalette),
         child: Scaffold(
-          appBar: AppBar(title: Text(waterTextFor(context, 'Water Settings', 'إعدادات المياه'))),
+          appBar: AppPageHeader(
+        title: waterTextFor(context, 'Water Settings', 'إعدادات المياه'),
+      ),
           body: _loading
               ? Center(child: CircularProgressIndicator(color: waterBlue))
               : _failed
