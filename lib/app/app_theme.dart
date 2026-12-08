@@ -58,7 +58,7 @@ class AppTheme {
               : BorderSide(color: color, width: width),
         );
 
-    return ThemeData(
+    final ThemeData theme = ThemeData(
       useMaterial3: true,
       brightness: scheme.brightness,
       colorScheme: scheme,
@@ -66,7 +66,7 @@ class AppTheme {
       canvasColor: isDark ? palette.background : appPalette.surface,
       cardColor: palette.surface,
       dividerColor: palette.border,
-      fontFamily: 'Roboto',
+      fontFamily: 'Cairo',
       extensions: <ThemeExtension<dynamic>>[palette],
       textTheme: TextTheme(
         headlineMedium: TextStyle(
@@ -167,6 +167,33 @@ class AppTheme {
         color: palette.primary,
         linearTrackColor: palette.track,
       ),
+    );
+    // Cairo needs a taller line than Roboto so Arabic letters with their marks
+    // never touch the line above or below.
+    return theme.copyWith(textTheme: _arabicLineHeights(theme.textTheme));
+  }
+
+  /// Line heights tuned for Arabic: 1.5 for running text, a little tighter for
+  /// the very large headings.
+  static TextTheme _arabicLineHeights(TextTheme text) {
+    TextStyle? at(TextStyle? style, double height) =>
+        style?.copyWith(height: height);
+    return TextTheme(
+      displayLarge: at(text.displayLarge, 1.25),
+      displayMedium: at(text.displayMedium, 1.25),
+      displaySmall: at(text.displaySmall, 1.3),
+      headlineLarge: at(text.headlineLarge, 1.3),
+      headlineMedium: at(text.headlineMedium, 1.35),
+      headlineSmall: at(text.headlineSmall, 1.35),
+      titleLarge: at(text.titleLarge, 1.4),
+      titleMedium: at(text.titleMedium, 1.45),
+      titleSmall: at(text.titleSmall, 1.5),
+      bodyLarge: at(text.bodyLarge, 1.5),
+      bodyMedium: at(text.bodyMedium, 1.5),
+      bodySmall: at(text.bodySmall, 1.5),
+      labelLarge: at(text.labelLarge, 1.35),
+      labelMedium: at(text.labelMedium, 1.35),
+      labelSmall: at(text.labelSmall, 1.35),
     );
   }
 }
