@@ -13,10 +13,6 @@ Color get waterMuted => appPalette.muted;
 Color get waterLine => appPalette.border;
 Color get waterPaleBlue => appPalette.tintBlue;
 
-/// Picks the Arabic string when the app is in Arabic, the English one otherwise.
-String waterTextFor(BuildContext context, String en, String ar) =>
-    Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
-
 bool waterIsArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
 

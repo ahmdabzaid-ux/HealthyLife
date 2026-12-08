@@ -9,6 +9,7 @@ import 'water_ui.dart';
 import '../common/app_dialogs.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
@@ -103,11 +104,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = waterTextFor(
-          context,
-          'Couldn’t load your water log. Please retry.',
-          'تعذر تحميل سجل المياه. حاول مرة أخرى.',
-        );
+        _error = tr(context, 'couldnTLoadYourWaterLogPleaseRetry');
       });
     }
   }
@@ -165,15 +162,13 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            waterTextFor(
-              context,
-              '${waterAmountText(context, amountMl)} added',
-              'تمت إضافة ${waterAmountText(context, amountMl)}',
-            ),
+            trArgs(context, 'wateramounttextContextAmountmlAdded', <String>[
+              (waterAmountText(context, amountMl)),
+            ]),
           ),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
-            label: waterTextFor(context, 'Undo', 'تراجع'),
+            label: tr(context, 'undo'),
             onPressed: () async {
               await widget.repository.deleteEntry(entry.id);
               await _load();
@@ -184,14 +179,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
     } catch (error) {
       AppLog.warn('lib/screens/water/water_home_screen.dart', error);
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'Couldn’t add water. Please try again.',
-            'تعذر إضافة المياه. حاول مرة أخرى.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'couldnTAddWaterPleaseTryAgain'));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -221,13 +209,9 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
   Future<void> _deleteEntry(WaterEntry entry) async {
     final confirmed = await appConfirmDestructive(
       context,
-      title: waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
-      message: waterTextFor(
-        context,
-        'This entry will be removed from your water log.',
-        'سيتم حذف هذا التسجيل من سجل المياه.',
-      ),
-      confirmLabel: waterTextFor(context, 'Delete', 'حذف'),
+      title: tr(context, 'deleteWaterEntry'),
+      message: tr(context, 'thisEntryWillBeRemovedFromYourWaterLog'),
+      confirmLabel: tr(context, 'delete'),
     );
     if (confirmed != true) return;
     await widget.repository.deleteEntry(entry.id);
@@ -235,12 +219,10 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          waterTextFor(context, 'Water entry removed', 'تم حذف التسجيل'),
-        ),
+        content: Text(tr(context, 'waterEntryRemoved')),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
-          label: waterTextFor(context, 'Undo', 'تراجع'),
+          label: tr(context, 'undo'),
           onPressed: () async {
             await widget.repository.addEntry(
               amountMl: entry.amountMl,
@@ -313,33 +295,21 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
       data: AppTheme.of(appPalette),
       child: Scaffold(
         appBar: AppPageHeader(
-          title: waterTextFor(context, 'Water', 'المياه'),
-          subtitle: waterTextFor(
-            context,
-            'Stay hydrated for a healthier you',
-            'اشرب مياه كفاية لصحة أفضل',
-          ),
+          title: tr(context, 'water'),
+          subtitle: tr(context, 'stayHydratedForAHealthierYou'),
           actions: <Widget>[
             IconButton(
-              tooltip: waterTextFor(context, 'History', 'السجل'),
+              tooltip: tr(context, 'history'),
               onPressed: _openHistory,
               icon: const Icon(Icons.calendar_month_outlined),
             ),
             IconButton(
-              tooltip: waterTextFor(
-                context,
-                'Weekly insights',
-                'الملخص الأسبوعي',
-              ),
+              tooltip: tr(context, 'weeklyInsights'),
               onPressed: _openInsights,
               icon: const Icon(Icons.bar_chart_rounded),
             ),
             IconButton(
-              tooltip: waterTextFor(
-                context,
-                'Water settings',
-                'إعدادات المياه',
-              ),
+              tooltip: tr(context, 'waterSettings'),
               onPressed: _openSettings,
               icon: const Icon(Icons.settings_outlined),
             ),
@@ -382,11 +352,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      waterTextFor(
-                                        context,
-                                        'Daily Goal',
-                                        'الهدف اليومي',
-                                      ),
+                                      tr(context, 'dailyGoal'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.w800,
                                         color: waterText,
@@ -395,15 +361,16 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                     const SizedBox(height: 3),
                                     Text(
                                       _goalMl == null
-                                          ? waterTextFor(
+                                          ? tr(context, 'noGoalSetYet')
+                                          : trArgs(
                                               context,
-                                              'No goal set yet',
-                                              'لم تحدد هدفًا بعد',
-                                            )
-                                          : waterTextFor(
-                                              context,
-                                              '${waterLitersText(context, _goalMl!)} per day',
-                                              '${waterLitersText(context, _goalMl!)} يوميًا',
+                                              'waterliterstextContextGoalmlPerDay',
+                                              <String>[
+                                                (waterLitersText(
+                                                  context,
+                                                  _goalMl!,
+                                                )),
+                                              ],
                                             ),
                                       style: TextStyle(
                                         color: waterMuted,
@@ -417,16 +384,8 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                                 onPressed: _openGoal,
                                 child: Text(
                                   _goalMl == null
-                                      ? waterTextFor(
-                                          context,
-                                          'Set goal',
-                                          'حدد الهدف',
-                                        )
-                                      : waterTextFor(
-                                          context,
-                                          'Edit Goal',
-                                          'تعديل الهدف',
-                                        ),
+                                      ? tr(context, 'setGoal2')
+                                      : tr(context, 'editGoal'),
                                 ),
                               ),
                             ],
@@ -435,9 +394,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                       ),
                     ),
                     const SizedBox(height: 20),
-                    WaterSectionTitle(
-                      waterTextFor(context, 'Quick Add', 'إضافة سريعة'),
-                    ),
+                    WaterSectionTitle(tr(context, 'quickAdd')),
                     const SizedBox(height: 8),
                     Row(
                       children: <Widget>[
@@ -462,9 +419,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                     OutlinedButton.icon(
                       onPressed: _saving ? null : _openAddSheet,
                       icon: const Icon(Icons.add_rounded),
-                      label: Text(
-                        waterTextFor(context, 'Custom Amount', 'كمية مخصصة'),
-                      ),
+                      label: Text(tr(context, 'customAmount')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: waterBlue,
                         backgroundColor: waterPaleBlue,
@@ -478,17 +433,9 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                     const SizedBox(height: 20),
                     WaterSectionTitle(
                       _isToday
-                          ? waterTextFor(
-                              context,
-                              "Today's Water Log",
-                              'سجل مياه اليوم',
-                            )
-                          : waterTextFor(
-                              context,
-                              'Selected Day Water Log',
-                              'سجل المياه لليوم المحدد',
-                            ),
-                      actionLabel: waterTextFor(context, 'See All', 'عرض الكل'),
+                          ? tr(context, 'todaySWaterLog')
+                          : tr(context, 'selectedDayWaterLog'),
+                      actionLabel: tr(context, 'seeAll'),
                       onAction: _openHistory,
                     ),
                     const SizedBox(height: 6),
@@ -510,11 +457,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              waterTextFor(
-                                context,
-                                'No water logged yet',
-                                'لم يتم تسجيل مياه بعد',
-                              ),
+                              tr(context, 'noWaterLoggedYet2'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -523,21 +466,16 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              waterTextFor(
+                              tr(
                                 context,
-                                'Start tracking your water intake to see your progress.',
-                                'ابدأ بتسجيل شرب المياه لمتابعة تقدمك.',
+                                'startTrackingYourWaterIntakeToSeeYourProgress',
                               ),
                               textAlign: TextAlign.center,
                               style: TextStyle(color: waterMuted, height: 1.4),
                             ),
                             const SizedBox(height: 14),
                             WaterPrimaryButton(
-                              label: waterTextFor(
-                                context,
-                                'Add Water',
-                                'إضافة مياه',
-                              ),
+                              label: tr(context, 'addWater'),
                               icon: Icons.add_rounded,
                               onPressed: _openAddSheet,
                             ),
@@ -572,13 +510,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
                       OutlinedButton.icon(
                         onPressed: () => _selectDate(DateTime.now()),
                         icon: const Icon(Icons.today_rounded),
-                        label: Text(
-                          waterTextFor(
-                            context,
-                            'Back to Today',
-                            'العودة لليوم',
-                          ),
-                        ),
+                        label: Text(tr(context, 'backToToday')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: waterBlue,
                           minimumSize: const Size.fromHeight(46),
@@ -615,7 +547,7 @@ class _DateNavigator extends StatelessWidget {
       children: <Widget>[
         IconButton.filledTonal(
           onPressed: onPrevious,
-          tooltip: waterTextFor(context, 'Previous day', 'اليوم السابق'),
+          tooltip: tr(context, 'previousDay'),
           icon: const Icon(Icons.chevron_left_rounded),
           style: IconButton.styleFrom(
             backgroundColor: appPalette.surface,
@@ -647,10 +579,10 @@ class _DateNavigator extends StatelessWidget {
                   Flexible(
                     child: Text(
                       isToday
-                          ? waterTextFor(
+                          ? trArgs(
                               context,
-                              'Today, ${waterDateText(context, date)}',
-                              'اليوم، ${waterDateText(context, date)}',
+                              'todayWaterdatetextContextDate',
+                              <String>[(waterDateText(context, date))],
                             )
                           : waterDateText(context, date),
                       overflow: TextOverflow.ellipsis,
@@ -669,7 +601,7 @@ class _DateNavigator extends StatelessWidget {
         const SizedBox(width: 6),
         IconButton.filledTonal(
           onPressed: onNext,
-          tooltip: waterTextFor(context, 'Next day', 'اليوم التالي'),
+          tooltip: tr(context, 'nextDay'),
           icon: Icon(
             arabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
           ),
@@ -682,7 +614,7 @@ class _DateNavigator extends StatelessWidget {
         ),
         if (!isToday)
           IconButton(
-            tooltip: waterTextFor(context, 'Back to today', 'العودة لليوم'),
+            tooltip: tr(context, 'backToToday2'),
             onPressed: onToday,
             icon: Icon(Icons.today_outlined, color: waterBlue),
           ),
@@ -758,7 +690,7 @@ class _WaterEntryRow extends StatelessWidget {
       ),
       onTap: onTap,
       trailing: IconButton(
-        tooltip: waterTextFor(context, 'Delete entry', 'حذف التسجيل'),
+        tooltip: tr(context, 'deleteEntry'),
         onPressed: onDelete,
         icon: Icon(Icons.delete_outline_rounded, size: 21, color: waterMuted),
       ),

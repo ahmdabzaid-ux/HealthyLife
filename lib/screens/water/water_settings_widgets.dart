@@ -64,11 +64,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
         values.toSet().length != 3) {
       showWaterInfo(
         context,
-        waterTextFor(
-          context,
-          'Enter three different amounts from 1 to 5,000 ml.',
-          'أدخل ثلاث كميات مختلفة من 1 إلى 5,000 مل.',
-        ),
+        tr(context, 'enterThreeDifferentAmountsFrom1To5000Ml'),
       );
       return;
     }
@@ -76,26 +72,12 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
     try {
       await widget.repository.setQuickAddAmountsMl(values);
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'Quick Add amounts saved.',
-            'تم حفظ كميات الإضافة السريعة.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'quickAddAmountsSaved'));
       }
     } catch (error) {
       AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'Couldn’t save settings. Please retry.',
-            'تعذر حفظ الإعدادات. حاول مرة أخرى.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'couldnTSaveSettingsPleaseRetry'));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -106,9 +88,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
   Widget build(BuildContext context) => Theme(
     data: AppTheme.of(appPalette),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: waterTextFor(context, 'Water Settings', 'إعدادات المياه'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'waterSettings2')),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: waterBlue))
           : _failed
@@ -116,13 +96,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: <Widget>[
-                WaterSectionTitle(
-                  waterTextFor(
-                    context,
-                    'Default Quick Add Amounts',
-                    'كميات الإضافة السريعة',
-                  ),
-                ),
+                WaterSectionTitle(tr(context, 'defaultQuickAddAmounts')),
                 const SizedBox(height: 8),
                 WaterCard(
                   child: Column(
@@ -133,12 +107,10 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                           controller: _controllers[i],
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: waterTextFor(
-                              context,
-                              'Quick Add ${i + 1}',
-                              'إضافة سريعة ${i + 1}',
-                            ),
-                            suffixText: waterTextFor(context, 'ml', 'مل'),
+                            labelText: trArgs(context, 'quickAddI1', <String>[
+                              '${i + 1}',
+                            ]),
+                            suffixText: tr(context, 'ml'),
                             prefixIcon: Icon(
                               Icons.water_drop_outlined,
                               color: waterBlue,
@@ -156,22 +128,14 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const WaterEntryIcon(),
                       title: Text(
-                        waterTextFor(
-                          context,
-                          'Water Reminders',
-                          'تذكيرات المياه',
-                        ),
+                        tr(context, 'waterReminders2'),
                         style: TextStyle(
                           color: waterText,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       subtitle: Text(
-                        waterTextFor(
-                          context,
-                          'Same setting as Settings › Notifications',
-                          'نفس الإعداد الموجود في الإعدادات › الإشعارات',
-                        ),
+                        tr(context, 'sameSettingAsSettingsNotifications'),
                         style: TextStyle(color: waterMuted, fontSize: 13),
                       ),
                       trailing: Icon(
@@ -193,8 +157,8 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                 const SizedBox(height: 22),
                 WaterPrimaryButton(
                   label: _saving
-                      ? waterTextFor(context, 'Saving…', 'جارٍ الحفظ…')
-                      : waterTextFor(context, 'Save Settings', 'حفظ الإعدادات'),
+                      ? tr(context, 'saving')
+                      : tr(context, 'saveSettings'),
                   onPressed: _saving ? null : _save,
                 ),
               ],
@@ -217,11 +181,7 @@ class _WaterLoadError extends StatelessWidget {
           Icon(Icons.cloud_off_outlined, size: 48, color: waterMuted),
           const SizedBox(height: 12),
           Text(
-            waterTextFor(
-              context,
-              'Couldn’t load your water data. Please retry.',
-              'تعذر تحميل بيانات المياه. حاول مرة أخرى.',
-            ),
+            tr(context, 'couldnTLoadYourWaterDataPleaseRetry'),
             textAlign: TextAlign.center,
             style: TextStyle(color: waterText),
           ),
