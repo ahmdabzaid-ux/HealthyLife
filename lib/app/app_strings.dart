@@ -69,7 +69,7 @@ const Map<String, List<String>> _strings = {
     'استعادة كلمة المرور بالبريد غير متاحة بعد: تحتاج خدمة الحسابات على السيرفر. لم يتم إرسال أي بريد.',
   ],
   'yourHealthJourney': ['YOUR HEALTH JOURNEY', 'رحلتك الصحية'],
-  'personalInfoTitle': ["Let's Get to Know You!", 'خلينا نتعرف عليك!'],
+  'personalInfoTitle': ["Let's Get to Know You!", 'لنتعرف عليك!'],
   'personalInfoDescription': [
     'Tell us a little about yourself so we can personalize your HealthyLife experience.',
     'أخبرنا ببعض المعلومات عنك لنخصص تجربتك في HealthyLife.',

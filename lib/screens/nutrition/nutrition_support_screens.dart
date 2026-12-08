@@ -1631,7 +1631,7 @@ class _NutritionPhotoReference extends StatelessWidget {
                       nutritionTextFor(
                         context,
                         'The photo is saved with this entry as a reference. Type the name and the calories yourself.',
-                        'الصورة بتتحفظ مع الوجبة كمرجع. اكتب اسم الأكل والسعرات بنفسك.',
+                        'تُحفظ الصورة مع الوجبة كمرجع. اكتب اسم الطعام والسعرات بنفسك.',
                       ),
                       style: TextStyle(color: nutritionMuted, fontSize: 13, height: 1.4),
                     ),
