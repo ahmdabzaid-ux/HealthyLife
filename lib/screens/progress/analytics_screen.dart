@@ -21,6 +21,8 @@ import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
+part 'analytics_destinations.dart';
+
 Color get _pageColor => appPalette.background;
 Color get _success => appPalette.green;
 Color get _successBackground => appPalette.tint(appPalette.green);
@@ -33,33 +35,6 @@ Color get _waterBackground => appPalette.tint(appPalette.waterBlue);
 Color get _sleepColor => appPalette.purple;
 Color get _sleepBackground => appPalette.tintPurple;
 Color get _softFill => appPalette.tintBlue;
-
-/// Where the Analytics page asks its caller to go when a link is tapped.
-///
-/// The page returns this instead of navigating itself, so the tab switch and the
-/// Water page happen where the tabs actually live.
-class ProgressDestination {
-  const ProgressDestination.tab(int index)
-    : tabIndex = index,
-      openWater = false,
-      openWeight = false;
-
-  const ProgressDestination.water()
-    : tabIndex = null,
-      openWater = true,
-      openWeight = false;
-
-  const ProgressDestination.weight()
-    : tabIndex = null,
-      openWater = false,
-      openWeight = true;
-
-  final int? tabIndex;
-  final bool openWater;
-  final bool openWeight;
-}
-
-enum _Period { week, month, threeMonths, custom }
 
 /// The Analytics page: workouts, nutrition, water and sleep stacked on one
 /// scrollable page, all read from the same records the four modules save.

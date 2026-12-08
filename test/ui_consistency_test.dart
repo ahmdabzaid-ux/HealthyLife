@@ -18,26 +18,41 @@ void main() {
   // exactly as they were, with their own hero banner and their own bars.
   bool isSleepScreen(String path) => path.startsWith('lib/screens/sleep/');
 
+  // A screen split across `part` files is still one screen, so the checks below
+  // look at the whole library instead of each file on its own.
+  final Map<String, String> librarySources = <String, String>{};
+  for (final File file in sources) {
+    final String path = file.path.replaceAll('\\', '/');
+    final String source = file.readAsStringSync();
+    final Match? partOf = RegExp(
+      r"^part of '([^']+)';",
+      multiLine: true,
+    ).firstMatch(source);
+    final String owner = partOf == null
+        ? path
+        : '${file.parent.path}/${partOf.group(1)!}'.replaceAll('\\', '/');
+    librarySources[owner] = '${librarySources[owner] ?? ''}\n$source';
+  }
+
   test('no screen builds its own AppBar', () {
     final List<String> offenders = <String>[];
-    for (final File file in sources) {
-      final String path = file.path.replaceAll('\\', '/');
+    for (final MapEntry<String, String> entry in librarySources.entries) {
+      final String path = entry.key;
       if (path.endsWith('lib/widgets/app_page_header.dart')) continue;
       if (isSleepScreen(path)) continue;
-      if (file.readAsStringSync().contains('AppBar(')) offenders.add(path);
+      if (entry.value.contains('AppBar(')) offenders.add(path);
     }
     expect(offenders, isEmpty);
   });
 
   test('every screen that has a Scaffold draws the shared bar', () {
     final List<String> offenders = <String>[];
-    for (final File file in sources) {
-      final String path = file.path.replaceAll('\\', '/');
+    for (final MapEntry<String, String> entry in librarySources.entries) {
+      final String path = entry.key;
       if (!path.startsWith('lib/screens/')) continue;
       if (isSleepScreen(path)) continue;
-      final String source = file.readAsStringSync();
-      if (!source.contains('Scaffold(')) continue;
-      if (!source.contains('AppPageHeader(')) offenders.add(path);
+      if (!entry.value.contains('Scaffold(')) continue;
+      if (!entry.value.contains('AppPageHeader(')) offenders.add(path);
     }
     expect(offenders, isEmpty);
   });
