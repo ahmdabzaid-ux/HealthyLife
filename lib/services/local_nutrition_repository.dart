@@ -422,10 +422,18 @@ class LocalNutritionRepository implements NutritionRepository {
     }
     if (selected != null) return selected;
     // No target was set on the goals screen: derive the calorie goal from the
-    // onboarding profile (Mifflin-St Jeor x activity level).
+    // onboarding profile (Mifflin-St Jeor x activity level, moved by the
+    // onboarding goal) and split it into macros.
+    final calories = ProfileTargets.dailyCalories(
+      await ProfileDataStore.load(),
+    );
+    final macros = ProfileTargets.macrosFor(calories);
     return NutritionTargets(
       effectiveFrom: DateTime(2000),
-      caloriesKcal: ProfileTargets.dailyCalories(await ProfileDataStore.load()),
+      caloriesKcal: calories,
+      proteinG: macros?.proteinG.toDouble(),
+      carbsG: macros?.carbsG.toDouble(),
+      fatG: macros?.fatG.toDouble(),
     );
   }
 

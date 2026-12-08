@@ -31,11 +31,34 @@ class ProfileTargets {
   /// Derived daily calories are rounded to the nearest 10 kcal.
   static const int caloriesRoundToKcal = 10;
 
+  /// The macro split of the calorie target: 30% protein, 40% carbs and 30% fat,
+  /// at 4 kcal per gram of protein and carbs and 9 kcal per gram of fat.
+  static const double proteinShare = 0.30;
+  static const double carbsShare = 0.40;
+  static const double fatShare = 0.30;
+  static const double kcalPerGramProtein = 4;
+  static const double kcalPerGramCarbs = 4;
+  static const double kcalPerGramFat = 9;
+
+  /// The onboarding goal moves the calorie target away from maintenance:
+  /// a cutting goal takes 500 kcal a day off it, a bulking goal adds 300.
+  static const double cutAdjustmentKcal = -500;
+  static const double bulkAdjustmentKcal = 300;
+
   /// The activity factor for an onboarding level, or null when it is missing.
   static double? activityFactor(String? level) => switch (level) {
     'low' => lowActivityFactor,
     'moderate' => moderateActivityFactor,
     'high' => highActivityFactor,
+    _ => null,
+  };
+
+  /// The calorie adjustment for an onboarding goal. Null when the goal is
+  /// missing, and zero when the user wants to stay where they are.
+  static double? goalAdjustmentKcal(String? goal) => switch (goal) {
+    'lose' => cutAdjustmentKcal,
+    'gain' => bulkAdjustmentKcal,
+    'maintain' => 0,
     _ => null,
   };
 
@@ -100,12 +123,27 @@ class ProfileTargets {
     return 10 * weight + 6.25 * height - 5 * age + constant;
   }
 
-  /// BMR times the onboarding activity level, rounded to the nearest 10 kcal.
+  /// BMR times the onboarding activity level, moved by the onboarding goal and
+  /// rounded to the nearest 10 kcal. The goal is only ever the starting point:
+  /// a calorie target saved on the goals screen still wins over this one.
   static double? dailyCalories(ProfileData profile, {DateTime? today}) {
     final base = bmr(profile, today: today);
     final factor = activityFactor(profile.activityLevel);
     if (base == null || factor == null) return null;
-    return _roundTo(base * factor, caloriesRoundToKcal);
+    final maintenance = base * factor;
+    final adjustment = goalAdjustmentKcal(profile.goal) ?? 0;
+    return _roundTo(maintenance + adjustment, caloriesRoundToKcal);
+  }
+
+  /// The macro grams for a calorie target, rounded to whole grams. Null when
+  /// there is no calorie target to split.
+  static MacroTargets? macrosFor(double? caloriesKcal) {
+    if (caloriesKcal == null || caloriesKcal <= 0) return null;
+    return MacroTargets(
+      proteinG: (caloriesKcal * proteinShare / kcalPerGramProtein).round(),
+      carbsG: (caloriesKcal * carbsShare / kcalPerGramCarbs).round(),
+      fatG: (caloriesKcal * fatShare / kcalPerGramFat).round(),
+    );
   }
 
   /// 35 ml per kilogram of body weight, rounded to the nearest 50 ml.
@@ -117,4 +155,17 @@ class ProfileTargets {
 
   static double _roundTo(double value, int step) =>
       ((value / step).round() * step).toDouble();
+}
+
+/// Whole grams of each macro for one calorie target.
+class MacroTargets {
+  const MacroTargets({
+    required this.proteinG,
+    required this.carbsG,
+    required this.fatG,
+  });
+
+  final int proteinG;
+  final int carbsG;
+  final int fatG;
 }
