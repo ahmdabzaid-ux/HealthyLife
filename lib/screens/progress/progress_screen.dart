@@ -21,6 +21,7 @@ import 'progress_format.dart';
 import 'progress_widgets.dart';
 import 'weight_tracking_screen.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -290,10 +291,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _text(
-          'Could not load your progress.',
-          'تعذر تحميل بيانات التقدم.',
-        );
+        _error = tr(context, 'couldNotLoadYourProgress');
       });
     }
   }
@@ -359,7 +357,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(title: _text('Progress', 'التقدم')),
+      appBar: AppPageHeader(title: tr(context, 'progress')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -381,10 +379,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               style: TextStyle(color: AppColors.mutedText),
             ),
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: _load,
-              child: Text(_text('Retry', 'حاول مرة أخرى')),
-            ),
+            FilledButton(onPressed: _load, child: Text(tr(context, 'retry'))),
           ],
         ),
       ),
@@ -420,15 +415,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
         const SizedBox(height: 14),
         _buildWeightSection(),
         const SizedBox(height: 16),
-        ProgressSectionTitle(title: _text('Quick indicators', 'مؤشرات سريعة')),
+        ProgressSectionTitle(title: tr(context, 'quickIndicators')),
         const SizedBox(height: 8),
         _buildIndicators(),
         const SizedBox(height: 6),
         Text(
-          _text(
-            'The change is compared with the period right before this one.',
-            'التغيير مقارنة بالفترة السابقة مباشرة.',
-          ),
+          tr(context, 'theChangeIsComparedWithThePeriodRightBeforeThisOne'),
           style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const SizedBox(height: 14),
@@ -436,14 +428,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
         const SizedBox(height: 10),
         ProgressLinkTile(
           icon: Icons.insights_rounded,
-          label: _text('Open analytics', 'افتح التحليلات'),
+          label: tr(context, 'openAnalytics'),
           isArabic: _isArabic,
           onTap: _openAnalytics,
         ),
         const SizedBox(height: 10),
         ProgressLinkTile(
           icon: Icons.flag_rounded,
-          label: _text('Goals & reports', 'الأهداف والتقارير'),
+          label: tr(context, 'goalsReports'),
           isArabic: _isArabic,
           onTap: _openGoalsReports,
         ),
@@ -511,7 +503,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _text('Start tracking your weight', 'ابدأ تتبع وزنك'),
+                  tr(context, 'startTrackingYourWeight'),
                   style: TextStyle(
                     color: AppColors.text,
                     fontSize: 14.5,
@@ -539,7 +531,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             height: 46,
             child: FilledButton(
               onPressed: _addWeight,
-              child: Text(_text('Add your first weight', 'أضف وزنك الأول')),
+              child: Text(tr(context, 'addYourFirstWeight')),
             ),
           ),
         ],
@@ -564,10 +556,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                _text(
-                  'Set a target weight to track how close you are.',
-                  'حدد هدف الوزن لمتابعة قربك منه.',
-                ),
+                tr(context, 'setATargetWeightToTrackHowCloseYouAre'),
                 style: TextStyle(
                   color: AppColors.mutedText,
                   fontSize: 13,
@@ -580,7 +569,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               height: 44,
               child: OutlinedButton(
                 onPressed: _setTarget,
-                child: Text(_text('Set target', 'حدد الهدف')),
+                child: Text(tr(context, 'setTarget')),
               ),
             ),
           ],
@@ -608,7 +597,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 7),
               Flexible(
                 child: Text(
-                  _text('Your weight goal', 'هدفك: الوزن'),
+                  tr(context, 'yourWeightGoal'),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: appPalette.onPrimary,
@@ -632,7 +621,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Text(
-              _text('of the way to the goal', 'من الطريق للهدف'),
+              tr(context, 'ofTheWayToTheGoal'),
               style: TextStyle(color: appPalette.tintBlue, fontSize: 13),
             ),
           ),
@@ -647,8 +636,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
             children: <Widget>[
               Flexible(
                 child: Text(
-                  '${_text('Target', 'الهدف')} ${weightFormatKg(target)} '
-                  '${_text('kg', 'كجم')}',
+                  '${tr(context, 'target')} ${weightFormatKg(target)} '
+                  '${tr(context, 'kg')}',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: appPalette.tintBlue, fontSize: 13),
                 ),
@@ -657,10 +646,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Flexible(
                 child: Text(
                   goal.reachedTarget
-                      ? _text('Target reached', 'وصلت للهدف')
-                      : _text(
-                          '${weightFormatKg(goal.remainingKg)} kg to go',
-                          'ناقصك ${weightFormatKg(goal.remainingKg)} كجم',
+                      ? tr(context, 'targetReached')
+                      : trArgs(
+                          context,
+                          'weightformatkgGoalRemainingkgKgToGo',
+                          <String>[(weightFormatKg(goal.remainingKg))],
                         ),
                   textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
@@ -698,7 +688,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _text('Current weight', 'الوزن الحالي'),
+                  tr(context, 'currentWeight2'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -725,7 +715,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                _text('kg', 'كجم'),
+                tr(context, 'kg'),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -774,7 +764,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _text('Weight change', 'تغير الوزن'),
+                  tr(context, 'weightChange'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -803,7 +793,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                _text('kg', 'كجم'),
+                tr(context, 'kg'),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -811,8 +801,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
           const Spacer(),
           Text(
             change == null || from == null
-                ? _text('Needs two measurements', 'يحتاج قياسين على الأقل')
-                : '${_text('since', 'من')} '
+                ? tr(context, 'needsTwoMeasurements')
+                : '${tr(context, 'since')} '
                       '${weightFormatShortDate(from, isArabic: _isArabic)}',
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
@@ -830,7 +820,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.fitness_center_rounded,
             color: appPalette.accent,
             background: appPalette.tintBlue,
-            label: _text('Workouts', 'تمارين'),
+            label: tr(context, 'workouts2'),
             value: _workouts == 0
                 ? '—'
                 : '$_workouts ${progressSessionsLabel(_workouts, isArabic: _isArabic)}',
@@ -851,7 +841,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.restaurant_rounded,
             color: appPalette.orange,
             background: appPalette.tint(appPalette.orange),
-            label: _text('Nutrition', 'تغذية'),
+            label: tr(context, 'nutrition2'),
             value: _nutritionDays == 0
                 ? '—'
                 : '$_nutritionDays ${progressDaysLabel(_nutritionDays, isArabic: _isArabic)}',
@@ -872,7 +862,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.water_drop_rounded,
             color: appPalette.waterBlue,
             background: appPalette.tint(appPalette.waterBlue),
-            label: _text('Water', 'مياه'),
+            label: tr(context, 'water2'),
             value: _waterDays == 0
                 ? '—'
                 : '$_waterDays ${progressDaysLabel(_waterDays, isArabic: _isArabic)}',
@@ -893,12 +883,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.bedtime_rounded,
             color: appPalette.purple,
             background: appPalette.tintPurple,
-            label: _text('Sleep', 'نوم'),
+            label: tr(context, 'sleep2'),
             value: _sleepNights == 0
                 ? '—'
                 : '${progressClockDuration(_sleepMinutes)} '
-                      '${_text('h', 'ساعة')}',
-            delta: _deltaText(_sleepDeltaMinutes, _text('min', 'دقيقة')),
+                      '${tr(context, 'h')}',
+            delta: _deltaText(_sleepDeltaMinutes, tr(context, 'min2')),
             hasValue: _sleepNights > 0,
             onTap: widget.onOpenTab == null ? null : () => widget.onOpenTab!(3),
           ),
@@ -911,7 +901,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   /// so the card says so instead of showing a zero change.
   String? _deltaText(int? delta, String unit) {
     if (delta == null) return null;
-    if (delta == 0) return _text('no change', 'بدون تغيير');
+    if (delta == 0) return tr(context, 'noChange2');
     final sign = delta > 0 ? '+' : '−';
     final value = weightBidiNumber('$sign${delta.abs()}');
     return '$value $unit';
@@ -983,8 +973,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Text(
                   delta ??
                       (hasValue
-                          ? _text('no comparison', 'لا توجد مقارنة')
-                          : _text('no data yet', 'لا توجد بيانات')),
+                          ? tr(context, 'noComparison')
+                          : tr(context, 'noDataYet')),
                   style: TextStyle(
                     color: delta == null ? AppColors.mutedText : deltaColor,
                     fontSize: 13,
@@ -1076,7 +1066,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      _text('Start with a goal', 'ابدأ بتحديد هدفك'),
+                      tr(context, 'startWithAGoal'),
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 14,
@@ -1107,7 +1097,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 height: 46,
                 child: FilledButton(
                   onPressed: _setTarget,
-                  child: Text(_text('Set goal', 'تحديد الهدف')),
+                  child: Text(tr(context, 'setGoal')),
                 ),
               ),
             ],
@@ -1118,9 +1108,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
           icon: Icons.monitor_weight_outlined,
           color: AppColors.primary,
           background: appPalette.tintBlue,
-          title: _text('Weight', 'الوزن'),
-          message: _text('Start tracking your weight', 'ابدأ بتسجيل وزنك'),
-          action: _text('Add weight', 'إضافة وزن'),
+          title: tr(context, 'weight'),
+          message: tr(context, 'startTrackingYourWeight2'),
+          action: tr(context, 'addWeight'),
           onTap: _addWeight,
         ),
         if (widget.onOpenTab != null) ...<Widget>[
@@ -1129,12 +1119,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.fitness_center_rounded,
             color: appPalette.accent,
             background: appPalette.tintBlue,
-            title: _text('Workouts', 'التمارين'),
-            message: _text(
-              'Complete your first workout to see your progress',
-              'أكمل أول تمرين لترى تقدمك',
-            ),
-            action: _text('Open workouts', 'افتح التمارين'),
+            title: tr(context, 'workouts'),
+            message: tr(context, 'completeYourFirstWorkoutToSeeYourProgress'),
+            action: tr(context, 'openWorkouts'),
             onTap: () => widget.onOpenTab!(2),
           ),
         ],
@@ -1153,10 +1140,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _text(
-                    'Nutrition, water and sleep appear here once you log them.',
-                    'ستظهر التغذية والمياه والنوم هنا عند تسجيل أول بيانات فيها.',
-                  ),
+                  tr(context, 'nutritionWaterAndSleepAppearHereOnceYouLogThem'),
                   style: TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 13,
@@ -1271,7 +1255,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
-                  _text('Open weight tracking', 'افتح تتبع الوزن'),
+                  tr(context, 'openWeightTracking'),
                   style: TextStyle(
                     color: AppColors.text,
                     fontSize: 13,

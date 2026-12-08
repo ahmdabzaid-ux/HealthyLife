@@ -14,8 +14,6 @@ class _WeeklyTargetSheet extends StatefulWidget {
 class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
   late int _value = widget.initial;
 
-  String _text(String en, String ar) => widget.isArabic ? ar : en;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -42,7 +40,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
             ),
             const SizedBox(height: 14),
             Text(
-              _text('Weekly workout target', 'هدف التمارين الأسبوعي'),
+              tr(context, 'weeklyWorkoutTarget'),
               style: TextStyle(
                 color: AppColors.text,
                 fontSize: 15,
@@ -51,10 +49,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              _text(
-                'How many sessions you want to finish each week.',
-                'كم جلسة تريد إكمالها كل أسبوع.',
-              ),
+              tr(context, 'howManySessionsYouWantToFinishEachWeek'),
               style: TextStyle(
                 color: AppColors.mutedText,
                 fontSize: 13,
@@ -105,7 +100,7 @@ class _WeeklyTargetSheetState extends State<_WeeklyTargetSheet> {
               height: 48,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(_value),
-                child: Text(_text('Save target', 'احفظ الهدف')),
+                child: Text(tr(context, 'saveTarget')),
               ),
             ),
           ],

@@ -29,6 +29,7 @@ import 'progress_goals.dart';
 import 'report_pdf.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -326,7 +327,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _text('Could not load your goals.', 'تعذر تحميل أهدافك.');
+        _error = tr(context, 'couldNotLoadYourGoals');
       });
     }
   }
@@ -397,9 +398,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(
-        title: _text('Goals & reports', 'الأهداف والتقارير'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'goalsReports')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -421,10 +420,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               style: TextStyle(color: AppColors.mutedText),
             ),
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: _load,
-              child: Text(_text('Retry', 'حاول مرة أخرى')),
-            ),
+            FilledButton(onPressed: _load, child: Text(tr(context, 'retry'))),
           ],
         ),
       ),
@@ -451,23 +447,24 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                ProgressSectionTitle(title: _text('Your goals', 'أهدافك')),
+                ProgressSectionTitle(title: tr(context, 'yourGoals')),
                 const SizedBox(height: 8),
                 _buildGoalsCard(),
                 const SizedBox(height: 18),
                 ProgressSectionTitle(
-                  title: _text('Monthly report', 'تقرير الشهر'),
+                  title: tr(context, 'monthlyReport'),
                   trailing: _report == null
                       ? null
-                      : _text(
-                          'vs ${_monthName(_report!.previousMonthStart)}',
-                          'مقارنة بـ${_monthName(_report!.previousMonthStart)}',
+                      : trArgs(
+                          context,
+                          'vsMonthnameReportPreviousmonthstart',
+                          <String>[(_monthName(_report!.previousMonthStart))],
                         ),
                 ),
                 const SizedBox(height: 8),
                 _buildReportCard(),
                 const SizedBox(height: 18),
-                ProgressSectionTitle(title: _text('Your insights', 'تحليلاتك')),
+                ProgressSectionTitle(title: tr(context, 'yourInsights')),
                 const SizedBox(height: 8),
                 _buildInsightsCard(),
                 const SizedBox(height: 16),
@@ -522,11 +519,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               Expanded(
                 child: Text(
                   _exporting
-                      ? _text('Preparing the PDF…', 'جارٍ تجهيز ملف PDF…')
-                      : _text(
-                          'Export this month as PDF',
-                          'تصدير تقرير الشهر PDF',
-                        ),
+                      ? tr(context, 'preparingThePdf')
+                      : tr(context, 'exportThisMonthAsPdf'),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 13,
@@ -591,7 +585,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             icon: Icons.monitor_weight_rounded,
             color: AppColors.primary,
             background: appPalette.tintBlue,
-            title: _text('Weight', 'الوزن'),
+            title: tr(context, 'weight'),
             detail: _weightDetail(),
             reading: _weightGoal,
             onTap: () => _close(const ProgressDestination.weight()),
@@ -600,7 +594,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             icon: Icons.fitness_center_rounded,
             color: _workoutColor,
             background: _workoutBackground,
-            title: _text('Weekly workouts', 'تمارين الأسبوع'),
+            title: tr(context, 'weeklyWorkouts'),
             detail: _text(
               '$_workoutsDone of $_weeklyTarget '
                   '${progressSessionsLabel(_weeklyTarget, isArabic: _isArabic)}',
@@ -611,13 +605,13 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             onTap: _editWeeklyTarget,
             actionHint: _customWeeklyTarget
                 ? null
-                : _text('Default target', 'هدف افتراضي'),
+                : tr(context, 'defaultTarget'),
           ),
           _goalRow(
             icon: Icons.restaurant_rounded,
             color: _nutritionColor,
             background: _nutritionBackground,
-            title: _text('Daily calories', 'سعرات اليوم'),
+            title: tr(context, 'dailyCalories'),
             detail: _caloriesDetail(),
             reading: _caloriesReading,
             onTap: widget.onOpenTab == null
@@ -628,7 +622,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             icon: Icons.water_drop_rounded,
             color: _waterColor,
             background: _waterBackground,
-            title: _text('Daily water', 'مياه اليوم'),
+            title: tr(context, 'dailyWater'),
             detail: _waterDetail(),
             reading: _waterGoal,
             onTap: widget.onOpenWater == null
@@ -639,7 +633,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             icon: Icons.bedtime_rounded,
             color: _sleepColor,
             background: _sleepBackground,
-            title: _text('Sleep', 'النوم'),
+            title: tr(context, 'sleep'),
             detail: _sleepDetail(),
             reading: _sleepGoal,
             onTap: widget.onOpenTab == null
@@ -656,14 +650,15 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     final current = _weightCurrent;
     final target = _weightTarget;
     if (current == null) {
-      return _text('No measurement yet', 'لا يوجد قياس بعد');
+      return tr(context, 'noMeasurementYet');
     }
     if (target == null) {
-      return _text('No target set', 'لا يوجد هدف محدد');
+      return tr(context, 'noTargetSet');
     }
-    return _text(
-      '${weightFormatKg(current)} of ${weightFormatKg(target)} kg',
-      '${weightFormatKg(current)} من ${weightFormatKg(target)} كجم',
+    return trArgs(
+      context,
+      'weightformatkgCurrentOfWeightformatkgTargetKg',
+      <String>[(weightFormatKg(current)), (weightFormatKg(target))],
     );
   }
 
@@ -671,14 +666,15 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     final value = _caloriesToday;
     final target = _caloriesTarget;
     if (value == null) {
-      return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+      return tr(context, 'nothingLoggedToday');
     }
     if (target == null || target <= 0) {
-      return _text('No calorie goal set', 'لا يوجد هدف سعرات');
+      return tr(context, 'noCalorieGoalSet');
     }
-    return _text(
-      '${progressThousands(value)} of ${progressThousands(target)}',
-      '${progressThousands(value)} من ${progressThousands(target)}',
+    return trArgs(
+      context,
+      'progressthousandsValueOfProgressthousandsTarget',
+      <String>[(progressThousands(value)), (progressThousands(target))],
     );
   }
 
@@ -686,14 +682,15 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     final value = _waterTodayMl;
     final target = _waterGoalMl;
     if (value == null) {
-      return _text('Nothing logged today', 'لا يوجد تسجيل اليوم');
+      return tr(context, 'nothingLoggedToday');
     }
     if (target == null || target <= 0) {
-      return _text('No water goal set', 'لا يوجد هدف مياه');
+      return tr(context, 'noWaterGoalSet');
     }
-    return _text(
-      '${waterFormatLiters(value)} of ${waterFormatLiters(target)} L',
-      '${waterFormatLiters(value)} من ${waterFormatLiters(target)} لتر',
+    return trArgs(
+      context,
+      'waterformatlitersValueOfWaterformatlitersTargetL',
+      <String>[(waterFormatLiters(value)), (waterFormatLiters(target))],
     );
   }
 
@@ -701,11 +698,12 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     final value = _sleepLastNightMinutes;
     final target = _sleepGoalMinutes;
     if (value == null) {
-      return _text('No night recorded yet', 'لا توجد ليلة مسجلة');
+      return tr(context, 'noNightRecordedYet');
     }
-    return _text(
-      '${progressClockDuration(value)} of ${progressClockDuration(target)}',
-      '${progressClockDuration(value)} من ${progressClockDuration(target)}',
+    return trArgs(
+      context,
+      'progressclockdurationValueOfProgressclockdurationTarget',
+      <String>[(progressClockDuration(value)), (progressClockDuration(target))],
     );
   }
 
@@ -799,23 +797,23 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   (String, Color, Color) _statusStyle(GoalStatus status) {
     return switch (status) {
       GoalStatus.reached => (
-        _text('Inside the goal', 'داخل الهدف'),
+        tr(context, 'insideTheGoal'),
         _success,
         _successBackground,
       ),
       GoalStatus.onTrack => (
-        _text('On track', 'على المسار'),
+        tr(context, 'onTrack'),
         _success,
         _successBackground,
       ),
-      GoalStatus.close => (_text('Close', 'قريب'), _warn, _warnBackground),
+      GoalStatus.close => (tr(context, 'close'), _warn, _warnBackground),
       GoalStatus.below => (
-        _text('Below goal', 'أقل من الهدف'),
+        tr(context, 'belowGoal'),
         _danger,
         _dangerBackground,
       ),
       GoalStatus.notSet => (
-        _text('Not set', 'غير محدد'),
+        tr(context, 'notSet'),
         AppColors.mutedText,
         _softFill,
       ),
@@ -823,7 +821,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
       // but nothing has been logged toward it, so the row stays neutral
       // instead of reading as a missed goal.
       GoalStatus.notStarted => (
-        _text('No workouts yet', 'لا توجد تمارين بعد'),
+        tr(context, 'noWorkoutsYet'),
         AppColors.mutedText,
         _softFill,
       ),
@@ -835,10 +833,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     if (report == null || !report.hasData) {
       return _noteCard(
         icon: Icons.bar_chart_rounded,
-        text: _text(
-          'No records this month yet, so there is nothing to compare.',
-          'لا توجد سجلات لهذا الشهر، فلا يوجد ما نقارنه.',
-        ),
+        text: tr(context, 'noRecordsThisMonthYetSoThereIsNothingToCompare'),
       );
     }
 
@@ -855,7 +850,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
               Expanded(
                 flex: 4,
                 child: Text(
-                  _text('Metric', 'المقياس'),
+                  tr(context, 'metric'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
@@ -989,14 +984,11 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
   }
 
   String _metricLabel(MonthlyMetricKind kind) => switch (kind) {
-    MonthlyMetricKind.weightChange => _text('Weight change', 'تغير الوزن'),
-    MonthlyMetricKind.workouts => _text('Workouts', 'التمارين'),
-    MonthlyMetricKind.nutritionDays => _text('Nutrition days', 'أيام التغذية'),
-    MonthlyMetricKind.waterDaysAtGoal => _text(
-      'Water goal days',
-      'أيام هدف المياه',
-    ),
-    MonthlyMetricKind.sleepAverage => _text('Sleep average', 'متوسط النوم'),
+    MonthlyMetricKind.weightChange => tr(context, 'weightChange'),
+    MonthlyMetricKind.workouts => tr(context, 'workouts'),
+    MonthlyMetricKind.nutritionDays => tr(context, 'nutritionDays'),
+    MonthlyMetricKind.waterDaysAtGoal => tr(context, 'waterGoalDays'),
+    MonthlyMetricKind.sleepAverage => tr(context, 'sleepAverage'),
   };
 
   String _metricValue(MonthlyMetricKind kind, double? value) {
@@ -1004,7 +996,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     switch (kind) {
       case MonthlyMetricKind.weightChange:
         final signed = weightFormatSignedKg(value);
-        return weightBidiNumber('$signed ${_text('kg', 'كجم')}');
+        return weightBidiNumber('$signed ${tr(context, 'kg')}');
       case MonthlyMetricKind.workouts:
         return weightBidiNumber(
           '${value.round()} ${progressSessionsLabel(value.round(), isArabic: _isArabic)}',
@@ -1160,9 +1152,10 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
         return (
           Icons.flag_rounded,
           AppColors.primary,
-          _text(
-            'Your weight moved $kg kg toward your target this month.',
-            'تحرك وزنك $kg كجم نحو هدفك هذا الشهر.',
+          trArgs(
+            context,
+            'yourWeightMovedKgKgTowardYourTargetThisMonth',
+            <String>[kg],
           ),
         );
     }
