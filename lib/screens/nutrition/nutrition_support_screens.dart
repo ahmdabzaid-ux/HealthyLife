@@ -283,9 +283,9 @@ class _NutritionAddFoodScreenState extends State<NutritionAddFoodScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
                   child: Row(children: <Widget>[
-                    Expanded(child: TextButton.icon(onPressed: _createCustomFood, icon: const Icon(Icons.add_box_outlined, size: 18), label: Text(nutritionTextFor(context, 'Custom Food', 'طعام مخصص')))),
+                    Expanded(child: OutlinedButton.icon(onPressed: _createCustomFood, icon: const Icon(Icons.add_box_outlined), label: Text(nutritionTextFor(context, 'Custom Food', 'طعام مخصص')))),
                     const SizedBox(width: 10),
-                    Expanded(child: TextButton.icon(onPressed: _openQuickCalories, icon: const Icon(Icons.bolt_rounded, size: 18), label: Text(nutritionTextFor(context, 'Quick Calories', 'سعرات سريعة')))),
+                    Expanded(child: OutlinedButton.icon(onPressed: _openQuickCalories, icon: const Icon(Icons.bolt_rounded), label: Text(nutritionTextFor(context, 'Quick Calories', 'سعرات سريعة')))),
                   ]),
                 ),
               ],

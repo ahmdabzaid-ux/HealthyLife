@@ -416,11 +416,6 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
             ),
           ],
       ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: AppAddButton(
-          label: nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
-          onPressed: () => _addFood('breakfast'),
-        ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
@@ -471,7 +466,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                             Padding(padding: const EdgeInsets.only(top: 10), child: Text(nutritionTextFor(context, 'Some entries have missing macro values. Known totals may be partial.', 'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.'), style: TextStyle(color: nutritionMuted, fontSize: 13))),
                         ])),
                         const SizedBox(height: 18),
-                        NutritionSectionTitle(nutritionTextFor(context, 'Today’s Meals', 'وجبات اليوم')),
+                        NutritionSectionTitle(nutritionTextFor(context, 'Today’s Meals', 'وجبات اليوم'), actionLabel: nutritionTextFor(context, 'Add calories', 'إضافة سعرات'), onAction: () => _quickCalories('snacks')),
                         if (_entries.isEmpty)
                           NutritionCard(child: NutritionEmptyState(
                             title: nutritionTextFor(context, 'No food logged yet', 'لم يتم تسجيل طعام بعد'),
@@ -530,6 +525,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
             Text(nutritionFormatMeal(mealId, context), style: TextStyle(color: nutritionText, fontWeight: FontWeight.w900)),
             Text('${nutritionAmount(context, calories, 'kcal')} · ${nutritionCountText(context, entries.length, nutritionItemsNoun)}${macroIncomplete && entries.isNotEmpty ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات جزئية')}' : ''}', style: TextStyle(color: nutritionMuted, fontSize: 13)),
           ])),
+          IconButton(tooltip: nutritionTextFor(context, 'Add food', 'إضافة طعام'), onPressed: () => _addFood(mealId), icon: Icon(Icons.add_circle_rounded, color: nutritionBlue, size: 29)),
           PopupMenuButton<String>(
             onSelected: (value) { if (value == 'quick') _quickCalories(mealId); if (value == 'save') _saveMeal(mealId); if (value == 'copy') _copyMeal(mealId); },
             itemBuilder: (_) => <PopupMenuEntry<String>>[
