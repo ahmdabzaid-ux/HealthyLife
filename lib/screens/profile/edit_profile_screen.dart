@@ -220,6 +220,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String? Function(String?)? validator,
     VoidCallback? onTap,
     Widget? suffixIcon,
+    TextDirection? textDirection,
+    TextAlign? textAlign,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -234,6 +236,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             validator: validator,
             onTap: onTap,
             readOnly: onTap != null,
+            textDirection: textDirection,
+            textAlign: textAlign ?? TextAlign.start,
             decoration: _fieldDecoration(hint: hint, suffixIcon: suffixIcon),
           ),
         ],
@@ -318,6 +322,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   controller: _phoneController,
                   hint: _text('Enter phone number', 'اكتب رقم الهاتف'),
                   keyboardType: TextInputType.phone,
+                  // A phone number keeps its left-to-right order, so the plus
+                  // stays in front of the digits in Arabic.
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
                 ),
                 _formField(
                   label: _text('Contact email', 'بريد للتواصل'),
