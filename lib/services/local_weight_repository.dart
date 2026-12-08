@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/weight_entry.dart';
 import 'account_scope.dart';
+import 'profile_data_store.dart';
 import 'serial_queue.dart';
 import 'storage/safe_json_store.dart';
 import 'weight_repository.dart';
@@ -101,8 +102,11 @@ class LocalWeightRepository implements WeightRepository {
   Future<double?> getTargetWeightKg() async {
     final prefs = await _prefs;
     final value = prefs.getDouble(_targetKey);
-    if (value == null || value <= 0) return null;
-    return value;
+    if (value != null && value > 0) return value;
+    // No target set on this screen: use the onboarding goal weight instead.
+    final target = (await ProfileDataStore.load()).targetWeightKg;
+    if (target == null || target <= 0) return null;
+    return target;
   }
 
   @override

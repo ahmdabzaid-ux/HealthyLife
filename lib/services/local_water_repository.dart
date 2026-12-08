@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/water_entry.dart';
 import 'account_scope.dart';
+import 'profile_data_store.dart';
+import 'profile_targets.dart';
 import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
@@ -99,7 +101,11 @@ class LocalWaterRepository implements WaterRepository {
   @override
   Future<int?> getDailyGoalMlFor(DateTime date) async {
     final goals = await _readGoals();
-    return WaterGoal.effectiveFor(goals, date);
+    final stored = WaterGoal.effectiveFor(goals, date);
+    if (stored != null) return stored;
+    // No goal was ever saved: derive one from the onboarding body weight so the
+    // screen shows a target instead of an empty state.
+    return ProfileTargets.waterGoalMl(await ProfileDataStore.load());
   }
 
   @override

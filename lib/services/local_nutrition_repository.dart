@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/nutrition_models.dart';
 import 'account_scope.dart';
 import 'nutrition_repository.dart';
+import 'profile_data_store.dart';
+import 'profile_targets.dart';
 import 'serial_queue.dart';
 import 'storage/prefs_cache.dart';
 import 'storage/safe_json_store.dart';
@@ -418,7 +420,13 @@ class LocalNutritionRepository implements NutritionRepository {
         selected = target;
       }
     }
-    return selected ?? NutritionTargets(effectiveFrom: DateTime(2000));
+    if (selected != null) return selected;
+    // No target was set on the goals screen: derive the calorie goal from the
+    // onboarding profile (Mifflin-St Jeor x activity level).
+    return NutritionTargets(
+      effectiveFrom: DateTime(2000),
+      caloriesKcal: ProfileTargets.dailyCalories(await ProfileDataStore.load()),
+    );
   }
 
   @override
