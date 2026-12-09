@@ -214,7 +214,7 @@ void main() {
         'first-data',
       );
 
-      final deleted = await auth.deleteCurrentAccount();
+      final deleted = await auth.deleteCurrentAccount(password: 'Secret123!');
       expect(deleted, isTrue);
       expect(prefs.getString('healthylife.water.entries.v1@$firstId'), isNull);
       expect(

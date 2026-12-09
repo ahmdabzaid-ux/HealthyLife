@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -155,7 +156,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _errorMessage = tr(context, 'signUpFailed'));
-      debugPrint('Account creation failed: $error');
+      if (kDebugMode) {
+        debugPrint('Account creation failed: $error');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

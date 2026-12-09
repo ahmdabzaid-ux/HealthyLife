@@ -9,6 +9,8 @@ import 'package:healthylife/services/steps/steps_service.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('ar'),
   localizationsDelegates: const <LocalizationsDelegate<Object>>[
@@ -31,6 +33,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
     SerialQueue.resetForTesting();

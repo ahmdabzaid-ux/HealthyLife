@@ -227,6 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
     final isArabic = _isArabic(context);
+    final passwordController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -245,12 +246,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          content: Text(
-            tr(
-              context,
-              'thisWillPermanentlyDeleteThisAccountAndEverythingSavedForItOnThisDeviceProfileWorkoutsWaterSleepNutritionAndSettingsThisActionCannotBeUndoneDoYouWantToContinue',
-            ),
-            style: TextStyle(color: appPalette.muted, height: 1.45),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr(
+                  context,
+                  'thisWillPermanentlyDeleteThisAccountAndEverythingSavedForItOnThisDeviceProfileWorkoutsWaterSleepNutritionAndSettingsThisActionCannotBeUndoneDoYouWantToContinue',
+                ),
+                style: TextStyle(color: appPalette.muted, height: 1.45),
+              ),
+              const SizedBox(height: 14),
+              // The password is asked for here so that an unlocked device is
+              // not enough to wipe the account.
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                style: TextStyle(color: appPalette.text),
+                decoration: InputDecoration(labelText: tr(context, 'password')),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -260,30 +278,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: TextStyle(color: appPalette.muted),
               ),
             ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: appPalette.red,
-                foregroundColor: appPalette.onPrimary,
-                shape: const StadiumBorder(),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: passwordController,
+              builder: (context, value, _) => FilledButton(
+                onPressed: value.text.isEmpty
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: appPalette.red,
+                  foregroundColor: appPalette.onPrimary,
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(tr(context, 'deleteMyAccount')),
               ),
-              child: Text(tr(context, 'deleteMyAccount')),
             ),
           ],
         ),
       ),
     );
 
+    final password = passwordController.text;
+    passwordController.dispose();
     if (confirmed != true || !context.mounted) return;
 
-    final deleted = await AuthService.instance.deleteCurrentAccount();
+    final deleted = await AuthService.instance.deleteCurrentAccount(
+      password: password,
+    );
     await ReminderCoordinator.sync();
     if (!context.mounted) return;
     if (!deleted) {
-      _showMessage(
-        context,
-        tr(context, 'couldNotDeleteTheAccountPleaseTryAgain'),
-      );
+      _showMessage(context, tr(context, 'theCurrentPasswordIsIncorrect'));
       return;
     }
     Navigator.of(context).pushAndRemoveUntil(

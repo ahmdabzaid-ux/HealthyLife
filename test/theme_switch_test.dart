@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 import 'package:healthylife/app/app_palette.dart';
 import 'package:healthylife/app/app_theme_mode.dart';
 import 'package:healthylife/main.dart';
@@ -13,6 +15,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
     SerialQueue.resetForTesting();

@@ -9,6 +9,8 @@ import 'package:healthylife/screens/workouts/workout_ui.dart';
 import 'package:healthylife/services/workout_catalog.dart';
 import 'package:healthylife/services/workout_plan_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:healthylife/services/storage/secure_store.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 
 Widget _wrap(Widget child, Locale locale) => MaterialApp(
@@ -26,6 +28,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
   });

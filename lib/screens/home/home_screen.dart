@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../water/water_home_screen.dart';
@@ -172,8 +173,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _workoutSummaryLoading = false;
       });
     } catch (error) {
-      debugPrint('Failed to load workout summary: $error');
-
+      if (kDebugMode) {
+        debugPrint('Failed to load workout summary: $error');
+      }
       if (!mounted) return;
 
       setState(() {
@@ -205,8 +207,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _nutritionSummaryLoading = false;
       });
     } catch (error) {
-      debugPrint('Failed to load nutrition summary: $error');
-
+      if (kDebugMode) {
+        debugPrint('Failed to load nutrition summary: $error');
+      }
       if (!mounted) return;
 
       setState(() {
@@ -249,8 +252,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _sleepSummaryLoading = false;
       });
     } catch (error) {
-      debugPrint('Failed to load sleep summary: $error');
-
+      if (kDebugMode) {
+        debugPrint('Failed to load sleep summary: $error');
+      }
       if (!mounted) return;
 
       setState(() {
@@ -285,8 +289,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _waterSummaryLoading = false;
       });
     } catch (error) {
-      debugPrint('Failed to load water summary: $error');
-
+      if (kDebugMode) {
+        debugPrint('Failed to load water summary: $error');
+      }
       if (!mounted) return;
 
       setState(() {
@@ -309,7 +314,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : ProfileDataStore.defaultProfile.fullName;
       });
     } catch (error) {
-      debugPrint('Failed to load profile name: $error');
+      if (kDebugMode) {
+        debugPrint('Failed to load profile name: $error');
+      }
     }
   }
 

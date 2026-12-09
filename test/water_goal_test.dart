@@ -6,6 +6,8 @@ import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:healthylife/services/storage/retention.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 String _goalsKey() => AccountScope.key('healthylife.water.goals.v1');
 String _legacyGoalKey() => AccountScope.key('healthylife.water.goalMl.v1');
 
@@ -13,6 +15,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     AccountScope.set(null);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();

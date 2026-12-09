@@ -9,6 +9,8 @@ import 'package:healthylife/widgets/app_icon_button.dart';
 import 'package:healthylife/widgets/app_page_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 /// Nothing a finger has to hit may be smaller than 48x48.
 const double _min = 48;
 
@@ -50,6 +52,7 @@ Finder _buttonOf(IconData icon) => find
 
 void main() {
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 

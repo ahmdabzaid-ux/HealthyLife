@@ -4,10 +4,13 @@ import 'package:healthylife/services/storage/data_integrity.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
     DataIntegrity.instance = DataIntegrity();

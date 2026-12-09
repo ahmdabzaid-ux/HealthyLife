@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 import 'package:healthylife/models/cardio_session.dart';
 import 'package:healthylife/models/workout_models.dart';
 import 'package:healthylife/models/workout_session.dart';
@@ -30,6 +32,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     AccountScope.set(null);
     PrefsCache.clear();

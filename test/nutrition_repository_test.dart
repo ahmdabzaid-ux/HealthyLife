@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/models/nutrition_models.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:healthylife/services/storage/secure_store.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 
 FoodItem _food({String id = 'food_1'}) => FoodItem(
@@ -24,6 +26,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
   });

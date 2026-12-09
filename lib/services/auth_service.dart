@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
 import 'auth/password_hasher.dart';
+import 'profile_data_store.dart';
 import 'profile_photo_store.dart';
 import 'reminders/reminder_coordinator.dart';
 import 'reminders/reminder_scheduler.dart';
@@ -150,7 +151,10 @@ abstract class AuthService {
     required String newPassword,
   });
   Future<void> signOut();
-  Future<bool> deleteCurrentAccount();
+
+  /// Deletes the account and everything stored for it. The current password is
+  /// required, so someone holding an unlocked device cannot wipe the data.
+  Future<bool> deleteCurrentAccount({required String password});
 }
 
 /// On-device accounts with salted PBKDF2-HMAC-SHA256 password hashes.
@@ -176,8 +180,20 @@ class LocalAuthService implements AuthService {
   static const int _failuresBeforePause = 5;
   static const Duration _maxPause = Duration(seconds: 30);
 
+  /// How long a saved session stays usable before the password is asked again.
+  static const Duration _sessionMaxAge = Duration(days: 30);
+
+  /// Where the sign-in counter lives, so closing the app does not clear it.
+  static const String _failuresKey = 'healthylife.auth.failures.v1';
+  static const String _pauseKey = 'healthylife.auth.pause_until.v1';
+
+  /// A fixed salt for the "no such account" path. The hash is thrown away; it
+  /// only exists so an unknown email costs the same time as a known one.
+  static const String _absentAccountSalt = 'AAAAAAAAAAAAAAAAAAAAAA==';
+
   final Map<String, int> _failures = <String, int>{};
   DateTime? _pausedUntil;
+  bool _countersLoaded = false;
 
   Account? _active;
 
@@ -223,6 +239,14 @@ class LocalAuthService implements AuthService {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final accountId = data['accountId'] as String?;
       if (accountId == null) return null;
+      // A saved session has a lifetime; past it the password is asked again.
+      final createdAt = DateTime.tryParse(data['createdAt'] as String? ?? '');
+      if (createdAt == null ||
+          DateTime.now().difference(createdAt) > _sessionMaxAge) {
+        await store.delete(_sessionKey);
+        lastSessionIssue = 'expired';
+        return null;
+      }
       final accounts = await _loadAccounts();
       Account? account;
       for (final candidate in accounts) {
@@ -238,8 +262,9 @@ class LocalAuthService implements AuthService {
       }
       _activate(account);
       return account;
-    } catch (error) {
-      AppLog.warn('lib/services/auth_service.dart', error);
+    } catch (_) {
+      // The exception text can quote the saved record, so it is not logged.
+      AppLog.warn('lib/services/auth_service.dart', 'saved session unreadable');
       await store.delete(_sessionKey);
       return null;
     }
@@ -252,6 +277,7 @@ class LocalAuthService implements AuthService {
     required bool rememberMe,
   }) async {
     final normalized = _normalizeEmail(email);
+    await _loadCounters();
     if (_isPaused()) {
       // Saying "wrong password" here would be untrue: the pause is the reason
       // the sign-in did not run.
@@ -267,14 +293,21 @@ class LocalAuthService implements AuthService {
       }
     }
     if (match == null) {
-      _recordFailure(normalized);
+      // The same work as a real check, so the reply time does not say whether
+      // the email is registered.
+      await PasswordHasher.hashInBackground(
+        password,
+        _absentAccountSalt,
+        iterations: iterations,
+      );
+      await _recordFailure(normalized);
       return const AuthResult(ok: false, error: AuthError.invalidCredentials);
     }
     if (!await _verify(password, match)) {
-      _recordFailure(normalized);
+      await _recordFailure(normalized);
       return const AuthResult(ok: false, error: AuthError.invalidCredentials);
     }
-    _clearFailures(normalized);
+    await _clearFailures(normalized);
 
     final upgraded = await _upgradeHashIfNeeded(match, password);
     _activate(upgraded);
@@ -284,7 +317,10 @@ class LocalAuthService implements AuthService {
     if (rememberMe) {
       await store.write(
         _sessionKey,
-        jsonEncode(<String, String>{'accountId': upgraded.id}),
+        jsonEncode(<String, String>{
+          'accountId': upgraded.id,
+          'createdAt': DateTime.now().toIso8601String(),
+        }),
       );
     } else {
       await store.delete(_sessionKey);
@@ -333,7 +369,10 @@ class LocalAuthService implements AuthService {
 
     await SecureStore.instance.write(
       _sessionKey,
-      jsonEncode(<String, String>{'accountId': account.id}),
+      jsonEncode(<String, String>{
+        'accountId': account.id,
+        'createdAt': DateTime.now().toIso8601String(),
+      }),
     );
     await _syncReminders();
     return AuthResult(ok: true, account: account);
@@ -371,6 +410,9 @@ class LocalAuthService implements AuthService {
         if (account.id == updated.id) updated else account,
     ]);
     _active = updated;
+    // The old password may be known elsewhere: drop the saved session so the
+    // next launch asks for the new one.
+    await SecureStore.instance.delete(_sessionKey);
     return true;
   }
 
@@ -385,9 +427,10 @@ class LocalAuthService implements AuthService {
   }
 
   @override
-  Future<bool> deleteCurrentAccount() async {
+  Future<bool> deleteCurrentAccount({required String password}) async {
     final active = _active;
     if (active == null) return false;
+    if (!await _verify(password, active)) return false;
 
     final accounts = await _loadAccounts();
     await _saveAccounts(
@@ -395,6 +438,7 @@ class LocalAuthService implements AuthService {
     );
     // Removes every preference this account owns and its profile photo.
     await AccountScope.deleteAccountData(active.id);
+    await ProfileDataStore.deleteForAccount(active.id);
     await ProfilePhotoStore.deleteLegacySharedFiles();
     await _cancelReminders();
 
@@ -464,19 +508,65 @@ class LocalAuthService implements AuthService {
     return false;
   }
 
-  void _recordFailure(String email) {
+  Future<void> _recordFailure(String email) async {
     final count = (_failures[email] ?? 0) + 1;
     _failures[email] = count;
+    // The map is written to the encrypted store, so it cannot grow forever.
+    if (_failures.length > 50) {
+      _failures.remove(_failures.keys.first);
+    }
     if (count >= _failuresBeforePause) {
       final seconds = 1 << (count - _failuresBeforePause).clamp(0, 5);
       final pause = Duration(seconds: seconds);
       _pausedUntil = DateTime.now().add(pause > _maxPause ? _maxPause : pause);
     }
+    await _saveCounters();
   }
 
-  void _clearFailures(String email) {
+  Future<void> _clearFailures(String email) async {
     _failures.remove(email);
     _pausedUntil = null;
+    await _saveCounters();
+  }
+
+  /// Reads the sign-in counter once, so a restart does not reset the pause.
+  Future<void> _loadCounters() async {
+    if (_countersLoaded) return;
+    _countersLoaded = true;
+    try {
+      final store = SecureStore.instance;
+      final raw = await store.read(_failuresKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            final value = entry.value;
+            if (value is int) _failures['${entry.key}'] = value;
+          }
+        }
+      }
+      final paused = await store.read(_pauseKey);
+      if (paused != null && paused.isNotEmpty) {
+        _pausedUntil = DateTime.tryParse(paused);
+      }
+    } catch (_) {
+      // An unreadable store must not block signing in.
+    }
+  }
+
+  Future<void> _saveCounters() async {
+    try {
+      final store = SecureStore.instance;
+      await store.write(_failuresKey, jsonEncode(_failures));
+      final until = _pausedUntil;
+      if (until == null) {
+        await store.delete(_pauseKey);
+      } else {
+        await store.write(_pauseKey, until.toIso8601String());
+      }
+    } catch (_) {
+      // Losing the counter is better than failing the sign-in.
+    }
   }
 
   Future<void> _syncReminders() async {
@@ -531,8 +621,9 @@ class LocalAuthService implements AuthService {
           .map(Account.fromJson)
           .where((account) => account.id.isNotEmpty)
           .toList();
-    } catch (error) {
-      AppLog.warn('lib/services/auth_service.dart', error);
+    } catch (_) {
+      // The exception text can quote the accounts record, so it is not logged.
+      AppLog.warn('lib/services/auth_service.dart', 'accounts unreadable');
       return <Account>[];
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// A line in the log for a failure the user does not need to hear about.
@@ -8,6 +9,8 @@ class AppLog {
   AppLog._();
 
   static void warn(String where, [Object? error]) {
+    // Release builds keep nothing in the device log.
+    if (!kDebugMode) return;
     debugPrint('[HealthyLife] $where failed${error == null ? '' : ': $error'}');
   }
 }
