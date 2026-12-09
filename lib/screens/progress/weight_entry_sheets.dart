@@ -35,6 +35,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
       lastDate: now,
     );
     if (picked == null) return;
+    if (!mounted) return;
     setState(() => _date = picked);
   }
 

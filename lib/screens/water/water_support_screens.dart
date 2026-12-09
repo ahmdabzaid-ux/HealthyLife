@@ -237,7 +237,8 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
       lastDate: DateTime(today.year, today.month, today.day),
       builder: (context, child) => child!,
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked == null || !mounted) return;
+    setState(() => _date = picked);
   }
 
   Future<void> _pickTime() async {
@@ -246,7 +247,8 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
       initialTime: _time,
       builder: (context, child) => child!,
     );
-    if (picked != null) setState(() => _time = picked);
+    if (picked == null || !mounted) return;
+    setState(() => _time = picked);
   }
 
   Future<void> _save() async {

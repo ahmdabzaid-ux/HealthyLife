@@ -131,6 +131,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
     if (_saving || _finishing || _session.exercises.isEmpty) return;
     final allCompleted = _session.completedExercises == _session.totalExercises;
     if (!allCompleted && !await _confirmIncompleteFinish()) return;
+    if (!mounted) return;
 
     setState(() => _finishing = true);
     final finishedSession = _session.copyWith(

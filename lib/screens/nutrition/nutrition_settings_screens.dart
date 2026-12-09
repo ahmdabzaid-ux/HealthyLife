@@ -193,6 +193,10 @@ class _NutritionPhotoReference extends StatelessWidget {
           child: Image.file(
             File(path),
             height: 170,
+            cacheWidth:
+                (MediaQuery.sizeOf(context).width *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .round(),
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => Container(
               height: 170,

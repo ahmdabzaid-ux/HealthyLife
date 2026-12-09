@@ -303,6 +303,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       initialDateRange: _customRange,
     );
     if (picked == null) return;
+    if (!mounted) return;
     setState(() {
       _customRange = picked;
       _period = _Period.custom;

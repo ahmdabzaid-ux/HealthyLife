@@ -35,10 +35,14 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
   late final WorkoutHistoryRepository _repository;
   bool _openingWorkout = false;
 
+  /// Worked out once: the rest range never changes while the day is open.
+  late final String _restRange;
+
   @override
   void initState() {
     super.initState();
     _repository = widget.repository ?? LocalWorkoutHistoryRepository();
+    _restRange = _restRangeFor(widget.day);
   }
 
   Future<void> _startWorkout() async {
@@ -195,13 +199,7 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
 
     final day = widget.day;
     final totalSets = day.totalSets;
-    final rests = day.exercises.map((exercise) => exercise.restSeconds).toList()
-      ..sort();
-    final restRange = rests.isEmpty
-        ? '60–120'
-        : (rests.first == rests.last
-              ? '${rests.first}'
-              : '${rests.first}–${rests.last}');
+    final restRange = _restRange;
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: AppPageHeader(
@@ -355,4 +353,14 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
       ),
     );
   }
+}
+
+/// The rest range the day shows, worked out once instead of on every frame.
+String _restRangeFor(WorkoutPlanDay day) {
+  final rests = day.exercises.map((exercise) => exercise.restSeconds).toList()
+    ..sort();
+  if (rests.isEmpty) return '60–120';
+  return rests.first == rests.last
+      ? '${rests.first}'
+      : '${rests.first}–${rests.last}';
 }

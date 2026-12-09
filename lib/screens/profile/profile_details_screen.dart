@@ -147,7 +147,16 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                                 size: 64,
                                 color: AppColors.primary,
                               )
-                            : Image.file(_profileImage!, fit: BoxFit.cover),
+                            : Image.file(
+                                _profileImage!,
+                                fit: BoxFit.cover,
+                                cacheWidth:
+                                    (104 *
+                                            MediaQuery.devicePixelRatioOf(
+                                              context,
+                                            ))
+                                        .round(),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 12),

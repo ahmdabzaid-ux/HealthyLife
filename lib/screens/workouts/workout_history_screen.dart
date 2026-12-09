@@ -181,95 +181,95 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
               .where((session) => _inPeriod(session, now))
               .toList();
 
+          final List<Widget> header = <Widget>[
+            _PeriodChips(
+              period: _period,
+              onChanged: (period) => setState(() => _period = period),
+            ),
+            const SizedBox(height: 12),
+            WorkoutGlassCard(
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.insights_rounded,
+                    color: WorkoutColors.primary,
+                    size: 25,
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      workoutSessionCountLabel(context, shown.length),
+                      style: TextStyle(
+                        color: WorkoutColors.text,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (shown.isEmpty)
+              WorkoutGlassCard(
+                child: Text(
+                  tr(context, 'nothingInThisPeriodSwitchToAllToSeeEverything'),
+                  style: TextStyle(
+                    color: WorkoutColors.muted,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+          ];
+
           return RefreshIndicator(
             color: WorkoutColors.primary,
             onRefresh: _refresh,
-            child: ListView(
+            child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-              children: <Widget>[
-                _PeriodChips(
-                  period: _period,
-                  onChanged: (period) => setState(() => _period = period),
-                ),
-                const SizedBox(height: 12),
-                WorkoutGlassCard(
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.insights_rounded,
-                        color: WorkoutColors.primary,
-                        size: 25,
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Text(
-                          workoutSessionCountLabel(context, shown.length),
-                          style: TextStyle(
-                            color: WorkoutColors.text,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 13,
+              itemCount: header.length + shown.length,
+              itemBuilder: (context, index) {
+                if (index < header.length) return header[index];
+                final session = shown[index - header.length];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: WorkoutHistoryEntryCard(
+                    icon: session.splitId == 'cardio'
+                        ? Icons.directions_run_rounded
+                        : Icons.fitness_center_rounded,
+                    title: workoutText(
+                      context,
+                      session.splitTitleEn,
+                      session.splitTitleAr,
+                    ),
+                    subtitle:
+                        '${workoutText(context, session.dayTitleEn, session.dayTitleAr)} • '
+                        '${workoutLocalizedDate(context, session.startedAt)}',
+                    status: _statusLabel(context, session),
+                    // Cardio has no exercises to complete, so the row shows
+                    // how long it lasted instead of a progress bar.
+                    progressLabel: _isCardio(session)
+                        ? _cardioSummary(context, session)
+                        : workoutExerciseProgressLabel(
+                            context,
+                            session.completedExercises,
+                            session.totalExercises,
                           ),
-                        ),
-                      ),
-                    ],
+                    progress: _isCardio(session)
+                        ? null
+                        : session.completionRatio,
+                    onTap: () => _openDetails(session),
+                    actionLabel:
+                        session.status == WorkoutSessionStatus.inProgress
+                        ? tr(context, 'resumeWorkout')
+                        : null,
+                    onAction: session.status == WorkoutSessionStatus.inProgress
+                        ? () => _resumeSession(session)
+                        : null,
                   ),
-                ),
-                const SizedBox(height: 14),
-                if (shown.isEmpty)
-                  WorkoutGlassCard(
-                    child: Text(
-                      tr(
-                        context,
-                        'nothingInThisPeriodSwitchToAllToSeeEverything',
-                      ),
-                      style: TextStyle(
-                        color: WorkoutColors.muted,
-                        fontSize: 13,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ...shown.map(
-                  (session) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: WorkoutHistoryEntryCard(
-                      icon: session.splitId == 'cardio'
-                          ? Icons.directions_run_rounded
-                          : Icons.fitness_center_rounded,
-                      title: workoutText(
-                        context,
-                        session.splitTitleEn,
-                        session.splitTitleAr,
-                      ),
-                      subtitle:
-                          '${workoutText(context, session.dayTitleEn, session.dayTitleAr)} • '
-                          '${workoutLocalizedDate(context, session.startedAt)}',
-                      status: _statusLabel(context, session),
-                      // Cardio has no exercises to complete, so the row shows
-                      // how long it lasted instead of a progress bar.
-                      progressLabel: _isCardio(session)
-                          ? _cardioSummary(context, session)
-                          : workoutExerciseProgressLabel(
-                              context,
-                              session.completedExercises,
-                              session.totalExercises,
-                            ),
-                      progress: _isCardio(session)
-                          ? null
-                          : session.completionRatio,
-                      onTap: () => _openDetails(session),
-                      actionLabel:
-                          session.status == WorkoutSessionStatus.inProgress
-                          ? tr(context, 'resumeWorkout')
-                          : null,
-                      onAction:
-                          session.status == WorkoutSessionStatus.inProgress
-                          ? () => _resumeSession(session)
-                          : null,
-                    ),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           );
         },

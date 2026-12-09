@@ -220,6 +220,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       initialDateRange: _customRange,
     );
     if (picked == null) return;
+    if (!mounted) return;
     setState(() {
       _customRange = picked;
       _period = _Period.custom;
