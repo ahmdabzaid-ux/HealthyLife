@@ -163,7 +163,12 @@ class WaterSectionTitle extends StatelessWidget {
   );
 }
 
-class WaterProgressRing extends StatelessWidget {
+/// The daily progress ring.
+///
+/// A new total glides in instead of jumping, so a quick add reads as the ring
+/// filling and the caption counting up. The first frame shows the real total
+/// straight away, so opening a day does not sweep from zero.
+class WaterProgressRing extends StatefulWidget {
   const WaterProgressRing({
     super.key,
     required this.consumedMl,
@@ -176,63 +181,115 @@ class WaterProgressRing extends StatelessWidget {
   final double size;
 
   @override
+  State<WaterProgressRing> createState() => _WaterProgressRingState();
+}
+
+class _WaterProgressRingState extends State<WaterProgressRing>
+    with SingleTickerProviderStateMixin {
+  /// Long enough to read as movement, short enough that the total is there
+  /// before the user looks away.
+  static const Duration _glide = Duration(milliseconds: 850);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _glide,
+    value: 1,
+  );
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  /// The totals the ring moves between: [_from] when the glide starts,
+  /// [widget.consumedMl] when it ends.
+  late double _from = widget.consumedMl.toDouble();
+  late double _to = widget.consumedMl.toDouble();
+
+  /// The total drawn right now, part way between the two during a glide.
+  double get _shownMl => _from + (_to - _from) * _curve.value;
+
+  @override
+  void didUpdateWidget(WaterProgressRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.consumedMl == widget.consumedMl) return;
+    _from = _shownMl;
+    _to = widget.consumedMl.toDouble();
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool hasGoal = goalMl != null && goalMl! > 0;
-    // The arc stops at a full circle, but the percentage keeps counting so a
-    // day over the goal reads 150%, not 100%.
-    final double arc = hasGoal
-        ? (consumedMl / goalMl!).clamp(0.0, 1.0).toDouble()
-        : 0.0;
-    final int? percentValue = hasGoal
-        ? (consumedMl / goalMl! * 100).round()
-        : null;
-    final String percent = percentValue == null
-        ? '—'
-        : waterLtr('$percentValue%');
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(
-              value: hasGoal ? arc : 0,
-              strokeWidth: 12,
-              strokeCap: StrokeCap.round,
-              backgroundColor: appPalette.tintBlue,
-              valueColor: AlwaysStoppedAnimation<Color>(waterBlue),
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, _) {
+        final int consumedMl = _shownMl.round();
+        final int? goalMl = widget.goalMl;
+        final double size = widget.size;
+        final bool hasGoal = goalMl != null && goalMl > 0;
+        // The arc stops at a full circle, but the percentage keeps counting so
+        // a day over the goal reads 150%, not 100%.
+        final double arc = hasGoal
+            ? (consumedMl / goalMl).clamp(0.0, 1.0).toDouble()
+            : 0.0;
+        final int? percentValue = hasGoal
+            ? (consumedMl / goalMl * 100).round()
+            : null;
+        final String percent = percentValue == null
+            ? '—'
+            : waterLtr('$percentValue%');
+        return SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
             children: <Widget>[
-              Icon(Icons.water_drop_rounded, size: 38, color: waterBlue),
-              const SizedBox(height: 8),
-              Text(
-                waterProgressText(context, consumedMl, goalMl),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: waterText,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+              SizedBox(
+                width: size,
+                height: size,
+                child: CircularProgressIndicator(
+                  value: hasGoal ? arc : 0,
+                  strokeWidth: 12,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: appPalette.tintBlue,
+                  valueColor: AlwaysStoppedAnimation<Color>(waterBlue),
                 ),
               ),
-              const SizedBox(height: 7),
-              Text(
-                percent,
-                style: TextStyle(
-                  color: waterBlue,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.water_drop_rounded, size: 38, color: waterBlue),
+                  const SizedBox(height: 8),
+                  Text(
+                    waterProgressText(context, consumedMl, goalMl),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: waterText,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    percent,
+                    style: TextStyle(
+                      color: waterBlue,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
