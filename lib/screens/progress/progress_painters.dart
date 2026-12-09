@@ -1,7 +1,5 @@
 part of 'progress_screen.dart';
 
-enum _Period { week, month, threeMonths, custom }
-
 /// Progress tab.
 ///
 /// The overview reads the same local storage the Nutrition, Workouts, Water and
