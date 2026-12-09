@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:healthylife/models/water_entry.dart';
 import 'package:healthylife/screens/water/water_support_screens.dart';
-import 'package:healthylife/screens/water/water_ui.dart';
 import 'package:healthylife/services/water_repository.dart';
 
 class _FakeWaterRepository implements WaterRepository {
