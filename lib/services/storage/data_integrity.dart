@@ -45,10 +45,14 @@ class DataIntegrity extends ChangeNotifier {
   void report(DataIssue issue) {
     _history.add(issue);
     if (issue.recovered) {
-      debugPrint('Recovered data for ${issue.area}: ${issue.cause}');
+      if (kDebugMode) {
+        debugPrint('Recovered data for ${issue.area}: ${issue.cause}');
+      }
       return;
     }
-    debugPrint('Lost data for ${issue.area}: ${issue.cause}');
+    if (kDebugMode) {
+      debugPrint('Lost data for ${issue.area}: ${issue.cause}');
+    }
     _pending.add(issue);
     notifyListeners();
   }

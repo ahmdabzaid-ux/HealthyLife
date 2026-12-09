@@ -104,7 +104,9 @@ class LocalReminderScheduler implements ReminderScheduler {
       );
       _ready = true;
     } catch (error) {
-      debugPrint('Reminder scheduler unavailable: $error');
+      if (kDebugMode) {
+        debugPrint('Reminder scheduler unavailable: $error');
+      }
       _initializing = null;
     }
   }
@@ -136,7 +138,9 @@ class LocalReminderScheduler implements ReminderScheduler {
         return await ios.requestPermissions(alert: true, sound: true) ?? false;
       }
     } catch (error) {
-      debugPrint('Notification permission request failed: $error');
+      if (kDebugMode) {
+        debugPrint('Notification permission request failed: $error');
+      }
     }
     return false;
   }
@@ -189,7 +193,9 @@ class LocalReminderScheduler implements ReminderScheduler {
           );
           notificationId++;
         } catch (error) {
-          debugPrint('Could not schedule reminder $notificationId: $error');
+          if (kDebugMode) {
+            debugPrint('Could not schedule reminder $notificationId: $error');
+          }
         }
       }
     }

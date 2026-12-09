@@ -5,6 +5,8 @@ import 'package:healthylife/services/serial_queue.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/models/workout_session.dart';
 import 'package:healthylife/screens/home/home_screen.dart';
@@ -69,6 +71,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
     SerialQueue.resetForTesting();

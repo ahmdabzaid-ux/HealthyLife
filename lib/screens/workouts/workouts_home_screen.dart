@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/workout_session.dart';
@@ -67,7 +68,9 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
         _loadingSummary = false;
       });
     } catch (error) {
-      debugPrint('Failed to load workout summary: $error');
+      if (kDebugMode) {
+        debugPrint('Failed to load workout summary: $error');
+      }
       if (!mounted) return;
       setState(() {
         _activePlan = plan;

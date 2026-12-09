@@ -6,10 +6,13 @@ import 'package:healthylife/services/steps/steps_snapshot.dart';
 import 'package:healthylife/services/steps/steps_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 

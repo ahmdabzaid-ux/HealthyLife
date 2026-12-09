@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
 import 'api/api_routes.dart';
+import 'storage/secure_store.dart';
 
 /// Local profile storage used while the backend integration is not available.
 ///
@@ -11,6 +14,11 @@ import 'api/api_routes.dart';
 ///
 /// Height and weight are stored in metric units (centimetres, kilograms); the
 /// unit switch only changes what the forms show.
+///
+/// The record carries a name, a phone number, an email and a date of birth, so
+/// it lives in [SecureStore] rather than in SharedPreferences. Records written
+/// by older builds are moved out of SharedPreferences the first time they are
+/// read.
 class ProfileData {
   const ProfileData({
     required this.fullName,
@@ -76,30 +84,67 @@ class ProfileData {
       goal: goal ?? this.goal,
     );
   }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'fullName': fullName,
+    'phoneNumber': phoneNumber,
+    'emailAddress': emailAddress,
+    'dateOfBirth': dateOfBirth,
+    if (heightCm != null) 'heightCm': heightCm,
+    if (currentWeightKg != null) 'currentWeightKg': currentWeightKg,
+    if (targetWeightKg != null) 'targetWeightKg': targetWeightKg,
+    if (gender != null) 'gender': gender,
+    if (activityLevel != null) 'activityLevel': activityLevel,
+    if (goal != null) 'goal': goal,
+  };
+
+  factory ProfileData.fromJson(Map<String, dynamic> json) => ProfileData(
+    fullName: json['fullName'] as String? ?? '',
+    phoneNumber: json['phoneNumber'] as String? ?? '',
+    emailAddress: json['emailAddress'] as String? ?? '',
+    dateOfBirth: json['dateOfBirth'] as String? ?? '',
+    heightCm: (json['heightCm'] as num?)?.toDouble(),
+    currentWeightKg: (json['currentWeightKg'] as num?)?.toDouble(),
+    targetWeightKg: (json['targetWeightKg'] as num?)?.toDouble(),
+    gender: json['gender'] as String?,
+    activityLevel: json['activityLevel'] as String?,
+    goal: json['goal'] as String?,
+  );
 }
 
 class ProfileDataStore {
   ProfileDataStore._();
 
-  static String get _fullNameKey =>
-      AccountScope.key('healthylife_profile_full_name');
-  static String get _phoneKey =>
-      AccountScope.key('healthylife_profile_phone_number');
-  static String get _emailKey =>
-      AccountScope.key('healthylife_profile_email_address');
-  static String get _dobKey =>
-      AccountScope.key('healthylife_profile_date_of_birth');
-  static String get _heightKey =>
-      AccountScope.key('healthylife_profile_height_cm');
-  static String get _weightKey =>
-      AccountScope.key('healthylife_profile_weight_kg');
-  static String get _targetWeightKey =>
-      AccountScope.key('healthylife_profile_target_weight_kg');
-  static String get _genderKey =>
-      AccountScope.key('healthylife_profile_gender');
-  static String get _activityKey =>
-      AccountScope.key('healthylife_profile_activity_level');
-  static String get _goalKey => AccountScope.key('healthylife_profile_goal');
+  /// One encrypted record per account.
+  static String get _recordKey =>
+      AccountScope.key('healthylife_profile.record.v1');
+
+  /// The separate SharedPreferences keys older builds wrote. They are read
+  /// once, copied into [_recordKey] and removed.
+  static const String _legacyFullName = 'healthylife_profile_full_name';
+  static const String _legacyPhone = 'healthylife_profile_phone_number';
+  static const String _legacyEmail = 'healthylife_profile_email_address';
+  static const String _legacyDateOfBirth = 'healthylife_profile_date_of_birth';
+  static const String _legacyHeight = 'healthylife_profile_height_cm';
+  static const String _legacyWeight = 'healthylife_profile_weight_kg';
+  static const String _legacyTargetWeight =
+      'healthylife_profile_target_weight_kg';
+  static const String _legacyGender = 'healthylife_profile_gender';
+  static const String _legacyActivity = 'healthylife_profile_activity_level';
+  static const String _legacyGoal = 'healthylife_profile_goal';
+
+  static const List<String> _legacyKeys = <String>[
+    _legacyFullName,
+    _legacyPhone,
+    _legacyEmail,
+    _legacyDateOfBirth,
+    _legacyHeight,
+    _legacyWeight,
+    _legacyTargetWeight,
+    _legacyGender,
+    _legacyActivity,
+    _legacyGoal,
+  ];
 
   static const defaultProfile = ProfileData(
     fullName: '',
@@ -109,46 +154,26 @@ class ProfileDataStore {
   );
 
   static Future<ProfileData> load() async {
-    final preferences = await SharedPreferences.getInstance();
-    return ProfileData(
-      fullName: preferences.getString(_fullNameKey) ?? defaultProfile.fullName,
-      phoneNumber:
-          preferences.getString(_phoneKey) ?? defaultProfile.phoneNumber,
-      emailAddress:
-          preferences.getString(_emailKey) ?? defaultProfile.emailAddress,
-      dateOfBirth: preferences.getString(_dobKey) ?? defaultProfile.dateOfBirth,
-      heightCm: preferences.getDouble(_heightKey),
-      currentWeightKg: preferences.getDouble(_weightKey),
-      targetWeightKg: preferences.getDouble(_targetWeightKey),
-      gender: preferences.getString(_genderKey),
-      activityLevel: preferences.getString(_activityKey),
-      goal: preferences.getString(_goalKey),
-    );
+    final record = await _readRecord();
+    if (record != null) return record;
+    final migrated = await _migrateLegacyProfile();
+    return migrated ?? defaultProfile;
   }
 
   static Future<void> save(ProfileData profile) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(_fullNameKey, profile.fullName.trim());
-    await preferences.setString(_phoneKey, profile.phoneNumber.trim());
-    await preferences.setString(_emailKey, profile.emailAddress.trim());
-    await preferences.setString(_dobKey, profile.dateOfBirth.trim());
-    await _writeOptionalString(preferences, _genderKey, profile.gender?.trim());
-    await _writeOptionalString(
-      preferences,
-      _activityKey,
-      profile.activityLevel?.trim(),
-    );
-    await _writeOptionalString(preferences, _goalKey, profile.goal?.trim());
-    await _writeOptionalDouble(preferences, _heightKey, profile.heightCm);
-    await _writeOptionalDouble(
-      preferences,
-      _weightKey,
-      profile.currentWeightKg,
-    );
-    await _writeOptionalDouble(
-      preferences,
-      _targetWeightKey,
-      profile.targetWeightKg,
+    await _writeRecord(
+      ProfileData(
+        fullName: profile.fullName.trim(),
+        phoneNumber: profile.phoneNumber.trim(),
+        emailAddress: profile.emailAddress.trim(),
+        dateOfBirth: profile.dateOfBirth.trim(),
+        heightCm: _cleanMetric(profile.heightCm),
+        currentWeightKg: _cleanMetric(profile.currentWeightKg),
+        targetWeightKg: _cleanMetric(profile.targetWeightKg),
+        gender: _cleanText(profile.gender),
+        activityLevel: _cleanText(profile.activityLevel),
+        goal: _cleanText(profile.goal),
+      ),
     );
   }
 
@@ -162,37 +187,92 @@ class ProfileDataStore {
     String? activityLevel,
     String? goal,
   }) async {
+    final current = await load();
+    // Built field by field: an empty optional value has to clear the stored
+    // one, which copyWith cannot do.
+    final updated = ProfileData(
+      fullName: current.fullName,
+      phoneNumber: current.phoneNumber,
+      emailAddress: current.emailAddress,
+      dateOfBirth: current.dateOfBirth,
+      heightCm: heightCm,
+      currentWeightKg: currentWeightKg,
+      targetWeightKg: targetWeightKg,
+      gender: gender,
+      activityLevel: _cleanText(activityLevel),
+      goal: _cleanText(goal),
+    );
+    await _writeRecord(updated);
+    return updated;
+  }
+
+  /// Removes this account's profile record, so nothing outlives the account.
+  static Future<void> deleteForAccount(String accountId) async {
+    await SecureStore.instance.delete(
+      'healthylife_profile.record.v1@$accountId',
+    );
+  }
+
+  static Future<ProfileData?> _readRecord() async {
+    String? raw;
+    try {
+      raw = await SecureStore.instance.read(_recordKey);
+    } catch (_) {
+      // An unreadable keystore reads as an empty profile rather than a crash.
+      return null;
+    }
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      return ProfileData.fromJson(Map<String, dynamic>.from(decoded));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _writeRecord(ProfileData profile) async {
+    await SecureStore.instance.write(_recordKey, jsonEncode(profile.toJson()));
+  }
+
+  /// Copies a record written by an older build into the encrypted store and
+  /// removes the plain copy. Returns null when there is nothing to move.
+  static Future<ProfileData?> _migrateLegacyProfile() async {
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setDouble(_heightKey, heightCm);
-    await preferences.setDouble(_weightKey, currentWeightKg);
-    await preferences.setDouble(_targetWeightKey, targetWeightKg);
-    await preferences.setString(_genderKey, gender);
-    await _writeOptionalString(preferences, _activityKey, activityLevel);
-    await _writeOptionalString(preferences, _goalKey, goal);
-    return load();
+    final hasLegacy = _legacyKeys.any(
+      (key) => preferences.containsKey(AccountScope.key(key)),
+    );
+    if (!hasLegacy) return null;
+
+    final migrated = ProfileData(
+      fullName: preferences.getString(AccountScope.key(_legacyFullName)) ?? '',
+      phoneNumber: preferences.getString(AccountScope.key(_legacyPhone)) ?? '',
+      emailAddress: preferences.getString(AccountScope.key(_legacyEmail)) ?? '',
+      dateOfBirth:
+          preferences.getString(AccountScope.key(_legacyDateOfBirth)) ?? '',
+      heightCm: preferences.getDouble(AccountScope.key(_legacyHeight)),
+      currentWeightKg: preferences.getDouble(AccountScope.key(_legacyWeight)),
+      targetWeightKg: preferences.getDouble(
+        AccountScope.key(_legacyTargetWeight),
+      ),
+      gender: preferences.getString(AccountScope.key(_legacyGender)),
+      activityLevel: preferences.getString(AccountScope.key(_legacyActivity)),
+      goal: preferences.getString(AccountScope.key(_legacyGoal)),
+    );
+    await _writeRecord(migrated);
+    for (final key in _legacyKeys) {
+      await preferences.remove(AccountScope.key(key));
+    }
+    return migrated;
   }
 
-  static Future<void> _writeOptionalString(
-    SharedPreferences preferences,
-    String key,
-    String? value,
-  ) async {
-    if (value == null || value.isEmpty) {
-      await preferences.remove(key);
-      return;
-    }
-    await preferences.setString(key, value);
+  static String? _cleanText(String? value) {
+    final trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 
-  static Future<void> _writeOptionalDouble(
-    SharedPreferences preferences,
-    String key,
-    double? value,
-  ) async {
-    if (value == null || !value.isFinite || value <= 0) {
-      await preferences.remove(key);
-      return;
-    }
-    await preferences.setDouble(key, value);
+  static double? _cleanMetric(double? value) {
+    if (value == null || !value.isFinite || value <= 0) return null;
+    return value;
   }
 }

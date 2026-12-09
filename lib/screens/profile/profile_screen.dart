@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,7 +64,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : ProfileDataStore.defaultProfile.fullName;
       });
     } catch (error) {
-      debugPrint('Failed to load profile name: $error');
+      if (kDebugMode) {
+        debugPrint('Failed to load profile name: $error');
+      }
     }
   }
 

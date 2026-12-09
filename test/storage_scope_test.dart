@@ -6,18 +6,23 @@ import 'package:healthylife/services/profile_photo_store.dart';
 import 'package:healthylife/services/serial_queue.dart';
 import 'package:healthylife/services/settings/unit_preferences.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
+import 'package:healthylife/services/storage/secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     AccountScope.set(null);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
   });
 
-  tearDown(() => AccountScope.set(null));
+  tearDown(() {
+    AccountScope.set(null);
+    SecureStore.instance = const PlatformSecureStore();
+  });
 
   group('SerialQueue', () {
     test('the same key gives the same queue', () {

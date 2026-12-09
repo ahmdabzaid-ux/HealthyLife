@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:healthylife/services/storage/secure_store.dart';
 import 'package:healthylife/services/storage/data_integrity.dart';
 import 'package:healthylife/services/storage/safe_json_store.dart';
 
@@ -39,6 +41,7 @@ void main() {
   late DataIntegrity integrity;
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     integrity = DataIntegrity();
   });
 

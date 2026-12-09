@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthylife/services/storage/secure_store.dart';
+
 import 'package:healthylife/models/nutrition_models.dart';
 import 'package:healthylife/screens/nutrition/nutrition_add_food_sheet.dart';
 import 'package:healthylife/screens/nutrition/nutrition_home_screen.dart';
@@ -49,6 +51,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
     SerialQueue.resetForTesting();

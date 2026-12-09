@@ -6,6 +6,7 @@ import 'package:healthylife/services/local_weight_repository.dart';
 import 'package:healthylife/services/profile_data_store.dart';
 import 'package:healthylife/services/profile_targets.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
+import 'package:healthylife/services/storage/secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 ProfileData _profile({
@@ -35,12 +36,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SecureStore.instance = InMemorySecureStore();
     AccountScope.set(null);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrefsCache.clear();
   });
 
-  tearDown(() => AccountScope.set(null));
+  tearDown(() {
+    AccountScope.set(null);
+    SecureStore.instance = const PlatformSecureStore();
+  });
 
   test('BMR follows Mifflin-St Jeor for men', () {
     // 10 x 82 + 6.25 x 180 - 5 x 30 + 5
