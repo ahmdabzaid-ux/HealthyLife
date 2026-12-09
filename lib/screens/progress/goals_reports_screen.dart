@@ -528,9 +528,7 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
                 ),
               ),
               Icon(
-                _isArabic
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 size: 17,
                 color: AppColors.primary,
               ),
@@ -837,6 +835,17 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
 
     final monthLabel = _monthName(report.monthStart);
     final previousLabel = _monthName(report.previousMonthStart);
+    // A metric with no value in either month is left out, so the table never
+    // becomes a grid of dashes.
+    final visibleMetrics = report.metrics
+        .where((metric) => metric.current != null || metric.previous != null)
+        .toList();
+    if (visibleMetrics.isEmpty) {
+      return _noteCard(
+        icon: Icons.bar_chart_rounded,
+        text: tr(context, 'noRecordsThisMonthYetSoThereIsNothingToCompare'),
+      );
+    }
 
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(15, 12, 15, 6),
@@ -878,8 +887,16 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
             ],
           ),
           Divider(height: 12, color: AppColors.border),
-          for (final metric in report.metrics)
-            _reportRow(metric, last: metric == report.metrics.last),
+          for (final metric in visibleMetrics)
+            _reportRow(metric, last: metric == visibleMetrics.last),
+          if (visibleMetrics.length < report.metrics.length)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 10),
+              child: Text(
+                tr(context, 'notEnoughDataForSomeMetrics'),
+                style: TextStyle(color: AppColors.mutedText, fontSize: 12),
+              ),
+            ),
         ],
       ),
     );
@@ -957,24 +974,27 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           ),
           SizedBox(
             width: 18,
-            child: Icon(
-              weightIcon ??
-                  (change == null
-                      ? Icons.remove_rounded
-                      : change > 0
-                      ? Icons.arrow_upward_rounded
-                      : change < 0
-                      ? Icons.arrow_downward_rounded
-                      : Icons.remove_rounded),
-              size: 14,
-              color:
-                  weightColor ??
-                  (change == null || change == 0
-                      ? AppColors.mutedText
-                      : good
-                      ? _success
-                      : _warn),
-            ),
+            // No change to point at means no arrow: the missing cell already
+            // carries the empty mark, so a second dash here would be a
+            // different mark for the same thing.
+            child: (change == null || (change == 0 && weightIcon == null))
+                ? null
+                : Icon(
+                    weightIcon ??
+                        (change > 0
+                            ? Icons.arrow_upward_rounded
+                            : change < 0
+                            ? Icons.arrow_downward_rounded
+                            : Icons.remove_rounded),
+                    size: 14,
+                    color:
+                        weightColor ??
+                        (change == 0
+                            ? AppColors.mutedText
+                            : good
+                            ? _success
+                            : _warn),
+                  ),
           ),
         ],
       ),

@@ -270,9 +270,7 @@ class ProgressLinkTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                isArabic
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 size: 20,
                 color: AppColors.mutedText,
               ),
