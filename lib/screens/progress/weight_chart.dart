@@ -9,12 +9,32 @@ class WeightChartPoint {
 }
 
 class _Bounds {
-  const _Bounds(this.min, this.max);
+  const _Bounds(this.min, this.max, this.ticks);
 
   final double min;
   final double max;
 
+  /// The round weights the grid lines and the side labels sit on.
+  final List<double> ticks;
+
   double get span => max - min;
+}
+
+/// Round steps a weight can be read off an axis at, smallest first.
+const List<double> _tickSteps = <double>[5, 2.5, 2, 1, 0.5, 10, 20, 25, 50];
+
+/// Picks the round values between [min] and [max] that make a few readable
+/// ticks: 75, 80, 85 rather than 74.5, 80.15, 85.8.
+List<double> _roundTicks(double min, double max) {
+  for (final step in _tickSteps) {
+    final first = (min / step).ceil() * step;
+    final ticks = <double>[];
+    for (double value = first; value <= max + 1e-9; value += step) {
+      ticks.add(double.parse(value.toStringAsFixed(2)));
+    }
+    if (ticks.length >= 3 && ticks.length <= 5) return ticks;
+  }
+  return <double>[min, (min + max) / 2, max];
 }
 
 class _ChartGeometry {
@@ -22,15 +42,24 @@ class _ChartGeometry {
     required this.plot,
     required this.bounds,
     required this.count,
+    required this.mirrored,
   });
 
   final Rect plot;
   final _Bounds bounds;
   final int count;
 
-  double x(int index) => count <= 1
-      ? plot.center.dx
-      : plot.left + plot.width * index / (count - 1);
+  /// Arabic reads right to left, so the oldest measurement sits on the right
+  /// and time runs toward the left.
+  final bool mirrored;
+
+  double x(int index) {
+    if (count <= 1) return plot.center.dx;
+    final ratio = index / (count - 1);
+    return mirrored
+        ? plot.right - plot.width * ratio
+        : plot.left + plot.width * ratio;
+  }
 
   double y(double kg) {
     final ratio = (kg - bounds.min) / bounds.span;
@@ -38,8 +67,6 @@ class _ChartGeometry {
   }
 }
 
-/// A line chart drawn with a CustomPainter so it stays inside the app's own
-/// palette and needs no chart package.
 /// A line chart drawn with a CustomPainter so it stays inside the app's own
 /// palette and needs no chart package.
 class WeightTrendChart extends StatefulWidget {
@@ -62,8 +89,13 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
   static const double _height = 196;
   static const double _topPadding = 18;
   static const double _bottomPadding = 26;
-  static const double _sidePadding = 8;
-  static const double _axisLabelWidth = 34;
+  static const double _sidePadding = 6;
+  static const double _axisLabelWidth = 30;
+
+  /// Space kept for the weight labels on one side. The same space is kept on
+  /// both sides, so the line ends the same distance from either edge instead
+  /// of running into the one without labels.
+  static const double _axisGutter = _axisLabelWidth + 4;
 
   int? _selected;
 
@@ -79,7 +111,9 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
       max += 0.5;
     }
     final padding = (max - min) * 0.18;
-    return _Bounds(min - padding, max + padding);
+    final low = min - padding;
+    final high = max + padding;
+    return _Bounds(low, high, _roundTicks(low, high));
   }
 
   void _selectNearest(double dx, _ChartGeometry geometry) {
@@ -101,22 +135,17 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final width = constraints.maxWidth;
-        final plotLeft = widget.isArabic
-            ? _sidePadding
-            : _sidePadding + _axisLabelWidth;
-        final plotRight =
-            width -
-            (widget.isArabic ? _sidePadding + _axisLabelWidth : _sidePadding);
         final plot = Rect.fromLTRB(
-          plotLeft,
+          _sidePadding + _axisGutter,
           _topPadding,
-          plotRight,
+          width - _sidePadding - _axisGutter,
           _height - _bottomPadding,
         );
         final geometry = _ChartGeometry(
           plot: plot,
           bounds: bounds,
           count: widget.points.length,
+          mirrored: widget.isArabic,
         );
         final selected = _selected;
         final tooltipWidth = 132.0;
@@ -232,17 +261,28 @@ class _WeightChartPainter extends CustomPainter {
     _paintAxisLabels(canvas, size);
   }
 
+  /// Dotted lines in the muted text colour, so every line on the chart stays
+  /// above the 3:1 a graphic needs instead of the pale tint it used to be.
   void _paintGrid(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = appPalette.tintBlue
+      ..color = appPalette.muted
       ..strokeWidth = 1;
-    for (int i = 0; i < 3; i++) {
-      final y = geometry.plot.top + geometry.plot.height * i / 2;
-      canvas.drawLine(
-        Offset(geometry.plot.left, y),
-        Offset(geometry.plot.right, y),
-        paint,
-      );
+    const dot = 2.0;
+    const gap = 3.0;
+    for (final tick in geometry.bounds.ticks) {
+      final y = geometry.y(tick);
+      if (y < geometry.plot.top - 0.5 || y > geometry.plot.bottom + 0.5) {
+        continue;
+      }
+      var x = geometry.plot.left;
+      while (x < geometry.plot.right) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(math.min(x + dot, geometry.plot.right), y),
+          paint,
+        );
+        x += dot + gap;
+      }
     }
   }
 
@@ -253,7 +293,7 @@ class _WeightChartPainter extends CustomPainter {
     if (y < geometry.plot.top - 1 || y > geometry.plot.bottom + 1) return;
     final paint = Paint()
       ..color = appPalette.muted
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.6;
     const dashWidth = 5.0;
     const dashGap = 4.0;
     var x = geometry.plot.left;
@@ -365,16 +405,14 @@ class _WeightChartPainter extends CustomPainter {
     final labelLeft = isArabic
         ? geometry.plot.right + 6
         : geometry.plot.left - _WeightTrendChartState._axisLabelWidth - 6;
-    final values = <double>[
-      geometry.bounds.max,
-      (geometry.bounds.max + geometry.bounds.min) / 2,
-      geometry.bounds.min,
-    ];
-    for (int i = 0; i < values.length; i++) {
-      final y = geometry.plot.top + geometry.plot.height * i / 2;
+    for (final tick in geometry.bounds.ticks) {
+      final y = geometry.y(tick);
+      if (y < geometry.plot.top - 0.5 || y > geometry.plot.bottom + 0.5) {
+        continue;
+      }
       final painter = TextPainter(
         text: TextSpan(
-          text: weightFormatKg(values[i]),
+          text: weightFormatKg(tick),
           style: TextStyle(
             color: AppColors.mutedText,
             fontSize: 13,
@@ -401,6 +439,8 @@ class _WeightChartPainter extends CustomPainter {
         ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout();
+      // Every date sits centred under its own point; the plot keeps enough
+      // room on both sides for the outer two to do that too.
       final x = (geometry.x(index) - painter.width / 2)
           .clamp(0.0, math.max(0.0, size.width - painter.width))
           .toDouble();
