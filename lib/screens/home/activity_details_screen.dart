@@ -196,10 +196,6 @@ const Map<String, List<String>> _homeStrings = {
     'حلل تمارينك واحصل على ملاحظات مخصصة.',
   ],
   'startAnalysis': ['Start Analysis', 'ابدأ التحليل'],
-  'aiLater': [
-    'The exercise assistant needs the account server. It will work here once the server is connected.',
-    'المساعد الذكي للتمارين يحتاج إلى الخادم. سيعمل هنا عند اتصال الخادم.',
-  ],
   'navHome': ['Home', 'الرئيسية'],
   'workouts': ['Workouts', 'التمارين'],
   'progress': ['Progress', 'التقدم'],

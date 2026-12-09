@@ -75,8 +75,8 @@ const Map<String, List<String>> _strings = {
   ],
   'backToLogin': ['Back to Log In', 'العودة لتسجيل الدخول'],
   'resetNotConnected': [
-    'Password reset by email is not available yet: it needs the account server. No email was sent.',
-    'استعادة كلمة المرور بالبريد غير متاحة بعد: تحتاج خدمة الحسابات على السيرفر. لم يتم إرسال أي بريد.',
+    'Password reset is not available yet. No email was sent.',
+    'استعادة كلمة المرور غير متاحة بعد. لم يتم إرسال أي بريد.',
   ],
   'yourHealthJourney': ['YOUR HEALTH JOURNEY', 'رحلتك الصحية'],
   'personalInfoTitle': ["Let's Get to Know You!", 'لنتعرف عليك!'],
@@ -147,8 +147,8 @@ const Map<String, List<String>> _strings = {
     'وضع تجريبي: تسجيل الدخول محاكاة لحين ربط الـBackend.',
   ],
   'googleNotConnected': [
-    'Google sign-in is not available yet: it needs the account server.',
-    'تسجيل الدخول باستخدام Google غير متاح بعد: يحتاج خدمة الحسابات على السيرفر.',
+    'Google sign-in is not available yet.',
+    'تسجيل الدخول باستخدام Google غير متاح بعد.',
   ],
   'homeTitle': ['Home', 'الرئيسية'],
   'homePlaceholder': [
@@ -1801,4 +1801,13 @@ const Map<String, List<String>> _strings = {
   'theme_mode_picker_0': ['Appearance', 'المظهر'],
   'app_page_header_0': ['Back', 'رجوع'],
   'home_cards_0': ['EN | ع', 'ع | EN'],
+  'photoAnalysisUnavailable': [
+    'Photo analysis is not available yet. The photo is saved with the meal, and the calories will be filled in automatically once analysis is turned on.',
+    'تحليل صورة الوجبة غير متاح بعد. الصورة محفوظة مع الوجبة، وستُحسب السعرات تلقائيًا عند تفعيل التحليل.',
+  ],
+  'photoAnalysisUnavailableShort': ['Analysis unavailable', 'التحليل غير متاح'],
+  'startAnalysisUnavailable': [
+    'The analysis assistant is not available yet. It will work here once analysis is turned on.',
+    'مساعد التحليل غير متاح بعد، وسيعمل هنا عند تفعيل التحليل.',
+  ],
 };

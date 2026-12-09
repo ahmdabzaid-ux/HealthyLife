@@ -58,4 +58,27 @@ void main() {
 
     expect(find.byType(NotificationSettingsScreen), findsOneWidget);
   });
+
+  testWidgets('the start-analysis button says the assistant needs an AI key', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_app(const HomeScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Start Analysis'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Start Analysis'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'The analysis assistant is not available yet. It will work here once '
+        'analysis is turned on.',
+      ),
+      findsOneWidget,
+    );
+  });
 }
