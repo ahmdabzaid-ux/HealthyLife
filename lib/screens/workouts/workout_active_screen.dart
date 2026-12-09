@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/workout_session.dart';
 import '../../services/local_workout_history_repository.dart';
@@ -63,6 +64,9 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
 
   Future<void> _toggleExercise(int index, bool isCompleted) async {
     if (_saving || _finishing) return;
+    // Ticking the box is the moment the exercise is done, so the phone answers
+    // straight away instead of waiting for the save to come back.
+    if (isCompleted) HapticFeedback.lightImpact();
     final updatedExercises = List<WorkoutSessionExercise>.from(
       _session.exercises,
     );
@@ -133,6 +137,18 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
     if (!allCompleted && !await _confirmIncompleteFinish()) return;
     if (!mounted) return;
 
+    // Held before the screen closes, so the confirmation bar lands on the
+    // screen the user comes back to instead of going away with this one.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final AppPalette palette = context.palette;
+    final String savedMessage = workoutText(
+      context,
+      'Workout saved',
+      'تم حفظ التمرين',
+    );
+
     setState(() => _finishing = true);
     final finishedSession = _session.copyWith(
       finishedAt: DateTime.now(),
@@ -175,6 +191,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
+      AppFeedback.savedIn(messenger, palette: palette, message: savedMessage);
     } catch (error) {
       AppLog.warn('lib/screens/workouts/workout_active_screen.dart', error);
       if (!mounted) return;
@@ -398,6 +415,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
           WorkoutPrimaryButton(
             label: tr(context, 'finishWorkout'),
             icon: Icons.check_circle_outline_rounded,
+            busy: _finishing,
             onPressed: (_saving || _finishing || _session.exercises.isEmpty)
                 ? null
                 : _finishWorkout,

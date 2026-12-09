@@ -186,9 +186,23 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       calories: _calories,
       weightKg: _weightKg,
     );
-    await _cardio.saveSession(session);
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
+    try {
+      await _cardio.saveSession(session);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      AppLog.warn('lib/screens/workouts/cardio_activity_screen.dart', error);
+      if (!mounted) return;
+      setState(() {
+        _error = workoutText(
+          context,
+          'Could not save this cardio session. Try again.',
+          'تعذر حفظ هذه الجلسة. حاول مرة أخرى.',
+        );
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override

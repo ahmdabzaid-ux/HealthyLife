@@ -240,6 +240,7 @@ class WorkoutPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon = Icons.arrow_forward_rounded,
+    this.busy = false,
   });
 
   final String label;
@@ -249,12 +250,25 @@ class WorkoutPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData icon;
 
+  /// While true the button carries a spinner instead of its icon and ignores
+  /// taps, so a save that takes a moment cannot be started twice.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 46,
     child: ElevatedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 18),
+      onPressed: busy ? null : onPressed,
+      icon: busy
+          ? SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.2,
+                valueColor: AlwaysStoppedAnimation<Color>(appPalette.onPrimary),
+              ),
+            )
+          : Icon(icon, size: 18),
       // The style sits on the label so the app's own font family still applies
       // instead of the label falling back to the platform default.
       label: Text(
@@ -264,6 +278,12 @@ class WorkoutPrimaryButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: appPalette.primary,
         foregroundColor: appPalette.onPrimary,
+        // A button that is busy keeps its blue while it works, so the spinner
+        // stays readable; one that is simply disabled keeps the usual grey.
+        disabledBackgroundColor: busy
+            ? appPalette.primary.withValues(alpha: 0.55)
+            : null,
+        disabledForegroundColor: busy ? appPalette.onPrimary : null,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),

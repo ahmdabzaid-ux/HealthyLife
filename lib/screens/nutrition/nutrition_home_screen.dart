@@ -258,7 +258,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       return;
     }
     if (!mounted) return;
-    _message(tr(context, 'mealSavedWithItsPhoto'));
+    AppFeedback.saved(context, message: tr(context, 'mealSavedWithItsPhoto'));
     await _load();
     await _fillFromPhoto(entry);
   }
@@ -289,17 +289,14 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   }
 
   void _showUndoAdd(String entryId) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(tr(context, 'foodAdded')),
-        action: SnackBarAction(
-          label: tr(context, 'undo'),
-          onPressed: () async {
-            await widget.repository.deleteEntry(entryId);
-            if (mounted) await _load();
-          },
-        ),
-      ),
+    AppFeedback.saved(
+      context,
+      message: tr(context, 'foodAdded'),
+      actionLabel: tr(context, 'undo'),
+      onAction: () async {
+        await widget.repository.deleteEntry(entryId);
+        if (mounted) await _load();
+      },
     );
   }
 
