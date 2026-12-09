@@ -118,6 +118,7 @@ class _WorkoutSessionDetailsScreenState
   Future<void> _finish() async {
     if (_busy || _session.status != WorkoutSessionStatus.inProgress) return;
     if (!await _confirmFinish()) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     final bool allCompleted =
         _session.completedExercises == _session.totalExercises;
@@ -183,6 +184,7 @@ class _WorkoutSessionDetailsScreenState
   Future<void> _delete() async {
     if (_busy) return;
     if (!await _confirmDelete()) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     try {
       await _repository.deleteSession(_session.id);

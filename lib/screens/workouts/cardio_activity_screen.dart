@@ -148,6 +148,7 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
       lastDate: _today,
     );
     if (picked == null) return;
+    if (!mounted) return;
     setState(() {
       _day = DateTime(picked.year, picked.month, picked.day);
       _error = null;

@@ -1181,6 +1181,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       File(path),
       width: 40,
       height: 40,
+      cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => Container(
         width: 40,

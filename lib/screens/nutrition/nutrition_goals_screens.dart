@@ -88,10 +88,7 @@ class _NutritionGoalsScreenState extends State<NutritionGoalsScreen> {
         _loading = false;
       });
     } catch (error) {
-      AppLog.warn(
-        'lib/screens/nutrition/nutrition_support_screens.dart',
-        error,
-      );
+      AppLog.warn('lib/screens/nutrition/nutrition_goals_screens.dart', error);
       if (mounted) {
         setState(() {
           _failed = true;
