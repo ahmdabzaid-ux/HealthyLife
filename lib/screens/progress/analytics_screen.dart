@@ -16,6 +16,7 @@ import '../workouts/workout_session_details_screen.dart';
 import 'analytics_charts.dart';
 import 'progress_analytics.dart';
 import 'progress_format.dart';
+import 'progress_period.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
@@ -84,7 +85,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     'periodCustom',
   ];
 
-  _Period _period = _Period.month;
+  ProgressPeriod _period = ProgressPeriod.month;
   DateTimeRange? _customRange;
 
   bool _loading = true;
@@ -105,32 +106,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     _load();
   }
 
-  DateTimeRange get _range {
-    final today = _today;
-    final tomorrow = DateTime(today.year, today.month, today.day + 1);
-    if (_period == _Period.custom && _customRange != null) {
-      final start = weightDateOnly(_customRange!.start);
-      final end = DateTime(
-        _customRange!.end.year,
-        _customRange!.end.month,
-        _customRange!.end.day + 1,
-      );
-      return DateTimeRange(
-        start: start,
-        end: end.isAfter(tomorrow) ? tomorrow : end,
-      );
-    }
-    final days = switch (_period) {
-      _Period.week => 7,
-      _Period.month => 30,
-      _Period.threeMonths => 90,
-      _Period.custom => 30,
-    };
-    return DateTimeRange(
-      start: DateTime(today.year, today.month, today.day - (days - 1)),
-      end: tomorrow,
-    );
-  }
+  DateTimeRange get _range =>
+      progressPeriodRange(period: _period, customRange: _customRange);
 
   Future<void> _load() async {
     if (mounted) {
@@ -223,14 +200,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     if (!mounted) return;
     setState(() {
       _customRange = picked;
-      _period = _Period.custom;
+      _period = ProgressPeriod.custom;
     });
     await _load();
   }
 
   Future<void> _changePeriod(int index) async {
-    final period = _Period.values[index];
-    if (period == _Period.custom) {
+    final period = ProgressPeriod.values[index];
+    if (period == ProgressPeriod.custom) {
       await _pickCustomRange();
       return;
     }

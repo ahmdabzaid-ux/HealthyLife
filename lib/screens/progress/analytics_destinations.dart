@@ -25,8 +25,6 @@ class ProgressDestination {
   final bool openWeight;
 }
 
-enum _Period { week, month, threeMonths, custom }
-
 /// The Analytics page: workouts, nutrition, water and sleep stacked on one
 /// scrollable page, all read from the same records the four modules save.
 ///

@@ -1,0 +1,551 @@
+/// App text for the keys that begin with s to z.
+///
+/// app_strings.dart merges every part into the one map the lookup reads, so
+/// nothing outside this folder imports these files.
+const Map<String, List<String>> appStringsSZ = <String, List<String>>{
+  'tagline': [
+    'Your journey to a healthier life starts here.',
+    'رحلتك نحو حياة أكثر صحة تبدأ هنا.',
+  ],
+  'welcomeBack': ['Welcome back!', 'أهلًا بعودتك!'],
+  'welcomeMessage': [
+    'Log in to continue your healthy journey.',
+    'سجّل دخولك لمتابعة رحلتك الصحية.',
+  ],
+  'signIn': ['Log In', 'تسجيل الدخول'],
+  'signUp': ['Sign Up', 'إنشاء حساب'],
+  'yourHealthJourney': ['YOUR HEALTH JOURNEY', 'رحلتك الصحية'],
+  'targetWeight': ['Target Weight', 'الوزن المستهدف'],
+  'targetWeightHint': ['e.g. 75', 'مثال: 75'],
+  'selectActivity': ['Select your activity level', 'اختر مستوى نشاطك'],
+  'selectGoal': ['Choose your health goal', 'اختر هدفك الصحي'],
+  'saveContinue': ['Save & Continue', 'حفظ ومتابعة'],
+  'selectGender': ['Please select your gender.', 'من فضلك اختر النوع.'],
+  'selectActivityError': [
+    'Please select your activity level.',
+    'من فضلك اختر مستوى النشاط.',
+  ],
+  'selectGoalError': [
+    'Please select your health goal.',
+    'من فضلك اختر هدفك الصحي.',
+  ],
+  'signInFailed': [
+    'Could not sign in. Please try again.',
+    'تعذر تسجيل الدخول. حاول مرة أخرى.',
+  ],
+  'signUpFailed': [
+    'Could not create the account. Please try again.',
+    'تعذر إنشاء الحساب. حاول مرة أخرى.',
+  ],
+  'showPassword': ['Show password', 'إظهار كلمة المرور'],
+  'workouts': ['Workouts', 'التمارين'],
+  'workoutActivity': ['Workout activity', 'نشاط التمارين'],
+  'water': ['Water', 'المياه'],
+  'waterPerDay': ['Water per day', 'المياه في اليوم'],
+  'sleep': ['Sleep', 'النوم'],
+  'variation': ['Variation', 'التفاوت'],
+  'sleepPerNight': ['Sleep per night', 'النوم في الليلة'],
+  'yourGoals': ['Your goals', 'أهدافك'],
+  'yourInsights': ['Your insights', 'تحليلاتك'],
+  'weight': ['Weight', 'الوزن'],
+  'weeklyWorkouts': ['Weekly workouts', 'تمارين الأسبوع'],
+  'weightChange': ['Weight change', 'تغير الوزن'],
+  'sleepAverage': ['Sleep average', 'متوسط النوم'],
+  'weeklyWorkoutTarget': ['Weekly workout target', 'هدف التمارين الأسبوعي'],
+  'saveTarget': ['Save target', 'احفظ الهدف'],
+  'startTrackingYourWeight': ['Start tracking your weight', 'ابدأ تتبع وزنك'],
+  'setTarget': ['Set target', 'حدد الهدف'],
+  'yourWeightGoal': ['Your weight goal', 'هدفك: الوزن'],
+  'target': ['Target', 'الهدف'],
+  'targetReached': ['Target reached', 'وصلت للهدف'],
+  'since': ['since', 'من'],
+  'workouts2': ['Workouts', 'تمارين'],
+  'water2': ['Water', 'مياه'],
+  'sleep2': ['Sleep', 'نوم'],
+  'startWithAGoal': ['Start with a goal', 'ابدأ بتحديد هدفك'],
+  'setGoal': ['Set goal', 'تحديد الهدف'],
+  'startTrackingYourWeight2': [
+    'Start tracking your weight',
+    'ابدأ بتسجيل وزنك',
+  ],
+  'weightInKg': ['Weight in kg', 'الوزن بالكجم'],
+  'save': ['Save', 'حفظ'],
+  'targetWeight2': ['Target weight', 'هدف الوزن'],
+  'targetInKg': ['Target in kg', 'الهدف بالكجم'],
+  'saveTarget2': ['Save target', 'حفظ الهدف'],
+  'weightTracking': ['Weight tracking', 'تتبع الوزن'],
+  'start': ['Start', 'البداية'],
+  'setTargetWeight': ['Set target weight', 'حدد هدف الوزن'],
+  'weeklyTargetNotSetYet': [
+    'Weekly target: not set yet',
+    'الهدف الأسبوعي: غير محدد بعد',
+  ],
+  'sessionsPerDayAGreyLineMeansNoSessionThatDay': [
+    'Sessions per day. A grey line means no session that day.',
+    'جلسات لكل يوم. الخط الرمادي يعني عدم وجود جلسة في ذلك اليوم.',
+  ],
+  'theDashedLineIsYourDailyGoal': [
+    'The dashed line is your daily goal.',
+    'الخط المتقطع هو هدفك اليومي.',
+  ],
+  'startTrackingYourDailyWaterIntake': [
+    'Start tracking your daily water intake.',
+    'ابدأ تسجيل المياه لترى متوسطك والتزامك.',
+  ],
+  'theDashedLineIsYourSleepGoal': [
+    'The dashed line is your sleep goal.',
+    'الخط المتقطع هو هدف نومك.',
+  ],
+  'waterGoalDays': ['Water goal days', 'أيام هدف المياه'],
+  'theChangeIsComparedWithThePeriodRightBeforeThisOne': [
+    'The change is compared with the period right before this one.',
+    'التغيير مقارنة بالفترة السابقة مباشرة.',
+  ],
+  'setATargetWeightToTrackHowCloseYouAre': [
+    'Set a target weight to track how close you are.',
+    'حدد هدف الوزن لمتابعة قربك منه.',
+  ],
+  'theDateCannotBeInTheFuture': [
+    'The date cannot be in the future.',
+    'لا يمكن أن يكون التاريخ في المستقبل.',
+  ],
+  'vsMonthnameReportPreviousmonthstart': ['vs {0}', 'مقارنة بـ{0}'],
+  'weightformatkgCurrentOfWeightformatkgTargetKg': [
+    '{0} of {1} kg',
+    '{0} من {1} كجم',
+  ],
+  'waterformatlitersValueOfWaterformatlitersTargetL': [
+    '{0} of {1} L',
+    '{0} من {1} لتر',
+  ],
+  'yourWeightMovedKgKgTowardYourTargetThisMonth': [
+    'Your weight moved {0} kg toward your target this month.',
+    'تحرك وزنك {0} كجم نحو هدفك هذا الشهر.',
+  ],
+  'weightformatkgGoalRemainingkgKgToGo': ['{0} kg to go', 'ناقصك {0} كجم'],
+  'selectDateOfBirth': ['Select date of birth', 'اختر تاريخ الميلاد'],
+  'youExampleCom': ['you@example.com', 'you@example.com'],
+  'thisAddressIsOnlyForContactItDoesNotChangeTheEmailYouSignInWith': [
+    'This address is only for contact. It does not change the email you sign in with.',
+    'هذا البريد للتواصل فقط، ولا يغيّر البريد الذي تسجّل الدخول به.',
+  ],
+  'youSignInWithAccountemailThatEmailCannotBeChangedFromHereTheFieldAboveIsOnlyForContact':
+      [
+        'You sign in with {0}. That email cannot be changed from here; the field above is only for contact.',
+        'تسجّل الدخول بالبريد {0}. هذا البريد لا يتغيّر من هنا، والحقل أعلاه للتواصل فقط.',
+      ],
+  'updateProfile': ['Update Profile', 'تحديث الملف الشخصي'],
+  'turnAllRemindersOnOrOff': [
+    'Turn all reminders on or off.',
+    'تشغيل أو إيقاف كل التذكيرات.',
+  ],
+  'sound': ['Sound', 'الصوت'],
+  'vibration': ['Vibration', 'الاهتزاز'],
+  'vibrateWithEachReminder': [
+    'Vibrate with each reminder.',
+    'اهتزاز مع كل تذكير.',
+  ],
+  'waterReminders': ['Water Reminders', 'تذكيرات شرب المياه'],
+  'workoutReminders': ['Workout Reminders', 'تذكيرات التمارين'],
+  'sleepReminders': ['Sleep Reminders', 'تذكيرات النوم'],
+  'useAtLeast8Characters': [
+    'Use at least 8 characters.',
+    'استخدم 8 أحرف على الأقل.',
+  ],
+  'yourPasswordCannotContainSpaces': [
+    'Your password cannot contain spaces.',
+    'لا يمكن أن تحتوي كلمة المرور على مسافات.',
+  ],
+  'theNewPasswordMustDifferFromTheCurrentPassword': [
+    'The new password must differ from the current password.',
+    'يجب أن تختلف كلمة المرور الجديدة عن الحالية.',
+  ],
+  'theCurrentPasswordIsIncorrect': [
+    'The current password is incorrect.',
+    'كلمة المرور الحالية غير صحيحة.',
+  ],
+  'yourPasswordHasBeenChanged': [
+    'Your password has been changed.',
+    'تم تغيير كلمة المرور.',
+  ],
+  'settings': ['Settings', 'الإعدادات'],
+  'yourName': ['Your Name', 'اسمك'],
+  'signInEmail': ['Sign-in email', 'بريد الحساب'],
+  'thisIsTheEmailYouSignInWithItCannotBeChangedFromHere': [
+    'This is the email you sign in with. It cannot be changed from here.',
+    'هذا البريد الذي تسجّل الدخول به، ولا يمكن تغييره من هنا.',
+  ],
+  'youCanSignInAgainWithYourEmailAndPassword': [
+    'You can sign in again with your email and password.',
+    'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
+  ],
+  'savedMeals': ['Saved meals', 'الوجبات المحفوظة'],
+  'units': ['Units', 'وحدات القياس'],
+  'thisWillPermanentlyDeleteThisAccountAndEverythingSavedForItOnThisDeviceProfileWorkoutsWaterSleepNutritionAndSettingsThisActionCannotBeUndoneDoYouWantToContinue':
+      [
+        'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep, nutrition and settings. This action cannot be undone. Do you want to continue?',
+        'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمياه والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
+      ],
+  'setAGoalThatWorksForYou': [
+    'Set a goal that works for you',
+    'حدد هدفًا مناسبًا لك',
+  ],
+  'saving': ['Saving…', 'جارٍ الحفظ…'],
+  'saveGoal': ['Save Goal', 'حفظ الهدف'],
+  'yourDailyWaterGoalWillBeClearedYourLoggedWaterStays': [
+    'Your daily water goal will be cleared. Your logged water stays.',
+    'سيُزال هدف المياه اليومي. السجلات التي سجّلتها ستبقى موجودة.',
+  ],
+  'waterHistory': ['Water History', 'سجل المياه'],
+  'viewDayDetails': ['View Day Details', 'تفاصيل اليوم'],
+  'setAGoalToTrackProgress': [
+    'Set a goal to track progress',
+    'حدد هدفًا لمتابعة التقدم',
+  ],
+  'waterLog': ['Water Log', 'سجل المياه'],
+  'wateramounttextContextAmountmlAdded': ['{0} added', 'تمت إضافة {0}'],
+  'undo': ['Undo', 'تراجع'],
+  'thisEntryWillBeRemovedFromYourWaterLog': [
+    'This entry will be removed from your water log.',
+    'سيتم حذف هذا التسجيل من سجل المياه.',
+  ],
+  'waterEntryRemoved': ['Water entry removed', 'تم حذف التسجيل'],
+  'stayHydratedForAHealthierYou': [
+    'Stay hydrated for a healthier you',
+    'اشرب مياه كفاية لصحة أفضل',
+  ],
+  'weeklyInsights': ['Weekly insights', 'الملخص الأسبوعي'],
+  'waterSettings': ['Water settings', 'إعدادات المياه'],
+  'waterliterstextContextGoalmlPerDay': ['{0} per day', '{0} يوميًا'],
+  'setGoal2': ['Set goal', 'حدد الهدف'],
+  'todaySWaterLog': ['Today\'s Water Log', 'سجل مياه اليوم'],
+  'selectedDayWaterLog': ['Selected Day Water Log', 'سجل المياه لليوم المحدد'],
+  'seeAll': ['See All', 'عرض الكل'],
+  'startTrackingYourWaterIntakeToSeeYourProgress': [
+    'Start tracking your water intake to see your progress.',
+    'ابدأ بتسجيل شرب المياه لمتابعة تقدمك.',
+  ],
+  'todayWaterdatetextContextDate': ['Today, {0}', 'اليوم، {0}'],
+  'weeklyInsights2': ['Weekly Insights', 'الملخص الأسبوعي'],
+  'yourLast7Days': ['Your last 7 days', 'آخر 7 أيام'],
+  'totalIntake': ['Total intake', 'إجمالي الكمية'],
+  'waterRemindersAreOnYouWillGetOneAtEachTimeBelow': [
+    'Water reminders are on. You will get one at each time below.',
+    'تم تفعيل تذكيرات المياه. ستصلك تذكيرات في الأوقات المحددة أدناه.',
+  ],
+  'thatReminderTimeAlreadyExists': [
+    'That reminder time already exists.',
+    'هذا الوقت موجود بالفعل.',
+  ],
+  'waterRemindersWillStopAtThisTime': [
+    'Water reminders will stop at this time.',
+    'ستتوقف تذكيرات المياه في هذا الوقت.',
+  ],
+  'waterReminders2': ['Water Reminders', 'تذكيرات المياه'],
+  'waterSettings2': ['Water Settings', 'إعدادات المياه'],
+  'sameSettingAsSettingsNotifications': [
+    'Same setting as Settings › Notifications',
+    'نفس الإعداد الموجود في الإعدادات › الإشعارات',
+  ],
+  'saveSettings': ['Save Settings', 'حفظ الإعدادات'],
+  'theEntryTimeCannotBeInTheFuture': [
+    'The entry time cannot be in the future.',
+    'وقت التسجيل لا يمكن أن يكون في المستقبل.',
+  ],
+  'time': ['Time', 'الوقت'],
+  'saveChanges': ['Save Changes', 'حفظ التعديلات'],
+  'theAverageUsesTheDaysYouLogged': [
+    'The average uses the {0} {1} you logged water on.',
+    'المتوسط محسوب على {0} {1} سجلت فيها مياه.',
+  ],
+  'sleepHistory': ['Sleep History', 'سجل النوم'],
+  'yourSavedSleepSessionsWillAppearHere': [
+    'Your saved sleep sessions will appear here.',
+    'ستظهر جلسات النوم التي تسجلها هنا.',
+  ],
+  'weeklyTotalsAreGroupedByTheDayYouWakeUp': [
+    'Weekly totals are grouped by the day you wake up.',
+    'يتم تجميع إجمالي النوم أسبوعيًا حسب يوم الاستيقاظ.',
+  ],
+  'weeklySleep': ['Weekly Sleep', 'النوم الأسبوعي'],
+  'sleepGoal': ['Sleep goal', 'هدف النوم'],
+  'yourSleepRecords': ['Your Sleep Records', 'سجلات نومك'],
+  'sleepGoal2': ['Sleep Goal', 'هدف النوم'],
+  'setSleepGoal': ['Set Sleep Goal', 'تحديد هدف النوم'],
+  'wakeUp': ['Wake Up', 'الاستيقاظ'],
+  'thisRecordWillBePermanentlyRemovedFromThisDevice': [
+    'This record will be permanently removed from this device.',
+    'سيتم حذف هذا السجل نهائيًا من هذا الجهاز.',
+  ],
+  'sleepDetails': ['Sleep Details', 'تفاصيل النوم'],
+  'wakeUpTime': ['Wake Up Time', 'وقت الاستيقاظ'],
+  'sleepDuration': ['Sleep Duration', 'مدة النوم'],
+  'sleepQuality': ['Sleep Quality', 'جودة النوم'],
+  'wakeUpDate': ['Wake-up Date', 'تاريخ الاستيقاظ'],
+  'selectTime': ['Select time', 'اختر الوقت'],
+  'sleepDurationMustBeBetween1MinuteAnd24Hours': [
+    'Sleep duration must be between 1 minute and 24 hours.',
+    'يجب أن تكون مدة النوم بين دقيقة واحدة و24 ساعة.',
+  ],
+  'wakeUpTimeIsInTheFutureDidYouMeanYesterday': [
+    'Wake-up time is in the future. Did you mean yesterday?',
+    'وقت الاستيقاظ في المستقبل. هل تقصد أمس؟',
+  ],
+  'useYesterday': ['Use yesterday', 'استخدم أمس'],
+  'sleeplocalizeddurationContextGoalminutesDurationminutesLeftToReachYourGoal':
+      ['{0} left to reach your goal.', 'متبقي {0} لتحقيق هدفك.'],
+  'yourSleepGoal': ['Your Sleep Goal', 'هدف النوم'],
+  'trackYourSleepAndBuildHealthierHabits': [
+    'Track your sleep and build healthier habits',
+    'تابع نومك وابنِ عادات صحية أفضل',
+  ],
+  'saveSleep': ['Save Sleep', 'حفظ النوم'],
+  'thereIsNoScheduledStrengthWorkoutTodayPrioritizeSleepHydrationAndRecoveryOptionalGentleMobilityOrAnEasyWalkIsEnough':
+      [
+        'There is no scheduled strength workout today. Prioritize sleep, hydration, and recovery. Optional gentle mobility or an easy walk is enough.',
+        'لا يوجد تمرين حديد مُحدد اليوم. اهتم بالنوم والترطيب والاستشفاء. يمكن الاكتفاء بحركة خفيفة أو مشي هادئ عند الرغبة.',
+      ],
+  'totalSets': ['Total Sets', 'مجموعات'],
+  'startWorkout': ['Start Workout', 'ابدأ التمرين'],
+  'thisIsAPreviewExerciseCheckmarksAppearOnlyAfterYouStartTheWorkout': [
+    'This is a preview. Exercise checkmarks appear only after you start the workout.',
+    'هذه معاينة للتمارين فقط. علامات الإنجاز ستظهر بعد بدء التمرين.',
+  ],
+  'weeklySchedule': ['Weekly Schedule', 'الجدول الأسبوعي'],
+  'thisIsAFiveDayPlanWithTwoRecoveryDaysChooseItOnlyIfTheScheduleFitsYourExperienceAndRecoveryNeeds':
+      [
+        'This is a five-day plan with two recovery days. Choose it only if the schedule fits your experience and recovery needs.',
+        'الخطة تتضمن خمسة أيام تدريب ويومي استشفاء. اخترها إذا كان جدولها مناسباً لخبرتك وقدرتك على الاستشفاء.',
+      ],
+  'yourTrainingWeek': ['Your training week', 'أسبوعك التدريبي'],
+  'suggested': ['Suggested', 'المدة المقترحة'],
+  'sessionDeleted': ['Session deleted', 'الجلسة اتحذفت'],
+  'thisWeek': ['This week', 'سجل الأسبوع'],
+  'searchCardioActivities': ['Search cardio activities', 'ابحث عن نشاط كارديو'],
+  'workoutminuteslabelContextTotalTotal': ['{0} total', '{0} إجمالي'],
+  'sessionDistancekmTostringasfixed1Km': ['{0} km', '{0} كم'],
+  'sessionCaloriesKcal': ['{0} kcal', '{0} سعرة'],
+  'yourExercises': ['Your exercises', 'تمارين اليوم'],
+  'thisTrainingDayHasNoExercisesYet': [
+    'This training day has no exercises yet.',
+    'لا يحتوي يوم التدريب هذا على تمارين مضافة بعد.',
+  ],
+  'workoutnumericrangeExerciseRepsReps': ['{0} reps', '{0} تكرار'],
+  'workoutHistory': ['Workout History', 'سجل التمارين'],
+  'yourSavedWorkoutSessionsWillAppearHereInProgressWorkoutsCanBeResumed': [
+    'Your saved workout sessions will appear here. In-progress workouts can be resumed.',
+    'جلساتك المحفوظة ستظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
+  ],
+  'workoutSaved': ['Workout saved', 'تم حفظ التمرين'],
+  'workoutDetails': ['Workout Details', 'تفاصيل التمرين'],
+  'youCanResumeFinishOrDeleteThisSession': [
+    'You can resume, finish or delete this session.',
+    'يمكنك إكمال التمرين أو إنهاؤه أو حذف الجلسة.',
+  ],
+  'thisIsASavedRecordOfAFinishedWorkoutSessionYouCanDeleteItFromYourHistory': [
+    'This is a saved record of a finished workout session. You can delete it from your history.',
+    'هذا سجل محفوظ لجلسة تمرين منتهية، ويمكنك حذفه من السجل.',
+  ],
+  'sets': ['Sets', 'مجموعات'],
+  'sets2': ['sets', 'مجموعات'],
+  'thisTrainingSplitDoesNotHaveACompletePlanYet': [
+    'This training split does not have a complete plan yet.',
+    'لم يتم تنفيذ هذه التقسيمة بالكامل بعد.',
+  ],
+  'strengthTrainingPlans': ['Strength Training Plans', 'خطط تمارين الحديد'],
+  'searchWorkoutSplits': ['Search workout splits...', 'ابحث عن تقسيمة...'],
+  'trackYourWorkoutActivity': [
+    'Track your workout activity',
+    'تابع نشاطك الرياضي',
+  ],
+  'viewOverview': ['View overview', 'عرض النبذة'],
+  'todaySSummary': ['Today\'s Summary', 'ملخص اليوم'],
+  'strengthTraining': ['Strength Training', 'تمارين الحديد'],
+  'todayDaytitle': ['Today: {0}', 'اليوم: {0}'],
+  'todayDaytitlePlanExercisecountExercises': [
+    'Today: {0} · {1} exercises',
+    'اليوم: {0} · {1} تمارين',
+  ],
+  'startAWorkout': ['Start a workout', 'ابدأ تمرين'],
+  'yourCurrentPlan': ['Your current plan', 'خطتك الحالية'],
+  'sessionCompletedexercisesOfSessionTotalexercisesExercises': [
+    '{0} of {1} exercises',
+    '{0} من {1} تمارين',
+  ],
+  'takeAPhoto': ['Take a photo', 'صوّر أكلك'],
+  'searchForFood': ['Search for food', 'ابحث عن طعام'],
+  'typeTheNameAndCaloriesYourself': [
+    'Type the name and calories yourself',
+    'اكتب الاسم والسعرات بنفسك',
+  ],
+  'toggleFavorite': ['Toggle favorite', 'تغيير المفضلة'],
+  'servingSize': ['Serving Size', 'حجم الحصة'],
+  'sugar': ['Sugar', 'سكر'],
+  'saturatedFat': ['Saturated fat', 'دهون مشبعة'],
+  'sodium': ['Sodium', 'صوديوم'],
+  'valuesAreCalculatedFromTheAvailableFoodRecordMissingValuesAreNotAssumedToBeZero':
+      [
+        'Values are calculated from the available food record. Missing values are not assumed to be zero.',
+        'القيم محسوبة من بيانات الطعام المتاحة. القيم غير المتوفرة لا تُعتبر صفرًا.',
+      ],
+  'sugar2': ['Sugar', 'السكر'],
+  'saturatedFat2': ['Saturated fat', 'الدهون المشبعة'],
+  'sodium2': ['Sodium', 'الصوديوم'],
+  'unavailableValuesRemainUnknownNotZeroTotalsCanBePartialWhenSomeFoodRecordsLackANutrient':
+      [
+        'Unavailable values remain unknown, not zero. Totals can be partial when some food records lack a nutrient.',
+        'القيم غير المتوفرة تظل مجهولة وليست صفرًا. قد تكون الإجماليات جزئية عندما تفتقد بعض السجلات عنصرًا غذائيًا.',
+      ],
+  'setACalorieTargetBeforeUsingPercentageTargets': [
+    'Set a calorie target before using percentage targets.',
+    'حدد هدف السعرات قبل استخدام النسب المئوية.',
+  ],
+  'setACalorieTargetFirstPercentagesAreAShareOfIt': [
+    'Set a calorie target first: percentages are a share of it.',
+    'حدد هدف السعرات أولاً: النسب تُحسَب منه.',
+  ],
+  'targetsAreSavedWithAnEffectiveDateSoPreviousDayComparisonsCanUseTheTargetThatAppliedThen':
+      [
+        'Targets are saved with an effective date, so previous-day comparisons can use the target that applied then.',
+        'تُحفظ الأهداف بتاريخ سريان، حتى تستخدم المقارنات التاريخية الهدف الذي كان مطبقًا في ذلك اليوم.',
+      ],
+  'saveGoals': ['Save Goals', 'حفظ الأهداف'],
+  'servingGramsMustBeGreaterThanZero': [
+    'Serving grams must be greater than zero.',
+    'وزن الحصة يجب أن يكون أكبر من صفر.',
+  ],
+  'servingSizeInGrams': ['Serving size in grams', 'وزن الحصة بالجرام'],
+  'sugarG': ['Sugar (g)', 'سكر (جم)'],
+  'saturatedFatG': ['Saturated fat (g)', 'دهون مشبعة (جم)'],
+  'sodiumMg': ['Sodium (mg)', 'صوديوم (مجم)'],
+  'saveCustomFood': ['Save Custom Food', 'حفظ الطعام المخصص'],
+  'saveCalories': ['Save Calories', 'حفظ السعرات'],
+  'saveMeal': ['Save Meal', 'حفظ وجبة'],
+  'thereAreNoEntriesInThisMealToSave': [
+    'There are no entries in this meal to save.',
+    'لا توجد أطعمة في هذه الوجبة لحفظها.',
+  ],
+  'weeklySummary': ['Weekly Summary', 'الملخص الأسبوعي'],
+  'savedMealsRecipes': ['Saved Meals & Recipes', 'الوجبات والوصفات المحفوظة'],
+  'setYourGoal': ['Set your goal', 'حدد هدفك'],
+  'targetExceeded': ['Target exceeded', 'تم تجاوز الهدف'],
+  'setYourCalorieGoal': ['Set your calorie goal', 'حدد هدف السعرات'],
+  'seeDetails': ['See Details', 'عرض التفاصيل'],
+  'someEntriesHaveMissingMacroValuesKnownTotalsMayBePartial': [
+    'Some entries have missing macro values. Known totals may be partial.',
+    'بعض السجلات تفتقد قيم الماكروز؛ قد تكون الإجماليات جزئية.',
+  ],
+  'todaySMeals': ['Today’s Meals', 'وجبات اليوم'],
+  'startTrackingYourMealsToSeeYourNutritionSummaryTheAppWillNotAddFakeFoodRecords':
+      [
+        'Start tracking your meals to see your nutrition summary. The app will not add fake food records.',
+        'ابدأ تسجيل وجباتك لمتابعة التغذية. لن يضيف التطبيق سجلات طعام وهمية.',
+      ],
+  'todayNutritionformatdateContextSelecteddate': ['Today · {0}', 'اليوم · {0}'],
+  'today': ['Today', 'اليوم'],
+  'saveMeal2': ['Save Meal', 'حفظ الوجبة'],
+  'theDestinationDateCannotBeInTheFuture': [
+    'The destination date cannot be in the future.',
+    'لا يمكن أن يكون تاريخ الوجهة في المستقبل.',
+  ],
+  'toDate': ['To date', 'إلى تاريخ'],
+  'selectMealsToCopy': ['Select meals to copy', 'حدد الوجبات المراد نسخها'],
+  'savedMealAdded': ['Saved meal added.', 'تمت إضافة الوجبة المحفوظة.'],
+  'thatMealHasNoEntriesToSave': [
+    'That meal has no entries to save.',
+    'لا توجد سجلات في هذه الوجبة لحفظها.',
+  ],
+  'saveALoggedMeal': ['Save a logged meal', 'حفظ وجبة مسجلة'],
+  'saveALoggedMealAsAReusableTemplateOrBuildARecipeFromFoodsAvailableToYourAccount':
+      [
+        'Save a logged meal as a reusable template, or build a recipe from foods available to your account.',
+        'احفظ وجبة مسجلة كقالب، أو أنشئ وصفة من الأطعمة المتاحة لحسابك.',
+      ],
+  'searchForFoodsAndAddIngredients': [
+    'Search for foods and add ingredients.',
+    'ابحث عن الأطعمة وأضف المكونات.',
+  ],
+  'saveRecipe': ['Save Recipe', 'حفظ الوصفة'],
+  'thisPermanentlyClearsNutritionRecordsStoredLocallyForThisPrototypeItDoesNotDeleteBackendData':
+      [
+        'This permanently clears Nutrition records stored locally for this prototype. It does not delete backend data.',
+        'سيحذف هذا سجلات التغذية المحفوظة محليًا في النموذج التجريبي. لن يحذف بيانات الخادم.',
+      ],
+  'thisBuildUsesLocalStorageForLogsAndCustomFoodsTheFoodDatabaseApiIsNotConnectedYetNoSampleFoodsAreInserted':
+      [
+        'This build uses local storage for logs and custom foods. The food database/API is not connected yet; no sample foods are inserted.',
+        'هذا الإصدار يحفظ السجلات والأطعمة المخصصة محليًا. قاعدة بيانات الأطعمة وواجهة API غير متصلتين بعد، ولا تتم إضافة أطعمة تجريبية.',
+      ],
+  'thePhotoIsSavedWithThisEntryAsAReferenceTypeTheNameAndTheCaloriesYourself': [
+    'The photo is saved with this entry as a reference. Type the name and the calories yourself.',
+    'تُحفظ الصورة مع الوجبة كمرجع. اكتب اسم الطعام والسعرات بنفسك.',
+  ],
+  'searchFoods': ['Search foods', 'ابحث عن الطعام'],
+  'snacks': ['Snacks', 'وجبات خفيفة'],
+  'templateName': ['Template name', 'اسم القالب'],
+  'yourSavedAccountCouldNotBeOpenedOnThisDeviceSoPleaseSignInAgain': [
+    'Your saved account could not be opened on this device, so please sign in again.',
+    'تعذّر فتح الحساب المحفوظ على هذا الجهاز، فسجّل الدخول مرة أخرى.',
+  ],
+  'there': ['there', 'صديقي'],
+  'saveYourFirstMeasurementToSeeYourTrendAndYourGoalProgressHere': [
+    'Save your first measurement to see your trend and your goal progress here.',
+    'سجّل أول قياس لترى اتجاهك وتقدمك نحو الهدف هنا.',
+  ],
+  'twoMonthsOfRecordsAreNeededBeforeAComparisonCanBeWrittenSoNoInsightIsShownYet':
+      [
+        'Two months of records are needed before a comparison can be written, so no insight is shown yet.',
+        'تحتاج شهرين فيهما سجلات قبل كتابة أي مقارنة، فلا توجد جملة هنا بعد.',
+      ],
+  'saveYourFirstMeasurementAndThisPageShowsYourTrendYourGoalProgressAndYourHistory':
+      [
+        'Save your first measurement and this page shows your trend, your goal progress and your history.',
+        'سجّل أول قياس، وستُظهر لك هذه الصفحة اتجاهك وتقدمك نحو الهدف وسجلك.',
+      ],
+  'setTheWeightYouWantToReachAndTheBarShowsHowCloseYouAre': [
+    'Set the weight you want to reach and the bar shows how close you are.',
+    'حدد الوزن الذي تريد الوصول إليه، وسيُظهر لك الشريط مدى قربك منه.',
+  ],
+  'version': ['Version', 'الإصدار'],
+  'yourProfileAndHealthDataAreStoredOnThisDeviceOnlyNothingIsSentToAServerTodayDeletingYourAccountFromSettingsRemovesEverythingThatAccountStoredOnThisDevice':
+      [
+        'Your profile and health data are stored on this device only. Nothing is sent to a server today. Deleting your account from Settings removes everything that account stored on this device.',
+        'بياناتك الشخصية وبياناتك الصحية محفوظة على هذا الجهاز فقط. لا يُرسَل أي شيء إلى أي خادم حالياً. حذف الحساب من الإعدادات يحذف كل ما خزّنه هذا الحساب على الجهاز.',
+      ],
+  'terms': ['Terms', 'الشروط'],
+  'yourData': ['Your data', 'بياناتك'],
+  'youCanChangeOrDeleteYourAccountDataFromSettingsAtAnyTimeWhenTheAccountServerIsConnectedTheSameActionsWillAlsoApplyToYourAccountOnTheServer':
+      [
+        'You can change or delete your account data from Settings at any time. When the account server is connected, the same actions will also apply to your account on the server.',
+        'تقدر تعدّل أو تحذف بيانات حسابك من الإعدادات في أي وقت. عند اتصال الخادم، ستُطبَّق الإجراءات نفسها على حسابك على الخادم أيضاً.',
+      ],
+  'whereYourDataLives': ['Where your data lives', 'مكان بياناتك'],
+  'yourProfileWaterNutritionSleepAndWorkoutRecordsAreStoredOnThisDeviceOnlyThereIsNoServerCopySoThereIsNoAutomaticBackupUninstallingTheAppRemovesThem':
+      [
+        'Your profile, water, nutrition, sleep and workout records are stored on this device only. There is no server copy, so there is no automatic backup. Uninstalling the app removes them.',
+        'بياناتك الشخصية وسجلات المياه والتغذية والنوم والتمارين محفوظة على هذا الجهاز فقط. لا توجد نسخة على أي خادم، فلا يوجد نسخ احتياطي تلقائي. حذف التطبيق يحذفها.',
+      ],
+  'yourAccount': ['Your account', 'حسابك'],
+  'youCanDeleteYourAccountAndEverythingItStoredFromSettingsAccount': [
+    'You can delete your account and everything it stored from Settings > Account.',
+    'يمكنك حذف حسابك وكل ما حُفظ بسببه من الإعدادات > الحساب.',
+  ],
+  'thisMonth': ['This month', 'هذا الشهر'],
+  'thisYear': ['This year', 'هذه السنة'],
+  'unitSessionOne': ['session', 'جلسة'],
+  'unitSessionMany': ['sessions', 'جلسات'],
+  'unitKcal': ['kcal', 'كالوري'],
+  'unitMinute': ['min', 'دقيقة'],
+  'weekday0': ['M', 'ن'],
+  'weekday1': ['T', 'ث'],
+  'weekday2': ['W', 'ر'],
+  'weekday3': ['T', 'خ'],
+  'weekday4': ['F', 'ج'],
+  'weekday5': ['S', 'س'],
+  'weekday6': ['S', 'ح'],
+  'theme_mode_picker_0': ['Appearance', 'المظهر'],
+  'startAnalysisUnavailable': [
+    'The analysis assistant is not available yet. It will work here once analysis is turned on.',
+    'مساعد التحليل غير متاح بعد، وسيعمل هنا عند تفعيل التحليل.',
+  ],
+};
