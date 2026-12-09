@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../common/app_surface_card.dart';
 
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../models/sleep_record.dart';
 import '../common/app_format.dart';
 
@@ -13,9 +14,6 @@ Color get sleepText => appPalette.text;
 Color get sleepMuted => appPalette.muted;
 Color get sleepBorder => appPalette.border;
 Color get sleepPaleBlue => appPalette.tintBlue;
-
-String sleepTextFor(BuildContext context, String en, String ar) =>
-    Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
 String sleepLocalizedDate(BuildContext context, DateTime value) =>
     appFormatDate(context, value);
@@ -91,13 +89,13 @@ String sleepLocalizedRecordCount(BuildContext context, int count) {
 String sleepQualityText(BuildContext context, SleepQuality quality) {
   switch (quality) {
     case SleepQuality.excellent:
-      return sleepTextFor(context, 'Excellent', 'ممتاز');
+      return tr(context, 'excellent');
     case SleepQuality.good:
-      return sleepTextFor(context, 'Good', 'جيد');
+      return tr(context, 'good');
     case SleepQuality.fair:
-      return sleepTextFor(context, 'Fair', 'متوسط');
+      return tr(context, 'fair');
     case SleepQuality.poor:
-      return sleepTextFor(context, 'Poor', 'ضعيف');
+      return tr(context, 'poor');
   }
 }
 
@@ -299,11 +297,7 @@ class SleepHeroHeader extends StatelessWidget {
               Row(
                 children: <Widget>[
                   IconButton(
-                    tooltip: sleepTextFor(
-                      context,
-                      'Back to Home',
-                      'العودة للرئيسية',
-                    ),
+                    tooltip: tr(context, 'backToHome'),
                     onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                     icon: Icon(
                       Icons.arrow_back,
@@ -334,7 +328,7 @@ class SleepHeroHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          sleepTextFor(context, 'Sleep', 'النوم'),
+                          tr(context, 'sleep'),
                           style: TextStyle(
                             color: appPalette.onPrimary,
                             fontSize: 26,
@@ -343,11 +337,7 @@ class SleepHeroHeader extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          sleepTextFor(
-                            context,
-                            'Track your sleep and build healthier habits',
-                            'تابع نومك وابنِ عادات صحية أفضل',
-                          ),
+                          tr(context, 'trackYourSleepAndBuildHealthierHabits'),
                           style: TextStyle(
                             color: appPalette.onPrimary.withValues(alpha: 0.94),
                             fontSize: 13,

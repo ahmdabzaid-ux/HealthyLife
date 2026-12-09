@@ -8,6 +8,7 @@ import 'workout_session_details_screen.dart';
 import 'workout_ui.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 class WorkoutHistoryScreen extends StatefulWidget {
@@ -73,15 +74,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     final List<String> parts = <String>[
       if (minutes > 0) workoutMinutesLabel(context, minutes),
       if (session.calories != null)
-        workoutText(
-          context,
-          '${session.calories} kcal',
-          '${session.calories} سعرة',
-        ),
+        trArgs(context, 'sessionCaloriesKcal', <String>['${session.calories}']),
     ];
-    return parts.isEmpty
-        ? workoutText(context, 'Cardio session', 'جلسة كارديو')
-        : parts.join(' · ');
+    return parts.isEmpty ? tr(context, 'cardioSession') : parts.join(' · ');
   }
 
   /// True when [session] falls inside the selected period.
@@ -100,11 +95,11 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
   String _statusLabel(BuildContext context, WorkoutSession session) {
     switch (session.status) {
       case WorkoutSessionStatus.completed:
-        return workoutText(context, 'Completed', 'مكتمل');
+        return tr(context, 'completed');
       case WorkoutSessionStatus.partiallyCompleted:
-        return workoutText(context, 'Partially completed', 'مكتمل جزئيًا');
+        return tr(context, 'partiallyCompleted');
       case WorkoutSessionStatus.inProgress:
-        return workoutText(context, 'In progress', 'قيد التنفيذ');
+        return tr(context, 'inProgress2');
     }
   }
 
@@ -114,9 +109,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Workout History', 'سجل التمارين'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'workoutHistory')),
       body: FutureBuilder<List<WorkoutSession>>(
         future: _sessionsFuture,
         builder: (context, snapshot) {
@@ -150,11 +143,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  workoutText(
-                    context,
-                    'No workout history yet',
-                    'لا يوجد سجل للتمارين بعد',
-                  ),
+                  tr(context, 'noWorkoutHistoryYet'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: WorkoutColors.text,
@@ -164,10 +153,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  workoutText(
+                  tr(
                     context,
-                    'Your saved workout sessions will appear here. In-progress workouts can be resumed.',
-                    'جلساتك المحفوظة ستظهر هنا، ويمكنك استكمال التمارين قيد التنفيذ.',
+                    'yourSavedWorkoutSessionsWillAppearHereInProgressWorkoutsCanBeResumed',
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -181,7 +169,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   child: TextButton.icon(
                     onPressed: _refresh,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: Text(workoutText(context, 'Refresh', 'تحديث')),
+                    label: Text(tr(context, 'refresh')),
                   ),
                 ),
               ],
@@ -230,10 +218,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 if (shown.isEmpty)
                   WorkoutGlassCard(
                     child: Text(
-                      workoutText(
+                      tr(
                         context,
-                        'Nothing in this period. Switch to All to see everything.',
-                        'لا يوجد شيء في هذه الفترة. اختر الكل لترى السجل كاملاً.',
+                        'nothingInThisPeriodSwitchToAllToSeeEverything',
                       ),
                       style: TextStyle(
                         color: WorkoutColors.muted,
@@ -273,11 +260,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       onTap: () => _openDetails(session),
                       actionLabel:
                           session.status == WorkoutSessionStatus.inProgress
-                          ? workoutText(
-                              context,
-                              'Resume Workout',
-                              'استكمال التمرين',
-                            )
+                          ? tr(context, 'resumeWorkout')
                           : null,
                       onAction:
                           session.status == WorkoutSessionStatus.inProgress
@@ -303,12 +286,7 @@ class _PeriodChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = <List<String>>[
-      <String>['الكل', 'All'],
-      <String>['هذا الشهر', 'This month'],
-      <String>['هذه السنة', 'This year'],
-    ];
-    final isArabic = workoutIsArabic(context);
+    final labels = <String>['all', 'thisMonth', 'thisYear'];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -319,7 +297,7 @@ class _PeriodChips extends StatelessWidget {
                 end: i == HistoryPeriod.values.length - 1 ? 0 : 8,
               ),
               child: _PeriodChip(
-                label: labels[i][isArabic ? 0 : 1],
+                label: tr(context, labels[i]),
                 active: period == HistoryPeriod.values[i],
                 onTap: () => onChanged(HistoryPeriod.values[i]),
               ),
@@ -392,11 +370,7 @@ class _ErrorState extends StatelessWidget {
           Icon(Icons.cloud_off_rounded, color: WorkoutColors.muted, size: 42),
           const SizedBox(height: 12),
           Text(
-            workoutText(
-              context,
-              'Could not load workout history.',
-              'تعذر تحميل سجل التمارين.',
-            ),
+            tr(context, 'couldNotLoadWorkoutHistory'),
             textAlign: TextAlign.center,
             style: TextStyle(color: WorkoutColors.text),
           ),

@@ -10,6 +10,7 @@ import 'workout_active_plan.dart';
 import 'workout_history_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -111,12 +112,8 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
     return Scaffold(
       backgroundColor: WorkoutColors.background,
       appBar: AppPageHeader(
-        title: workoutText(context, 'Workouts', 'التمارين'),
-        subtitle: workoutText(
-          context,
-          'Plan your training and keep track of your activity.',
-          'نظّم تدريباتك وتابع نشاطك الرياضي.',
-        ),
+        title: tr(context, 'workouts'),
+        subtitle: tr(context, 'planYourTrainingAndKeepTrackOfYourActivity'),
         onBack: widget.onBack,
       ),
       body: SafeArea(
@@ -133,55 +130,39 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                 onStart: () => _startPlan(context),
               ),
               const SizedBox(height: 17),
-              WorkoutSectionTitle(
-                title: workoutText(context, "Today's Summary", 'ملخص اليوم'),
-              ),
+              WorkoutSectionTitle(title: tr(context, 'todaySSummary')),
               const SizedBox(height: 9),
               Row(
                 children: <Widget>[
                   WorkoutSummaryMetric(
                     value: _loadingSummary ? '—' : '${_summary.workouts}',
-                    label: workoutText(context, 'Workouts', 'تمارين'),
+                    label: tr(context, 'workouts2'),
                     icon: Icons.fitness_center_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
                     value: _loadingSummary ? '—' : '${_summary.minutes}',
-                    label: workoutText(context, 'Minutes', 'دقائق'),
+                    label: tr(context, 'minutes'),
                     icon: Icons.schedule_rounded,
                   ),
                   const SizedBox(width: 8),
                   WorkoutSummaryMetric(
                     value: _loadingSummary ? '—' : '${_summary.exercises}',
-                    label: workoutText(context, 'Exercises', 'حركات'),
+                    label: tr(context, 'exercises3'),
                     icon: Icons.check_circle_outline_rounded,
                   ),
                 ],
               ),
               const SizedBox(height: 18),
-              WorkoutSectionTitle(
-                title: workoutText(
-                  context,
-                  'Explore Workouts',
-                  'استكشف التمارين',
-                ),
-              ),
+              WorkoutSectionTitle(title: tr(context, 'exploreWorkouts')),
               const SizedBox(height: 9),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
                     child: WorkoutFeatureCard(
-                      title: workoutText(
-                        context,
-                        'Strength Training',
-                        'تمارين الحديد',
-                      ),
-                      subtitle: workoutText(
-                        context,
-                        'All training splits',
-                        'كل تقسيمات التدريب',
-                      ),
+                      title: tr(context, 'strengthTraining'),
+                      subtitle: tr(context, 'allTrainingSplits'),
                       icon: Icons.fitness_center_rounded,
                       imageAsset: WorkoutCatalog.strengthImage,
                       onTap: () => _openStrength(context),
@@ -190,16 +171,8 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: WorkoutFeatureCard(
-                      title: workoutText(
-                        context,
-                        'Cardio Training',
-                        'تمارين الكارديو',
-                      ),
-                      subtitle: workoutText(
-                        context,
-                        'Explore cardio activities',
-                        'استكشف أنشطة الكارديو',
-                      ),
+                      title: tr(context, 'cardioTraining'),
+                      subtitle: tr(context, 'exploreCardioActivities'),
                       icon: Icons.directions_run_rounded,
                       imageAsset: WorkoutCatalog.cardioImage,
                       accent: appPalette.waterBlue,
@@ -213,11 +186,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                 children: <Widget>[
                   Expanded(
                     child: WorkoutSectionTitle(
-                      title: workoutText(
-                        context,
-                        'Workout History',
-                        'سجل التمارين',
-                      ),
+                      title: tr(context, 'workoutHistory'),
                     ),
                   ),
                   TextButton(
@@ -229,7 +198,7 @@ class _WorkoutsHomeScreenState extends State<WorkoutsHomeScreen> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      workoutText(context, 'All history', 'كل السجل'),
+                      tr(context, 'allHistory'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
@@ -317,27 +286,23 @@ class _CurrentPlanCard extends StatelessWidget {
     final IconData icon;
 
     if (plan == null) {
-      title = workoutText(context, 'Choose a plan', 'اختار خطة');
-      subtitle = workoutText(
-        context,
-        'Pick the training split that fits your week.',
-        'اختر التقسيمة التي تناسب أسبوعك.',
-      );
-      action = workoutText(context, 'Explore plans', 'استكشف الخطط');
+      title = tr(context, 'chooseAPlan');
+      subtitle = tr(context, 'pickTheTrainingSplitThatFitsYourWeek');
+      action = tr(context, 'explorePlans');
       icon = Icons.explore_rounded;
     } else {
       title = workoutText(context, plan.titleEn, plan.titleAr);
       final dayTitle = workoutText(context, plan.dayTitleEn, plan.dayTitleAr);
       if (plan.isRestDay) {
-        subtitle = workoutText(context, 'Today: $dayTitle', 'اليوم: $dayTitle');
-        action = workoutText(context, 'Open the plan', 'افتح الخطة');
+        subtitle = trArgs(context, 'todayDaytitle', <String>[dayTitle]);
+        action = tr(context, 'openThePlan');
       } else {
-        subtitle = workoutText(
+        subtitle = trArgs(
           context,
-          'Today: $dayTitle · ${plan.exerciseCount} exercises',
-          'اليوم: $dayTitle · ${plan.exerciseCount} تمارين',
+          'todayDaytitlePlanExercisecountExercises',
+          <String>[dayTitle, '${plan.exerciseCount}'],
         );
-        action = workoutText(context, 'Start a workout', 'ابدأ تمرين');
+        action = tr(context, 'startAWorkout');
       }
       icon = plan.isRestDay ? Icons.bedtime_rounded : Icons.play_arrow_rounded;
     }
@@ -363,7 +328,7 @@ class _CurrentPlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            workoutText(context, 'Your current plan', 'خطتك الحالية'),
+            tr(context, 'yourCurrentPlan'),
             style: TextStyle(
               color: appPalette.onPrimary.withValues(alpha: 0.92),
               fontSize: 13,
@@ -460,16 +425,15 @@ class _RecentSessionRow extends StatelessWidget {
     final parts = <String>[
       if (minutes > 0) workoutMinutesLabel(context, minutes),
       if (_isCardio && session.calories != null)
-        workoutText(
-          context,
-          '${session.calories} kcal',
-          '${session.calories} سعرة',
-        ),
+        trArgs(context, 'sessionCaloriesKcal', <String>['${session.calories}']),
       if (!_isCardio && session.totalExercises > 0)
-        workoutText(
+        trArgs(
           context,
-          '${session.completedExercises} of ${session.totalExercises} exercises',
-          '${session.completedExercises} من ${session.totalExercises} تمارين',
+          'sessionCompletedexercisesOfSessionTotalexercisesExercises',
+          <String>[
+            '${session.completedExercises}',
+            '${session.totalExercises}',
+          ],
         ),
     ];
     final title = _isCardio
@@ -587,11 +551,7 @@ class _EmptyHistory extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              workoutText(
-                context,
-                'No workouts saved yet. Your first session shows up here.',
-                'لم يتم تسجيل أي تمارين بعد. ستظهر أول جلسة هنا.',
-              ),
+              tr(context, 'noWorkoutsSavedYetYourFirstSessionShowsUpHere'),
               style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 13,

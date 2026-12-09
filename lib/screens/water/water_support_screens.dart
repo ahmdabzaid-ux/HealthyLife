@@ -9,6 +9,7 @@ import 'water_ui.dart';
 import '../common/app_format.dart';
 import '../common/app_dialogs.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
@@ -51,24 +52,13 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
         (custom == null || custom <= 0 || custom > 10000)) {
       showWaterInfo(
         context,
-        waterTextFor(
-          context,
-          'Enter a custom amount between 1 and 10,000 ml.',
-          'أدخل كمية بين 1 و10,000 مل.',
-        ),
+        tr(context, 'enterACustomAmountBetween1And10000Ml'),
       );
       return;
     }
     final amount = custom ?? _selectedAmount;
     if (amount == null || amount <= 0) {
-      showWaterInfo(
-        context,
-        waterTextFor(
-          context,
-          'Choose a valid amount in millilitres.',
-          'اختر كمية صحيحة بالمل.',
-        ),
-      );
+      showWaterInfo(context, tr(context, 'chooseAValidAmountInMillilitres'));
       return;
     }
     Navigator.of(context).pop(amount);
@@ -105,7 +95,7 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    waterTextFor(context, 'Add Water', 'إضافة مياه'),
+                    tr(context, 'addWater'),
                     style: TextStyle(
                       color: waterText,
                       fontSize: 20,
@@ -114,18 +104,14 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
                   ),
                 ),
                 IconButton(
-                  tooltip: waterTextFor(context, 'Close', 'إغلاق'),
+                  tooltip: tr(context, 'close2'),
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
             Text(
-              waterTextFor(
-                context,
-                'Choose a quick amount or enter your own.',
-                'اختر كمية سريعة أو أدخل كميتك.',
-              ),
+              tr(context, 'chooseAQuickAmountOrEnterYourOwn'),
               style: TextStyle(color: waterMuted),
             ),
             const SizedBox(height: 18),
@@ -182,7 +168,7 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
             ),
             const SizedBox(height: 18),
             Text(
-              waterTextFor(context, 'Custom Amount', 'كمية مخصصة'),
+              tr(context, 'customAmount'),
               style: TextStyle(fontWeight: FontWeight.w800, color: waterText),
             ),
             const SizedBox(height: 8),
@@ -190,19 +176,15 @@ class _WaterAddSheetState extends State<WaterAddSheet> {
               controller: _customController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                hintText: waterTextFor(
-                  context,
-                  'Enter amount in ml',
-                  'أدخل الكمية بالمل',
-                ),
-                suffixText: waterTextFor(context, 'ml', 'مل'),
+                hintText: tr(context, 'enterAmountInMl'),
+                suffixText: tr(context, 'ml'),
                 prefixIcon: Icon(Icons.water_drop_outlined, color: waterBlue),
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
             WaterPrimaryButton(
-              label: waterTextFor(context, 'Add Water', 'إضافة مياه'),
+              label: tr(context, 'addWater'),
               icon: Icons.add_rounded,
               onPressed: _add,
             ),
@@ -270,14 +252,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
   Future<void> _save() async {
     final amount = appParseInt(_amountController.text);
     if (amount == null || amount <= 0 || amount > 10000) {
-      showWaterInfo(
-        context,
-        waterTextFor(
-          context,
-          'Enter an amount between 1 and 10,000 ml.',
-          'أدخل كمية بين 1 و10,000 مل.',
-        ),
-      );
+      showWaterInfo(context, tr(context, 'enterAnAmountBetween1And10000Ml'));
       return;
     }
     final updatedDate = DateTime(
@@ -289,14 +264,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
     );
     // A future time today would count as intake that has not happened yet.
     if (updatedDate.isAfter(DateTime.now())) {
-      showWaterInfo(
-        context,
-        waterTextFor(
-          context,
-          'The entry time cannot be in the future.',
-          'وقت التسجيل لا يمكن أن يكون في المستقبل.',
-        ),
-      );
+      showWaterInfo(context, tr(context, 'theEntryTimeCannotBeInTheFuture'));
       return;
     }
     setState(() => _saving = true);
@@ -308,14 +276,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
     } catch (error) {
       AppLog.warn('lib/screens/water/water_support_screens.dart', error);
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'Couldn’t save this entry. Please retry.',
-            'تعذر حفظ هذا التسجيل. حاول مرة أخرى.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'couldnTSaveThisEntryPleaseRetry'));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -325,13 +286,9 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
   Future<void> _delete() async {
     final confirmed = await appConfirmDestructive(
       context,
-      title: waterTextFor(context, 'Delete water entry?', 'حذف تسجيل المياه؟'),
-      message: waterTextFor(
-        context,
-        'This entry will be removed from your water log.',
-        'سيتم حذف هذا التسجيل من سجل المياه.',
-      ),
-      confirmLabel: waterTextFor(context, 'Delete', 'حذف'),
+      title: tr(context, 'deleteWaterEntry'),
+      message: tr(context, 'thisEntryWillBeRemovedFromYourWaterLog'),
+      confirmLabel: tr(context, 'delete'),
     );
     if (confirmed != true) return;
     await widget.repository.deleteEntry(widget.entry.id);
@@ -343,12 +300,12 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
     data: AppTheme.of(appPalette),
     child: Scaffold(
       appBar: AppPageHeader(
-        title: waterTextFor(context, 'Edit Water Entry', 'تعديل تسجيل المياه'),
+        title: tr(context, 'editWaterEntry'),
         actions: <Widget>[
           IconButton(
             onPressed: _delete,
             icon: const Icon(Icons.delete_outline_rounded),
-            tooltip: waterTextFor(context, 'Delete entry', 'حذف التسجيل'),
+            tooltip: tr(context, 'deleteEntry'),
           ),
         ],
       ),
@@ -361,7 +318,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            waterTextFor(context, 'Amount', 'الكمية'),
+            tr(context, 'amount'),
             style: TextStyle(color: waterText, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -369,13 +326,13 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
             controller: _amountController,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-              suffixText: waterTextFor(context, 'ml', 'مل'),
+              suffixText: tr(context, 'ml'),
               prefixIcon: Icon(Icons.water_drop_outlined, color: waterBlue),
             ),
           ),
           const SizedBox(height: 22),
           Text(
-            waterTextFor(context, 'Date', 'التاريخ'),
+            tr(context, 'date'),
             style: TextStyle(color: waterText, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -386,7 +343,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
           ),
           const SizedBox(height: 18),
           Text(
-            waterTextFor(context, 'Time', 'الوقت'),
+            tr(context, 'time'),
             style: TextStyle(color: waterText, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -406,9 +363,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
           ),
           const SizedBox(height: 28),
           WaterPrimaryButton(
-            label: _saving
-                ? waterTextFor(context, 'Saving…', 'جارٍ الحفظ…')
-                : waterTextFor(context, 'Save Changes', 'حفظ التعديلات'),
+            label: _saving ? tr(context, 'saving') : tr(context, 'saveChanges'),
             onPressed: _saving ? null : _save,
           ),
           const SizedBox(height: 10),
@@ -416,7 +371,7 @@ class _WaterEditEntryScreenState extends State<WaterEditEntryScreen> {
             onPressed: _delete,
             icon: Icon(Icons.delete_outline_rounded, color: appPalette.red),
             label: Text(
-              waterTextFor(context, 'Delete Entry', 'حذف التسجيل'),
+              tr(context, 'deleteEntry2'),
               style: TextStyle(
                 color: appPalette.red,
                 fontWeight: FontWeight.w700,

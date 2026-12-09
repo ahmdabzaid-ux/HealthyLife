@@ -9,6 +9,7 @@ import '../../models/weight_goal.dart';
 import '../../services/weight_repository.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -75,13 +76,13 @@ class WeightTrackingScreen extends StatefulWidget {
 
 class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   static const List<int?> _rangeDays = <int?>[7, 30, 90, 180, 365, null];
-  static const List<List<String>> _rangeLabels = <List<String>>[
-    <String>['7 أيام', '7 days'],
-    <String>['30 يوم', '30 days'],
-    <String>['3 شهور', '3 months'],
-    <String>['6 شهور', '6 months'],
-    <String>['سنة', '1 year'],
-    <String>['الكل', 'All'],
+  static const List<String> _rangeLabels = <String>[
+    'range7Days',
+    'range30Days',
+    'period3Months',
+    'range6Months',
+    'range1Year',
+    'all',
   ];
 
   bool _loading = true;
@@ -91,8 +92,6 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   int _rangeIndex = 2;
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
 
   @override
   void initState() {
@@ -121,10 +120,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _text(
-          'Could not load your weight records.',
-          'تعذر تحميل سجلات الوزن.',
-        );
+        _error = tr(context, 'couldNotLoadYourWeightRecords');
       });
     }
   }
@@ -168,20 +164,20 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_text('Delete this measurement?', 'حذف هذا القياس؟')),
+        title: Text(tr(context, 'deleteThisMeasurement')),
         content: Text(
-          '${weightFormatKg(entry.weightKg)} ${_text('kg', 'كجم')} · '
+          '${weightFormatKg(entry.weightKg)} ${tr(context, 'kg')} · '
           '${weightFormatDate(entry.recordedAt, isArabic: _isArabic)}',
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_text('Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: Text(_text('Delete', 'حذف')),
+            child: Text(tr(context, 'delete')),
           ),
         ],
       ),
@@ -242,7 +238,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(title: _text('Weight tracking', 'تتبع الوزن')),
+      appBar: AppPageHeader(title: tr(context, 'weightTracking')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -264,10 +260,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               style: TextStyle(color: AppColors.mutedText),
             ),
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: _load,
-              child: Text(_text('Retry', 'حاول مرة أخرى')),
-            ),
+            FilledButton(onPressed: _load, child: Text(tr(context, 'retry'))),
           ],
         ),
       ),
@@ -293,7 +286,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           child: FilledButton.icon(
             onPressed: _addEntry,
             icon: const Icon(Icons.add_rounded, size: 20),
-            label: Text(_text('Add weight', 'إضافة وزن')),
+            label: Text(tr(context, 'addWeight')),
           ),
         ),
         const SizedBox(height: 14),
@@ -304,11 +297,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         _buildHistoryCard(),
         const SizedBox(height: 14),
         Text(
-          _text(
-            'Every number here comes from a measurement you saved. Days with '
-                'no measurement are left out of the averages.',
-            'كل رقم هنا من قياس سجّلته. الأيام التي لا تحتوي على قياس لا تدخل في '
-                'المتوسطات.',
+          tr(
+            context,
+            'everyNumberHereComesFromAMeasurementYouSavedDaysWithNoMeasurementAreLeftOutOfTheAverages',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -335,7 +326,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            _text('Start tracking your weight', 'ابدأ تتبع وزنك'),
+            tr(context, 'startTrackingYourWeight'),
             style: TextStyle(
               color: AppColors.text,
               fontSize: 17,
@@ -344,10 +335,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            _text(
-              'Save your first measurement and this page shows your trend, '
-                  'your goal progress and your history.',
-              'سجّل أول قياس، وستُظهر لك هذه الصفحة اتجاهك وتقدمك نحو الهدف وسجلك.',
+            tr(
+              context,
+              'saveYourFirstMeasurementAndThisPageShowsYourTrendYourGoalProgressAndYourHistory',
             ),
             style: TextStyle(
               color: AppColors.mutedText,
@@ -361,7 +351,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
             child: FilledButton.icon(
               onPressed: _addEntry,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: Text(_text('Add your first weight', 'أضف وزنك الأول')),
+              label: Text(tr(context, 'addYourFirstWeight')),
             ),
           ),
         ],
@@ -396,7 +386,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               ),
               const SizedBox(width: 5),
               Text(
-                _text('kg', 'كجم'),
+                tr(context, 'kg'),
                 style: TextStyle(
                   color: AppColors.mutedText,
                   fontSize: 13,
@@ -407,7 +397,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            '${_text('Latest measurement', 'آخر قياس')} · '
+            '${tr(context, 'latestMeasurement')} · '
             '${weightFormatDate(latest.recordedAt, isArabic: _isArabic)}',
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
@@ -416,16 +406,13 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           const SizedBox(height: 12),
           Row(
             children: <Widget>[
+              _buildStat(tr(context, 'start'), weightFormatKg(start.weightKg)),
               _buildStat(
-                _text('Start', 'البداية'),
-                weightFormatKg(start.weightKg),
-              ),
-              _buildStat(
-                _text('Target', 'الهدف'),
+                tr(context, 'target'),
                 target == null ? '—' : weightFormatKg(target),
               ),
               _buildStat(
-                _text('Difference', 'الفرق'),
+                tr(context, 'difference'),
                 hasChange
                     ? weightBidiNumber(weightFormatSignedKg(change))
                     : '—',
@@ -474,7 +461,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           Row(
             children: <Widget>[
               Text(
-                _text('Weight', 'الوزن'),
+                tr(context, 'weight'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13.5,
@@ -497,10 +484,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               padding: const EdgeInsets.symmetric(vertical: 26),
               child: Center(
                 child: Text(
-                  _text(
-                    'No measurements in this period. Try a longer range.',
-                    'لا توجد قياسات في هذه الفترة. جرّب فترة أطول.',
-                  ),
+                  tr(context, 'noMeasurementsInThisPeriodTryALongerRange'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
@@ -512,7 +496,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               child: Column(
                 children: <Widget>[
                   Text(
-                    '${weightFormatKg(points.first.kg)} ${_text('kg', 'كجم')}',
+                    '${weightFormatKg(points.first.kg)} ${tr(context, 'kg')}',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 20,
@@ -521,10 +505,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _text(
-                      'One measurement so far. A line needs at least two.',
-                      'قياس واحد حتى الآن. يحتاج الخط إلى قياسين على الأقل.',
-                    ),
+                    tr(context, 'oneMeasurementSoFarALineNeedsAtLeastTwo'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                   ),
@@ -556,7 +537,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  _text('Goal progress', 'التقدم للهدف'),
+                  tr(context, 'goalProgress'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -570,10 +551,11 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               if (goal != null)
                 ProgressPill(
                   text: goal.reachedTarget
-                      ? _text('Target reached', 'وصلت للهدف')
-                      : _text(
-                          '${weightFormatKg(goal.remainingKg)} kg to go',
-                          'ناقصك ${weightFormatKg(goal.remainingKg)} كجم',
+                      ? tr(context, 'targetReached')
+                      : trArgs(
+                          context,
+                          'weightformatkgGoalRemainingkgKgToGo',
+                          <String>[(weightFormatKg(goal.remainingKg))],
                         ),
                   color: goal.reachedTarget
                       ? appPalette.green
@@ -590,10 +572,9 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  _text(
-                    'Set the weight you want to reach and the bar shows how '
-                        'close you are.',
-                    'حدد الوزن الذي تريد الوصول إليه، وسيُظهر لك الشريط مدى قربك منه.',
+                  tr(
+                    context,
+                    'setTheWeightYouWantToReachAndTheBarShowsHowCloseYouAre',
                   ),
                   style: TextStyle(
                     color: AppColors.mutedText,
@@ -607,7 +588,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _editTarget,
                     icon: const Icon(Icons.flag_outlined, size: 18),
-                    label: Text(_text('Set target weight', 'حدد هدف الوزن')),
+                    label: Text(tr(context, 'setTargetWeight')),
                   ),
                 ),
               ],
@@ -660,7 +641,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                 ),
                 child: Text(
-                  _text('Change target', 'تغيير الهدف'),
+                  tr(context, 'changeTarget'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -677,26 +658,19 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   String _goalExplanation(WeightGoalProgress goal) {
     switch (goal.direction) {
       case WeightGoalDirection.lose:
-        return _text(
-          'Progress counts down from your starting weight to the target. '
-              'Weighing in below the target stops the bar at 100%.',
-          'يُحسَب التقدم من وزن البداية حتى الهدف. إذا نزلت تحت الهدف، فالشريط '
-              'يتوقف عند 100%.',
+        return tr(
+          context,
+          'progressCountsDownFromYourStartingWeightToTheTargetWeighingInBelowTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.gain:
-        return _text(
-          'Progress counts up from your starting weight to the target. '
-              'Going above the target stops the bar at 100%.',
-          'يُحسَب التقدم من وزن البداية صعوداً إلى الهدف. إذا تجاوزت الهدف، فالشريط '
-              'يتوقف عند 100%.',
+        return tr(
+          context,
+          'progressCountsUpFromYourStartingWeightToTheTargetGoingAboveTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.maintain:
-        return _text(
-          'Your goal is to stay around ${weightFormatKg(goal.targetKg)} kg. '
-              'The bar measures how close you are, not how much you lose.',
-          'هدفك إنك تفضل حوالين ${weightFormatKg(goal.targetKg)} كجم. الشريط '
-              'يقيس قربك من الهدف لا مقدار النزول.',
-        );
+        return trArgs(context, 'progressWeightGoalHint', [
+          weightFormatKg(goal.targetKg),
+        ]);
     }
   }
 
@@ -710,7 +684,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           Row(
             children: <Widget>[
               Text(
-                _text('Measurement history', 'سجل القياسات'),
+                tr(context, 'measurementHistory'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13.5,
@@ -776,7 +750,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _text('kg', 'كجم'),
+                      tr(context, 'kg'),
                       style: TextStyle(
                         color: AppColors.mutedText,
                         fontSize: 13,
@@ -803,7 +777,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               ),
             ),
             IconButton(
-              tooltip: _text('Edit', 'تعديل'),
+              tooltip: tr(context, 'edit'),
               onPressed: () => _editEntry(entry),
               iconSize: 18,
               color: AppColors.mutedText,
@@ -811,7 +785,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               icon: const Icon(Icons.edit_outlined),
             ),
             IconButton(
-              tooltip: _text('Delete', 'حذف'),
+              tooltip: tr(context, 'delete'),
               onPressed: () => _deleteEntry(entry),
               iconSize: 18,
               color: AppColors.mutedText,

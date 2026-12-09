@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'nutrition_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 
 /// The three ways to add food to a meal, picked from the sheet that opens when
 /// the + on a meal card is tapped.
@@ -65,7 +66,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              nutritionTextFor(context, 'Add Food', 'إضافة طعام'),
+              tr(context, 'addFood'),
               style: TextStyle(
                 color: nutritionText,
                 fontSize: 18,
@@ -74,46 +75,30 @@ class NutritionAddFoodSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${nutritionTextFor(context, 'Add to', 'إضافة إلى')} $meal · ${nutritionFormatDate(context, date)}',
+              '${tr(context, 'addTo')} $meal · ${nutritionFormatDate(context, date)}',
               style: TextStyle(color: nutritionMuted, fontSize: 13),
             ),
             const SizedBox(height: 16),
             _NutritionAddFoodOption(
               icon: Icons.photo_camera_rounded,
-              label: nutritionTextFor(context, 'Take a photo', 'صوّر أكلك'),
-              description: nutritionTextFor(
-                context,
-                'Photograph the meal and log it',
-                'صوّر الوجبة وسجّلها',
-              ),
+              label: tr(context, 'takeAPhoto'),
+              description: tr(context, 'photographTheMealAndLogIt'),
               onTap: () =>
                   Navigator.of(context).pop(NutritionAddFoodChoice.photo),
             ),
             const SizedBox(height: 10),
             _NutritionAddFoodOption(
               icon: Icons.search_rounded,
-              label: nutritionTextFor(
-                context,
-                'Search for food',
-                'ابحث عن طعام',
-              ),
-              description: nutritionTextFor(
-                context,
-                'From the food list and your own foods',
-                'من قائمة الأطعمة وأطعمتِك',
-              ),
+              label: tr(context, 'searchForFood'),
+              description: tr(context, 'fromTheFoodListAndYourOwnFoods'),
               onTap: () =>
                   Navigator.of(context).pop(NutritionAddFoodChoice.search),
             ),
             const SizedBox(height: 10),
             _NutritionAddFoodOption(
               icon: Icons.edit_note_rounded,
-              label: nutritionTextFor(context, 'Enter manually', 'إدخال يدوي'),
-              description: nutritionTextFor(
-                context,
-                'Type the name and calories yourself',
-                'اكتب الاسم والسعرات بنفسك',
-              ),
+              label: tr(context, 'enterManually'),
+              description: tr(context, 'typeTheNameAndCaloriesYourself'),
               onTap: () =>
                   Navigator.of(context).pop(NutritionAddFoodChoice.manual),
             ),
@@ -130,7 +115,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  nutritionTextFor(context, 'Cancel', 'إلغاء'),
+                  tr(context, 'cancel'),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),

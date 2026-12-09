@@ -12,6 +12,7 @@ import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// The cardio catalogue: search, two filters that work together, the last
@@ -142,11 +143,8 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
     await _cardio.deleteSession(session.id);
     await _load();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(workoutText(context, 'Session deleted', 'الجلسة اتحذفت')),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(tr(context, 'sessionDeleted'))));
   }
 
   @override
@@ -166,9 +164,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Cardio Training', 'تمارين الكارديو'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'cardioTraining')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -176,27 +172,22 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
               children: <Widget>[
                 _searchField(isArabic),
                 const SizedBox(height: 14),
-                _filterLabel(workoutText(context, 'Category', 'التصنيف')),
+                _filterLabel(tr(context, 'category')),
                 const SizedBox(height: 8),
                 CardioFilterChips(
-                  labels: <List<String>>[
-                    <String>['الكل', 'All'],
-                    <String>['داخلي', 'Indoor'],
-                    <String>['خارجي', 'Outdoor'],
-                    <String>['وزن الجسم', 'Bodyweight'],
-                  ],
+                  labels: <String>['all', 'indoor', 'outdoor', 'bodyweight'],
                   index: _categoryIndex,
                   onChanged: (index) => setState(() => _categoryIndex = index),
                 ),
                 const SizedBox(height: 14),
-                _filterLabel(workoutText(context, 'Intensity', 'الشدة')),
+                _filterLabel(tr(context, 'intensity')),
                 const SizedBox(height: 8),
                 CardioFilterChips(
-                  labels: <List<String>>[
-                    <String>['الكل', 'All'],
-                    <String>['خفيف', 'Low impact'],
-                    <String>['متوسط', 'Moderate'],
-                    <String>['عالي', 'High intensity'],
+                  labels: <String>[
+                    'all',
+                    'lowImpact',
+                    'moderate',
+                    'highIntensity',
                   ],
                   index: _intensityIndex,
                   onChanged: (index) => setState(() => _intensityIndex = index),
@@ -205,9 +196,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                 CardioWeekStrip(week: week, today: _today),
                 if (weekSessions.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 14),
-                  WorkoutSectionTitle(
-                    title: workoutText(context, 'This week', 'سجل الأسبوع'),
-                  ),
+                  WorkoutSectionTitle(title: tr(context, 'thisWeek')),
                   const SizedBox(height: 8),
                   for (final session in weekSessions) ...<Widget>[
                     CardioSessionTile(
@@ -223,7 +212,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
                   children: <Widget>[
                     Expanded(
                       child: WorkoutSectionTitle(
-                        title: workoutText(context, 'Activities', 'الأنشطة'),
+                        title: tr(context, 'activities'),
                       ),
                     ),
                     Text(
@@ -271,11 +260,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             horizontal: 14,
             vertical: 15,
           ),
-          hintText: workoutText(
-            context,
-            'Search cardio activities',
-            'ابحث عن نشاط كارديو',
-          ),
+          hintText: tr(context, 'searchCardioActivities'),
           hintStyle: TextStyle(color: WorkoutColors.muted, fontSize: 13),
           prefixIcon: Icon(
             Icons.search_rounded,
@@ -285,7 +270,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
           suffixIcon: _search.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: workoutText(context, 'Clear search', 'مسح البحث'),
+                  tooltip: tr(context, 'clearSearch'),
                   icon: Icon(
                     Icons.close_rounded,
                     size: 18,
@@ -321,11 +306,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            workoutText(
-              context,
-              'No activity matches this search and these filters.',
-              'لا يوجد نشاط مطابق لهذا البحث وهذه الفلاتر.',
-            ),
+            tr(context, 'noActivityMatchesThisSearchAndTheseFilters'),
             style: TextStyle(
               color: WorkoutColors.muted,
               fontSize: 13,
@@ -337,9 +318,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               onPressed: _filtersActive ? _clearFilters : null,
-              child: Text(
-                workoutText(context, 'Clear filters', 'امسح الفلاتر'),
-              ),
+              child: Text(tr(context, 'clearFilters')),
             ),
           ),
         ],

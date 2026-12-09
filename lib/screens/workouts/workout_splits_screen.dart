@@ -6,6 +6,7 @@ import '../../services/workout_plan_selection_repository.dart';
 import 'workout_split_preview_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -60,7 +61,6 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
   Widget build(BuildContext context) {
     watchAppPalette(context);
 
-    final isArabic = workoutIsArabic(context);
     final query = _query.trim().toLowerCase();
     final splits = WorkoutCatalog.splits.where((split) {
       if (query.isEmpty) return true;
@@ -70,13 +70,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(
-          context,
-          'Strength Training Plans',
-          'خطط تمارين الحديد',
-        ),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'strengthTrainingPlans')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -84,20 +78,12 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: workoutText(
-                context,
-                'Search workout splits...',
-                'ابحث عن تقسيمة...',
-              ),
+              hintText: tr(context, 'searchWorkoutSplits'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: workoutText(
-                        context,
-                        'Clear search',
-                        'مسح البحث',
-                      ),
+                      tooltip: tr(context, 'clearSearch'),
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _query = '');
@@ -128,9 +114,7 @@ class _WorkoutSplitsScreenState extends State<WorkoutSplitsScreen> {
           if (splits.isEmpty)
             WorkoutGlassCard(
               child: Text(
-                isArabic
-                    ? 'لا توجد نتائج مطابقة.'
-                    : 'No matching splits found.',
+                tr(context, 'noMatchingSplitsFound'),
                 style: TextStyle(color: WorkoutColors.muted),
               ),
             )

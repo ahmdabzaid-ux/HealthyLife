@@ -18,6 +18,7 @@ import 'progress_analytics.dart';
 import 'progress_format.dart';
 import 'progress_widgets.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -76,11 +77,11 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  static const List<List<String>> _periodLabels = <List<String>>[
-    <String>['أسبوع', 'Week'],
-    <String>['شهر', 'Month'],
-    <String>['3 شهور', '3 months'],
-    <String>['مخصص', 'Custom'],
+  static const List<String> _periodLabels = <String>[
+    'periodWeek',
+    'periodMonth',
+    'period3Months',
+    'periodCustom',
   ];
 
   _Period _period = _Period.month;
@@ -206,10 +207,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = _text(
-          'Could not load your analytics.',
-          'تعذر تحميل التحليلات.',
-        );
+        _error = tr(context, 'couldNotLoadYourAnalytics');
       });
     }
   }
@@ -264,7 +262,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(title: _text('Analytics', 'التحليلات')),
+      appBar: AppPageHeader(title: tr(context, 'analytics')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -286,10 +284,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               style: TextStyle(color: AppColors.mutedText),
             ),
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: _load,
-              child: Text(_text('Retry', 'حاول مرة أخرى')),
-            ),
+            FilledButton(onPressed: _load, child: Text(tr(context, 'retry'))),
           ],
         ),
       ),
@@ -316,9 +311,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          _text(
-            'Every change here is compared with the period right before this one.',
-            'كل تغيير هنا مقارنة بالفترة السابقة مباشرة.',
+          tr(
+            context,
+            'everyChangeHereIsComparedWithThePeriodRightBeforeThisOne',
           ),
           style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
@@ -332,10 +327,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ..._sleepSection(analytics.sleep),
         const SizedBox(height: 16),
         Text(
-          _text(
-            'Only the days you recorded something count toward an average. '
-                'Nothing on this page is estimated.',
-            'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد رقم تقديري في هذه الصفحة.',
+          tr(
+            context,
+            'onlyTheDaysYouRecordedSomethingCountTowardAnAverageNothingOnThisPageIsEstimated',
           ),
           style: TextStyle(
             color: AppColors.mutedText,
@@ -360,21 +354,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<Widget> _workoutSection(WorkoutAnalytics data) {
     if (!data.hasData) {
       return <Widget>[
-        ProgressSectionTitle(title: _text('Workouts', 'التمارين')),
+        ProgressSectionTitle(title: tr(context, 'workouts')),
         const SizedBox(height: 8),
         _emptyCard(
           icon: Icons.fitness_center_rounded,
           color: _workoutColor,
           background: _workoutBackground,
-          title: _text(
-            'No workouts recorded yet',
-            'لم يتم تسجيل أي تمارين بعد',
-          ),
-          body: _text(
-            'Complete your first workout to see your progress here.',
-            'أكمل أول تمرين لترى تقدمك هنا.',
-          ),
-          actionLabel: _text('Open workouts', 'افتح التمارين'),
+          title: tr(context, 'noWorkoutsRecordedYet'),
+          body: tr(context, 'completeYourFirstWorkoutToSeeYourProgressHere'),
+          actionLabel: tr(context, 'openWorkouts'),
           onAction: _canOpenTab
               ? () => _close(const ProgressDestination.tab(2))
               : null,
@@ -382,13 +370,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ];
     }
 
-    final target = _text(
-      'Weekly target: not set yet',
-      'الهدف الأسبوعي: غير محدد بعد',
-    );
+    final target = tr(context, 'weeklyTargetNotSetYet');
 
     return <Widget>[
-      ProgressSectionTitle(title: _text('Workouts', 'التمارين')),
+      ProgressSectionTitle(title: tr(context, 'workouts')),
       const SizedBox(height: 8),
       _card(
         children: <Widget>[
@@ -396,11 +381,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             icon: Icons.fitness_center_rounded,
             color: _workoutColor,
             background: _workoutBackground,
-            title: _text('Completed workouts', 'التمارين المكتملة'),
+            title: tr(context, 'completedWorkouts'),
             trailing: _comparisonPill(
               data.completedDelta,
-              unitEn: data.completed == 1 ? 'session' : 'sessions',
-              unitAr: 'جلسة',
+              unitKey: data.completed == 1
+                  ? 'unitSessionOne'
+                  : 'unitSessionMany',
             ),
           ),
           const SizedBox(height: 8),
@@ -419,24 +405,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 12),
           _miniStats(<Widget>[
-            _miniStat(_text('Partial', 'جزئية'), '${data.partiallyCompleted}'),
+            _miniStat(tr(context, 'partial'), '${data.partiallyCompleted}'),
             _miniStat(
-              _text('Exercises done', 'تمارين منتهية'),
+              tr(context, 'exercisesDone'),
               '${data.completedExercises}',
             ),
-            _miniStat(_text('Active days', 'أيام نشاط'), '${data.activeDays}'),
+            _miniStat(tr(context, 'activeDays'), '${data.activeDays}'),
           ]),
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
               Expanded(
                 child: Text(
-                  _text(
-                    'Active days: ${data.activeDays} of ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)}',
-                    'أيام النشاط: ${data.activeDays} من ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)}',
-                  ),
+                  trArgs(context, 'progressActiveDaysOfRange', [
+                    '${data.activeDays}',
+                    '${data.days}',
+                    progressDaysLabel(data.days, isArabic: _isArabic),
+                  ]),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ),
@@ -471,18 +456,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       const SizedBox(height: 10),
       _chartCard(
-        title: _text('Workout activity', 'نشاط التمارين'),
-        subtitle: _text(
-          'Sessions per day. A grey line means no session that day.',
-          'جلسات لكل يوم. الخط الرمادي يعني عدم وجود جلسة في ذلك اليوم.',
-        ),
+        title: tr(context, 'workoutActivity'),
+        subtitle: tr(context, 'sessionsPerDayAGreyLineMeansNoSessionThatDay'),
         chart: AnalyticsBarChart(
           buckets: data.buckets,
           color: _workoutColor,
           isArabic: _isArabic,
-          maxLabel: _text(
-            'Peak day: ${_bucketMax(data.buckets).round()}',
-            'أعلى يوم: ${_bucketMax(data.buckets).round()}',
+          maxLabel: trArgs(
+            context,
+            'peakDayBucketmaxDataBucketsRound',
+            <String>['${_bucketMax(data.buckets).round()}'],
           ),
         ),
       ),
@@ -491,7 +474,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _card(
           children: <Widget>[
             Text(
-              _text('Recent workouts', 'آخر التمارين'),
+              tr(context, 'recentWorkouts'),
               style: TextStyle(
                 color: AppColors.text,
                 fontSize: 13,
@@ -518,7 +501,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       if (_canOpenTab)
         ProgressLinkTile(
           icon: Icons.fitness_center_rounded,
-          label: _text('Open workouts', 'افتح التمارين'),
+          label: tr(context, 'openWorkouts'),
           isArabic: _isArabic,
           onTap: () => _close(const ProgressDestination.tab(2)),
         ),
@@ -535,17 +518,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }) {
     final (String label, Color color, Color background) = switch (status) {
       WorkoutSessionStatus.partiallyCompleted => (
-        _text('Partial', 'جزئي'),
+        tr(context, 'partial2'),
         appPalette.warning,
         appPalette.tint(appPalette.orange),
       ),
       WorkoutSessionStatus.inProgress => (
-        _text('In progress', 'قيد التشغيل'),
+        tr(context, 'inProgress'),
         _workoutColor,
         _workoutBackground,
       ),
       WorkoutSessionStatus.completed => (
-        _text('Completed', 'مكتمل'),
+        tr(context, 'completed'),
         _success,
         _successBackground,
       ),
@@ -601,18 +584,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<Widget> _nutritionSection(NutritionAnalytics data) {
     if (!data.hasData) {
       return <Widget>[
-        ProgressSectionTitle(title: _text('Nutrition', 'التغذية')),
+        ProgressSectionTitle(title: tr(context, 'nutrition')),
         const SizedBox(height: 8),
         _emptyCard(
           icon: Icons.restaurant_rounded,
           color: _nutritionColor,
           background: _nutritionBackground,
-          title: _text('No meals logged yet', 'لم يتم تسجيل وجبات بعد'),
-          body: _text(
-            'Log your meals to unlock nutrition analytics.',
-            'سجّل وجباتك لفتح تحليلات التغذية.',
-          ),
-          actionLabel: _text('Open nutrition', 'افتح التغذية'),
+          title: tr(context, 'noMealsLoggedYet'),
+          body: tr(context, 'logYourMealsToUnlockNutritionAnalytics'),
+          actionLabel: tr(context, 'openNutrition'),
           onAction: _canOpenTab
               ? () => _close(const ProgressDestination.tab(1))
               : null,
@@ -624,7 +604,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final goal = data.caloriesGoal;
 
     return <Widget>[
-      ProgressSectionTitle(title: _text('Nutrition', 'التغذية')),
+      ProgressSectionTitle(title: tr(context, 'nutrition')),
       const SizedBox(height: 8),
       _card(
         children: <Widget>[
@@ -632,11 +612,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             icon: Icons.restaurant_rounded,
             color: _nutritionColor,
             background: _nutritionBackground,
-            title: _text('Daily average', 'المتوسط اليومي'),
+            title: tr(context, 'dailyAverage'),
             trailing: _comparisonPill(
               data.caloriesDelta,
-              unitEn: 'kcal',
-              unitAr: 'كالوري',
+              unitKey: 'unitKcal',
               positiveIsGood: false,
               decimals: 0,
             ),
@@ -646,16 +625,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             data.avgCalories == null
                 ? '—'
                 : weightBidiNumber(progressThousands(data.avgCalories!)),
-            _text('kcal per day', 'كالوري في اليوم'),
+            tr(context, 'kcalPerDay'),
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              'Over $loggedDays logged '
-                  '${progressDaysLabel(loggedDays, isArabic: _isArabic)}',
-              'على $loggedDays '
-                  '${progressDaysLabel(loggedDays, isArabic: _isArabic)} مسجل',
-            ),
+            trArgs(context, 'progressOverLoggedDays', [
+              '$loggedDays',
+              progressDaysLabel(loggedDays, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -670,9 +647,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      _text(
-                        'Daily goal ${progressThousands(goal)} kcal',
-                        'الهدف اليومي ${progressThousands(goal)} كالوري',
+                      trArgs(
+                        context,
+                        'dailyGoalProgressthousandsGoalKcal',
+                        <String>[(progressThousands(goal))],
                       ),
                       style: TextStyle(
                         color: AppColors.text,
@@ -683,12 +661,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                   if (data.daysWithGoal > 0)
                     ProgressPill(
-                      text: _text(
-                        '${data.daysInsideTarget} of ${data.daysWithGoal} '
-                            'on target',
-                        '${data.daysInsideTarget} من ${data.daysWithGoal} '
-                            'داخل الهدف',
-                      ),
+                      text: trArgs(context, 'progressDaysInsideTarget', [
+                        '${data.daysInsideTarget}',
+                        '${data.daysWithGoal}',
+                      ]),
                       color: _success,
                       background: _successBackground,
                     ),
@@ -697,29 +673,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             )
           else
             _note(
-              _text(
-                'No calorie goal set. Set one in Nutrition to see how many '
-                    'days land on it.',
-                'لا يوجد هدف سعرات محدد. حدده من التغذية لترى عدد الأيام التي بقيت فيها داخل الهدف.',
+              tr(
+                context,
+                'noCalorieGoalSetSetOneInNutritionToSeeHowManyDaysLandOnIt',
               ),
             ),
           if (data.hasMacros) ...<Widget>[
             const SizedBox(height: 12),
             _miniStats(<Widget>[
               _miniStat(
-                _text('Protein', 'بروتين'),
+                tr(context, 'protein'),
                 data.avgProteinG == null
                     ? '—'
                     : '${progressThousands(data.avgProteinG!)} g',
               ),
               _miniStat(
-                _text('Carbs', 'كربوهيدرات'),
+                tr(context, 'carbs'),
                 data.avgCarbsG == null
                     ? '—'
                     : '${progressThousands(data.avgCarbsG!)} g',
               ),
               _miniStat(
-                _text('Fat', 'دهون'),
+                tr(context, 'fat'),
                 data.avgFatG == null
                     ? '—'
                     : '${progressThousands(data.avgFatG!)} g',
@@ -730,14 +705,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 data.fatTargetG != null) ...<Widget>[
               const SizedBox(height: 8),
               Text(
-                _text(
-                  'Targets: protein ${_grams(data.proteinTargetG)}, '
-                      'carbs ${_grams(data.carbsTargetG)}, '
-                      'fat ${_grams(data.fatTargetG)} per day',
-                  'الهدف: بروتين ${_grams(data.proteinTargetG)}، '
-                      'كربوهيدرات ${_grams(data.carbsTargetG)}، '
-                      'دهون ${_grams(data.fatTargetG)} في اليوم',
-                ),
+                trArgs(context, 'progressMacroTargetsLine', [
+                  _grams(data.proteinTargetG),
+                  _grams(data.carbsTargetG),
+                  _grams(data.fatTargetG),
+                ]),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -746,33 +718,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       const SizedBox(height: 10),
       _chartCard(
-        title: _text('Calories per day', 'السعرات في اليوم'),
-        subtitle: _text(
-          'The dashed line is your daily goal.',
-          'الخط المتقطع هو هدفك اليومي.',
-        ),
+        title: tr(context, 'caloriesPerDay'),
+        subtitle: tr(context, 'theDashedLineIsYourDailyGoal'),
         chart: AnalyticsBarChart(
           buckets: data.buckets,
           color: _nutritionColor,
           isArabic: _isArabic,
           goalValue: goal,
-          maxLabel: _text(
-            'Highest: ${progressThousands(_bucketMax(data.buckets))}',
-            'الأعلى: ${progressThousands(_bucketMax(data.buckets))}',
+          maxLabel: trArgs(
+            context,
+            'highestProgressthousandsBucketmaxDataBuckets',
+            <String>[(progressThousands(_bucketMax(data.buckets)))],
           ),
           goalLabel: goal == null || goal <= 0
               ? null
-              : _text(
-                  'Goal ${progressThousands(goal)}',
-                  'الهدف ${progressThousands(goal)}',
-                ),
+              : trArgs(context, 'goalProgressthousandsGoal', <String>[
+                  (progressThousands(goal)),
+                ]),
         ),
       ),
       const SizedBox(height: 10),
       if (_canOpenTab)
         ProgressLinkTile(
           icon: Icons.restaurant_rounded,
-          label: _text('Open nutrition', 'افتح التغذية'),
+          label: tr(context, 'openNutrition'),
           isArabic: _isArabic,
           color: _nutritionColor,
           onTap: () => _close(const ProgressDestination.tab(1)),
@@ -788,18 +757,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<Widget> _waterSection(WaterAnalytics data) {
     if (!data.hasData) {
       return <Widget>[
-        ProgressSectionTitle(title: _text('Water', 'المياه')),
+        ProgressSectionTitle(title: tr(context, 'water')),
         const SizedBox(height: 8),
         _emptyCard(
           icon: Icons.water_drop_rounded,
           color: _waterColor,
           background: _waterBackground,
-          title: _text('No water logged yet', 'لم يتم تسجيل أي مياه بعد'),
-          body: _text(
-            'Start tracking your daily water intake.',
-            'ابدأ تسجيل المياه لترى متوسطك والتزامك.',
-          ),
-          actionLabel: _text('Open the Water page', 'افتح صفحة المياه'),
+          title: tr(context, 'noWaterLoggedYet'),
+          body: tr(context, 'startTrackingYourDailyWaterIntake'),
+          actionLabel: tr(context, 'openTheWaterPage'),
           onAction: _canOpenWater
               ? () => _close(const ProgressDestination.water())
               : null,
@@ -811,7 +777,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final average = data.avgMl;
 
     return <Widget>[
-      ProgressSectionTitle(title: _text('Water', 'المياه')),
+      ProgressSectionTitle(title: tr(context, 'water')),
       const SizedBox(height: 8),
       _card(
         children: <Widget>[
@@ -819,7 +785,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             icon: Icons.water_drop_rounded,
             color: _waterColor,
             background: _waterBackground,
-            title: _text('Daily average', 'المتوسط اليومي'),
+            title: tr(context, 'dailyAverage'),
             trailing: _comparisonPillMl(data.avgDelta),
           ),
           const SizedBox(height: 8),
@@ -827,16 +793,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             average == null
                 ? '—'
                 : weightBidiNumber(waterFormatLiters(average.round())),
-            _text('L per day', 'لتر في اليوم'),
+            tr(context, 'lPerDay'),
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              'Over ${data.loggedDays} logged '
-                  '${progressDaysLabel(data.loggedDays, isArabic: _isArabic)}',
-              'على ${data.loggedDays} '
-                  '${progressDaysLabel(data.loggedDays, isArabic: _isArabic)} مسجل',
-            ),
+            trArgs(context, 'progressOverLoggedDays', [
+              '${data.loggedDays}',
+              progressDaysLabel(data.loggedDays, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -845,10 +809,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    _text(
-                      'Daily goal ${waterFormatLiters(goal)} L',
-                      'الهدف اليومي ${waterFormatLiters(goal)} لتر',
-                    ),
+                    trArgs(context, 'dailyGoalWaterformatlitersGoalL', <String>[
+                      (waterFormatLiters(goal)),
+                    ]),
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 13,
@@ -857,14 +820,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ),
                 Text(
-                  _text(
-                    '${data.daysAchieved} of ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)} '
-                        'reached',
-                    '${data.daysAchieved} من ${data.days} '
-                        '${progressDaysLabel(data.days, isArabic: _isArabic)} '
-                        'وصلت للهدف',
-                  ),
+                  trArgs(context, 'progressDaysReachedGoal', [
+                    '${data.daysAchieved}',
+                    '${data.days}',
+                    progressDaysLabel(data.days, isArabic: _isArabic),
+                  ]),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
@@ -880,7 +840,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             Row(
               children: <Widget>[
                 Text(
-                  _text('Hydration consistency', 'الالتزام بشرب المياه'),
+                  tr(context, 'hydrationConsistency'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
                 const Spacer(),
@@ -898,43 +858,39 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           ] else
             _note(
-              _text(
-                'No water goal set. Set one on the Water page to see how many '
-                    'days reach it.',
-                'لا يوجد هدف مياه محدد. حدده من صفحة المياه لترى عدد الأيام التي وصلت فيها إلى الهدف.',
+              tr(
+                context,
+                'noWaterGoalSetSetOneOnTheWaterPageToSeeHowManyDaysReachIt',
               ),
             ),
         ],
       ),
       const SizedBox(height: 10),
       _chartCard(
-        title: _text('Water per day', 'المياه في اليوم'),
-        subtitle: _text(
-          'The dashed line is your daily goal.',
-          'الخط المتقطع هو هدفك اليومي.',
-        ),
+        title: tr(context, 'waterPerDay'),
+        subtitle: tr(context, 'theDashedLineIsYourDailyGoal'),
         chart: AnalyticsBarChart(
           buckets: data.buckets,
           color: _waterColor,
           isArabic: _isArabic,
           goalValue: goal?.toDouble(),
-          maxLabel: _text(
-            'Highest: ${waterFormatLiters(_bucketMax(data.buckets).round())} L',
-            'الأعلى: ${waterFormatLiters(_bucketMax(data.buckets).round())} لتر',
+          maxLabel: trArgs(
+            context,
+            'highestWaterformatlitersBucketmaxDataBucketsRoundL',
+            <String>[(waterFormatLiters(_bucketMax(data.buckets).round()))],
           ),
           goalLabel: goal == null || goal <= 0
               ? null
-              : _text(
-                  'Goal ${waterFormatLiters(goal)} L',
-                  'الهدف ${waterFormatLiters(goal)} لتر',
-                ),
+              : trArgs(context, 'goalWaterformatlitersGoalL', <String>[
+                  (waterFormatLiters(goal)),
+                ]),
         ),
       ),
       const SizedBox(height: 10),
       if (_canOpenWater)
         ProgressLinkTile(
           icon: Icons.water_drop_rounded,
-          label: _text('Open the Water page', 'افتح صفحة المياه'),
+          label: tr(context, 'openTheWaterPage'),
           isArabic: _isArabic,
           color: _waterColor,
           onTap: () => _close(const ProgressDestination.water()),
@@ -947,18 +903,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<Widget> _sleepSection(SleepAnalytics data) {
     if (!data.hasData) {
       return <Widget>[
-        ProgressSectionTitle(title: _text('Sleep', 'النوم')),
+        ProgressSectionTitle(title: tr(context, 'sleep')),
         const SizedBox(height: 8),
         _emptyCard(
           icon: Icons.nightlight_round,
           color: _sleepColor,
           background: _sleepBackground,
-          title: _text('No sleep recorded yet', 'لم يتم تسجيل نوم بعد'),
-          body: _text(
-            'Record your sleep to discover your patterns.',
-            'سجّل نومك لاكتشاف أنماطك.',
-          ),
-          actionLabel: _text('Open sleep', 'افتح النوم'),
+          title: tr(context, 'noSleepRecordedYet'),
+          body: tr(context, 'recordYourSleepToDiscoverYourPatterns'),
+          actionLabel: tr(context, 'openSleep'),
           onAction: _canOpenTab
               ? () => _close(const ProgressDestination.tab(3))
               : null,
@@ -969,7 +922,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final average = data.avgMinutes;
 
     return <Widget>[
-      ProgressSectionTitle(title: _text('Sleep', 'النوم')),
+      ProgressSectionTitle(title: tr(context, 'sleep')),
       const SizedBox(height: 8),
       _card(
         children: <Widget>[
@@ -977,29 +930,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             icon: Icons.nightlight_round,
             color: _sleepColor,
             background: _sleepBackground,
-            title: _text('Average night', 'متوسط الليلة'),
-            trailing: _comparisonPill(
-              data.avgDelta,
-              unitEn: 'min',
-              unitAr: 'دقيقة',
-            ),
+            title: tr(context, 'averageNight'),
+            trailing: _comparisonPill(data.avgDelta, unitKey: 'unitMinute'),
           ),
           const SizedBox(height: 8),
           _bigValue(
             average == null
                 ? '—'
                 : weightBidiNumber(progressClockDuration(average)),
-            _text('h per night', 'ساعة في الليلة'),
+            tr(context, 'hPerNight'),
           ),
           const SizedBox(height: 4),
           Text(
-            _text(
-              '${data.nights} '
-                  '${progressNightsLabel(data.nights, isArabic: _isArabic)} '
-                  'recorded',
-              '${data.nights} '
-                  '${progressNightsLabel(data.nights, isArabic: _isArabic)} مسجلة',
-            ),
+            trArgs(context, 'progressNightsRecorded', [
+              '${data.nights}',
+              progressNightsLabel(data.nights, isArabic: _isArabic),
+            ]),
             style: TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -1021,10 +967,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
               ),
               Text(
-                _text(
-                  '${data.nightsAtGoal} of ${data.nights} at goal',
-                  '${data.nightsAtGoal} من ${data.nights} فوق الهدف',
-                ),
+                trArgs(context, 'dataNightsatgoalOfDataNightsAtGoal', <String>[
+                  '${data.nightsAtGoal}',
+                  '${data.nights}',
+                ]),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -1037,7 +983,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 12),
           _miniStats(<Widget>[
             _miniStat(
-              _text('Avg bedtime', 'متوسط النوم'),
+              tr(context, 'avgBedtime'),
               data.avgBedtimeMinutes == null
                   ? '—'
                   : weightBidiNumber(
@@ -1045,7 +991,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ),
             ),
             _miniStat(
-              _text('Avg wake-up', 'متوسط الصحيان'),
+              tr(context, 'avgWakeUp'),
               data.avgWakeMinutes == null
                   ? '—'
                   : weightBidiNumber(
@@ -1053,33 +999,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ),
             ),
             _miniStat(
-              _text('Variation', 'التفاوت'),
+              tr(context, 'variation'),
               data.spreadMinutes == null
                   ? '—'
-                  : '±${data.spreadMinutes} ${_text('min', 'د')}',
+                  : '±${data.spreadMinutes} ${tr(context, 'min')}',
             ),
           ]),
         ],
       ),
       const SizedBox(height: 10),
       _chartCard(
-        title: _text('Sleep per night', 'النوم في الليلة'),
-        subtitle: _text(
-          'The dashed line is your sleep goal.',
-          'الخط المتقطع هو هدف نومك.',
-        ),
+        title: tr(context, 'sleepPerNight'),
+        subtitle: tr(context, 'theDashedLineIsYourSleepGoal'),
         chart: AnalyticsBarChart(
           buckets: data.buckets,
           color: _sleepColor,
           isArabic: _isArabic,
           goalValue: data.goalMinutes.toDouble(),
-          maxLabel: _text(
-            'Longest: ${progressClockDuration(_bucketMax(data.buckets).round())}',
-            'الأطول: ${progressClockDuration(_bucketMax(data.buckets).round())}',
+          maxLabel: trArgs(
+            context,
+            'longestProgressclockdurationBucketmaxDataBucketsRound',
+            <String>[(progressClockDuration(_bucketMax(data.buckets).round()))],
           ),
-          goalLabel: _text(
-            'Goal ${progressClockDuration(data.goalMinutes)}',
-            'الهدف ${progressClockDuration(data.goalMinutes)}',
+          goalLabel: trArgs(
+            context,
+            'goalProgressclockdurationDataGoalminutes',
+            <String>[(progressClockDuration(data.goalMinutes))],
           ),
         ),
       ),
@@ -1087,7 +1032,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       if (_canOpenTab)
         ProgressLinkTile(
           icon: Icons.nightlight_round,
-          label: _text('Open sleep', 'افتح النوم'),
+          label: tr(context, 'openSleep'),
           isArabic: _isArabic,
           color: _sleepColor,
           onTap: () => _close(const ProgressDestination.tab(3)),
@@ -1294,14 +1239,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   /// compare with, and the pill says exactly that instead of showing a zero.
   Widget _comparisonPill(
     num? delta, {
-    required String unitEn,
-    required String unitAr,
+    required String unitKey,
     bool positiveIsGood = true,
     int decimals = 0,
   }) {
     if (delta == null) {
       return ProgressPill(
-        text: _text('No comparison period', 'لا توجد فترة مقارنة'),
+        text: tr(context, 'noComparisonPeriod'),
         color: AppColors.mutedText,
         background: _softFill,
       );
@@ -1312,15 +1256,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         : progressThousands(value.abs());
     if (value.abs() < 0.5) {
       return ProgressPill(
-        text: _text('No change', 'بدون تغيير'),
+        text: tr(context, 'noChange'),
         color: AppColors.mutedText,
         background: _softFill,
       );
     }
     final sign = value > 0 ? '+' : '−';
-    final text = weightBidiNumber(
-      '$sign$magnitude ${_isArabic ? unitAr : unitEn}',
-    );
+    final text = weightBidiNumber('$sign$magnitude ${tr(context, unitKey)}');
     final positive = value > 0;
     final color = !positiveIsGood
         ? appPalette.muted
@@ -1338,7 +1280,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _comparisonPillMl(double? delta) {
     if (delta == null) {
       return ProgressPill(
-        text: _text('No comparison period', 'لا توجد فترة مقارنة'),
+        text: tr(context, 'noComparisonPeriod'),
         color: AppColors.mutedText,
         background: _softFill,
       );
@@ -1346,14 +1288,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final liters = delta / 1000;
     if (liters.abs() < 0.05) {
       return ProgressPill(
-        text: _text('No change', 'بدون تغيير'),
+        text: tr(context, 'noChange'),
         color: AppColors.mutedText,
         background: _softFill,
       );
     }
     final sign = liters > 0 ? '+' : '−';
     final text = weightBidiNumber(
-      '$sign${liters.abs().toStringAsFixed(1)} ${_text('L', 'لتر')}',
+      '$sign${liters.abs().toStringAsFixed(1)} ${tr(context, 'l')}',
     );
     return ProgressPill(
       text: text,

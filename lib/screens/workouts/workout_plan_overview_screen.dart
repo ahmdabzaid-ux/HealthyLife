@@ -7,6 +7,7 @@ import 'workout_splits_screen.dart';
 import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -64,11 +65,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            workoutText(
-              context,
-              'Could not save your plan selection. Please try again.',
-              'تعذر حفظ اختيار الخطة. حاول مرة أخرى.',
-            ),
+            tr(context, 'couldNotSaveYourPlanSelectionPleaseTryAgain'),
           ),
         ),
       );
@@ -164,7 +161,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                 child: WorkoutPlanStat(
                   icon: Icons.calendar_month_rounded,
                   value: '${plan.trainingDaysPerWeek}',
-                  label: workoutText(context, 'Days / Week', 'أيام أسبوعيًا'),
+                  label: tr(context, 'daysWeek'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -176,7 +173,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                     plan.focusLabelEn,
                     plan.focusLabelAr,
                   ),
-                  label: workoutText(context, 'Focus', 'تركيز'),
+                  label: tr(context, 'focus'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -184,15 +181,13 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                 child: WorkoutPlanStat(
                   icon: Icons.trending_up_rounded,
                   value: workoutText(context, plan.levelEn, plan.levelAr),
-                  label: workoutText(context, 'Level', 'المستوى'),
+                  label: tr(context, 'level'),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 18),
-          WorkoutSectionTitle(
-            title: workoutText(context, 'Weekly Schedule', 'الجدول الأسبوعي'),
-          ),
+          WorkoutSectionTitle(title: tr(context, 'weeklySchedule')),
           const SizedBox(height: 9),
           ...plan.days.map(
             (day) => Padding(
@@ -226,10 +221,10 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
           const SizedBox(height: 14),
           WorkoutPrimaryButton(
             label: _loading
-                ? workoutText(context, 'Loading...', 'جارٍ التحميل...')
+                ? tr(context, 'loading')
                 : isSelected
-                ? workoutText(context, 'Continue This Plan', 'متابعة الخطة')
-                : workoutText(context, 'Choose This Plan', 'اختيار هذه الخطة'),
+                ? tr(context, 'continueThisPlan')
+                : tr(context, 'chooseThisPlan'),
             icon: isSelected
                 ? Icons.check_circle_rounded
                 : Icons.add_task_rounded,
@@ -250,7 +245,7 @@ class _WorkoutPlanOverviewScreenState extends State<WorkoutPlanOverviewScreen> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                workoutText(context, 'Change plan', 'تغيير الخطة'),
+                tr(context, 'changePlan'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

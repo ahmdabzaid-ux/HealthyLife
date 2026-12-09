@@ -7,6 +7,7 @@ import 'bro_split_overview_screen.dart';
 import 'workout_plan_overview_screen.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// Routes every split that has a complete plan to its plan flow: the Bro Split
@@ -74,11 +75,7 @@ class _GenericWorkoutSplitPreviewScreen extends StatelessWidget {
           const SizedBox(height: 18),
           WorkoutGlassCard(
             child: Text(
-              workoutText(
-                context,
-                'This training split does not have a complete plan yet.',
-                'لم يتم تنفيذ هذه التقسيمة بالكامل بعد.',
-              ),
+              tr(context, 'thisTrainingSplitDoesNotHaveACompletePlanYet'),
               style: TextStyle(
                 color: WorkoutColors.muted,
                 fontSize: 13,

@@ -7,6 +7,7 @@ import 'workout_splits_screen.dart';
 import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -52,11 +53,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            workoutText(
-              context,
-              'Could not save your plan selection. Please try again.',
-              'تعذر حفظ اختيار الخطة. حاول مرة أخرى.',
-            ),
+            tr(context, 'couldNotSaveYourPlanSelectionPleaseTryAgain'),
           ),
         ),
       );
@@ -70,9 +67,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
     final isSelected = _selectedSplitId == BroSplitPlan.splitId;
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Bro Split', 'Bro Split'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'broSplit')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -112,7 +107,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          workoutText(context, 'Bro Split', 'Bro Split'),
+                          tr(context, 'broSplit'),
                           style: TextStyle(
                             color: appPalette.onPrimary,
                             fontSize: 25,
@@ -121,11 +116,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          workoutText(
-                            context,
-                            'One main muscle group per training day',
-                            'مجموعة عضلية أساسية واحدة في كل يوم تدريب',
-                          ),
+                          tr(context, 'oneMainMuscleGroupPerTrainingDay'),
                           style: TextStyle(
                             color: appPalette.onPrimary,
                             fontSize: 13,
@@ -141,10 +132,9 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
           ),
           const SizedBox(height: 15),
           Text(
-            workoutText(
+            tr(
               context,
-              'A classic bodybuilding split that gives each major muscle group its own focused training day.',
-              'تقسيمة كلاسيكية في كمال الأجسام، تخصص يومًا تدريبيًا لكل مجموعة عضلية رئيسية.',
+              'aClassicBodybuildingSplitThatGivesEachMajorMuscleGroupItsOwnFocusedTrainingDay',
             ),
             style: TextStyle(
               color: WorkoutColors.muted,
@@ -159,15 +149,15 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                 child: WorkoutPlanStat(
                   icon: Icons.calendar_month_rounded,
                   value: '5',
-                  label: workoutText(context, 'Days / Week', 'أيام أسبوعيًا'),
+                  label: tr(context, 'daysWeek'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: WorkoutPlanStat(
                   icon: Icons.center_focus_strong_rounded,
-                  value: workoutText(context, 'Muscle', 'عضلة'),
-                  label: workoutText(context, 'Focus', 'تركيز'),
+                  value: tr(context, 'muscle'),
+                  label: tr(context, 'focus'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -179,15 +169,13 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                     BroSplitPlan.levelEn,
                     BroSplitPlan.levelAr,
                   ),
-                  label: workoutText(context, 'Level', 'المستوى'),
+                  label: tr(context, 'level'),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 18),
-          WorkoutSectionTitle(
-            title: workoutText(context, 'Weekly Schedule', 'الجدول الأسبوعي'),
-          ),
+          WorkoutSectionTitle(title: tr(context, 'weeklySchedule')),
           const SizedBox(height: 9),
           ...BroSplitPlan.days.map(
             (day) => Padding(
@@ -203,10 +191,9 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                 const SizedBox(width: 9),
                 Expanded(
                   child: Text(
-                    workoutText(
+                    tr(
                       context,
-                      'This is a five-day plan with two recovery days. Choose it only if the schedule fits your experience and recovery needs.',
-                      'الخطة تتضمن خمسة أيام تدريب ويومي استشفاء. اخترها إذا كان جدولها مناسباً لخبرتك وقدرتك على الاستشفاء.',
+                      'thisIsAFiveDayPlanWithTwoRecoveryDaysChooseItOnlyIfTheScheduleFitsYourExperienceAndRecoveryNeeds',
                     ),
                     style: TextStyle(
                       color: WorkoutColors.muted,
@@ -221,10 +208,10 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
           const SizedBox(height: 14),
           WorkoutPrimaryButton(
             label: _loading
-                ? workoutText(context, 'Loading...', 'جارٍ التحميل...')
+                ? tr(context, 'loading')
                 : isSelected
-                ? workoutText(context, 'Continue This Plan', 'متابعة الخطة')
-                : workoutText(context, 'Choose This Plan', 'اختيار هذه الخطة'),
+                ? tr(context, 'continueThisPlan')
+                : tr(context, 'chooseThisPlan'),
             icon: isSelected
                 ? Icons.check_circle_rounded
                 : Icons.add_task_rounded,
@@ -245,7 +232,7 @@ class _BroSplitOverviewScreenState extends State<BroSplitOverviewScreen> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                workoutText(context, 'Change plan', 'تغيير الخطة'),
+                tr(context, 'changePlan'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

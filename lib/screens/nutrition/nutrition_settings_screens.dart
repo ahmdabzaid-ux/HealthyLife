@@ -16,11 +16,7 @@ class NutritionSettingsScreen extends StatelessWidget {
       if (context.mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Nutrition data JSON copied to clipboard.',
-            'تم نسخ بيانات التغذية بصيغة JSON.',
-          ),
+          tr(context, 'nutritionDataJsonCopiedToClipboard'),
         );
       }
     } catch (error) {
@@ -31,11 +27,7 @@ class NutritionSettingsScreen extends StatelessWidget {
       if (context.mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not export Nutrition data. Try again.',
-            'تعذر تصدير بيانات التغذية. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotExportNutritionDataTryAgain'),
         );
       }
     }
@@ -45,29 +37,22 @@ class NutritionSettingsScreen extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          nutritionTextFor(
-            context,
-            'Delete all Nutrition data?',
-            'حذف كل بيانات التغذية؟',
-          ),
-        ),
+        title: Text(tr(context, 'deleteAllNutritionData')),
         content: Text(
-          nutritionTextFor(
+          tr(
             context,
-            'This permanently clears Nutrition records stored locally for this prototype. It does not delete backend data.',
-            'سيحذف هذا سجلات التغذية المحفوظة محليًا في النموذج التجريبي. لن يحذف بيانات الخادم.',
+            'thisPermanentlyClearsNutritionRecordsStoredLocallyForThisPrototypeItDoesNotDeleteBackendData',
           ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: appPalette.red),
-            child: Text(nutritionTextFor(context, 'Delete all', 'حذف الكل')),
+            child: Text(tr(context, 'deleteAll')),
           ),
         ],
       ),
@@ -75,14 +60,7 @@ class NutritionSettingsScreen extends StatelessWidget {
     if (confirm != true) return;
     await repository.deleteAllNutritionData();
     if (context.mounted) {
-      _nutritionMessage(
-        context,
-        nutritionTextFor(
-          context,
-          'Local Nutrition data deleted.',
-          'تم حذف بيانات التغذية المحلية.',
-        ),
-      );
+      _nutritionMessage(context, tr(context, 'localNutritionDataDeleted'));
       Navigator.of(context).pop();
     }
   }
@@ -91,13 +69,7 @@ class NutritionSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(
-          context,
-          'Nutrition Settings',
-          'إعدادات التغذية',
-        ),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'nutritionSettings')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -107,20 +79,8 @@ class NutritionSettingsScreen extends StatelessWidget {
               children: <Widget>[
                 ListTile(
                   leading: Icon(Icons.flag_outlined, color: nutritionBlue),
-                  title: Text(
-                    nutritionTextFor(
-                      context,
-                      'Calorie & Macro Goals',
-                      'أهداف السعرات والماكروز',
-                    ),
-                  ),
-                  subtitle: Text(
-                    nutritionTextFor(
-                      context,
-                      'Manage targets and target history',
-                      'إدارة الأهداف وتاريخها',
-                    ),
-                  ),
+                  title: Text(tr(context, 'calorieMacroGoals')),
+                  subtitle: Text(tr(context, 'manageTargetsAndTargetHistory')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
@@ -137,13 +97,7 @@ class NutritionSettingsScreen extends StatelessWidget {
                     Icons.bookmark_outline_rounded,
                     color: nutritionBlue,
                   ),
-                  title: Text(
-                    nutritionTextFor(
-                      context,
-                      'Saved Meals & Recipes',
-                      'الوجبات والوصفات المحفوظة',
-                    ),
-                  ),
+                  title: Text(tr(context, 'savedMealsRecipes')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
@@ -160,13 +114,7 @@ class NutritionSettingsScreen extends StatelessWidget {
                     Icons.calendar_view_week_rounded,
                     color: nutritionBlue,
                   ),
-                  title: Text(
-                    nutritionTextFor(
-                      context,
-                      'Weekly Summary',
-                      'الملخص الأسبوعي',
-                    ),
-                  ),
+                  title: Text(tr(context, 'weeklySummary')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
@@ -183,20 +131,8 @@ class NutritionSettingsScreen extends StatelessWidget {
                     Icons.file_download_outlined,
                     color: nutritionBlue,
                   ),
-                  title: Text(
-                    nutritionTextFor(
-                      context,
-                      'Export Nutrition Data',
-                      'تصدير بيانات التغذية',
-                    ),
-                  ),
-                  subtitle: Text(
-                    nutritionTextFor(
-                      context,
-                      'Copy a JSON export to the clipboard',
-                      'نسخ ملف JSON إلى الحافظة',
-                    ),
-                  ),
+                  title: Text(tr(context, 'exportNutritionData')),
+                  subtitle: Text(tr(context, 'copyAJsonExportToTheClipboard')),
                   onTap: () => _export(context),
                 ),
               ],
@@ -208,19 +144,14 @@ class NutritionSettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  nutritionTextFor(
-                    context,
-                    'Data Source Status',
-                    'حالة مصدر البيانات',
-                  ),
+                  tr(context, 'dataSourceStatus'),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  nutritionTextFor(
+                  tr(
                     context,
-                    'This build uses local storage for logs and custom foods. The food database/API is not connected yet; no sample foods are inserted.',
-                    'هذا الإصدار يحفظ السجلات والأطعمة المخصصة محليًا. قاعدة بيانات الأطعمة وواجهة API غير متصلتين بعد، ولا تتم إضافة أطعمة تجريبية.',
+                    'thisBuildUsesLocalStorageForLogsAndCustomFoodsTheFoodDatabaseApiIsNotConnectedYetNoSampleFoodsAreInserted',
                   ),
                   style: TextStyle(color: nutritionMuted, height: 1.4),
                 ),
@@ -232,11 +163,7 @@ class NutritionSettingsScreen extends StatelessWidget {
             onPressed: () => _deleteAll(context),
             icon: Icon(Icons.delete_forever_outlined, color: appPalette.red),
             label: Text(
-              nutritionTextFor(
-                context,
-                'Delete All Local Nutrition Data',
-                'حذف كل بيانات التغذية المحلية',
-              ),
+              tr(context, 'deleteAllLocalNutritionData'),
               style: TextStyle(color: appPalette.red),
             ),
           ),
@@ -283,10 +210,9 @@ class _NutritionPhotoReference extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  nutritionTextFor(
+                  tr(
                     context,
-                    'The photo is saved with this entry as a reference. Type the name and the calories yourself.',
-                    'تُحفظ الصورة مع الوجبة كمرجع. اكتب اسم الطعام والسعرات بنفسك.',
+                    'thePhotoIsSavedWithThisEntryAsAReferenceTypeTheNameAndTheCaloriesYourself',
                   ),
                   style: TextStyle(
                     color: nutritionMuted,

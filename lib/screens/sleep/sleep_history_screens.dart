@@ -63,11 +63,7 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
       AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       if (!mounted) return;
       setState(() {
-        _error = sleepTextFor(
-          context,
-          'Could not load sleep history.',
-          'تعذر تحميل سجل النوم.',
-        );
+        _error = tr(context, 'couldNotLoadSleepHistory');
         _loading = false;
       });
     }
@@ -92,9 +88,7 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(sleepTextFor(context, 'Sleep History', 'سجل النوم')),
-        ),
+        appBar: AppBar(title: Text(tr(context, 'sleepHistory'))),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: sleepBlue))
             : _error != null
@@ -115,25 +109,14 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
                       onNext: () => _changeWeek(1),
                     ),
                     const SizedBox(height: 18),
-                    SleepSectionTitle(
-                      sleepTextFor(
-                        context,
-                        'All Sleep Records',
-                        'كل سجلات النوم',
-                      ),
-                    ),
+                    SleepSectionTitle(tr(context, 'allSleepRecords')),
                     if (_records.isEmpty)
                       SleepCard(
                         child: SleepEmptyState(
-                          title: sleepTextFor(
+                          title: tr(context, 'noSleepRecordsYet'),
+                          message: tr(
                             context,
-                            'No sleep records yet',
-                            'لا توجد سجلات نوم بعد',
-                          ),
-                          message: sleepTextFor(
-                            context,
-                            'Your saved sleep sessions will appear here.',
-                            'ستظهر جلسات النوم التي تسجلها هنا.',
+                            'yourSavedSleepSessionsWillAppearHere',
                           ),
                         ),
                       )
@@ -149,11 +132,7 @@ class _SleepHistoryScreenState extends State<SleepHistoryScreen> {
                       ),
                     const SizedBox(height: 8),
                     Text(
-                      sleepTextFor(
-                        context,
-                        'Weekly totals are grouped by the day you wake up.',
-                        'يتم تجميع إجمالي النوم أسبوعيًا حسب يوم الاستيقاظ.',
-                      ),
+                      tr(context, 'weeklyTotalsAreGroupedByTheDayYouWakeUp'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: sleepMuted,
@@ -234,7 +213,7 @@ class _WeeklySleepChart extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  sleepTextFor(context, 'Weekly Sleep', 'النوم الأسبوعي'),
+                  tr(context, 'weeklySleep'),
                   style: TextStyle(
                     color: sleepText,
                     fontSize: 15,
@@ -249,7 +228,7 @@ class _WeeklySleepChart extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${sleepTextFor(context, 'Goal', 'الهدف')}: ${sleepLocalizedDuration(context, goalMinutes)}',
+                  '${tr(context, 'goal')}: ${sleepLocalizedDuration(context, goalMinutes)}',
                   style: TextStyle(
                     color: sleepBlue,
                     fontSize: 13,
@@ -265,11 +244,7 @@ class _WeeklySleepChart extends StatelessWidget {
               IconButton(
                 onPressed: onPrevious,
                 visualDensity: VisualDensity.compact,
-                tooltip: sleepTextFor(
-                  context,
-                  'Previous week',
-                  'الأسبوع السابق',
-                ),
+                tooltip: tr(context, 'previousWeek'),
                 icon: Icon(Icons.chevron_left_rounded, color: sleepBlue),
               ),
               Expanded(
@@ -288,7 +263,7 @@ class _WeeklySleepChart extends StatelessWidget {
               IconButton(
                 onPressed: canGoNext ? onNext : null,
                 visualDensity: VisualDensity.compact,
-                tooltip: sleepTextFor(context, 'Next week', 'الأسبوع التالي'),
+                tooltip: tr(context, 'nextWeek'),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
@@ -336,7 +311,7 @@ class _WeeklySleepChart extends StatelessWidget {
                         ? appPalette.green
                         : sleepBlue;
                     final tooltip = minutes == 0
-                        ? '${_weekdayLabel(context, day)}: ${sleepTextFor(context, 'No data', 'لا توجد بيانات')}'
+                        ? '${_weekdayLabel(context, day)}: ${tr(context, 'noData')}'
                         : '${_weekdayLabel(context, day)}: ${sleepLocalizedDuration(context, minutes)}';
                     return Expanded(
                       child: Tooltip(
@@ -398,7 +373,7 @@ class _WeeklySleepChart extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                sleepTextFor(context, 'Sleep goal', 'هدف النوم'),
+                tr(context, 'sleepGoal'),
                 style: TextStyle(
                   color: sleepMuted,
                   fontSize: 13,

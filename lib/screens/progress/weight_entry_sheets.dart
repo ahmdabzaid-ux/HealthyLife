@@ -20,8 +20,6 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -45,21 +43,17 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
     final value = double.tryParse(raw);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
+        _error = trArgs(context, 'progressWeightRangeError', [
+          '${weightMinKg.toInt()}',
+          '${weightMaxKg.toInt()}',
+        ]);
       });
       return;
     }
     final today = DateTime.now();
     if (weightDateOnly(_date).isAfter(weightDateOnly(today))) {
       setState(() {
-        _error = _text(
-          'The date cannot be in the future.',
-          'لا يمكن أن يكون التاريخ في المستقبل.',
-        );
+        _error = tr(context, 'theDateCannotBeInTheFuture');
       });
       return;
     }
@@ -84,10 +78,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = _text(
-          'Could not save this measurement. Try again.',
-          'تعذر حفظ القياس. حاول مرة أخرى.',
-        );
+        _error = tr(context, 'couldNotSaveThisMeasurementTryAgain');
       });
     }
   }
@@ -121,8 +112,8 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
               const SizedBox(height: 14),
               Text(
                 widget.entry == null
-                    ? _text('Add weight', 'إضافة وزن')
-                    : _text('Edit weight', 'تعديل الوزن'),
+                    ? tr(context, 'addWeight')
+                    : tr(context, 'editWeight'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 16,
@@ -131,7 +122,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                _text('Weight in kg', 'الوزن بالكجم'),
+                tr(context, 'weightInKg'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13,
@@ -173,7 +164,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        _text('Measurement date', 'تاريخ القياس'),
+                        tr(context, 'measurementDate'),
                         style: TextStyle(
                           color: AppColors.mutedText,
                           fontSize: 13,
@@ -202,7 +193,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.of(context).pop(false),
-                        child: Text(_text('Cancel', 'إلغاء')),
+                        child: Text(tr(context, 'cancel')),
                       ),
                     ),
                   ),
@@ -222,7 +213,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                                   color: appPalette.surface,
                                 ),
                               )
-                            : Text(_text('Save', 'حفظ')),
+                            : Text(tr(context, 'save')),
                       ),
                     ),
                   ),
@@ -258,10 +249,6 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
   bool _saving = false;
   String? _error;
 
-  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -279,11 +266,10 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
     final value = double.tryParse(raw);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = _text(
-          'Enter a weight between ${weightMinKg.toInt()} and '
-              '${weightMaxKg.toInt()} kg.',
-          'اكتب وزن بين ${weightMinKg.toInt()} و${weightMaxKg.toInt()} كجم.',
-        );
+        _error = trArgs(context, 'progressWeightRangeError', [
+          '${weightMinKg.toInt()}',
+          '${weightMaxKg.toInt()}',
+        ]);
       });
       return;
     }
@@ -300,10 +286,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = _text(
-          'Could not save the target. Try again.',
-          'تعذر حفظ الهدف. حاول مرة أخرى.',
-        );
+        _error = tr(context, 'couldNotSaveTheTargetTryAgain');
       });
     }
   }
@@ -336,7 +319,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                _text('Target weight', 'هدف الوزن'),
+                tr(context, 'targetWeight2'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 16,
@@ -345,10 +328,9 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                _text(
-                  'Progress is measured from your starting weight toward this '
-                      'number.',
-                  'يُقاس التقدم من وزن البداية حتى هذا الرقم.',
+                tr(
+                  context,
+                  'progressIsMeasuredFromYourStartingWeightTowardThisNumber',
                 ),
                 style: TextStyle(
                   color: AppColors.mutedText,
@@ -358,7 +340,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                _text('Target in kg', 'الهدف بالكجم'),
+                tr(context, 'targetInKg'),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13,
@@ -394,7 +376,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                             color: appPalette.surface,
                           ),
                         )
-                      : Text(_text('Save target', 'حفظ الهدف')),
+                      : Text(tr(context, 'saveTarget2')),
                 ),
               ),
               if (widget.currentTargetKg != null) ...<Widget>[
@@ -405,7 +387,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                     foregroundColor: AppColors.error,
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: Text(_text('Remove target', 'إزالة الهدف')),
+                  child: Text(tr(context, 'removeTarget')),
                 ),
               ],
             ],

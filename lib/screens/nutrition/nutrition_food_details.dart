@@ -68,11 +68,7 @@ class _NutritionFoodDetailsScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not update favorites. Try again.',
-            'تعذر تحديث المفضلة. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotUpdateFavoritesTryAgain'),
         );
       }
     }
@@ -114,11 +110,7 @@ class _NutritionFoodDetailsScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not save this entry. Try again.',
-            'تعذر حفظ هذا السجل. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotSaveThisEntryTryAgain'),
         );
       }
     } finally {
@@ -140,11 +132,7 @@ class _NutritionFoodDetailsScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not remove this entry. Try again.',
-            'تعذر حذف هذا السجل. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotRemoveThisEntryTryAgain'),
         );
       }
     }
@@ -173,16 +161,12 @@ class _NutritionFoodDetailsScreenState
     child: Scaffold(
       appBar: AppPageHeader(
         title: widget.entry == null
-            ? nutritionTextFor(context, 'Food Details', 'تفاصيل الطعام')
-            : nutritionTextFor(context, 'Edit Entry', 'تعديل السجل'),
+            ? tr(context, 'foodDetails')
+            : tr(context, 'editEntry'),
         actions: <Widget>[
           IconButton(
             onPressed: _toggleFavorite,
-            tooltip: nutritionTextFor(
-              context,
-              'Toggle favorite',
-              'تغيير المفضلة',
-            ),
+            tooltip: tr(context, 'toggleFavorite'),
             icon: Icon(
               _favorite
                   ? Icons.favorite_rounded
@@ -305,7 +289,7 @@ class _NutritionFoodDetailsScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    nutritionTextFor(context, 'Serving Size', 'حجم الحصة'),
+                    tr(context, 'servingSize'),
                     style: TextStyle(
                       color: nutritionText,
                       fontWeight: FontWeight.w800,
@@ -335,7 +319,7 @@ class _NutritionFoodDetailsScreenState
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    nutritionTextFor(context, 'Quantity', 'الكمية'),
+                    tr(context, 'quantity'),
                     style: TextStyle(
                       color: nutritionText,
                       fontWeight: FontWeight.w800,
@@ -345,11 +329,7 @@ class _NutritionFoodDetailsScreenState
                   Row(
                     children: <Widget>[
                       IconButton.filledTonal(
-                        tooltip: nutritionTextFor(
-                          context,
-                          'Decrease amount',
-                          'تقليل الكمية',
-                        ),
+                        tooltip: tr(context, 'decreaseAmount'),
                         onPressed: _quantity > 0.25
                             ? () => setState(
                                 () => _quantity = double.parse(
@@ -371,11 +351,7 @@ class _NutritionFoodDetailsScreenState
                         ),
                       ),
                       IconButton.filledTonal(
-                        tooltip: nutritionTextFor(
-                          context,
-                          'Increase amount',
-                          'زيادة الكمية',
-                        ),
+                        tooltip: tr(context, 'increaseAmount'),
                         onPressed: () => setState(
                           () => _quantity = double.parse(
                             (_quantity + 0.25).toStringAsFixed(2),
@@ -388,9 +364,7 @@ class _NutritionFoodDetailsScreenState
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _mealId,
-                    decoration: InputDecoration(
-                      labelText: nutritionTextFor(context, 'Meal', 'الوجبة'),
-                    ),
+                    decoration: InputDecoration(labelText: tr(context, 'meal')),
                     items: nutritionMealIds
                         .map(
                           (id) => DropdownMenuItem<String>(
@@ -410,11 +384,7 @@ class _NutritionFoodDetailsScreenState
             ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 8),
               title: Text(
-                nutritionTextFor(
-                  context,
-                  'Nutrition Facts',
-                  'المعلومات الغذائية',
-                ),
+                tr(context, 'nutritionFacts'),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: nutritionText,
@@ -425,31 +395,18 @@ class _NutritionFoodDetailsScreenState
                 vertical: 4,
               ),
               children: <Widget>[
+                _nutrientFact(tr(context, 'fiber'), _preview.fiberG, 'g'),
+                _nutrientFact(tr(context, 'sugar'), _preview.sugarG, 'g'),
                 _nutrientFact(
-                  nutritionTextFor(context, 'Fiber', 'ألياف'),
-                  _preview.fiberG,
-                  'g',
-                ),
-                _nutrientFact(
-                  nutritionTextFor(context, 'Sugar', 'سكر'),
-                  _preview.sugarG,
-                  'g',
-                ),
-                _nutrientFact(
-                  nutritionTextFor(context, 'Saturated fat', 'دهون مشبعة'),
+                  tr(context, 'saturatedFat'),
                   _preview.saturatedFatG,
                   'g',
                 ),
-                _nutrientFact(
-                  nutritionTextFor(context, 'Sodium', 'صوديوم'),
-                  _preview.sodiumMg,
-                  'mg',
-                ),
+                _nutrientFact(tr(context, 'sodium'), _preview.sodiumMg, 'mg'),
                 Text(
-                  nutritionTextFor(
+                  tr(
                     context,
-                    'Values are calculated from the available food record. Missing values are not assumed to be zero.',
-                    'القيم محسوبة من بيانات الطعام المتاحة. القيم غير المتوفرة لا تُعتبر صفرًا.',
+                    'valuesAreCalculatedFromTheAvailableFoodRecordMissingValuesAreNotAssumedToBeZero',
                   ),
                   style: TextStyle(color: nutritionMuted, fontSize: 13),
                 ),
@@ -461,7 +418,7 @@ class _NutritionFoodDetailsScreenState
                 onPressed: _saving ? null : _delete,
                 icon: Icon(Icons.delete_outline_rounded, color: appPalette.red),
                 label: Text(
-                  nutritionTextFor(context, 'Remove Entry', 'حذف السجل'),
+                  tr(context, 'removeEntry'),
                   style: TextStyle(color: appPalette.red),
                 ),
               ),
@@ -471,14 +428,14 @@ class _NutritionFoodDetailsScreenState
                   ? Icons.add_rounded
                   : Icons.save_rounded,
               label: _saving
-                  ? nutritionTextFor(context, 'Saving…', 'جارٍ الحفظ…')
+                  ? tr(context, 'saving')
                   : widget.entry == null
-                  ? nutritionTextFor(
+                  ? trArgs(
                       context,
-                      'Add to ${nutritionFormatMeal(_mealId, context)}',
-                      'إضافة إلى ${nutritionFormatMeal(_mealId, context)}',
+                      'addToNutritionformatmealMealidContext',
+                      <String>[(nutritionFormatMeal(_mealId, context))],
                     )
-                  : nutritionTextFor(context, 'Save Changes', 'حفظ التعديلات'),
+                  : tr(context, 'saveChanges'),
             ),
           ],
         ),
@@ -604,7 +561,7 @@ class _NutritionMacroDetailsScreenState
     final missing = _missing(pick);
     final value = total == null
         ? '—'
-        : '${nutritionNumber(total, decimals: 1)} ${nutritionUnit(context, unit)}${missing > 0 ? ' · ${nutritionTextFor(context, 'partial', 'جزئي')}' : ''}';
+        : '${nutritionNumber(total, decimals: 1)} ${nutritionUnit(context, unit)}${missing > 0 ? ' · ${tr(context, 'partial3')}' : ''}';
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
@@ -613,7 +570,7 @@ class _NutritionMacroDetailsScreenState
       ),
       subtitle: missing > 0
           ? Text(
-              '$missing ${nutritionTextFor(context, 'entries missing this value', 'سجلات تفتقد هذه القيمة')}',
+              '$missing ${tr(context, 'entriesMissingThisValue')}',
               style: TextStyle(color: nutritionMuted, fontSize: 13),
             )
           : null,
@@ -628,23 +585,13 @@ class _NutritionMacroDetailsScreenState
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(
-          context,
-          'Macro Details',
-          'تفاصيل العناصر الغذائية',
-        ),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'macroDetails')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failed
           ? Center(
               child: NutritionErrorState(
-                message: nutritionTextFor(
-                  context,
-                  'Could not load this day.',
-                  'تعذر تحميل هذا اليوم. حاول مرة أخرى.',
-                ),
+                message: tr(context, 'couldNotLoadThisDay'),
                 onRetry: _load,
               ),
             )
@@ -661,11 +608,7 @@ class _NutritionMacroDetailsScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        nutritionTextFor(
-                          context,
-                          'Macronutrients',
-                          'العناصر الغذائية الرئيسية',
-                        ),
+                        tr(context, 'macronutrients'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -673,23 +616,19 @@ class _NutritionMacroDetailsScreenState
                       ),
                       const SizedBox(height: 8),
                       _nutrientRow(
-                        nutritionTextFor(context, 'Protein', 'بروتين'),
+                        tr(context, 'protein'),
                         (value) => value.proteinG,
                         'g',
                       ),
                       const Divider(height: 1),
                       _nutrientRow(
-                        nutritionTextFor(
-                          context,
-                          'Carbohydrates',
-                          'كربوهيدرات',
-                        ),
+                        tr(context, 'carbohydrates'),
                         (value) => value.carbsG,
                         'g',
                       ),
                       const Divider(height: 1),
                       _nutrientRow(
-                        nutritionTextFor(context, 'Fat', 'دهون'),
+                        tr(context, 'fat'),
                         (value) => value.fatG,
                         'g',
                       ),
@@ -702,11 +641,7 @@ class _NutritionMacroDetailsScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        nutritionTextFor(
-                          context,
-                          'Additional nutrients',
-                          'عناصر غذائية إضافية',
-                        ),
+                        tr(context, 'additionalNutrients'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -714,38 +649,33 @@ class _NutritionMacroDetailsScreenState
                       ),
                       const SizedBox(height: 8),
                       _nutrientRow(
-                        nutritionTextFor(context, 'Fiber', 'الألياف'),
+                        tr(context, 'fiber2'),
                         (value) => value.fiberG,
                         'g',
                       ),
                       const Divider(height: 1),
                       _nutrientRow(
-                        nutritionTextFor(context, 'Sugar', 'السكر'),
+                        tr(context, 'sugar2'),
                         (value) => value.sugarG,
                         'g',
                       ),
                       const Divider(height: 1),
                       _nutrientRow(
-                        nutritionTextFor(
-                          context,
-                          'Saturated fat',
-                          'الدهون المشبعة',
-                        ),
+                        tr(context, 'saturatedFat2'),
                         (value) => value.saturatedFatG,
                         'g',
                       ),
                       const Divider(height: 1),
                       _nutrientRow(
-                        nutritionTextFor(context, 'Sodium', 'الصوديوم'),
+                        tr(context, 'sodium2'),
                         (value) => value.sodiumMg,
                         'mg',
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        nutritionTextFor(
+                        tr(
                           context,
-                          'Unavailable values remain unknown, not zero. Totals can be partial when some food records lack a nutrient.',
-                          'القيم غير المتوفرة تظل مجهولة وليست صفرًا. قد تكون الإجماليات جزئية عندما تفتقد بعض السجلات عنصرًا غذائيًا.',
+                          'unavailableValuesRemainUnknownNotZeroTotalsCanBePartialWhenSomeFoodRecordsLackANutrient',
                         ),
                         style: TextStyle(color: nutritionMuted, fontSize: 13),
                       ),

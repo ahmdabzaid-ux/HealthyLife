@@ -23,6 +23,7 @@ import '../nutrition/nutrition_ui.dart';
 import '../sleep/sleep_ui.dart';
 import '../water/water_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../services/steps/steps_controller.dart';
 import '../../services/steps/steps_service_factory.dart';
 import '../../services/steps/steps_snapshot.dart';
@@ -317,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final name = _profileFullName.trim();
 
     if (name.isEmpty) {
-      return _isArabic ? 'صديقي' : 'there';
+      return tr(context, 'there');
     }
 
     return name.split(RegExp(r'\s+')).first;

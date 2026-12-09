@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../app/app_strings.dart';
 
 /// Settings > Privacy & Terms.
 class LegalScreen extends StatelessWidget {
@@ -13,49 +14,34 @@ class LegalScreen extends StatelessWidget {
     watchAppPalette(context);
 
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    String text(String en, String ar) => isArabic ? ar : en;
 
     final sections = <List<String>>[
       [
-        text('Privacy', 'الخصوصية'),
-        text(
-          'Your profile and health data are stored on this device only. '
-              'Nothing is sent to a server today. Deleting your account from '
-              'Settings removes everything that account stored on this device.',
-          'بياناتك الشخصية وبياناتك الصحية محفوظة على هذا الجهاز فقط. '
-              'لا يُرسَل أي شيء إلى أي خادم حالياً. حذف الحساب من الإعدادات '
-              'يحذف كل ما خزّنه هذا الحساب على الجهاز.',
+        tr(context, 'privacy'),
+        tr(
+          context,
+          'yourProfileAndHealthDataAreStoredOnThisDeviceOnlyNothingIsSentToAServerTodayDeletingYourAccountFromSettingsRemovesEverythingThatAccountStoredOnThisDevice',
         ),
       ],
       [
-        text('Notifications', 'الإشعارات'),
-        text(
-          'Reminders are scheduled on your device. You can turn them off at '
-              'any time from Settings, and the app asks for the system '
-              'notification permission the first time you enable one.',
-          'تُضبط التذكيرات على جهازك، ويمكنك إيقافها في أي وقت من الإعدادات، '
-              'والتطبيق يطلب إذن الإشعارات من النظام أول مرة تفعّل تذكير.',
+        tr(context, 'notifications'),
+        tr(
+          context,
+          'remindersAreScheduledOnYourDeviceYouCanTurnThemOffAtAnyTimeFromSettingsAndTheAppAsksForTheSystemNotificationPermissionTheFirstTimeYouEnableOne',
         ),
       ],
       [
-        text('Terms', 'الشروط'),
-        text(
-          'HealthyLife is a personal tracking app. It does not give medical '
-              'advice or replace a doctor. Talk to a specialist before changing '
-              'your training, food or sleep based on what the app shows.',
-          'HealthyLife تطبيق لمتابعة عاداتك الشخصية. لا يقدم نصيحة طبية '
-              'وليس بديلاً عن الطبيب. استشر مختصاً قبل تغيير تمرينك أو طعامك '
-              'أو نومك بناءً على ما يعرضه التطبيق.',
+        tr(context, 'terms'),
+        tr(
+          context,
+          'healthylifeIsAPersonalTrackingAppItDoesNotGiveMedicalAdviceOrReplaceADoctorTalkToASpecialistBeforeChangingYourTrainingFoodOrSleepBasedOnWhatTheAppShows',
         ),
       ],
       [
-        text('Your data', 'بياناتك'),
-        text(
-          'You can change or delete your account data from Settings at any '
-              'time. When the account server is connected, the same actions '
-              'will also apply to your account on the server.',
-          'تقدر تعدّل أو تحذف بيانات حسابك من الإعدادات في أي وقت. '
-              'عند اتصال الخادم، ستُطبَّق الإجراءات نفسها على حسابك على الخادم أيضاً.',
+        tr(context, 'yourData'),
+        tr(
+          context,
+          'youCanChangeOrDeleteYourAccountDataFromSettingsAtAnyTimeWhenTheAccountServerIsConnectedTheSameActionsWillAlsoApplyToYourAccountOnTheServer',
         ),
       ],
     ];
@@ -64,9 +50,7 @@ class LegalScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(
-          title: text('Privacy & Terms', 'الخصوصية والشروط'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'privacyTerms')),
         body: SafeArea(
           top: false,
           child: ListView.separated(

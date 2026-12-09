@@ -16,6 +16,7 @@ import '../auth/login_screen.dart';
 import 'profile_details_screen.dart';
 import '../../services/account_scope.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -82,8 +83,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  String _text(String en, String ar) => _isArabic ? ar : en;
-
   Future<void> _openDestination(_ProfileDestination destination) async {
     if (destination == _ProfileDestination.personalProfile) {
       await Navigator.of(context).push<void>(
@@ -148,20 +147,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: appPalette.surface,
         title: Text(
-          _text('Log out?', 'تسجيل الخروج؟'),
+          tr(context, 'logOut'),
           style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800),
         ),
         content: Text(
-          _text(
-            'You can sign in again with your email and password.',
-            'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
-          ),
+          tr(context, 'youCanSignInAgainWithYourEmailAndPassword'),
           style: TextStyle(color: AppColors.mutedText),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_text('Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -169,7 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: appPalette.onPrimary,
             ),
-            child: Text(_text('Continue', 'متابعة')),
+            child: Text(tr(context, 'continue')),
           ),
         ],
       ),
@@ -194,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       textDirection: textDirection,
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: AppPageHeader(title: _text('My Profile', 'ملفي الشخصي')),
+        appBar: AppPageHeader(title: tr(context, 'myProfile')),
         body: SafeArea(
           top: false,
           bottom: false,
@@ -206,32 +202,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 24),
               _buildMenuTile(
                 icon: Icons.person_outline_rounded,
-                title: _text('Profile', 'الملف الشخصي'),
+                title: tr(context, 'profile'),
                 destination: _ProfileDestination.personalProfile,
               ),
               _buildMenuTile(
                 icon: Icons.favorite_border_rounded,
-                title: _text('Saved meals', 'الوجبات المحفوظة'),
+                title: tr(context, 'savedMeals'),
                 destination: _ProfileDestination.favorites,
               ),
               _buildMenuTile(
                 icon: Icons.lock_outline_rounded,
-                title: _text('Privacy Policy', 'سياسة الخصوصية'),
+                title: tr(context, 'privacyPolicy'),
                 destination: _ProfileDestination.privacyPolicy,
               ),
               _buildMenuTile(
                 icon: Icons.settings_outlined,
-                title: _text('Settings', 'الإعدادات'),
+                title: tr(context, 'settings'),
                 destination: _ProfileDestination.settings,
               ),
               _buildMenuTile(
                 icon: Icons.help_outline_rounded,
-                title: _text('Help', 'المساعدة'),
+                title: tr(context, 'help'),
                 destination: _ProfileDestination.help,
               ),
               _buildMenuTile(
                 icon: Icons.logout_rounded,
-                title: _text('Logout', 'تسجيل الخروج'),
+                title: tr(context, 'logout'),
                 isDestructive: true,
                 onTap: _confirmLogout,
               ),
@@ -248,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Semantics(
           image: true,
-          label: _text('Profile photo', 'صورة الملف الشخصي'),
+          label: tr(context, 'profilePhoto'),
           child: SizedBox(
             width: 104,
             height: 104,
@@ -280,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          _text('HealthyLife member', 'عضو في HealthyLife'),
+          tr(context, 'healthylifeMember'),
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
@@ -353,14 +349,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildBottomNavigation() {
     final items = <_BottomNavItem>[
-      _BottomNavItem(Icons.home_rounded, _text('Home', 'الرئيسية')),
-      _BottomNavItem(Icons.restaurant_rounded, _text('Nutrition', 'التغذية')),
-      _BottomNavItem(
-        Icons.fitness_center_rounded,
-        _text('Workouts', 'التمارين'),
-      ),
-      _BottomNavItem(Icons.bedtime_rounded, _text('Sleep', 'النوم')),
-      _BottomNavItem(Icons.insights_rounded, _text('Progress', 'التقدم')),
+      _BottomNavItem(Icons.home_rounded, tr(context, 'home')),
+      _BottomNavItem(Icons.restaurant_rounded, tr(context, 'nutrition')),
+      _BottomNavItem(Icons.fitness_center_rounded, tr(context, 'workouts')),
+      _BottomNavItem(Icons.bedtime_rounded, tr(context, 'sleep')),
+      _BottomNavItem(Icons.insights_rounded, tr(context, 'progress')),
     ];
 
     return SafeArea(

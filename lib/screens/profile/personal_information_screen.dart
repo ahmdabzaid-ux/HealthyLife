@@ -98,10 +98,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              _text(
-                'Could not save your information. Please try again.',
-                'تعذر حفظ بياناتك. حاول مرة أخرى.',
-              ),
+              tr(context, 'couldNotSaveYourInformationPleaseTryAgain'),
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -132,9 +129,6 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     );
     await ProfileDataStore.save(updated);
   }
-
-  String _text(String en, String ar) =>
-      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
   @override
   Widget build(BuildContext context) {

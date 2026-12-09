@@ -14,6 +14,7 @@ import '../../widgets/theme_mode_picker.dart';
 import 'notification_settings_screen.dart';
 import 'password_manager_screen.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 /// Shared Settings screen used by the Settings row in My Profile and the
@@ -39,9 +40,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _isArabic(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(BuildContext context, String en, String ar) =>
-      _isArabic(context) ? ar : en;
 
   @override
   void initState() {
@@ -75,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: appPalette.surface,
         title: Text(
-          _text(context, 'Language', 'اللغة'),
+          tr(context, 'language2'),
           style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Column(
@@ -98,7 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_text(context, 'Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
         ],
       ),
@@ -123,7 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: appPalette.surface,
         title: Text(
-          _text(context, 'Units', 'وحدات القياس'),
+          tr(context, 'units'),
           style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Column(
@@ -131,13 +129,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             _choiceTile(
               dialogContext,
-              label: _text(context, 'kg and cm', 'كجم وسم'),
+              label: tr(context, 'kgAndCm'),
               selected: metric,
               onTap: () => Navigator.of(dialogContext).pop(true),
             ),
             _choiceTile(
               dialogContext,
-              label: _text(context, 'lb and in', 'رطل وبوصة'),
+              label: tr(context, 'lbAndIn'),
               selected: !metric,
               onTap: () => Navigator.of(dialogContext).pop(false),
             ),
@@ -146,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_text(context, 'Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
         ],
       ),
@@ -190,22 +188,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: appPalette.surface,
         title: Text(
-          _text(context, 'Log out?', 'تسجيل الخروج؟'),
+          tr(context, 'logOut'),
           style: TextStyle(color: appPalette.text, fontWeight: FontWeight.w800),
         ),
         content: Text(
-          _text(
-            context,
-            'You can sign in again with your email and password.',
-            'يمكنك تسجيل الدخول مرة أخرى بالبريد الإلكتروني وكلمة المرور.',
-          ),
+          tr(context, 'youCanSignInAgainWithYourEmailAndPassword'),
           style: TextStyle(color: appPalette.muted, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
-              _text(context, 'Cancel', 'إلغاء'),
+              tr(context, 'cancel'),
               style: TextStyle(color: appPalette.muted),
             ),
           ),
@@ -216,7 +210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               foregroundColor: appPalette.onPrimary,
               shape: const StadiumBorder(),
             ),
-            child: Text(_text(context, 'Log out', 'تسجيل الخروج')),
+            child: Text(tr(context, 'logOut2')),
           ),
         ],
       ),
@@ -245,17 +239,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           title: Text(
-            _text(context, 'Delete account?', 'حذف الحساب؟'),
+            tr(context, 'deleteAccount'),
             style: TextStyle(
               color: appPalette.text,
               fontWeight: FontWeight.w800,
             ),
           ),
           content: Text(
-            _text(
+            tr(
               context,
-              'This will permanently delete this account and everything saved for it on this device: profile, workouts, water, sleep, nutrition and settings. This action cannot be undone. Do you want to continue?',
-              'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمياه والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
+              'thisWillPermanentlyDeleteThisAccountAndEverythingSavedForItOnThisDeviceProfileWorkoutsWaterSleepNutritionAndSettingsThisActionCannotBeUndoneDoYouWantToContinue',
             ),
             style: TextStyle(color: appPalette.muted, height: 1.45),
           ),
@@ -263,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(
-                _text(context, 'Cancel', 'إلغاء'),
+                tr(context, 'cancel'),
                 style: TextStyle(color: appPalette.muted),
               ),
             ),
@@ -274,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 foregroundColor: appPalette.onPrimary,
                 shape: const StadiumBorder(),
               ),
-              child: Text(_text(context, 'Delete My Account', 'حذف حسابي')),
+              child: Text(tr(context, 'deleteMyAccount')),
             ),
           ],
         ),
@@ -289,11 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!deleted) {
       _showMessage(
         context,
-        _text(
-          context,
-          'Could not delete the account. Please try again.',
-          'تعذر حذف الحساب. حاول مرة أخرى.',
-        ),
+        tr(context, 'couldNotDeleteTheAccountPleaseTryAgain'),
       );
       return;
     }
@@ -316,22 +305,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final options = <_SettingsOption>[
       _SettingsOption(
         icon: Icons.language_rounded,
-        title: _text(context, 'Language', 'اللغة'),
+        title: tr(context, 'language2'),
         subtitle: languageName,
         onTap: () => _chooseLanguage(context),
       ),
       _SettingsOption(
         icon: Icons.contrast_rounded,
-        title: _text(context, 'Appearance', 'المظهر'),
+        title: tr(context, 'appearance'),
         subtitle: AppThemeMode.label(context, AppThemeMode.current.value),
         onTap: () => _chooseTheme(context),
       ),
       _SettingsOption(
         icon: Icons.notifications_none_rounded,
-        title: _text(context, 'Notifications', 'الإشعارات'),
-        subtitle: notificationsOn
-            ? _text(context, 'On', 'مفتوحة')
-            : _text(context, 'Off', 'مقفولة'),
+        title: tr(context, 'notifications'),
+        subtitle: notificationsOn ? tr(context, 'on') : tr(context, 'off'),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -342,15 +329,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _SettingsOption(
         icon: Icons.straighten_rounded,
-        title: _text(context, 'Units', 'وحدات القياس'),
+        title: tr(context, 'units'),
         subtitle: _units.metric
-            ? _text(context, 'kg and cm', 'كجم وسم')
-            : _text(context, 'lb and in', 'رطل وبوصة'),
+            ? tr(context, 'kgAndCm')
+            : tr(context, 'lbAndIn'),
         onTap: () => _chooseUnits(context),
       ),
       _SettingsOption(
         icon: Icons.lock_outline_rounded,
-        title: _text(context, 'Password Manager', 'إدارة كلمة المرور'),
+        title: tr(context, 'passwordManager'),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -361,7 +348,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _SettingsOption(
         icon: Icons.info_outline_rounded,
-        title: _text(context, 'About', 'عن التطبيق'),
+        title: tr(context, 'about'),
         subtitle: '${AppInfo.name} ${AppInfo.version}',
         onTap: () {
           Navigator.of(
@@ -371,7 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _SettingsOption(
         icon: Icons.privacy_tip_outlined,
-        title: _text(context, 'Privacy & Terms', 'الخصوصية والشروط'),
+        title: tr(context, 'privacyTerms'),
         onTap: () {
           Navigator.of(
             context,
@@ -380,12 +367,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _SettingsOption(
         icon: Icons.logout_rounded,
-        title: _text(context, 'Log out', 'تسجيل الخروج'),
+        title: tr(context, 'logOut2'),
         onTap: () => _confirmSignOut(context),
       ),
       _SettingsOption(
         icon: Icons.delete_outline_rounded,
-        title: _text(context, 'Delete Account', 'حذف الحساب'),
+        title: tr(context, 'deleteAccount2'),
         isDestructive: true,
         onTap: () => _confirmDeleteAccount(context),
       ),
@@ -395,7 +382,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.background,
-        appBar: AppPageHeader(title: _text(context, 'Settings', 'الإعدادات')),
+        appBar: AppPageHeader(title: tr(context, 'settings')),
         body: _isLoading
             ? Center(
                 child: SizedBox(

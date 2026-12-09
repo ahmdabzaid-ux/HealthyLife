@@ -5,6 +5,7 @@ import '../../models/workout_models.dart';
 import 'cardio_math.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 
 /// Labels and pieces the cardio screens share, kept in the Workouts theme.
 
@@ -18,29 +19,25 @@ Color get cardioSuccessFill => appPalette.tint(appPalette.green);
 
 String cardioCategoryLabel(BuildContext context, CardioCategory category) {
   return switch (category) {
-    CardioCategory.indoor => workoutText(context, 'Indoor', 'داخلي'),
-    CardioCategory.outdoor => workoutText(context, 'Outdoor', 'خارجي'),
-    CardioCategory.bodyweight => workoutText(
-      context,
-      'Bodyweight',
-      'وزن الجسم',
-    ),
+    CardioCategory.indoor => tr(context, 'indoor'),
+    CardioCategory.outdoor => tr(context, 'outdoor'),
+    CardioCategory.bodyweight => tr(context, 'bodyweight'),
   };
 }
 
 String cardioIntensityLabel(BuildContext context, CardioIntensity intensity) {
   return switch (intensity) {
-    CardioIntensity.light => workoutText(context, 'Low impact', 'خفيف'),
-    CardioIntensity.moderate => workoutText(context, 'Moderate', 'متوسط'),
-    CardioIntensity.high => workoutText(context, 'High intensity', 'عالي'),
+    CardioIntensity.light => tr(context, 'lowImpact'),
+    CardioIntensity.moderate => tr(context, 'moderate'),
+    CardioIntensity.high => tr(context, 'highIntensity'),
   };
 }
 
 String cardioLevelLabel(BuildContext context, CardioLevel level) {
   return switch (level) {
-    CardioLevel.beginner => workoutText(context, 'Beginner', 'مبتدئ'),
-    CardioLevel.intermediate => workoutText(context, 'Intermediate', 'متوسط'),
-    CardioLevel.advanced => workoutText(context, 'Advanced', 'متقدم'),
+    CardioLevel.beginner => tr(context, 'beginner'),
+    CardioLevel.intermediate => tr(context, 'intermediate'),
+    CardioLevel.advanced => tr(context, 'advanced'),
   };
 }
 
@@ -74,7 +71,7 @@ String cardioDurationRange(BuildContext context, CardioActivity activity) {
   final range = workoutNumericRange(
     '${activity.minMinutes}\u2013${activity.maxMinutes}',
   );
-  return workoutText(context, '$range min', '$range دقيقة');
+  return trArgs(context, 'rangeMin', <String>[range]);
 }
 
 /// "12 نشاط" / "12 activities".
@@ -101,13 +98,12 @@ class CardioFilterChips extends StatelessWidget {
     required this.onChanged,
   });
 
-  final List<List<String>> labels;
+  final List<String> labels;
   final int index;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -118,7 +114,7 @@ class CardioFilterChips extends StatelessWidget {
                 end: i == labels.length - 1 ? 0 : 8,
               ),
               child: _CardioChip(
-                label: labels[i][isArabic ? 0 : 1],
+                label: tr(context, labels[i]),
                 active: i == index,
                 onTap: () => onChanged(i),
               ),
@@ -223,33 +219,23 @@ class CardioTag extends StatelessWidget {
 
 /// The seven days ending today, with the total under them.
 class CardioWeekStrip extends StatelessWidget {
+  static const List<String> _dayKeys = <String>[
+    'weekday0',
+    'weekday1',
+    'weekday2',
+    'weekday3',
+    'weekday4',
+    'weekday5',
+    'weekday6',
+  ];
+
   const CardioWeekStrip({super.key, required this.week, required this.today});
 
   final List<CardioDay> week;
   final DateTime today;
 
-  static const List<String> _daysEn = <String>[
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
-  static const List<String> _daysAr = <String>[
-    'ن',
-    'ث',
-    'ر',
-    'خ',
-    'ج',
-    'س',
-    'ح',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final isArabic = workoutIsArabic(context);
     final total = cardioWeekMinutes(week);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
@@ -265,7 +251,7 @@ class CardioWeekStrip extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  workoutText(context, 'Last 7 days', 'آخر 7 أيام'),
+                  tr(context, 'last7Days'),
                   style: TextStyle(
                     color: WorkoutColors.text,
                     fontSize: 13,
@@ -275,15 +261,11 @@ class CardioWeekStrip extends StatelessWidget {
               ),
               Text(
                 total == 0
-                    ? workoutText(
+                    ? tr(context, 'noMinutesYet')
+                    : trArgs(
                         context,
-                        'No minutes yet',
-                        'لا توجد دقائق بعد',
-                      )
-                    : workoutText(
-                        context,
-                        '${workoutMinutesLabel(context, total)} total',
-                        '${workoutMinutesLabel(context, total)} إجمالي',
+                        'workoutminuteslabelContextTotalTotal',
+                        <String>[(workoutMinutesLabel(context, total))],
                       ),
                 style: TextStyle(
                   color: WorkoutColors.muted,
@@ -299,10 +281,10 @@ class CardioWeekStrip extends StatelessWidget {
               for (final day in week)
                 Expanded(
                   child: _DayCell(
-                    label: (isArabic ? _daysAr : _daysEn)[day.day.weekday - 1],
+                    label: tr(context, _dayKeys[day.day.weekday - 1]),
                     minutes: day.minutes,
                     isToday: cardioIsSameDay(day.day, today),
-                    isArabic: isArabic,
+                    isArabic: workoutIsArabic(context),
                   ),
                 ),
             ],
@@ -490,7 +472,7 @@ class CardioActivityCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    workoutText(context, 'Details', 'تفاصيل'),
+                    tr(context, 'details'),
                     style: TextStyle(
                       color: WorkoutColors.primary,
                       fontSize: 13,
@@ -569,17 +551,11 @@ class CardioSessionTile extends StatelessWidget {
     final parts = <String>[
       workoutMinutesLabel(context, session.minutes),
       if (session.distanceKm != null && session.distanceKm! > 0)
-        workoutText(
-          context,
-          '${session.distanceKm!.toStringAsFixed(1)} km',
-          '${session.distanceKm!.toStringAsFixed(1)} كم',
-        ),
+        trArgs(context, 'sessionDistancekmTostringasfixed1Km', <String>[
+          (session.distanceKm!.toStringAsFixed(1)),
+        ]),
       if (session.calories != null)
-        workoutText(
-          context,
-          '${session.calories} kcal',
-          '${session.calories} سعرة',
-        ),
+        trArgs(context, 'sessionCaloriesKcal', <String>['${session.calories}']),
     ];
     return Dismissible(
       key: ValueKey<String>('cardio-${session.id}'),

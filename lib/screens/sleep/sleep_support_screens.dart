@@ -6,6 +6,7 @@ import 'sleep_ui.dart';
 import '../common/app_dialogs.dart';
 import '../common/app_format.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../app/app_theme.dart';
 import '../../services/app_feedback.dart';
 
@@ -160,13 +161,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     final end = _wakeUpAt;
 
     if (start == null || end == null) {
-      _showMessage(
-        sleepTextFor(
-          context,
-          'Please select both bedtime and wake-up time.',
-          'يرجى تحديد وقت النوم ووقت الاستيقاظ.',
-        ),
-      );
+      _showMessage(tr(context, 'pleaseSelectBothBedtimeAndWakeUpTime'));
       return;
     }
 
@@ -174,13 +169,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     if (!end.isAfter(start) ||
         durationMinutes <= 0 ||
         durationMinutes > 24 * 60) {
-      _showMessage(
-        sleepTextFor(
-          context,
-          'Sleep duration must be between 1 minute and 24 hours.',
-          'يجب أن تكون مدة النوم بين دقيقة واحدة و24 ساعة.',
-        ),
-      );
+      _showMessage(tr(context, 'sleepDurationMustBeBetween1MinuteAnd24Hours'));
       return;
     }
 
@@ -201,15 +190,11 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            sleepTextFor(
-              context,
-              'Wake-up time is in the future. Did you mean yesterday?',
-              'وقت الاستيقاظ في المستقبل. هل تقصد أمس؟',
-            ),
+            tr(context, 'wakeUpTimeIsInTheFutureDidYouMeanYesterday'),
           ),
           action: yesterdayWake.isBefore(now)
               ? SnackBarAction(
-                  label: sleepTextFor(context, 'Use yesterday', 'استخدم أمس'),
+                  label: tr(context, 'useYesterday'),
                   onPressed: () {
                     setState(() => _sleepDate = yesterday);
                     _save();
@@ -250,13 +235,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     } catch (error) {
       AppLog.warn('lib/screens/sleep/sleep_support_screens.dart', error);
       if (!mounted) return;
-      _showMessage(
-        sleepTextFor(
-          context,
-          'Could not save this sleep record. Please try again.',
-          'تعذر حفظ سجل النوم. حاول مرة أخرى.',
-        ),
-      );
+      _showMessage(tr(context, 'couldNotSaveThisSleepRecordPleaseTryAgain'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -277,11 +256,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            sleepTextFor(
-              context,
-              _isEditing ? 'Edit Sleep' : 'Log Sleep',
-              _isEditing ? 'تعديل النوم' : 'تسجيل النوم',
-            ),
+            _isEditing ? tr(context, 'editSleep') : tr(context, 'logSleep'),
           ),
         ),
         body: SafeArea(
@@ -294,7 +269,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                 children: <Widget>[
                   Expanded(
                     child: _FormTimeTile(
-                      title: sleepTextFor(context, 'Bedtime', 'وقت النوم'),
+                      title: tr(context, 'bedtime'),
                       time: _bedtime,
                       icon: Icons.bedtime_rounded,
                       onTap: () => _pickTime(isBedtime: true),
@@ -303,11 +278,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _FormTimeTile(
-                      title: sleepTextFor(
-                        context,
-                        'Wake Up Time',
-                        'وقت الاستيقاظ',
-                      ),
+                      title: tr(context, 'wakeUpTime'),
                       time: _wakeUp,
                       icon: Icons.alarm_rounded,
                       onTap: () => _pickTime(isBedtime: false),
@@ -330,11 +301,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            sleepTextFor(
-                              context,
-                              'Sleep Duration',
-                              'مدة النوم',
-                            ),
+                            tr(context, 'sleepDuration'),
                             style: TextStyle(
                               color: sleepText,
                               fontWeight: FontWeight.w800,
@@ -366,18 +333,14 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                 durationMinutes: duration,
               ),
               const SizedBox(height: 18),
-              SleepSectionTitle(
-                sleepTextFor(context, 'Sleep Quality', 'جودة النوم'),
-              ),
+              SleepSectionTitle(tr(context, 'sleepQuality')),
               const SizedBox(height: 8),
               _QualityPicker(
                 selected: _quality,
                 onChanged: (value) => setState(() => _quality = value),
               ),
               const SizedBox(height: 18),
-              SleepSectionTitle(
-                sleepTextFor(context, 'Notes (Optional)', 'ملاحظات (اختياري)'),
-              ),
+              SleepSectionTitle(tr(context, 'notesOptional')),
               const SizedBox(height: 8),
               TextField(
                 controller: _notesController,
@@ -388,21 +351,15 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                 maxLength: 500,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  hintText: sleepTextFor(
-                    context,
-                    'Add any notes about your sleep...',
-                    'أضف أي ملاحظات عن نومك...',
-                  ),
+                  hintText: tr(context, 'addAnyNotesAboutYourSleep'),
                   alignLabelWithHint: true,
                 ),
               ),
               const SizedBox(height: 14),
               SleepPrimaryButton(
-                label: sleepTextFor(
-                  context,
-                  _isEditing ? 'Save Changes' : 'Save Sleep',
-                  _isEditing ? 'حفظ التعديلات' : 'حفظ النوم',
-                ),
+                label: _isEditing
+                    ? tr(context, 'saveChanges')
+                    : tr(context, 'saveSleep'),
                 icon: Icons.save_rounded,
                 onPressed: _saving ? null : _save,
               ),
@@ -430,23 +387,17 @@ class _SleepGoalProgressCard extends StatelessWidget {
         : (durationMinutes! / goalMinutes).clamp(0.0, 1.0).toDouble();
     final String status;
     if (durationMinutes == null || durationMinutes! <= 0) {
-      status = sleepTextFor(
-        context,
-        'Choose both times to compare your sleep with this goal.',
-        'حدد وقت النوم والاستيقاظ لمقارنة المدة بالهدف.',
-      );
+      status = tr(context, 'chooseBothTimesToCompareYourSleepWithThisGoal');
     } else if (durationMinutes! < goalMinutes) {
-      status = sleepTextFor(
+      status = trArgs(
         context,
-        '${sleepLocalizedDuration(context, goalMinutes - durationMinutes!)} left to reach your goal.',
-        'متبقي ${sleepLocalizedDuration(context, goalMinutes - durationMinutes!)} لتحقيق هدفك.',
+        'sleeplocalizeddurationContextGoalminutesDurationminutesLeftToReachYourGoal',
+        <String>[
+          (sleepLocalizedDuration(context, goalMinutes - durationMinutes!)),
+        ],
       );
     } else {
-      status = sleepTextFor(
-        context,
-        'Great! You reached your sleep goal.',
-        'رائع! لقد حققت هدف النوم.',
-      );
+      status = tr(context, 'greatYouReachedYourSleepGoal');
     }
 
     return SleepCard(
@@ -463,7 +414,7 @@ class _SleepGoalProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      sleepTextFor(context, 'Your Sleep Goal', 'هدف النوم'),
+                      tr(context, 'yourSleepGoal'),
                       style: TextStyle(
                         color: sleepText,
                         fontWeight: FontWeight.w800,

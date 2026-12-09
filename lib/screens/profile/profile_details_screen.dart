@@ -11,6 +11,7 @@ import '../../services/profile_data_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -39,8 +40,6 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   String get _contactEmail => _profile.emailAddress.trim();
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-
-  String _text(String en, String ar) => _isArabic ? ar : en;
 
   @override
   void initState() {
@@ -76,10 +75,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
         if (!mounted) return;
         AppFeedback.failure(
           context,
-          message: _text(
-            'Could not load your profile. Go back and try again.',
-            'تعذّر تحميل بيانات الملف الشخصي. ارجع وحاول مرة أخرى.',
-          ),
+          message: tr(context, 'couldNotLoadYourProfileGoBackAndTryAgain'),
         );
       });
     }
@@ -105,7 +101,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
 
   String _displayValue(String value) {
     if (value.trim().isNotEmpty) return value.trim();
-    return _text('Not added yet', 'لم تتم إضافته بعد');
+    return tr(context, 'notAddedYet');
   }
 
   @override
@@ -119,10 +115,10 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
         appBar: AppPageHeader(
-          title: _text('Profile', 'الملف الشخصي'),
+          title: tr(context, 'profile'),
           actions: [
             IconButton(
-              tooltip: _text('Settings', 'الإعدادات'),
+              tooltip: tr(context, 'settings'),
               onPressed: _openSettings,
               icon: Icon(Icons.settings_outlined, color: AppColors.primary),
             ),
@@ -157,7 +153,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _profile.fullName.isEmpty
-                          ? _text('Your Name', 'اسمك')
+                          ? tr(context, 'yourName')
                           : _profile.fullName,
                       textAlign: TextAlign.center,
                       maxLines: 2,
@@ -170,19 +166,19 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                     ),
                     const SizedBox(height: 26),
                     _ReadOnlyProfileField(
-                      label: _text('Full Name', 'الاسم بالكامل'),
+                      label: tr(context, 'fullName'),
                       value: _displayValue(_profile.fullName),
                       icon: Icons.person_outline_rounded,
                     ),
                     _ReadOnlyProfileField(
-                      label: _text('Phone Number', 'رقم الهاتف'),
+                      label: tr(context, 'phoneNumber'),
                       // A phone number keeps its left-to-right order, so the
                       // plus stays in front of the digits in Arabic.
                       value: appLtr(_displayValue(_profile.phoneNumber)),
                       icon: Icons.phone_outlined,
                     ),
                     _ReadOnlyProfileField(
-                      label: _text('Sign-in email', 'بريد الحساب'),
+                      label: tr(context, 'signInEmail'),
                       value: _displayValue(_accountEmail),
                       icon: Icons.lock_outline_rounded,
                     ),
@@ -193,9 +189,9 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                         bottom: 14,
                       ),
                       child: Text(
-                        _text(
-                          'This is the email you sign in with. It cannot be changed from here.',
-                          'هذا البريد الذي تسجّل الدخول به، ولا يمكن تغييره من هنا.',
+                        tr(
+                          context,
+                          'thisIsTheEmailYouSignInWithItCannotBeChangedFromHere',
                         ),
                         style: TextStyle(
                           color: AppColors.mutedText,
@@ -207,12 +203,12 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                     if (_contactEmail.isNotEmpty &&
                         _contactEmail != _accountEmail)
                       _ReadOnlyProfileField(
-                        label: _text('Contact email', 'بريد للتواصل'),
+                        label: tr(context, 'contactEmail'),
                         value: _displayValue(_contactEmail),
                         icon: Icons.email_outlined,
                       ),
                     _ReadOnlyProfileField(
-                      label: _text('Date Of Birth', 'تاريخ الميلاد'),
+                      label: tr(context, 'dateOfBirth2'),
                       value: _displayValue(_profile.dateOfBirth),
                       icon: Icons.calendar_month_outlined,
                     ),
@@ -228,7 +224,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          _text('Update Profile', 'تحديث الملف الشخصي'),
+                          tr(context, 'updateProfile'),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

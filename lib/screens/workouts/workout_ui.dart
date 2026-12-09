@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/workout_models.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../common/app_format.dart';
 
 class WorkoutColors {
@@ -135,11 +136,7 @@ String workoutTodayDetailLabel(
   int exercises,
 ) {
   if (minutes <= 0 && exercises <= 0) {
-    return workoutText(
-      context,
-      'Track your workout activity',
-      'تابع نشاطك الرياضي',
-    );
+    return tr(context, 'trackYourWorkoutActivity');
   }
   return '${workoutMinutesLabel(context, minutes)} • '
       '${workoutExercisesDoneLabel(context, exercises)}';
@@ -385,7 +382,7 @@ class WorkoutSplitCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          workoutText(context, 'Active plan', 'الخطة النشطة'),
+                          tr(context, 'activePlan'),
                           style: TextStyle(
                             color: WorkoutColors.primaryDark,
                             fontSize: 13,
@@ -401,7 +398,7 @@ class WorkoutSplitCard extends StatelessWidget {
               Row(
                 children: <Widget>[
                   Text(
-                    workoutText(context, 'View overview', 'عرض النبذة'),
+                    tr(context, 'viewOverview'),
                     style: TextStyle(
                       color: WorkoutColors.primary,
                       fontSize: 13,
@@ -492,7 +489,7 @@ class WorkoutFeatureCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Text(
-                  workoutText(context, 'Explore', 'استكشف'),
+                  tr(context, 'explore'),
                   style: TextStyle(
                     color: accent ?? appPalette.accent,
                     fontWeight: FontWeight.w800,

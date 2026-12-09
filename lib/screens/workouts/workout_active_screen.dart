@@ -5,6 +5,7 @@ import '../../services/local_workout_history_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -50,11 +51,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              workoutText(
-                context,
-                'Could not save workout progress. Please try again.',
-                'تعذر حفظ تقدم التمرين. حاول مرة أخرى.',
-              ),
+              tr(context, 'couldNotSaveWorkoutProgressPleaseTryAgain'),
             ),
           ),
         );
@@ -89,13 +86,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            workoutText(
-              context,
-              'Progress was not saved. Please try again.',
-              'لم يتم حفظ التقدم. حاول مرة أخرى.',
-            ),
-          ),
+          content: Text(tr(context, 'progressWasNotSavedPleaseTryAgain')),
         ),
       );
     } finally {
@@ -190,11 +181,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            workoutText(
-              context,
-              'Could not finish and save this workout. Please try again.',
-              'تعذر إنهاء التمرين وحفظه. حاول مرة أخرى.',
-            ),
+            tr(context, 'couldNotFinishAndSaveThisWorkoutPleaseTryAgain'),
           ),
         ),
       );
@@ -218,9 +205,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Active Workout', 'التمرين الحالي'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'activeWorkout')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -250,11 +235,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        workoutText(
-                          context,
-                          'Exercise progress',
-                          'تقدم التمارين',
-                        ),
+                        tr(context, 'exerciseProgress'),
                         style: TextStyle(
                           color: WorkoutColors.muted,
                           fontWeight: FontWeight.w700,
@@ -290,18 +271,12 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
             ),
           ),
           const SizedBox(height: 17),
-          WorkoutSectionTitle(
-            title: workoutText(context, 'Your exercises', 'تمارين اليوم'),
-          ),
+          WorkoutSectionTitle(title: tr(context, 'yourExercises')),
           const SizedBox(height: 9),
           if (_session.exercises.isEmpty)
             WorkoutGlassCard(
               child: Text(
-                workoutText(
-                  context,
-                  'This training day has no exercises yet.',
-                  'لا يحتوي يوم التدريب هذا على تمارين مضافة بعد.',
-                ),
+                tr(context, 'thisTrainingDayHasNoExercisesYet'),
                 style: TextStyle(color: WorkoutColors.muted),
               ),
             )
@@ -386,24 +361,26 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
                               runSpacing: 5,
                               children: <Widget>[
                                 _TargetChip(
-                                  label: workoutText(
+                                  label: trArgs(
                                     context,
-                                    '${exercise.sets} sets',
-                                    '${exercise.sets} مجموعات',
+                                    'exerciseSetsSets',
+                                    <String>['${exercise.sets}'],
                                   ),
                                 ),
                                 _TargetChip(
-                                  label: workoutText(
+                                  label: trArgs(
                                     context,
-                                    '${workoutNumericRange(exercise.reps)} reps',
-                                    '${workoutNumericRange(exercise.reps)} تكرار',
+                                    'workoutnumericrangeExerciseRepsReps',
+                                    <String>[
+                                      (workoutNumericRange(exercise.reps)),
+                                    ],
                                   ),
                                 ),
                                 _TargetChip(
-                                  label: workoutText(
+                                  label: trArgs(
                                     context,
-                                    'Rest ${exercise.restSeconds}s',
-                                    'راحة ${exercise.restSeconds} ثانية',
+                                    'restExerciseRestsecondsS',
+                                    <String>['${exercise.restSeconds}'],
                                   ),
                                 ),
                               ],
@@ -418,7 +395,7 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
             }),
           const SizedBox(height: 10),
           WorkoutPrimaryButton(
-            label: workoutText(context, 'Finish Workout', 'إنهاء التمرين'),
+            label: tr(context, 'finishWorkout'),
             icon: Icons.check_circle_outline_rounded,
             onPressed: (_saving || _finishing || _session.exercises.isEmpty)
                 ? null
@@ -426,10 +403,9 @@ class _WorkoutActiveScreenState extends State<WorkoutActiveScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            workoutText(
+            tr(
               context,
-              'Check an exercise only after completing all its sets and reps. Rest time is a reference only.',
-              'حدد التمرين بعد إكمال جميع مجموعاته وتكراراته. وقت الراحة معلومة إرشادية فقط.',
+              'checkAnExerciseOnlyAfterCompletingAllItsSetsAndRepsRestTimeIsAReferenceOnly',
             ),
             textAlign: TextAlign.center,
             style: TextStyle(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_theme.dart';
 import '../../app/app_palette.dart';
 import '../../widgets/app_page_header.dart';
+import '../../app/app_strings.dart';
 
 /// Profile > Help. Real answers about where the data lives and what still
 /// needs the account server.
@@ -14,45 +15,34 @@ class HelpScreen extends StatelessWidget {
     watchAppPalette(context);
 
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    String text(String en, String ar) => isArabic ? ar : en;
 
     final sections = <List<String>>[
       [
-        text('Where your data lives', 'مكان بياناتك'),
-        text(
-          'Your profile, water, nutrition, sleep and workout records are '
-              'stored on this device only. There is no server copy, so there '
-              'is no automatic backup. Uninstalling the app removes them.',
-          'بياناتك الشخصية وسجلات المياه والتغذية والنوم والتمارين محفوظة على '
-              'هذا الجهاز فقط. لا توجد نسخة على أي خادم، فلا يوجد نسخ احتياطي تلقائي. '
-              'حذف التطبيق يحذفها.',
+        tr(context, 'whereYourDataLives'),
+        tr(
+          context,
+          'yourProfileWaterNutritionSleepAndWorkoutRecordsAreStoredOnThisDeviceOnlyThereIsNoServerCopySoThereIsNoAutomaticBackupUninstallingTheAppRemovesThem',
         ),
       ],
       [
-        text('Reminders', 'التذكيرات'),
-        text(
-          'Reminders are scheduled on your device and need the system '
-              'notification permission to arrive. You can turn them off at any '
-              'time from Settings.',
-          'تُضبط التذكيرات على جهازك، وتحتاج إلى إذن الإشعارات من النظام لتصل. '
-              'تقدر تقفلها في أي وقت من الإعدادات.',
+        tr(context, 'reminders'),
+        tr(
+          context,
+          'remindersAreScheduledOnYourDeviceAndNeedTheSystemNotificationPermissionToArriveYouCanTurnThemOffAtAnyTimeFromSettings',
         ),
       ],
       [
-        text('Your account', 'حسابك'),
-        text(
-          'You can delete your account and everything it stored from '
-              'Settings > Account.',
-          'يمكنك حذف حسابك وكل ما حُفظ بسببه من الإعدادات > الحساب.',
+        tr(context, 'yourAccount'),
+        tr(
+          context,
+          'youCanDeleteYourAccountAndEverythingItStoredFromSettingsAccount',
         ),
       ],
       [
-        text('Not available yet', 'غير متاح بعد'),
-        text(
-          'Food search, cardio workouts and the exercise assistant need the '
-              'account server. They will work here once it is connected.',
-          'بحث الأطعمة وتمارين الكارديو والمساعد الذكي تحتاج إلى الخادم. '
-              'ستعمل هنا عند الاتصال.',
+        tr(context, 'notAvailableYet'),
+        tr(
+          context,
+          'foodSearchCardioWorkoutsAndTheExerciseAssistantNeedTheAccountServerTheyWillWorkHereOnceItIsConnected',
         ),
       ],
     ];
@@ -61,7 +51,7 @@ class HelpScreen extends StatelessWidget {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: appPalette.surface,
-        appBar: AppPageHeader(title: text('Help', 'المساعدة')),
+        appBar: AppPageHeader(title: tr(context, 'help')),
         body: SafeArea(
           top: false,
           child: ListView.separated(

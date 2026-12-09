@@ -9,6 +9,7 @@ import 'workout_active_screen.dart';
 import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -131,13 +132,7 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            workoutText(
-              context,
-              'Could not open this workout. Please try again.',
-              'تعذر فتح التمرين. حاول مرة أخرى.',
-            ),
-          ),
+          content: Text(tr(context, 'couldNotOpenThisWorkoutPleaseTryAgain')),
         ),
       );
     } finally {
@@ -261,7 +256,7 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    workoutText(context, 'Recovery Day', 'يوم استشفاء'),
+                    tr(context, 'recoveryDay'),
                     style: TextStyle(
                       color: WorkoutColors.text,
                       fontSize: 20,
@@ -270,10 +265,9 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    workoutText(
+                    tr(
                       context,
-                      'There is no scheduled strength workout today. Prioritize sleep, hydration, and recovery. Optional gentle mobility or an easy walk is enough.',
-                      'لا يوجد تمرين حديد مُحدد اليوم. اهتم بالنوم والترطيب والاستشفاء. يمكن الاكتفاء بحركة خفيفة أو مشي هادئ عند الرغبة.',
+                      'thereIsNoScheduledStrengthWorkoutTodayPrioritizeSleepHydrationAndRecoveryOptionalGentleMobilityOrAnEasyWalkIsEnough',
                     ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -306,17 +300,16 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
                     children: <Widget>[
                       WorkoutDayChip(
                         label:
-                            '${day.exercises.length} ${workoutText(context, 'Exercises', 'تمارين')}',
+                            '${day.exercises.length} ${tr(context, 'exercises')}',
                       ),
                       WorkoutDayChip(
-                        label:
-                            '$totalSets ${workoutText(context, 'Total Sets', 'مجموعات')}',
+                        label: '$totalSets ${tr(context, 'totalSets')}',
                       ),
                       WorkoutDayChip(
-                        label: workoutText(
+                        label: trArgs(
                           context,
-                          'Rest: ${workoutNumericRange(restRange)} sec',
-                          'الراحة: ${workoutNumericRange(restRange)} ثانية',
+                          'restWorkoutnumericrangeRestrangeSec',
+                          <String>[(workoutNumericRange(restRange))],
                         ),
                       ),
                     ],
@@ -325,9 +318,7 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            WorkoutSectionTitle(
-              title: workoutText(context, 'Exercise List', 'قائمة التمارين'),
-            ),
+            WorkoutSectionTitle(title: tr(context, 'exerciseList')),
             const SizedBox(height: 9),
             ...day.exercises.asMap().entries.map(
               (entry) => Padding(
@@ -341,17 +332,16 @@ class _WorkoutPlanDayScreenState extends State<WorkoutPlanDayScreen> {
             const SizedBox(height: 5),
             WorkoutPrimaryButton(
               label: _openingWorkout
-                  ? workoutText(context, 'Opening...', 'جارٍ الفتح...')
-                  : workoutText(context, 'Start Workout', 'ابدأ التمرين'),
+                  ? tr(context, 'opening')
+                  : tr(context, 'startWorkout'),
               icon: Icons.play_arrow_rounded,
               onPressed: _openingWorkout ? () {} : _startWorkout,
             ),
             const SizedBox(height: 8),
             Text(
-              workoutText(
+              tr(
                 context,
-                'This is a preview. Exercise checkmarks appear only after you start the workout.',
-                'هذه معاينة للتمارين فقط. علامات الإنجاز ستظهر بعد بدء التمرين.',
+                'thisIsAPreviewExerciseCheckmarksAppearOnlyAfterYouStartTheWorkout',
               ),
               textAlign: TextAlign.center,
               style: TextStyle(

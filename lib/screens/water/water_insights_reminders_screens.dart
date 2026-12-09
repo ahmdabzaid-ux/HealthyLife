@@ -79,9 +79,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
     return Theme(
       data: AppTheme.of(appPalette),
       child: Scaffold(
-        appBar: AppPageHeader(
-          title: waterTextFor(context, 'Weekly Insights', 'الملخص الأسبوعي'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'weeklyInsights2')),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: waterBlue))
             : _failed
@@ -90,7 +88,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                 padding: const EdgeInsets.all(16),
                 children: <Widget>[
                   Text(
-                    waterTextFor(context, 'Your last 7 days', 'آخر 7 أيام'),
+                    tr(context, 'yourLast7Days'),
                     style: TextStyle(color: waterMuted),
                   ),
                   const SizedBox(height: 12),
@@ -102,11 +100,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                           title: loggedDays == 0
                               ? waterLtr('—')
                               : waterLitersText(context, average),
-                          subtitle: waterTextFor(
-                            context,
-                            'Daily average',
-                            'المتوسط اليومي',
-                          ),
+                          subtitle: tr(context, 'dailyAverage'),
                           color: waterBlue,
                         ),
                       ),
@@ -117,11 +111,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                           title: daysOnTrack == null
                               ? waterLtr('— / 7')
                               : waterLtr('$daysOnTrack / 7'),
-                          subtitle: waterTextFor(
-                            context,
-                            'Days on goal',
-                            'أيام الوصول للهدف',
-                          ),
+                          subtitle: tr(context, 'daysOnGoal'),
                           color: appPalette.green,
                         ),
                       ),
@@ -130,15 +120,18 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8, left: 2, right: 2),
                     child: Text(
-                      waterTextFor(
-                        context,
-                        loggedDays == 0
-                            ? 'Log water on a day to see an average.'
-                            : 'The average uses the $loggedDays ${loggedDays == 1 ? 'day' : 'days'} you logged water on.',
-                        loggedDays == 0
-                            ? 'سجّل المياه في يوم لعرض المتوسط.'
-                            : 'المتوسط محسوب على $loggedDays ${loggedDays == 1 ? 'يوم' : 'أيام'} سجلت فيها مياه.',
-                      ),
+                      loggedDays == 0
+                          ? tr(context, 'logWaterOnADayToSeeAnAverage')
+                          : trArgs(
+                              context,
+                              'theAverageUsesTheDaysYouLogged',
+                              <String>[
+                                '$loggedDays',
+                                loggedDays == 1
+                                    ? tr(context, 'day')
+                                    : tr(context, 'days'),
+                              ],
+                            ),
                       style: TextStyle(
                         color: waterMuted,
                         fontSize: 13,
@@ -152,11 +145,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          waterTextFor(
-                            context,
-                            'Daily Intake',
-                            'الكمية اليومية',
-                          ),
+                          tr(context, 'dailyIntake'),
                           style: TextStyle(
                             color: waterText,
                             fontWeight: FontWeight.w800,
@@ -249,10 +238,12 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                               ),
                               const SizedBox(width: 7),
                               Text(
-                                waterTextFor(
+                                trArgs(
                                   context,
-                                  'Daily goal: ${waterLitersText(context, _goalMl!)}',
-                                  'الهدف اليومي: ${waterLitersText(context, _goalMl!)}',
+                                  'dailyGoalWaterliterstextContextGoalml',
+                                  <String>[
+                                    (waterLitersText(context, _goalMl!)),
+                                  ],
                                 ),
                                 style: TextStyle(
                                   color: waterMuted,
@@ -271,7 +262,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          waterTextFor(context, 'Last 7 days', 'آخر 7 أيام'),
+                          tr(context, 'last7Days'),
                           style: TextStyle(
                             color: waterText,
                             fontWeight: FontWeight.w800,
@@ -280,11 +271,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                         ),
                         const SizedBox(height: 14),
                         _SummaryRow(
-                          label: waterTextFor(
-                            context,
-                            'Total intake',
-                            'إجمالي الكمية',
-                          ),
+                          label: tr(context, 'totalIntake'),
                           value: waterLitersText(
                             context,
                             totals.fold<int>(0, (sum, value) => sum + value),
@@ -293,11 +280,7 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                         ),
                         Divider(color: waterLine),
                         _SummaryRow(
-                          label: waterTextFor(
-                            context,
-                            'Highest day',
-                            'أعلى يوم',
-                          ),
+                          label: tr(context, 'highestDay'),
                           value: waterLitersText(
                             context,
                             totals.fold<int>(0, (a, b) => a > b ? a : b),
@@ -308,10 +291,9 @@ class _WaterWeeklyInsightsScreenState extends State<WaterWeeklyInsightsScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
                             child: Text(
-                              waterTextFor(
+                              tr(
                                 context,
-                                'Log water for a few days to see your trends here.',
-                                'سجّل المياه لعدة أيام لتظهر اتجاهاتك هنا.',
+                                'logWaterForAFewDaysToSeeYourTrendsHere',
                               ),
                               style: TextStyle(color: waterMuted),
                             ),
@@ -397,10 +379,9 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
       if (!preferences.generalEnabled) {
         showWaterInfo(
           context,
-          waterTextFor(
+          tr(
             context,
-            'General notifications are off, so water reminders stay paused. Turn them on from Settings › Notifications.',
-            'الإشعارات العامة مغلقة، لذا ستبقى تذكيرات المياه موقوفة. افتحها من الإعدادات › الإشعارات.',
+            'generalNotificationsAreOffSoWaterRemindersStayPausedTurnThemOnFromSettingsNotifications',
           ),
         );
         return;
@@ -410,10 +391,9 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
         if (!mounted) return;
         showWaterInfo(
           context,
-          waterTextFor(
+          tr(
             context,
-            'Notifications are turned off for this app in the system settings, so reminders cannot arrive. Allow them for HealthyLife and try again.',
-            'الإشعارات مغلقة للتطبيق من إعدادات النظام، فلن تصل التذكيرات. اسمح بها لـ HealthyLife وحاول مرة أخرى.',
+            'notificationsAreTurnedOffForThisAppInTheSystemSettingsSoRemindersCannotArriveAllowThemForHealthylifeAndTryAgain',
           ),
         );
         return;
@@ -425,11 +405,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     if (mounted && value) {
       showWaterInfo(
         context,
-        waterTextFor(
-          context,
-          'Water reminders are on. You will get one at each time below.',
-          'تم تفعيل تذكيرات المياه. ستصلك تذكيرات في الأوقات المحددة أدناه.',
-        ),
+        tr(context, 'waterRemindersAreOnYouWillGetOneAtEachTimeBelow'),
       );
     }
   }
@@ -447,14 +423,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     final alreadyUsed = _times.contains(value);
     if (!unchanged && alreadyUsed) {
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'That reminder time already exists.',
-            'هذا الوقت موجود بالفعل.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'thatReminderTimeAlreadyExists'));
       }
       return;
     }
@@ -475,14 +444,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
     final value = _storeTime(selected);
     if (_times.contains(value)) {
       if (mounted) {
-        showWaterInfo(
-          context,
-          waterTextFor(
-            context,
-            'That reminder time already exists.',
-            'هذا الوقت موجود بالفعل.',
-          ),
-        );
+        showWaterInfo(context, tr(context, 'thatReminderTimeAlreadyExists'));
       }
       return;
     }
@@ -495,17 +457,9 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Future<void> _removeTime(int index) async {
     final confirmed = await appConfirm(
       context,
-      title: waterTextFor(
-        context,
-        'Remove this reminder?',
-        'إزالة هذا التذكير؟',
-      ),
-      message: waterTextFor(
-        context,
-        'Water reminders will stop at this time.',
-        'ستتوقف تذكيرات المياه في هذا الوقت.',
-      ),
-      confirmLabel: waterTextFor(context, 'Remove', 'إزالة'),
+      title: tr(context, 'removeThisReminder'),
+      message: tr(context, 'waterRemindersWillStopAtThisTime'),
+      confirmLabel: tr(context, 'remove'),
     );
     if (!confirmed) return;
     final updated = List<String>.from(_times)..removeAt(index);
@@ -527,9 +481,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
   Widget build(BuildContext context) => Theme(
     data: AppTheme.of(appPalette),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: waterTextFor(context, 'Water Reminders', 'تذكيرات المياه'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'waterReminders2')),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: waterBlue))
           : _failed
@@ -545,11 +497,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                   child: SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      waterTextFor(
-                        context,
-                        'Enable Reminders',
-                        'تفعيل التذكيرات',
-                      ),
+                      tr(context, 'enableReminders'),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: waterText,
@@ -557,16 +505,8 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                     ),
                     subtitle: Text(
                       !_generalEnabled
-                          ? waterTextFor(
-                              context,
-                              'Paused until general notifications are on.',
-                              'موقوفة لحد ما الإشعارات العامة تتفتح.',
-                            )
-                          : waterTextFor(
-                              context,
-                              'Choose times that work for your day.',
-                              'اختر أوقاتًا مناسبة ليومك.',
-                            ),
+                          ? tr(context, 'pausedUntilGeneralNotificationsAreOn')
+                          : tr(context, 'chooseTimesThatWorkForYourDay'),
                       style: TextStyle(color: waterMuted, fontSize: 13),
                     ),
                     activeThumbColor: waterBlue,
@@ -575,9 +515,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                WaterSectionTitle(
-                  waterTextFor(context, 'Reminder Times', 'أوقات التذكير'),
-                ),
+                WaterSectionTitle(tr(context, 'reminderTimes')),
                 const SizedBox(height: 8),
                 WaterCard(
                   padding: const EdgeInsets.symmetric(
@@ -590,11 +528,7 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                         Padding(
                           padding: const EdgeInsets.all(14),
                           child: Text(
-                            waterTextFor(
-                              context,
-                              'No reminder times added.',
-                              'لم تُضف أوقات تذكير.',
-                            ),
+                            tr(context, 'noReminderTimesAdded'),
                             style: TextStyle(color: waterMuted),
                           ),
                         ),
@@ -624,19 +558,11 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                               ),
                             ),
                             subtitle: Text(
-                              waterTextFor(
-                                context,
-                                'Reminder time',
-                                'وقت التذكير',
-                              ),
+                              tr(context, 'reminderTime'),
                               style: TextStyle(color: waterMuted, fontSize: 13),
                             ),
                             trailing: IconButton(
-                              tooltip: waterTextFor(
-                                context,
-                                'Remove reminder',
-                                'حذف التذكير',
-                              ),
+                              tooltip: tr(context, 'removeReminder'),
                               onPressed: _enabled ? () => _removeTime(i) : null,
                               icon: const Icon(Icons.delete_outline_rounded),
                             ),
@@ -646,23 +572,16 @@ class _WaterRemindersScreenState extends State<WaterRemindersScreen> {
                       TextButton.icon(
                         onPressed: _enabled ? _addTime : null,
                         icon: const Icon(Icons.add_rounded),
-                        label: Text(
-                          waterTextFor(
-                            context,
-                            'Add Reminder Time',
-                            'إضافة وقت تذكير',
-                          ),
-                        ),
+                        label: Text(tr(context, 'addReminderTime')),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 WaterInfoBox(
-                  text: waterTextFor(
+                  text: tr(
                     context,
-                    'Reminders are scheduled on your device. You can change the same switch from Settings › Notifications.',
-                    'تُضبط التذكيرات على جهازك. المفتاح نفسه موجود في الإعدادات › الإشعارات.',
+                    'remindersAreScheduledOnYourDeviceYouCanChangeTheSameSwitchFromSettingsNotifications',
                   ),
                   lineHeight: 1.45,
                 ),

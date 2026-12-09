@@ -129,19 +129,13 @@ class _NutritionWeeklySummaryScreenState
     return Theme(
       data: nutritionTheme(),
       child: Scaffold(
-        appBar: AppPageHeader(
-          title: nutritionTextFor(context, 'Weekly Summary', 'الملخص الأسبوعي'),
-        ),
+        appBar: AppPageHeader(title: tr(context, 'weeklySummary')),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _failed
             ? Center(
                 child: NutritionErrorState(
-                  message: nutritionTextFor(
-                    context,
-                    'Could not load this week.',
-                    'تعذر تحميل هذا الأسبوع. حاول مرة أخرى.',
-                  ),
+                  message: tr(context, 'couldNotLoadThisWeek'),
                   onRetry: _load,
                 ),
               )
@@ -161,21 +155,13 @@ class _NutritionWeeklySummaryScreenState
                           children: <Widget>[
                             Expanded(
                               child: _summaryValue(
-                                nutritionTextFor(
-                                  context,
-                                  'Daily average',
-                                  'المتوسط اليومي',
-                                ),
+                                tr(context, 'dailyAverage'),
                                 nutritionAmount(context, average, 'kcal'),
                               ),
                             ),
                             Expanded(
                               child: _summaryValue(
-                                nutritionTextFor(
-                                  context,
-                                  'Days logged',
-                                  'أيام مسجلة',
-                                ),
+                                tr(context, 'daysLogged'),
                                 nutritionFraction(context, loggedDays, 7),
                               ),
                             ),
@@ -183,10 +169,9 @@ class _NutritionWeeklySummaryScreenState
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          nutritionTextFor(
+                          tr(
                             context,
-                            'Average uses days with recorded entries only. A day without records is not treated as confirmed zero intake.',
-                            'المتوسط يحسب الأيام التي بها سجلات فقط. اليوم الفارغ لا يُعتبر يومًا مؤكدًا باستهلاك صفر.',
+                            'averageUsesDaysWithRecordedEntriesOnlyADayWithoutRecordsIsNotTreatedAsConfirmedZeroIntake',
                           ),
                           style: TextStyle(color: nutritionMuted, fontSize: 13),
                         ),
@@ -194,13 +179,7 @@ class _NutritionWeeklySummaryScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  NutritionSectionTitle(
-                    nutritionTextFor(
-                      context,
-                      'Calories by day',
-                      'السعرات حسب اليوم',
-                    ),
-                  ),
+                  NutritionSectionTitle(tr(context, 'caloriesByDay')),
                   NutritionCard(
                     child: SizedBox(
                       height: 220,
@@ -263,13 +242,7 @@ class _NutritionWeeklySummaryScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  NutritionSectionTitle(
-                    nutritionTextFor(
-                      context,
-                      'Average Macros',
-                      'متوسط الماكروز',
-                    ),
-                  ),
+                  NutritionSectionTitle(tr(context, 'averageMacros')),
                   NutritionCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +251,7 @@ class _NutritionWeeklySummaryScreenState
                           children: <Widget>[
                             Expanded(
                               child: _summaryValue(
-                                nutritionTextFor(context, 'Protein', 'بروتين'),
+                                tr(context, 'protein'),
                                 nutritionAmount(
                                   context,
                                   _macroAverage((value) => value.proteinG),
@@ -289,11 +262,7 @@ class _NutritionWeeklySummaryScreenState
                             ),
                             Expanded(
                               child: _summaryValue(
-                                nutritionTextFor(
-                                  context,
-                                  'Carbs',
-                                  'كربوهيدرات',
-                                ),
+                                tr(context, 'carbs'),
                                 nutritionAmount(
                                   context,
                                   _macroAverage((value) => value.carbsG),
@@ -304,7 +273,7 @@ class _NutritionWeeklySummaryScreenState
                             ),
                             Expanded(
                               child: _summaryValue(
-                                nutritionTextFor(context, 'Fat', 'دهون'),
+                                tr(context, 'fat'),
                                 nutritionAmount(
                                   context,
                                   _macroAverage((value) => value.fatG),
@@ -332,13 +301,7 @@ class _NutritionWeeklySummaryScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  NutritionSectionTitle(
-                    nutritionTextFor(
-                      context,
-                      'Daily records',
-                      'السجلات اليومية',
-                    ),
-                  ),
+                  NutritionSectionTitle(tr(context, 'dailyRecords')),
                   NutritionCard(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -360,12 +323,8 @@ class _NutritionWeeklySummaryScreenState
                           ),
                           subtitle: Text(
                             entries.isEmpty
-                                ? nutritionTextFor(
-                                    context,
-                                    'No entries recorded',
-                                    'لا توجد سجلات',
-                                  )
-                                : '${nutritionCountText(context, entries.length, nutritionEntriesNoun)}${entries.any((item) => item.nutrientsSnapshot.proteinG == null || item.nutrientsSnapshot.carbsG == null || item.nutrientsSnapshot.fatG == null) ? ' · ${nutritionTextFor(context, 'partial nutrients', 'بيانات غذائية جزئية')}' : ''}',
+                                ? tr(context, 'noEntriesRecorded')
+                                : '${nutritionCountText(context, entries.length, nutritionEntriesNoun)}${entries.any((item) => item.nutrientsSnapshot.proteinG == null || item.nutrientsSnapshot.carbsG == null || item.nutrientsSnapshot.fatG == null) ? ' · ${tr(context, 'partialNutrients2')}' : ''}',
                           ),
                           trailing: Text(
                             entries.isEmpty
@@ -466,22 +425,14 @@ class _NutritionCopyEntriesScreenState
     if (nutritionDateKey(_sourceDate) == nutritionDateKey(_destinationDate)) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'Choose a different destination date.',
-          'اختر تاريخًا مختلفًا للوجهة.',
-        ),
+        tr(context, 'chooseADifferentDestinationDate'),
       );
       return;
     }
     if (_destinationDate.isAfter(nutritionDateOnly(DateTime.now()))) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'The destination date cannot be in the future.',
-          'لا يمكن أن يكون تاريخ الوجهة في المستقبل.',
-        ),
+        tr(context, 'theDestinationDateCannotBeInTheFuture'),
       );
       return;
     }
@@ -503,12 +454,8 @@ class _NutritionCopyEntriesScreenState
       _nutritionMessage(
         context,
         count == 0
-            ? nutritionTextFor(
-                context,
-                'No entries were available to copy.',
-                'لا توجد سجلات لنسخها.',
-              )
-            : '${nutritionCountText(context, count, nutritionEntriesNoun)} ${nutritionTextFor(context, 'copied.', 'تم نسخها.')}',
+            ? tr(context, 'noEntriesWereAvailableToCopy')
+            : '${nutritionCountText(context, count, nutritionEntriesNoun)} ${tr(context, 'copied')}',
       );
       if (count > 0) Navigator.of(context).pop();
     } catch (error) {
@@ -519,11 +466,7 @@ class _NutritionCopyEntriesScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not copy the entries. Try again.',
-            'تعذر نسخ السجلات. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotCopyTheEntriesTryAgain'),
         );
       }
     } finally {
@@ -554,9 +497,7 @@ class _NutritionCopyEntriesScreenState
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(context, 'Copy Food Log', 'نسخ سجل التغذية'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'copyFoodLog')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -564,13 +505,13 @@ class _NutritionCopyEntriesScreenState
             child: Column(
               children: <Widget>[
                 _dateButton(
-                  nutritionTextFor(context, 'From date', 'من تاريخ'),
+                  tr(context, 'fromDate'),
                   _sourceDate,
                   () => _changeDate(true),
                 ),
                 const Divider(),
                 _dateButton(
-                  nutritionTextFor(context, 'To date', 'إلى تاريخ'),
+                  tr(context, 'toDate'),
                   _destinationDate,
                   () => _changeDate(false),
                 ),
@@ -585,11 +526,7 @@ class _NutritionCopyEntriesScreenState
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    nutritionTextFor(
-                      context,
-                      'Copy the whole day',
-                      'نسخ اليوم بالكامل',
-                    ),
+                    tr(context, 'copyTheWholeDay'),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   value: _copyDay,
@@ -597,11 +534,7 @@ class _NutritionCopyEntriesScreenState
                 ),
                 if (_copyDay) ...<Widget>[
                   Text(
-                    nutritionTextFor(
-                      context,
-                      'Select meals to copy',
-                      'حدد الوجبات المراد نسخها',
-                    ),
+                    tr(context, 'selectMealsToCopy'),
                     style: TextStyle(color: nutritionMuted),
                   ),
                   ...nutritionMealIds.map(
@@ -622,11 +555,7 @@ class _NutritionCopyEntriesScreenState
                   DropdownButtonFormField<String>(
                     initialValue: _sourceMeal,
                     decoration: InputDecoration(
-                      labelText: nutritionTextFor(
-                        context,
-                        'Meal to copy',
-                        'الوجبة المراد نسخها',
-                      ),
+                      labelText: tr(context, 'mealToCopy'),
                     ),
                     items: nutritionMealIds
                         .map(
@@ -644,11 +573,7 @@ class _NutritionCopyEntriesScreenState
                   DropdownButtonFormField<String>(
                     initialValue: _destinationMeal,
                     decoration: InputDecoration(
-                      labelText: nutritionTextFor(
-                        context,
-                        'Destination meal',
-                        'الوجبة المستهدفة',
-                      ),
+                      labelText: tr(context, 'destinationMeal'),
                     ),
                     items: nutritionMealIds
                         .map(
@@ -673,8 +598,8 @@ class _NutritionCopyEntriesScreenState
             onPressed: _loading ? null : _copy,
             icon: Icons.copy_rounded,
             label: _loading
-                ? nutritionTextFor(context, 'Copying…', 'جارٍ النسخ…')
-                : nutritionTextFor(context, 'Copy Entries', 'نسخ السجلات'),
+                ? tr(context, 'copying')
+                : tr(context, 'copyEntries'),
           ),
         ],
       ),
@@ -742,13 +667,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(
-            nutritionTextFor(
-              dialogContext,
-              'Add saved meal to',
-              'إضافة الوجبة المحفوظة إلى',
-            ),
-          ),
+          title: Text(tr(dialogContext, 'addSavedMealTo')),
           content: DropdownButtonFormField<String>(
             initialValue: mealId,
             items: nutritionMealIds
@@ -767,11 +686,11 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(nutritionTextFor(dialogContext, 'Cancel', 'إلغاء')),
+              child: Text(tr(dialogContext, 'cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, mealId),
-              child: Text(nutritionTextFor(dialogContext, 'Add', 'إضافة')),
+              child: Text(tr(dialogContext, 'add')),
             ),
           ],
         ),
@@ -785,14 +704,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
         mealId: selected,
       );
       if (mounted) {
-        _nutritionMessage(
-          context,
-          nutritionTextFor(
-            context,
-            'Saved meal added.',
-            'تمت إضافة الوجبة المحفوظة.',
-          ),
-        );
+        _nutritionMessage(context, tr(context, 'savedMealAdded'));
       }
     } catch (error) {
       AppLog.warn(
@@ -802,11 +714,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not add this saved meal. Try again.',
-            'تعذرت إضافة الوجبة المحفوظة. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotAddThisSavedMealTryAgain'),
         );
       }
     }
@@ -815,23 +723,17 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
   Future<void> _createFromToday() async {
     String mealId = 'breakfast';
     var autoName = true;
-    String defaultName(String id) => nutritionTextFor(
+    String defaultName(String id) => trArgs(
       context,
-      'My ${nutritionFormatMeal(id, context)}',
-      'وجبة ${nutritionFormatMeal(id, context)}',
+      'myNutritionformatmealIdContext',
+      <String>[(nutritionFormatMeal(id, context))],
     );
     final nameController = TextEditingController(text: defaultName(mealId));
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(
-            nutritionTextFor(
-              dialogContext,
-              'Save a logged meal',
-              'حفظ وجبة مسجلة',
-            ),
-          ),
+          title: Text(tr(dialogContext, 'saveALoggedMeal')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -839,11 +741,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                 controller: nameController,
                 onChanged: (_) => autoName = false,
                 decoration: InputDecoration(
-                  labelText: nutritionTextFor(
-                    dialogContext,
-                    'Template name',
-                    'اسم القالب',
-                  ),
+                  labelText: tr(dialogContext, 'templateName'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -871,14 +769,14 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(nutritionTextFor(dialogContext, 'Cancel', 'إلغاء')),
+              child: Text(tr(dialogContext, 'cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, <String, String>{
                 'name': nameController.text.trim(),
                 'meal': mealId,
               }),
-              child: Text(nutritionTextFor(dialogContext, 'Save', 'حفظ')),
+              child: Text(tr(dialogContext, 'save')),
             ),
           ],
         ),
@@ -899,14 +797,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
         error,
       );
       if (mounted) {
-        _nutritionMessage(
-          context,
-          nutritionTextFor(
-            context,
-            'That meal has no entries to save.',
-            'لا توجد سجلات في هذه الوجبة لحفظها.',
-          ),
-        );
+        _nutritionMessage(context, tr(context, 'thatMealHasNoEntriesToSave'));
       }
     }
   }
@@ -915,22 +806,16 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          nutritionTextFor(
-            context,
-            'Delete saved item?',
-            'حذف العنصر المحفوظ؟',
-          ),
-        ),
+        title: Text(tr(context, 'deleteSavedItem')),
         content: Text(meal.name),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء')),
+            child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(nutritionTextFor(context, 'Delete', 'حذف')),
+            child: Text(tr(context, 'delete')),
           ),
         ],
       ),
@@ -946,19 +831,11 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
     data: nutritionTheme(),
     child: Scaffold(
       appBar: AppPageHeader(
-        title: nutritionTextFor(
-          context,
-          'Saved Meals & Recipes',
-          'الوجبات والوصفات المحفوظة',
-        ),
+        title: tr(context, 'savedMealsRecipes'),
         actions: <Widget>[
           IconButton(
             onPressed: _createFromToday,
-            tooltip: nutritionTextFor(
-              context,
-              'Save a logged meal',
-              'حفظ وجبة مسجلة',
-            ),
+            tooltip: tr(context, 'saveALoggedMeal'),
             icon: const Icon(Icons.bookmark_add_outlined),
           ),
         ],
@@ -968,11 +845,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
           : _failed
           ? Center(
               child: NutritionErrorState(
-                message: nutritionTextFor(
-                  context,
-                  'Could not load your saved meals.',
-                  'تعذر تحميل الوجبات المحفوظة. حاول مرة أخرى.',
-                ),
+                message: tr(context, 'couldNotLoadYourSavedMeals'),
                 onRetry: _load,
               ),
             )
@@ -981,15 +854,10 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
               padding: const EdgeInsets.all(16),
               children: <Widget>[
                 NutritionEmptyState(
-                  title: nutritionTextFor(
+                  title: tr(context, 'noSavedMealsYet'),
+                  message: tr(
                     context,
-                    'No saved meals yet',
-                    'لا توجد وجبات محفوظة',
-                  ),
-                  message: nutritionTextFor(
-                    context,
-                    'Save a logged meal as a reusable template, or build a recipe from foods available to your account.',
-                    'احفظ وجبة مسجلة كقالب، أو أنشئ وصفة من الأطعمة المتاحة لحسابك.',
+                    'saveALoggedMealAsAReusableTemplateOrBuildARecipeFromFoodsAvailableToYourAccount',
                   ),
                 ),
                 NutritionPrimaryButton(
@@ -1004,11 +872,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                     await _load();
                   },
                   icon: Icons.menu_book_rounded,
-                  label: nutritionTextFor(
-                    context,
-                    'Build Recipe',
-                    'إنشاء وصفة',
-                  ),
+                  label: tr(context, 'buildRecipe'),
                 ),
               ],
             )
@@ -1027,11 +891,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                     await _load();
                   },
                   icon: Icons.menu_book_rounded,
-                  label: nutritionTextFor(
-                    context,
-                    'Build Recipe',
-                    'إنشاء وصفة',
-                  ),
+                  label: tr(context, 'buildRecipe'),
                 ),
                 const SizedBox(height: 12),
                 ..._meals.map(
@@ -1081,11 +941,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                             ),
                           ),
                           IconButton(
-                            tooltip: nutritionTextFor(
-                              context,
-                              'Add this food',
-                              'إضافة هذا الطعام',
-                            ),
+                            tooltip: tr(context, 'addThisFood'),
                             onPressed: () => _log(meal),
                             icon: Icon(
                               Icons.add_circle_rounded,
@@ -1099,9 +955,7 @@ class _NutritionSavedMealsScreenState extends State<NutritionSavedMealsScreen> {
                             itemBuilder: (_) => <PopupMenuEntry<String>>[
                               PopupMenuItem(
                                 value: 'delete',
-                                child: Text(
-                                  nutritionTextFor(context, 'Delete', 'حذف'),
-                                ),
+                                child: Text(tr(context, 'delete')),
                               ),
                             ],
                           ),
@@ -1221,9 +1075,7 @@ class _NutritionRecipeBuilderScreenState
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(
-                  labelText: nutritionTextFor(context, 'Quantity', 'الكمية'),
-                ),
+                decoration: InputDecoration(labelText: tr(context, 'quantity')),
                 onChanged: (value) => quantity = appParseNumber(value) ?? 1,
               ),
             ],
@@ -1231,13 +1083,11 @@ class _NutritionRecipeBuilderScreenState
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(nutritionTextFor(context, 'Cancel', 'إلغاء')),
+              child: Text(tr(context, 'cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(
-                nutritionTextFor(context, 'Add Ingredient', 'إضافة مكون'),
-              ),
+              child: Text(tr(context, 'addIngredient')),
             ),
           ],
         ),
@@ -1270,11 +1120,7 @@ class _NutritionRecipeBuilderScreenState
     if (_name.text.trim().isEmpty || _items.isEmpty) {
       _nutritionMessage(
         context,
-        nutritionTextFor(
-          context,
-          'Add a recipe name and at least one ingredient.',
-          'أدخل اسم الوصفة ومكونًا واحدًا على الأقل.',
-        ),
+        tr(context, 'addARecipeNameAndAtLeastOneIngredient'),
       );
       return;
     }
@@ -1293,11 +1139,7 @@ class _NutritionRecipeBuilderScreenState
       if (mounted) {
         _nutritionMessage(
           context,
-          nutritionTextFor(
-            context,
-            'Could not save the recipe. Try again.',
-            'تعذر حفظ الوصفة. حاول مرة أخرى.',
-          ),
+          tr(context, 'couldNotSaveTheRecipeTryAgain'),
         );
       }
     }
@@ -1307,27 +1149,19 @@ class _NutritionRecipeBuilderScreenState
   Widget build(BuildContext context) => Theme(
     data: nutritionTheme(),
     child: Scaffold(
-      appBar: AppPageHeader(
-        title: nutritionTextFor(context, 'Recipe Builder', 'إنشاء وصفة'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'recipeBuilder')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
           TextField(
             controller: _name,
-            decoration: InputDecoration(
-              labelText: nutritionTextFor(context, 'Recipe name', 'اسم الوصفة'),
-            ),
+            decoration: InputDecoration(labelText: tr(context, 'recipeName')),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _search,
             decoration: InputDecoration(
-              labelText: nutritionTextFor(
-                context,
-                'Find ingredients',
-                'البحث عن المكونات',
-              ),
+              labelText: tr(context, 'findIngredients'),
               prefixIcon: const Icon(Icons.search_rounded),
             ),
             onChanged: _searchFoods,
@@ -1338,11 +1172,7 @@ class _NutritionRecipeBuilderScreenState
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                nutritionTextFor(
-                  context,
-                  'Could not search foods. Type again to retry.',
-                  'تعذر البحث في الأطعمة. اكتب مرة أخرى للمحاولة.',
-                ),
+                tr(context, 'couldNotSearchFoodsTypeAgainToRetry'),
                 style: TextStyle(color: nutritionMuted),
               ),
             ),
@@ -1350,10 +1180,9 @@ class _NutritionRecipeBuilderScreenState
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                nutritionTextFor(
+                tr(
                   context,
-                  'No matching foods. Connect the food source or create a Custom Food first.',
-                  'لا توجد أطعمة مطابقة. اربط مصدر الأطعمة أو أنشئ طعامًا مخصصًا أولًا.',
+                  'noMatchingFoodsConnectTheFoodSourceOrCreateACustomFoodFirst',
                 ),
                 style: TextStyle(color: nutritionMuted),
               ),
@@ -1367,11 +1196,7 @@ class _NutritionRecipeBuilderScreenState
                 ),
                 subtitle: Text(nutritionFoodFactsLabel(context, food)),
                 trailing: IconButton(
-                  tooltip: nutritionTextFor(
-                    context,
-                    'Add to recipe',
-                    'إضافة إلى الوصفة',
-                  ),
+                  tooltip: tr(context, 'addToRecipe'),
                   icon: Icon(Icons.add_circle_rounded, color: nutritionBlue),
                   onPressed: () => _addItem(food),
                 ),
@@ -1380,17 +1205,13 @@ class _NutritionRecipeBuilderScreenState
           ),
           const SizedBox(height: 14),
           NutritionSectionTitle(
-            nutritionTextFor(context, 'Ingredients', 'المكونات'),
+            tr(context, 'ingredients'),
             actionLabel: '${_items.length}',
             onAction: null,
           ),
           if (_items.isEmpty)
             Text(
-              nutritionTextFor(
-                context,
-                'Search for foods and add ingredients.',
-                'ابحث عن الأطعمة وأضف المكونات.',
-              ),
+              tr(context, 'searchForFoodsAndAddIngredients'),
               style: TextStyle(color: nutritionMuted),
             ),
           ..._items.asMap().entries.map(
@@ -1400,11 +1221,7 @@ class _NutritionRecipeBuilderScreenState
                 '${pair.value.servingLabel} × ${nutritionNumber(pair.value.quantity)}',
               ),
               trailing: IconButton(
-                tooltip: nutritionTextFor(
-                  context,
-                  'Remove ingredient',
-                  'حذف المكوّن',
-                ),
+                tooltip: tr(context, 'removeIngredient'),
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => setState(() => _items.removeAt(pair.key)),
               ),
@@ -1414,7 +1231,7 @@ class _NutritionRecipeBuilderScreenState
           NutritionPrimaryButton(
             onPressed: _save,
             icon: Icons.save_rounded,
-            label: nutritionTextFor(context, 'Save Recipe', 'حفظ الوصفة'),
+            label: tr(context, 'saveRecipe'),
           ),
         ],
       ),

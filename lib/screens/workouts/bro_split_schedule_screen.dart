@@ -5,6 +5,7 @@ import 'bro_split_day_screen.dart';
 import 'workout_shared_widgets.dart';
 import 'workout_ui.dart';
 import '../../app/app_palette.dart';
+import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 
 class BroSplitScheduleScreen extends StatelessWidget {
@@ -22,9 +23,7 @@ class BroSplitScheduleScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WorkoutColors.background,
-      appBar: AppPageHeader(
-        title: workoutText(context, 'Bro Split Schedule', 'جدول Bro Split'),
-      ),
+      appBar: AppPageHeader(title: tr(context, 'broSplitSchedule')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -35,7 +34,7 @@ class BroSplitScheduleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            workoutText(context, 'Your training week', 'أسبوعك التدريبي'),
+            tr(context, 'yourTrainingWeek'),
             style: TextStyle(
               color: WorkoutColors.text,
               fontSize: 20,
@@ -44,10 +43,9 @@ class BroSplitScheduleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            workoutText(
+            tr(
               context,
-              'Choose a training day to review its exercises. Rest days are included in the schedule.',
-              'اختر يوم تدريب لمراجعة تمارينه. أيام الراحة موجودة ضمن الجدول.',
+              'chooseATrainingDayToReviewItsExercisesRestDaysAreIncludedInTheSchedule',
             ),
             style: TextStyle(
               color: WorkoutColors.muted,
