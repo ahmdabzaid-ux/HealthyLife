@@ -38,12 +38,11 @@ class _LoginScreenState extends State<LoginScreen> {
       final issue = AuthService.instance.lastSessionIssue;
       if (issue == null) return;
       AuthService.instance.clearSessionIssue();
-      final bool isArabic =
-          Localizations.localeOf(context).languageCode == 'ar';
       setState(() {
-        _errorMessage = isArabic
-            ? 'تعذّر فتح الحساب المحفوظ على هذا الجهاز، فسجّل الدخول مرة أخرى.'
-            : 'Your saved account could not be opened on this device, so please sign in again.';
+        _errorMessage = tr(
+          context,
+          'yourSavedAccountCouldNotBeOpenedOnThisDeviceSoPleaseSignInAgain',
+        );
       });
     });
   }
