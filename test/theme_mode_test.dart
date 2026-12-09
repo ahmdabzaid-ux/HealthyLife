@@ -51,8 +51,8 @@ void main() {
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, const Color(0xFF0B111C));
     expect(palette.background, const Color(0xFF0B111C));
-    expect(palette.surface, const Color(0xFF1A2334));
-    expect(palette.elevated, const Color(0xFF202B40));
+    expect(palette.surface, const Color(0xFF26324A));
+    expect(palette.elevated, const Color(0xFF2C3A56));
     expect(palette.text, const Color(0xFFE8EDF7));
     expect(palette.muted, const Color(0xFF93A0B8));
     expect(palette.border, const Color(0xFF33415E));
@@ -62,7 +62,7 @@ void main() {
     expect(palette.purple, const Color(0xFFA98BFF));
     expect(palette.waterBlue, const Color(0xFF4FA8FF));
     expect(palette.green, const Color(0xFF3DD68C));
-    expect(palette.red, const Color(0xFFFF6B6B));
+    expect(palette.red, const Color(0xFFFF8A8A));
   });
 
   test('an icon tint is the colour at 15% in dark, 10% in light', () {

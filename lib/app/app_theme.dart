@@ -102,7 +102,7 @@ class AppTheme {
           vertical: 15,
         ),
         hintStyle: TextStyle(
-          color: isDark ? palette.muted : const Color(0xFF8B9AC0),
+          color: palette.muted,
           fontSize: 14,
         ),
         border: outline(palette.border, 0),

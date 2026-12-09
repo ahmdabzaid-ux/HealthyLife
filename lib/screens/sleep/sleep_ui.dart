@@ -274,7 +274,7 @@ class SleepHeroHeader extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, topInset + 4, 20, 26),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: <Color>[appPalette.waterBlue, appPalette.accent],
+          colors: <Color>[appPalette.primaryDark, appPalette.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
