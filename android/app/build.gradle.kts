@@ -21,10 +21,9 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.healthylife.app"
-    // 36 is the newest Android platform published in the SDK repository; the
-    // 37 that flutter_local_notifications 23 asks for is not available yet, so
-    // the build cannot resolve it. Raise this once platform 37 ships.
-    compileSdk = 36
+    // flutter_local_notifications 23 requires compileSdk 37, which is newer than
+    // the 36 Flutter defaults to, so it is set explicitly here.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
