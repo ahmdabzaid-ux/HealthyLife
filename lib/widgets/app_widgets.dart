@@ -213,7 +213,7 @@ class FormInput extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   /// Left-to-right when the field holds a number with a sign or a code, such as
-  /// a phone number: in an Arabic layout "+201013540817" would otherwise draw
+  /// a phone number: in an Arabic layout "+201000000000" would otherwise draw
   /// the plus at the end. Phone fields get it without asking.
   final TextDirection? textDirection;
 
