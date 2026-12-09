@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../app/app_strings.dart';
 import '../common/app_format.dart';
 import '../../app/app_theme.dart';
+import '../../services/auth/password_policy.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import '../../services/profile_store.dart';
@@ -58,18 +59,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return null;
   }
 
-  bool _passwordIsValid(String password) {
-    final hasUpper = RegExp(r'[A-Z]').hasMatch(password);
-    final hasSpecial = RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+\[\]\\/;=~]')
-        .hasMatch(password);
-    final hasWhitespace = RegExp(r'\s').hasMatch(password);
-    return password.length >= 8 && hasUpper && hasSpecial && !hasWhitespace;
-  }
-
   String? _validatePassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) return tr(context, 'required');
-    if (!_passwordIsValid(password)) return tr(context, 'passwordWeak');
+    if (!PasswordPolicy.isSatisfied(password)) {
+      return tr(context, 'passwordWeak');
+    }
     return null;
   }
 

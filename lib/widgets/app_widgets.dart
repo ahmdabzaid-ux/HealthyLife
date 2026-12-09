@@ -237,6 +237,9 @@ class FormInput extends StatelessWidget {
           validator: validator,
           keyboardType: keyboardType,
           obscureText: obscureText,
+          // The keyboard must not learn or suggest a password.
+          autocorrect: !obscureText,
+          enableSuggestions: !obscureText,
           readOnly: readOnly,
           onTap: onTap,
           textCapitalization: textCapitalization,
