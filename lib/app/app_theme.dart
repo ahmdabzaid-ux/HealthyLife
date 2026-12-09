@@ -101,7 +101,10 @@ class AppTheme {
           horizontal: 15,
           vertical: 15,
         ),
-        hintStyle: TextStyle(color: palette.muted, fontSize: 14),
+        hintStyle: TextStyle(
+          color: palette.muted,
+          fontSize: 14,
+        ),
         border: outline(palette.border, 0),
         enabledBorder: outline(palette.border, 0),
         focusedBorder: outline(palette.primary, 1.4),
