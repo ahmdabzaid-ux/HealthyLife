@@ -139,9 +139,7 @@ class _WaterSettingsScreenState extends State<WaterSettingsScreen> {
                         style: TextStyle(color: waterMuted, fontSize: 13),
                       ),
                       trailing: Icon(
-                        waterIsArabic(context)
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        Icons.chevron_right_rounded,
                         color: waterMuted,
                       ),
                       onTap: () => Navigator.of(context).push<void>(
@@ -229,12 +227,7 @@ class _PickerTile extends StatelessWidget {
                 style: TextStyle(color: waterText, fontWeight: FontWeight.w700),
               ),
             ),
-            Icon(
-              waterIsArabic(context)
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
-              color: waterMuted,
-            ),
+            Icon(Icons.chevron_right_rounded, color: waterMuted),
           ],
         ),
       ),

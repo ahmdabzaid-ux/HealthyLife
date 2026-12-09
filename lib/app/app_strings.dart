@@ -1810,4 +1810,8 @@ const Map<String, List<String>> _strings = {
     'The analysis assistant is not available yet. It will work here once analysis is turned on.',
     'مساعد التحليل غير متاح بعد، وسيعمل هنا عند تفعيل التحليل.',
   ],
+  'notEnoughDataForSomeMetrics': [
+    'Some metrics do not have enough data to compare yet.',
+    'بعض المقاييس ليس لها بيانات كافية للمقارنة بعد.',
+  ],
 };

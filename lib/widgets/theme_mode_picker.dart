@@ -21,6 +21,7 @@ Future<void> showThemeModePicker(BuildContext context) async {
         tr(context, 'appearance'),
         style: TextStyle(color: palette.text, fontWeight: FontWeight.w800),
       ),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(24, 6, 24, 6),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -99,8 +100,9 @@ class _ThemeModeTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(
           children: <Widget>[
             Icon(
@@ -110,15 +112,34 @@ class _ThemeModeTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: selected ? palette.accent : palette.text,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                ),
+              child: Row(
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selected ? palette.accent : palette.text,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  // The slot is always there, so the three labels line up the
+                  // same way whether or not one of them is ticked.
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: selected
+                        ? Icon(Icons.check, color: palette.accent, size: 18)
+                        : null,
+                  ),
+                ],
               ),
             ),
-            if (selected) Icon(Icons.check, color: palette.accent, size: 18),
           ],
         ),
       ),

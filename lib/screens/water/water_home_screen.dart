@@ -542,7 +542,6 @@ class _DateNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool arabic = waterIsArabic(context);
     return Row(
       children: <Widget>[
         IconButton.filledTonal(
@@ -602,9 +601,7 @@ class _DateNavigator extends StatelessWidget {
         IconButton.filledTonal(
           onPressed: onNext,
           tooltip: tr(context, 'nextDay'),
-          icon: Icon(
-            arabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-          ),
+          icon: Icon(Icons.chevron_right_rounded),
           style: IconButton.styleFrom(
             backgroundColor: appPalette.surface,
             foregroundColor: onNext == null

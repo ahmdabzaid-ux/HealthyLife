@@ -1212,13 +1212,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Icon(
-                    _isArabic
-                        ? Icons.chevron_left_rounded
-                        : Icons.chevron_right_rounded,
-                    size: 14,
-                    color: color,
-                  ),
+                  Icon(Icons.chevron_right_rounded, size: 14, color: color),
                 ],
               ),
             ],
@@ -1256,9 +1250,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
               ),
               Icon(
-                _isArabic
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 size: 20,
                 color: AppColors.mutedText,
               ),
