@@ -1,13 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
 import '../common/app_format.dart';
-import '../../services/account_scope.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
+import '../../services/profile_photo_store.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import '../../app/app_palette.dart';
@@ -26,8 +25,6 @@ class ProfileDetailsScreen extends StatefulWidget {
 class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   // Same account-scoped key Edit Profile writes, so the photo picked there
   // shows up here.
-  static String get _profileImagePathKey =>
-      AccountScope.key('healthylife_profile_image_path');
 
   ProfileData _profile = ProfileDataStore.defaultProfile;
   File? _profileImage;
@@ -51,13 +48,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
     try {
       final profile = await ProfileDataStore.load();
       final accountEmail = AuthService.instance.currentAccount?.email ?? '';
-      final preferences = await SharedPreferences.getInstance();
-      final savedPath = preferences.getString(_profileImagePathKey);
-      File? image;
-      if (savedPath != null) {
-        final candidate = File(savedPath);
-        if (await candidate.exists()) image = candidate;
-      }
+      final File? image = await ProfilePhotoStore.load();
       if (!mounted) return;
       setState(() {
         _profile = profile;

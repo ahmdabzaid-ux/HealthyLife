@@ -91,9 +91,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       helpText: tr(context, 'chooseDate'),
     );
     if (selected != null) {
-      final day = selected.day.toString().padLeft(2, '0');
-      final month = selected.month.toString().padLeft(2, '0');
-      _dateController.text = '$day/$month/${selected.year}';
+      _dateController.text = appFormatDateDmy(selected);
     }
   }
 

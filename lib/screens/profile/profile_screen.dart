@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/profile_data_store.dart';
+import '../../services/profile_photo_store.dart';
 import '../../app/app_theme.dart';
 import '../home/home_tabs.dart';
 import '../nutrition/nutrition_support_screens.dart';
@@ -15,7 +15,6 @@ import 'settings_screen.dart';
 import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
 import 'profile_details_screen.dart';
-import '../../services/account_scope.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
@@ -35,9 +34,6 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   File? _profileImage;
-
-  static String get _profileImagePathKey =>
-      AccountScope.key('healthylife_profile_image_path');
 
   // Profile information
   String _profileFullName = ProfileDataStore.defaultProfile.fullName;
@@ -72,12 +68,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadSavedProfileImage() async {
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final savedPath = preferences.getString(_profileImagePathKey);
-      if (savedPath == null || !mounted) return;
-
-      final savedFile = File(savedPath);
-      if (await savedFile.exists() && mounted) {
+      final savedFile = await ProfilePhotoStore.load();
+      if (savedFile != null && mounted) {
         setState(() => _profileImage = savedFile);
       }
     } catch (error) {

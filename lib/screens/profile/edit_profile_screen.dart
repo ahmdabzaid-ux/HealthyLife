@@ -2,15 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_theme.dart';
-import '../../services/account_scope.dart';
+import '../../services/profile_photo_store.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_data_store.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
+import '../common/app_format.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
 
@@ -28,8 +27,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   /// change it.
   String get _accountEmail => AuthService.instance.currentAccount?.email ?? '';
 
-  static String get _profileImagePathKey =>
-      AccountScope.key('healthylife_profile_image_path');
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
@@ -70,11 +67,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _loadSavedProfileImage() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final path = prefs.getString(_profileImagePathKey);
-      if (path == null) return;
-      final file = File(path);
-      if (await file.exists() && mounted) setState(() => _profileImage = file);
+      final file = await ProfilePhotoStore.load();
+      if (file != null && mounted) setState(() => _profileImage = file);
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
       // Keep the default avatar if local photo cannot be loaded.
@@ -91,22 +85,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         maxWidth: 1200,
       );
       if (picked == null || !mounted) return;
-      final dir = await getApplicationDocumentsDirectory();
-      final extension = _safeExtension(picked.path);
-      // One file per account, so two accounts on the same device cannot
-      // overwrite each other's photo.
-      final file = File(
-        '${dir.path}${Platform.pathSeparator}healthylife_profile_${_accountSlug()}.$extension',
-      );
-      final prefs = await SharedPreferences.getInstance();
-      final previousPath = prefs.getString(_profileImagePathKey);
-      if (await file.exists()) await file.delete();
-      final saved = await File(picked.path).copy(file.path);
-      if (previousPath != null && previousPath != saved.path) {
-        final previous = File(previousPath);
-        if (await previous.exists()) await previous.delete();
-      }
-      await prefs.setString(_profileImagePathKey, saved.path);
+      // The store keeps one file per account and removes the previous one.
+      final saved = await ProfilePhotoStore.save(picked.path);
       if (mounted) setState(() => _profileImage = saved);
     } catch (error) {
       AppLog.warn('lib/screens/profile/edit_profile_screen.dart', error);
@@ -116,25 +96,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
     }
-  }
-
-  String _accountSlug() =>
-      AccountScope.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-
-  String _safeExtension(String path) {
-    final i = path.lastIndexOf('.');
-    if (i < 0 || i == path.length - 1) return 'jpg';
-    final extension = path.substring(i + 1).toLowerCase();
-    return const {
-          'jpg',
-          'jpeg',
-          'png',
-          'webp',
-          'heic',
-          'heif',
-        }.contains(extension)
-        ? extension
-        : 'jpg';
   }
 
   Future<void> _pickDate() async {
@@ -158,8 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
     );
     if (date == null || !mounted) return;
-    _dobController.text =
-        '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    _dobController.text = appFormatDateDmy(date);
   }
 
   DateTime? _parseDate(String value) {

@@ -111,6 +111,11 @@ String appFormatDate(BuildContext context, DateTime date) {
   return '${_appMonthsEn[date.month - 1]} ${date.day}, ${date.year}';
 }
 
+/// "06/12/2026" — the day-first form the date-of-birth fields show.
+String appFormatDateDmy(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/'
+    '${date.month.toString().padLeft(2, '0')}/${date.year}';
+
 /// "Monday, Dec 6, 2026" / "الاثنين، 6 ديسمبر 2026".
 String appFormatDateWithWeekday(BuildContext context, DateTime date) {
   if (appIsArabic(context)) {

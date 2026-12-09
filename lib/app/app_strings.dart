@@ -18,14 +18,11 @@ String trArgs(BuildContext context, String key, List<String> args) {
 }
 
 const Map<String, List<String>> _strings = {
-  'appName': ['HealthyLife', 'HealthyLife'],
   'tagline': [
     'Your journey to a healthier life starts here.',
     'رحلتك نحو حياة أكثر صحة تبدأ هنا.',
   ],
   'language': ['العربية', 'English'],
-  'login': ['Log In', 'تسجيل الدخول'],
-  'welcome': ['Welcome', 'أهلًا بيك'],
   'welcomeBack': ['Welcome back!', 'أهلًا بعودتك!'],
   'welcomeMessage': [
     'Log in to continue your healthy journey.',
@@ -42,7 +39,6 @@ const Map<String, List<String>> _strings = {
   'noAccount': ["Don't have an account?", 'ليس لديك حساب؟'],
   'createAccount': ['Create Account', 'إنشاء حساب'],
   'signUp': ['Sign Up', 'إنشاء حساب'],
-  'newAccount': ['New Account', 'حساب جديد'],
   'firstName': ['First Name', 'الاسم الأول'],
   'lastName': ['Last Name', 'اسم العائلة'],
   'firstNameHint': ['First name', 'الاسم الأول'],
@@ -142,21 +138,10 @@ const Map<String, List<String>> _strings = {
     'Please select your health goal.',
     'من فضلك اختر هدفك الصحي.',
   ],
-  'demoNotice': [
-    'Prototype mode: authentication is simulated until the backend is connected.',
-    'وضع تجريبي: تسجيل الدخول محاكاة لحين ربط الـBackend.',
-  ],
   'googleNotConnected': [
     'Google sign-in is not available yet.',
     'تسجيل الدخول باستخدام Google غير متاح بعد.',
   ],
-  'homeTitle': ['Home', 'الرئيسية'],
-  'homePlaceholder': [
-    'Your Home screen will be implemented in a later step.',
-    'سيتم تنفيذ الصفحة الرئيسية في مرحلة لاحقة.',
-  ],
-  'profileSaved': ['Profile step completed.', 'تم إكمال بياناتك الشخصية.'],
-  'signOut': ['Sign Out', 'تسجيل الخروج'],
   'chooseDate': ['Choose date of birth', 'اختر تاريخ الميلاد'],
   'orDivider': ['OR', 'أو'],
   'invalidCredentials': [
@@ -174,14 +159,6 @@ const Map<String, List<String>> _strings = {
   'signUpFailed': [
     'Could not create the account. Please try again.',
     'تعذر إنشاء الحساب. حاول مرة أخرى.',
-  ],
-  'passwordChanged': [
-    'Your password has been changed.',
-    'تم تغيير كلمة المرور.',
-  ],
-  'passwordChangeFailed': [
-    'The current password is incorrect.',
-    'كلمة المرور الحالية غير صحيحة.',
   ],
   'showPassword': ['Show password', 'إظهار كلمة المرور'],
   'hidePassword': ['Hide password', 'إخفاء كلمة المرور'],
@@ -610,10 +587,6 @@ const Map<String, List<String>> _strings = {
         'سيؤدي ذلك إلى حذف هذا الحساب وكل ما هو محفوظ له على هذا الجهاز: الملف الشخصي والتمارين والمياه والنوم والتغذية والإعدادات. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟',
       ],
   'deleteMyAccount': ['Delete My Account', 'حذف حسابي'],
-  'couldNotDeleteTheAccountPleaseTryAgain': [
-    'Could not delete the account. Please try again.',
-    'تعذر حذف الحساب. حاول مرة أخرى.',
-  ],
   'appearance': ['Appearance', 'المظهر'],
   'notifications': ['Notifications', 'الإشعارات'],
   'about': ['About', 'عن التطبيق'],
@@ -1627,7 +1600,6 @@ const Map<String, List<String>> _strings = {
     'تعذّر فتح الحساب المحفوظ على هذا الجهاز، فسجّل الدخول مرة أخرى.',
   ],
   'there': ['there', 'صديقي'],
-  'back': ['Back', 'رجوع'],
   'onlyTheDaysYouLoggedSomethingCountTowardTheAveragesNothingHereIsEstimated': [
     'Only the days you logged something count toward the averages. Nothing here is estimated.',
     'تُحسَب المتوسطات من الأيام التي سُجّلت فيها فقط. لا يوجد أي رقم تقديري هنا.',
@@ -1770,12 +1742,6 @@ const Map<String, List<String>> _strings = {
       ],
   'thisMonth': ['This month', 'هذا الشهر'],
   'thisYear': ['This year', 'هذه السنة'],
-  'day0': ['M', 'ن'],
-  'day1': ['T', 'ث'],
-  'day3': ['T', 'خ'],
-  'day4': ['F', 'ج'],
-  'day5': ['S', 'س'],
-  'day6': ['S', 'ح'],
   'periodWeek': ['Week', 'أسبوع'],
   'periodMonth': ['Month', 'شهر'],
   'period3Months': ['3 months', '3 شهور'],
