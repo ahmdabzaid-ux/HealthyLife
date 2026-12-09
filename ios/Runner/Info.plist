@@ -25,9 +25,11 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>HealthyLife needs access to your photos so you can choose a profile picture.</string>
+	<string>HealthyLife needs access to your photos so you can choose a profile picture and add photos of your meals.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>HealthyLife needs the camera so you can take a profile picture.</string>
+	<string>HealthyLife needs the camera so you can take a profile picture and photograph your meals.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -62,8 +64,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
