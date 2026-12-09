@@ -548,4 +548,19 @@ const Map<String, List<String>> appStringsSZ = <String, List<String>>{
     'The analysis assistant is not available yet. It will work here once analysis is turned on.',
     'مساعد التحليل غير متاح بعد، وسيعمل هنا عند تفعيل التحليل.',
   ],
+  'weightInLb': ['Weight in lb', 'الوزن بالرطل'],
+  'targetInLb': ['Target in lb', 'الهدف بالرطل'],
+  'weightLbCurrentOfWeightLbTargetLb': [
+    '{0} of {1} lb',
+    '{0} من {1} رطل',
+  ],
+  'weightLbGoalRemainingLbLbToGo': ['{0} lb to go', 'ناقصك {0} رطل'],
+  'estimatedFromWeightLbTostringasfixed1Lb': [
+    'Estimated from {0} lb',
+    'محسوب من {0} رطل',
+  ],
+  'yourWeightMovedLbLbTowardYourTargetThisMonth': [
+    'Your weight moved {0} lb toward your target this month.',
+    'تحرك وزنك {0} رطل نحو هدفك هذا الشهر.',
+  ],
 };

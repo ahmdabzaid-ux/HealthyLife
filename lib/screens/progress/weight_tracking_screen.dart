@@ -7,7 +7,9 @@ import '../../app/app_theme.dart';
 import '../../models/weight_entry.dart';
 import '../../models/weight_goal.dart';
 import '../../services/weight_repository.dart';
+import '../../services/settings/unit_preferences.dart';
 import 'progress_widgets.dart';
+import '../common/unit_text.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
@@ -166,7 +168,8 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(tr(context, 'deleteThisMeasurement')),
         content: Text(
-          '${weightFormatKg(entry.weightKg)} ${tr(context, 'kg')} · '
+          '${appWeightValue(entry.weightKg)} '
+          '${tr(context, appWeightUnitKey)} · '
           '${weightFormatDate(entry.recordedAt, isArabic: _isArabic)}',
         ),
         actions: <Widget>[
@@ -377,7 +380,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
               Text(
-                weightFormatKg(latest.weightKg),
+                appWeightValue(latest.weightKg),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 30,
@@ -386,7 +389,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               ),
               const SizedBox(width: 5),
               Text(
-                tr(context, 'kg'),
+                tr(context, appWeightUnitKey),
                 style: TextStyle(
                   color: AppColors.mutedText,
                   fontSize: 13,
@@ -406,15 +409,15 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           const SizedBox(height: 12),
           Row(
             children: <Widget>[
-              _buildStat(tr(context, 'start'), weightFormatKg(start.weightKg)),
+              _buildStat(tr(context, 'start'), appWeightValue(start.weightKg)),
               _buildStat(
                 tr(context, 'target'),
-                target == null ? '—' : weightFormatKg(target),
+                target == null ? '—' : appWeightValue(target),
               ),
               _buildStat(
                 tr(context, 'difference'),
                 hasChange
-                    ? weightBidiNumber(weightFormatSignedKg(change))
+                    ? weightBidiNumber(appWeightSignedValue(change))
                     : '—',
               ),
             ],
@@ -496,7 +499,8 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               child: Column(
                 children: <Widget>[
                   Text(
-                    '${weightFormatKg(points.first.kg)} ${tr(context, 'kg')}',
+                    '${appWeightValue(points.first.kg)} '
+                    '${tr(context, appWeightUnitKey)}',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 20,
@@ -554,8 +558,11 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                       ? tr(context, 'targetReached')
                       : trArgs(
                           context,
-                          'weightformatkgGoalRemainingkgKgToGo',
-                          <String>[(weightFormatKg(goal.remainingKg))],
+                          appWeightSentenceKey(
+                            'weightformatkgGoalRemainingkgKgToGo',
+                            'weightLbGoalRemainingLbLbToGo',
+                          ),
+                          <String>[(appWeightValue(goal.remainingKg))],
                         ),
                   color: goal.reachedTarget
                       ? appPalette.green
@@ -602,7 +609,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
             Row(
               children: <Widget>[
                 Text(
-                  weightFormatKg(goal.startKg),
+                  appWeightValue(goal.startKg),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
                 const Spacer(),
@@ -616,7 +623,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  weightFormatKg(goal.targetKg),
+                  appWeightValue(goal.targetKg),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13),
                 ),
               ],
@@ -668,9 +675,14 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           'progressCountsUpFromYourStartingWeightToTheTargetGoingAboveTheTargetStopsTheBarAt100',
         );
       case WeightGoalDirection.maintain:
-        return trArgs(context, 'progressWeightGoalHint', [
-          weightFormatKg(goal.targetKg),
-        ]);
+        return trArgs(
+          context,
+          appWeightSentenceKey(
+            'progressWeightGoalHint',
+            'progressWeightGoalHintLb',
+          ),
+          <String>[appWeightValue(goal.targetKg)],
+        );
     }
   }
 
@@ -741,7 +753,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text(
-                      weightFormatKg(entry.weightKg),
+                      appWeightValue(entry.weightKg),
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 13,
@@ -750,7 +762,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      tr(context, 'kg'),
+                      tr(context, appWeightUnitKey),
                       style: TextStyle(
                         color: AppColors.mutedText,
                         fontSize: 13,
@@ -759,7 +771,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
                     if (change != null && change.abs() >= 0.05) ...<Widget>[
                       const SizedBox(width: 8),
                       ProgressPill(
-                        text: weightBidiNumber(weightFormatSignedKg(change)),
+                        text: weightBidiNumber(appWeightSignedValue(change)),
                         color: switch (_isTowardGoal(change)) {
                           true => appPalette.green,
                           false => AppColors.error,

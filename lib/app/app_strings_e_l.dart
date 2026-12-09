@@ -118,7 +118,7 @@ const Map<String, List<String>> appStringsEL = <String, List<String>>{
   'kgAndCm': ['kg and cm', 'كجم وسم'],
   'lbAndIn': ['lb and in', 'رطل وبوصة'],
   'logOut2': ['Log out', 'تسجيل الخروج'],
-  'increaseBy250Ml': ['Increase by 250 ml', 'زيادة ٢٥٠ مل'],
+  'increaseBy250Ml': ['Increase by 250 ml', 'زيادة 250 مل'],
   'hydrationNeedsVaryByPersonActivityClimateAndHealthThisIsAPersonalTrackingTargetNotMedicalAdvice':
       [
         'Hydration needs vary by person, activity, climate, and health. This is a personal tracking target, not medical advice.',
@@ -309,4 +309,5 @@ const Map<String, List<String>> appStringsEL = <String, List<String>>{
         'بحث الأطعمة وتمارين الكارديو والمساعد الذكي تحتاج إلى الخادم. ستعمل هنا عند الاتصال.',
       ],
   'home_cards_0': ['EN | ع', 'ع | EN'],
+  'lb': ['lb', 'رطل'],
 };

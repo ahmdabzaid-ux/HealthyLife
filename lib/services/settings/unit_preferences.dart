@@ -15,17 +15,27 @@ class UnitPreferences {
 
   static const UnitPreferences defaults = UnitPreferences(metric: true);
 
+  /// The settings the app last loaded or saved, so a screen that only shows a
+  /// weight or a height can format it without an async read. [load] sets it at
+  /// launch and [setMetric] keeps it in step with the saved choice.
+  static UnitPreferences current = defaults;
+
   static String get _key =>
       AccountScope.key('healthylife_settings_metric_units');
 
   static Future<UnitPreferences> load() async {
     final prefs = await SharedPreferences.getInstance();
-    return UnitPreferences(metric: prefs.getBool(_key) ?? defaults.metric);
+    final saved = UnitPreferences(
+      metric: prefs.getBool(_key) ?? defaults.metric,
+    );
+    current = saved;
+    return saved;
   }
 
   static Future<void> setMetric(bool metric) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_key, metric);
+    current = UnitPreferences(metric: metric);
   }
 
   String get heightUnit => metric ? 'cm' : 'in';

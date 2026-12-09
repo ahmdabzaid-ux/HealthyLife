@@ -20,6 +20,7 @@ import 'goals_reports_screen.dart';
 import 'progress_format.dart';
 import 'progress_period.dart';
 import 'progress_widgets.dart';
+import '../common/unit_text.dart';
 import 'weight_tracking_screen.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
@@ -610,8 +611,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
             children: <Widget>[
               Flexible(
                 child: Text(
-                  '${tr(context, 'target')} ${weightFormatKg(target)} '
-                  '${tr(context, 'kg')}',
+                  '${tr(context, 'target')} ${appWeightValue(target)} '
+                  '${tr(context, appWeightUnitKey)}',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: appPalette.tintBlue, fontSize: 13),
                 ),
@@ -623,8 +624,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ? tr(context, 'targetReached')
                       : trArgs(
                           context,
-                          'weightformatkgGoalRemainingkgKgToGo',
-                          <String>[(weightFormatKg(goal.remainingKg))],
+                          appWeightSentenceKey(
+                            'weightformatkgGoalRemainingkgKgToGo',
+                            'weightLbGoalRemainingLbLbToGo',
+                          ),
+                          <String>[(appWeightValue(goal.remainingKg))],
                         ),
                   textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
@@ -680,7 +684,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
               Text(
-                current == null ? '—' : weightFormatKg(current),
+                current == null ? '—' : appWeightValue(current),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 24,
@@ -689,7 +693,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                tr(context, 'kg'),
+                tr(context, appWeightUnitKey),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],
@@ -758,7 +762,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Text(
                 change == null
                     ? '—'
-                    : weightBidiNumber(weightFormatSignedKg(change)),
+                    : weightBidiNumber(appWeightSignedValue(change)),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 24,
@@ -767,7 +771,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                tr(context, 'kg'),
+                tr(context, appWeightUnitKey),
                 style: TextStyle(color: AppColors.mutedText, fontSize: 13),
               ),
             ],

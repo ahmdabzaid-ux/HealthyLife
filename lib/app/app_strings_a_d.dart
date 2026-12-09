@@ -122,7 +122,7 @@ const Map<String, List<String>> appStringsAD = <String, List<String>>{
     'تعذر حفظ الهدف. حاول مرة أخرى.',
   ],
   'dailyWaterGoal': ['Daily Water Goal', 'هدف المياه اليومي'],
-  'decreaseBy250Ml': ['Decrease by 250 ml', 'تقليل ٢٥٠ مل'],
+  'decreaseBy250Ml': ['Decrease by 250 ml', 'تقليل 250 مل'],
   'couldnTAddWaterPleaseTryAgain': [
     'Couldn’t add water. Please try again.',
     'تعذر إضافة المياه. حاول مرة أخرى.',
