@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
+import '../../services/auth/password_policy.dart';
 import '../../services/auth_service.dart';
 import '../auth/forgot_password_screen.dart';
 import '../../app/app_palette.dart';
@@ -52,17 +53,15 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
     if (password.isEmpty) {
       return tr(context, 'enterANewPassword');
     }
-    if (password.length < 8) {
-      return tr(context, 'useAtLeast8Characters');
-    }
-    if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return tr(context, 'includeAtLeastOneUppercaseLetterAZ');
-    }
-    if (!RegExp(r'[!@#\$%^&*(),.?":{}|<>_\-+\[\]\\/;=~`]').hasMatch(password)) {
-      return tr(context, 'includeAtLeastOneSpecialCharacter');
-    }
-    if (RegExp(r'\s').hasMatch(password)) {
-      return tr(context, 'yourPasswordCannotContainSpaces');
+    switch (PasswordPolicy.violation(password)) {
+      case PasswordPolicy.tooShort:
+        return tr(context, 'useAtLeast8Characters');
+      case PasswordPolicy.needsUppercase:
+        return tr(context, 'includeAtLeastOneUppercaseLetterAZ');
+      case PasswordPolicy.needsSpecial:
+        return tr(context, 'includeAtLeastOneSpecialCharacter');
+      case PasswordPolicy.hasSpace:
+        return tr(context, 'yourPasswordCannotContainSpaces');
     }
     if (password == _currentPasswordController.text) {
       return tr(context, 'theNewPasswordMustDifferFromTheCurrentPassword');
