@@ -129,10 +129,13 @@ void main() {
       expect(appParseNumber(' 42 '), 42);
     });
 
-    test('a comma is read as a decimal separator', () {
-      // Today's behaviour: "2,5" is 2.5 and "2,000" is 2.0, not 2000.
+    test('a short comma is a decimal point, a full group is thousands', () {
+      // Reading every comma as a decimal point was a bug: it turned "2,000"
+      // into 2.0. A comma followed by exactly three digits is a thousands
+      // separator now, and anything that could be read both ways is refused.
       expect(appParseNumber('2,5'), 2.5);
-      expect(appParseNumber('2,000'), 2);
+      expect(appParseNumber('2,000'), 2000);
+      expect(appParseNumber('1.234,5'), isNull);
     });
 
     test('anything else is null', () {
@@ -154,8 +157,10 @@ void main() {
       expect(appParseInt(null), isNull);
       expect(appParseInt(''), isNull);
       expect(appParseInt('4.5'), isNull);
-      expect(appParseInt('2,000'), isNull);
+      expect(appParseInt('2,5'), isNull);
       expect(appParseInt('abc'), isNull);
+      // "2,000" used to come back as null because of the same comma bug.
+      expect(appParseInt('2,000'), 2000);
     });
   });
 

@@ -200,7 +200,9 @@ void main() {
       expect(await repository.getRecordById('missing'), isNull);
     });
 
-    test('a night is listed under the day it ended', () async {
+    test('a night is listed under the day it started', () async {
+      // Comparing the wake-up date was a bug: a night that began at 23:00 was
+      // listed under the next morning instead of the evening it belonged to.
       await repository.addRecord(
         startAt: bed,
         wakeUpAt: wake,
@@ -208,11 +210,11 @@ void main() {
         notes: '',
       );
 
-      final DateTime wakeDay = DateTime(wake.year, wake.month, wake.day);
-      expect((await repository.getRecordsForDate(wakeDay)).length, 1);
+      final DateTime bedDay = DateTime(bed.year, bed.month, bed.day);
+      expect((await repository.getRecordsForDate(bedDay)).length, 1);
       expect(
         await repository.getRecordsForDate(
-          DateTime(bed.year, bed.month, bed.day),
+          DateTime(wake.year, wake.month, wake.day),
         ),
         isEmpty,
       );

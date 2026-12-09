@@ -24,10 +24,11 @@ final RegExp _placeholder = RegExp(r'\{\d+\}');
 /// Keys whose Arabic text still carries Arabic-Indic digits, while every other
 /// number in the app is written in Latin digits. Recorded, not fixed here:
 /// changing visible text is a separate decision. See the review report.
-const Set<String> _arabicDigitKeys = <String>{
-  'decreaseBy250Ml', // lib/app/app_strings_a_d.dart:125
-  'increaseBy250Ml', // lib/app/app_strings_e_l.dart:121
-};
+/// Keys whose Arabic text may still print Arabic-Indic digits.
+///
+/// This listed the two water tooltips. They were a bug and were fixed, so the
+/// list is empty: no Arabic string may bring Arabic-Indic digits back.
+const Set<String> _arabicDigitKeys = <String>{};
 
 Set<String> _placeholders(String value) =>
     _placeholder.allMatches(value).map((Match m) => m.group(0)!).toSet();
