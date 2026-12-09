@@ -96,14 +96,7 @@ class LocalSleepRepository implements SleepRepository {
   Future<List<SleepRecord>> getRecordsForDate(DateTime sleepDate) async {
     final date = sleepDateOnly(sleepDate);
     final records = await getRecords();
-    return records
-        .where(
-          (record) =>
-              record.wakeUpAt.year == date.year &&
-              record.wakeUpAt.month == date.month &&
-              record.wakeUpAt.day == date.day,
-        )
-        .toList();
+    return records.where((record) => record.sleepDate == date).toList();
   }
 
   @override

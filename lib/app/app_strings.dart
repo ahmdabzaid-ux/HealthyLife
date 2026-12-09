@@ -12,6 +12,14 @@ String tr(BuildContext context, String key) {
   return isArabic ? values[1] : values[0];
 }
 
+/// The same lookup as [tr] for code that paints without a [BuildContext],
+/// such as a chart painter drawing an axis label.
+String trPlain(String key, {required bool isArabic}) {
+  final values = _strings[key];
+  if (values == null) return key;
+  return isArabic ? values[1] : values[0];
+}
+
 /// The same lookup as [tr], with `{0}`, `{1}` ... replaced by [args]. Use it
 /// for a sentence that carries a number or a name.
 String trArgs(BuildContext context, String key, List<String> args) {

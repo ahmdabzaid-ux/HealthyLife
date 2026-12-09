@@ -21,7 +21,7 @@ String sleepLocalizedDate(BuildContext context, DateTime value) =>
 /// Clock time in the current language, so Arabic reads "7:00 ص" instead of
 /// "7:00 AM".
 String sleepLocalizedTime(BuildContext context, DateTime value) =>
-    TimeOfDay.fromDateTime(value).format(context);
+    appTimeText(context, value);
 
 /// Duration in words: "7h 30m" in English, "7 ساعات و30 دقيقة" in Arabic.
 String sleepLocalizedDuration(BuildContext context, int totalMinutes) {

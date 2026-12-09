@@ -126,7 +126,12 @@ String appFormatDateWithWeekday(BuildContext context, DateTime date) {
 
 /// "7:30 PM" / "7:30 م" — the app's single time format.
 String appTimeText(BuildContext context, DateTime value) =>
-    appLtr(TimeOfDay.fromDateTime(value).format(context));
+    appClockText(context, TimeOfDay.fromDateTime(value));
+
+/// The same format for a bare [TimeOfDay], still wrapped for right-to-left
+/// text so the time keeps its "7:30" order inside an Arabic sentence.
+String appClockText(BuildContext context, TimeOfDay value) =>
+    appLtr(value.format(context));
 
 /// Rewrites Arabic-Indic digits (٠-٩, ۰-۹) and the Arabic decimal separator
 /// as plain Latin digits, so a number typed on an Arabic keyboard parses.
@@ -147,15 +152,61 @@ String appLatinDigits(String input) {
 }
 
 /// Reads a number the user typed in either digit set.
+///
+/// A comma is read as a thousands separator when exactly three digits follow
+/// it ("2,000" is two thousand), and as a decimal separator otherwise
+/// ("1,5" is one and a half). Input that could be read both ways, such as
+/// "1.234,5" or "1,23,456", is refused rather than guessed at.
 double? appParseNumber(String? input) {
   if (input == null) return null;
-  return double.tryParse(appLatinDigits(input).trim().replaceAll(',', '.'));
+  final String text = appLatinDigits(input).trim();
+  if (text.isEmpty) return null;
+
+  final int commas = ','.allMatches(text).length;
+  final int dots = '.'.allMatches(text).length;
+  if (commas == 0 && dots == 0) return double.tryParse(text);
+  // Both separators in one number, or the same one twice, cannot be told
+  // apart with confidence.
+  if (commas > 0 && dots > 0) return null;
+
+  if (dots == 1) {
+    final List<String> parts = text.split('.');
+    if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) return null;
+    if (!_appDigits.hasMatch(parts[0]) || !_appDigits.hasMatch(parts[1])) {
+      return null;
+    }
+    return double.tryParse(text);
+  }
+
+  final List<String> parts = text.split(',');
+  if (parts.first.isEmpty || !_appDigits.hasMatch(parts.first)) return null;
+  for (final String part in parts.skip(1)) {
+    if (!_appDigits.hasMatch(part)) return null;
+  }
+  if (parts.length > 2) {
+    // "1,234,567": every group after the first is exactly three digits.
+    for (final String part in parts.skip(1)) {
+      if (part.length != 3) return null;
+    }
+    return double.tryParse(parts.join());
+  }
+  final String fraction = parts[1];
+  if (fraction.length == 3) {
+    // "2,000" is two thousand, not two.
+    return double.tryParse(parts.join());
+  }
+  if (fraction.length > 3) return null;
+  return double.tryParse('${parts[0]}.$fraction');
 }
+
+final RegExp _appDigits = RegExp(r'^[0-9]+$');
 
 /// Reads a whole number the user typed in either digit set.
 int? appParseInt(String? input) {
   if (input == null) return null;
-  return int.tryParse(appLatinDigits(input).trim());
+  final double? value = appParseNumber(input);
+  if (value == null || value != value.roundToDouble()) return null;
+  return value.round();
 }
 
 /// The one retry label every error state uses.

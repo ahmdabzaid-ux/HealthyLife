@@ -14,6 +14,7 @@ import 'screens/profile/personal_information_screen.dart';
 import 'services/auth_service.dart';
 import 'services/profile_store.dart';
 import 'services/reminders/reminder_coordinator.dart';
+import 'services/settings/unit_preferences.dart';
 import 'services/reminders/reminder_scheduler.dart';
 import 'services/storage/data_integrity.dart';
 
@@ -27,6 +28,7 @@ Future<void> main() async {
   final account = await AuthService.instance.restoreSession();
   await AppLocale.load();
   await AppThemeMode.load();
+  await UnitPreferences.load();
 
   Widget start = const LoginScreen();
   if (account != null) {

@@ -12,7 +12,7 @@ class _WeightEntrySheet extends StatefulWidget {
 
 class _WeightEntrySheetState extends State<_WeightEntrySheet> {
   late final TextEditingController _controller = TextEditingController(
-    text: widget.entry == null ? '' : weightFormatKg(widget.entry!.weightKg),
+    text: widget.entry == null ? '' : appWeightValue(widget.entry!.weightKg),
   );
   late DateTime _date = widget.entry?.recordedAt ?? DateTime.now();
   bool _saving = false;
@@ -40,14 +40,24 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
   }
 
   Future<void> _save() async {
-    final raw = _controller.text.trim().replaceAll(',', '.');
-    final value = double.tryParse(raw);
+    // The field asks in the unit the user picked and the record is stored in
+    // kilograms, so the typed value is converted before it is checked.
+    final UnitPreferences units = UnitPreferences.current;
+    final double? value = appWeightFromInput(_controller.text);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = trArgs(context, 'progressWeightRangeError', [
-          '${weightMinKg.toInt()}',
-          '${weightMaxKg.toInt()}',
-        ]);
+        _error = trArgs(
+          context,
+          units.metric
+              ? 'progressWeightRangeError'
+              : 'progressWeightRangeErrorLb',
+          units.metric
+              ? <String>['${weightMinKg.toInt()}', '${weightMaxKg.toInt()}']
+              : <String>[
+                  '${units.fromKilograms(weightMinKg).round()}',
+                  '${units.fromKilograms(weightMaxKg).round()}',
+                ],
+        );
       });
       return;
     }
@@ -123,7 +133,10 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                tr(context, 'weightInKg'),
+                tr(
+                  context,
+                  appWeightSentenceKey('weightInKg', 'weightInLb'),
+                ),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13,
@@ -141,7 +154,7 @@ class _WeightEntrySheetState extends State<_WeightEntrySheet> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 ],
                 decoration: InputDecoration(
-                  hintText: '86.4',
+                  hintText: appWeightValue(86.4),
                   errorText: _error,
                 ),
               ),
@@ -245,7 +258,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.currentTargetKg == null
         ? ''
-        : weightFormatKg(widget.currentTargetKg!),
+        : appWeightValue(widget.currentTargetKg!),
   );
   bool _saving = false;
   String? _error;
@@ -263,14 +276,24 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
       Navigator.of(context).pop(true);
       return;
     }
-    final raw = _controller.text.trim().replaceAll(',', '.');
-    final value = double.tryParse(raw);
+    // The field asks in the unit the user picked and the record is stored in
+    // kilograms, so the typed value is converted before it is checked.
+    final UnitPreferences units = UnitPreferences.current;
+    final double? value = appWeightFromInput(_controller.text);
     if (value == null || value < weightMinKg || value > weightMaxKg) {
       setState(() {
-        _error = trArgs(context, 'progressWeightRangeError', [
-          '${weightMinKg.toInt()}',
-          '${weightMaxKg.toInt()}',
-        ]);
+        _error = trArgs(
+          context,
+          units.metric
+              ? 'progressWeightRangeError'
+              : 'progressWeightRangeErrorLb',
+          units.metric
+              ? <String>['${weightMinKg.toInt()}', '${weightMaxKg.toInt()}']
+              : <String>[
+                  '${units.fromKilograms(weightMinKg).round()}',
+                  '${units.fromKilograms(weightMaxKg).round()}',
+                ],
+        );
       });
       return;
     }
@@ -341,7 +364,10 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                tr(context, 'targetInKg'),
+                tr(
+                  context,
+                  appWeightSentenceKey('targetInKg', 'targetInLb'),
+                ),
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13,
@@ -359,7 +385,7 @@ class _WeightTargetSheetState extends State<_WeightTargetSheet> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 ],
                 decoration: InputDecoration(
-                  hintText: '80.0',
+                  hintText: appWeightValue(80.0),
                   errorText: _error,
                 ),
               ),

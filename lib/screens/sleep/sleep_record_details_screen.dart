@@ -296,7 +296,9 @@ class _FormTimeTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            time?.format(context) ?? tr(context, 'selectTime'),
+            time == null
+                ? tr(context, 'selectTime')
+                : appClockText(context, time!),
             style: TextStyle(
               color: time == null ? sleepMuted : sleepText,
               fontSize: 16,

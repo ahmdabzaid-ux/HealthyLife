@@ -212,8 +212,8 @@ class _WeightTrendChartState extends State<WeightTrendChart> {
                             ),
                             const SizedBox(height: 1),
                             Text(
-                              '${weightFormatKg(widget.points[selected].kg)} '
-                              '${widget.isArabic ? 'كجم' : 'kg'}',
+                              '${appWeightValue(widget.points[selected].kg)} '
+                              '${appWeightUnitLabel(isArabic: widget.isArabic)}',
                               style: TextStyle(
                                 color: appPalette.onPrimary,
                                 fontSize: 13,
@@ -309,7 +309,7 @@ class _WeightChartPainter extends CustomPainter {
       text: TextSpan(
         text:
             '${isArabic ? 'الهدف' : 'Target'} '
-            '${weightFormatKg(target)}',
+            '${appWeightValue(target)}',
         style: TextStyle(
           color: appPalette.muted,
           fontSize: 13,
@@ -412,7 +412,7 @@ class _WeightChartPainter extends CustomPainter {
       }
       final painter = TextPainter(
         text: TextSpan(
-          text: weightFormatKg(tick),
+          text: appWeightValue(tick),
           style: TextStyle(
             color: AppColors.mutedText,
             fontSize: 13,

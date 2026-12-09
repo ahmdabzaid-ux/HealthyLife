@@ -20,6 +20,7 @@ import '../../services/nutrition_repository.dart';
 import '../../services/sleep_repository.dart';
 import '../../services/water_repository.dart';
 import '../../services/weight_repository.dart';
+import '../common/unit_text.dart';
 import '../../services/workout_goal_repository.dart';
 import '../../services/workout_history_repository.dart';
 import 'analytics_screen.dart';
@@ -653,8 +654,11 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     }
     return trArgs(
       context,
-      'weightformatkgCurrentOfWeightformatkgTargetKg',
-      <String>[(weightFormatKg(current)), (weightFormatKg(target))],
+      appWeightSentenceKey(
+        'weightformatkgCurrentOfWeightformatkgTargetKg',
+        'weightLbCurrentOfWeightLbTargetLb',
+      ),
+      <String>[(appWeightValue(current)), (appWeightValue(target))],
     );
   }
 
@@ -1013,8 +1017,8 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
     if (value == null) return '—';
     switch (kind) {
       case MonthlyMetricKind.weightChange:
-        final signed = weightFormatSignedKg(value);
-        return weightBidiNumber('$signed ${tr(context, 'kg')}');
+        final signed = appWeightSignedValue(value);
+        return weightBidiNumber('$signed ${tr(context, appWeightUnitKey)}');
       case MonthlyMetricKind.workouts:
         return weightBidiNumber(
           '${value.round()} ${progressSessionsLabel(value.round(), isArabic: _isArabic)}',
@@ -1165,13 +1169,16 @@ class _GoalsReportsScreenState extends State<GoalsReportsScreen> {
           ),
         );
       case InsightKind.weightTowardGoal:
-        final kg = fact.value.toStringAsFixed(1);
+        final kg = appWeightValue(fact.value.toDouble());
         return (
           Icons.flag_rounded,
           AppColors.primary,
           trArgs(
             context,
-            'yourWeightMovedKgKgTowardYourTargetThisMonth',
+            appWeightSentenceKey(
+              'yourWeightMovedKgKgTowardYourTargetThisMonth',
+              'yourWeightMovedLbLbTowardYourTargetThisMonth',
+            ),
             <String>[kg],
           ),
         );

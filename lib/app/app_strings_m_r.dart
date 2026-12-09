@@ -466,4 +466,12 @@ const Map<String, List<String>> appStringsMR = <String, List<String>>{
     'Some metrics do not have enough data to compare yet.',
     'بعض المقاييس ليس لها بيانات كافية للمقارنة بعد.',
   ],
+  'progressWeightRangeErrorLb': [
+    'Enter a weight between {0} and {1} lb.',
+    'اكتب وزن بين {0} و{1} رطل.',
+  ],
+  'progressWeightGoalHintLb': [
+    'Your goal is to stay around {0} lb. The bar measures how close you are, not how much you lose.',
+    'هدفك أن تبقى قريبًا من {0} رطل. الشريط يقيس قربك من الهدف لا مقدار النزول.',
+  ],
 };

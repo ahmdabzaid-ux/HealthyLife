@@ -11,6 +11,7 @@ import '../../services/weight_repository.dart';
 import 'cardio_math.dart';
 import 'cardio_ui.dart';
 import 'workout_ui.dart';
+import '../common/unit_text.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
@@ -624,8 +625,11 @@ class _CardioActivityScreenState extends State<CardioActivityScreen> {
                       ? tr(context, 'logYourWeightToWorkOutTheCalories')
                       : trArgs(
                           context,
-                          'estimatedFromWeightkgTostringasfixed1Kg',
-                          <String>[(_weightKg!.toStringAsFixed(1))],
+                          appWeightSentenceKey(
+                            'estimatedFromWeightkgTostringasfixed1Kg',
+                            'estimatedFromWeightLbTostringasfixed1Lb',
+                          ),
+                          <String>[appWeightValue(_weightKg!)],
                         ),
                   style: TextStyle(color: WorkoutColors.muted, fontSize: 13),
                 ),
