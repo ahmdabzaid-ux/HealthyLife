@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The adaptive icon's background: the app's pale blue tint, so the
+         launcher mark sits in the same colour family as the app itself. -->
+    <color name="ic_launcher_background">#EAF1FF</color>
+</resources>
