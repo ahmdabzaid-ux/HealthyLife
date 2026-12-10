@@ -51,7 +51,7 @@ void main() {
 
     testWidgets('the back button can be left out', (WidgetTester tester) async {
       await tester.pumpWidget(
-        _app(const AppPageLayout(child: Text('x'), showBackButton: false)),
+        _app(const AppPageLayout(showBackButton: false, child: Text('x'))),
       );
 
       expect(find.byIcon(Icons.arrow_back), findsNothing);
@@ -62,7 +62,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          const AppPageLayout(child: Text('narrow'), maxWidth: 200),
+          const AppPageLayout(maxWidth: 200, child: Text('narrow')),
         ),
       );
 
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          const AppPageLayout(child: Text('x'), showBrand: true),
+          const AppPageLayout(showBrand: true, child: Text('x')),
         ),
       );
 
