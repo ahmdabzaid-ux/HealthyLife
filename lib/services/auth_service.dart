@@ -69,7 +69,6 @@ enum AuthError {
   none,
   invalidCredentials,
   emailExists,
-  weakPassword,
   unknown,
 
   /// Too many wrong attempts in a row: the sign-in is paused for a moment.

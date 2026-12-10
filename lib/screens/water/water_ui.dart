@@ -7,7 +7,6 @@ import '../common/app_format.dart';
 
 /// The water section reads its colours from the theme's palette.
 Color get waterBlue => appPalette.accent;
-Color get waterBackground => appPalette.background;
 Color get waterText => appPalette.text;
 Color get waterMuted => appPalette.muted;
 Color get waterLine => appPalette.border;

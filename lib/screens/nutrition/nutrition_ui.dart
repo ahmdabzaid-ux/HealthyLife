@@ -9,7 +9,6 @@ import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 
 Color get nutritionBlue => appPalette.accent;
-Color get nutritionBackground => appPalette.background;
 Color get nutritionText => appPalette.text;
 Color get nutritionMuted => appPalette.muted;
 Color get nutritionBorder => appPalette.border;
@@ -123,16 +122,6 @@ const NutritionNoun nutritionEntriesNoun = NutritionNoun(
   arTwo: 'سجلان',
   arFew: 'سجلات',
   arMany: 'سجلًا',
-);
-
-const NutritionNoun nutritionDaysNoun = NutritionNoun(
-  enOne: 'day',
-  enMany: 'days',
-  arZero: 'لا أيام',
-  arOne: 'يوم واحد',
-  arTwo: 'يومان',
-  arFew: 'أيام',
-  arMany: 'يومًا',
 );
 
 /// Arabic needs its own forms: 1 عنصر واحد، 2 عنصران، 3 عناصر، 11 عنصرًا.

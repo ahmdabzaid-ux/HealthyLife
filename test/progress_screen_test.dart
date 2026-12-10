@@ -14,12 +14,13 @@ import 'package:healthylife/screens/progress/analytics_screen.dart';
 import 'package:healthylife/screens/progress/goals_reports_screen.dart';
 import 'package:healthylife/screens/progress/progress_screen.dart';
 import 'package:healthylife/services/local_nutrition_repository.dart';
-import 'package:healthylife/services/steps/fake_steps_service.dart';
 import 'package:healthylife/services/steps/steps_controller.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
 import 'package:healthylife/services/local_water_repository.dart';
 import 'package:healthylife/services/local_weight_repository.dart';
 import 'package:healthylife/services/local_workout_history_repository.dart';
+
+import 'support/fake_steps_service.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,

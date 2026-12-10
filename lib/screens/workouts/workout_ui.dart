@@ -15,7 +15,6 @@ class WorkoutColors {
   static Color get muted => appPalette.muted;
   static Color get border => appPalette.border;
   static Color get paleBlue => appPalette.tintBlue;
-  static Color get palePurple => appPalette.tintPurple;
 }
 
 bool workoutIsArabic(BuildContext context) =>
@@ -724,18 +723,3 @@ class WorkoutHistoryEntryCard extends StatelessWidget {
   );
 }
 
-void showWorkoutComingSoon(
-  BuildContext context,
-  String english,
-  String arabic,
-) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(workoutText(context, english, arabic)),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-}
