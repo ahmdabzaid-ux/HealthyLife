@@ -62,7 +62,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          const AppPageLayout(maxWidth: 200, child: Text('narrow')),
+          const AppPageLayout(child: Text('narrow'), maxWidth: 200),
         ),
       );
 
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          const AppPageLayout(showBrand: true, child: Text('x')),
+          const AppPageLayout(child: Text('x'), showBrand: true),
         ),
       );
 
