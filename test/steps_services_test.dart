@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health/health.dart';
 import 'package:healthylife/services/steps/steps_service.dart';
 import 'package:healthylife/services/steps/steps_service_factory.dart';
-import 'package:healthylife/services/steps/steps_service_health.dart';
+import 'package:healthylife/services/steps/steps_service_health.dart' as device;
 import 'package:healthylife/services/steps/steps_service_stub.dart' as stub;
 
 /// Stands in for the phone's health store so the service can be driven
@@ -90,16 +90,16 @@ void main() {
   });
 
   test('the platform factory picks the health service on a device build', () {
-    expect(createStepsService(), isA<HealthStepsService>());
+    expect(createStepsService(), isA<device.HealthStepsService>());
   });
 
   group('HealthStepsService', () {
     late _FakeHealth health;
-    late HealthStepsService service;
+    late device.HealthStepsService service;
 
     setUp(() {
       health = _FakeHealth();
-      service = HealthStepsService(health: health);
+      service = device.HealthStepsService(health: health);
     });
 
     test('a platform without HealthKit or Health Connect is unsupported', () async {
