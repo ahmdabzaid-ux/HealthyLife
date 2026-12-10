@@ -1,4 +1,4 @@
-import 'steps_service.dart';
+import 'package:healthylife/services/steps/steps_service.dart';
 
 /// A steps service for tests and design previews: no phone, no permissions.
 class FakeStepsService implements StepsService {

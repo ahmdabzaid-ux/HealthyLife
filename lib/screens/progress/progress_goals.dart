@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../models/weight_goal.dart';
 import 'progress_analytics.dart';
 
@@ -365,7 +363,3 @@ bool weightMovedTowardTarget({
   final targetIsLower = targetKg < currentKg;
   return targetIsLower ? changeKg < 0 : changeKg > 0;
 }
-
-/// Rounds a ratio for a progress bar that must never overshoot.
-double clampRatio(double value) =>
-    value.isNaN ? 0 : math.min(1, math.max(0, value));

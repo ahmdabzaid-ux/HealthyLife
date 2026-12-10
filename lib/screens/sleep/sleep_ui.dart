@@ -9,7 +9,6 @@ import '../common/app_format.dart';
 
 /// The sleep section reads its colours from the theme's palette.
 Color get sleepBlue => appPalette.accent;
-Color get sleepBackground => appPalette.background;
 Color get sleepText => appPalette.text;
 Color get sleepMuted => appPalette.muted;
 Color get sleepBorder => appPalette.border;

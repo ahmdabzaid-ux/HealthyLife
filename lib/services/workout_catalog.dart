@@ -10,9 +10,6 @@ class WorkoutCatalog {
   static const String strengthImage = 'assets/workouts/strength_training.jpg';
   static const String cardioImage = 'assets/workouts/cardio_training.jpg';
 
-  /// Where the cardio activity photos live.
-  static const String cardioImageDir = 'assets/workouts/cardio';
-
   static const List<WorkoutSplit> splits = <WorkoutSplit>[
     WorkoutSplit(
       id: 'bro_split',

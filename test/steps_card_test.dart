@@ -3,13 +3,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/screens/home/home_screen.dart';
 import 'package:healthylife/services/serial_queue.dart';
-import 'package:healthylife/services/steps/fake_steps_service.dart';
 import 'package:healthylife/services/steps/steps_controller.dart';
 import 'package:healthylife/services/steps/steps_service.dart';
 import 'package:healthylife/services/storage/prefs_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthylife/services/storage/secure_store.dart';
+
+import 'support/fake_steps_service.dart';
 
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('ar'),

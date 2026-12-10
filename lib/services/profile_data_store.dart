@@ -3,12 +3,11 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
-import 'api/api_routes.dart';
 import 'storage/secure_store.dart';
 
 /// Local profile storage used while the backend integration is not available.
 ///
-/// The backend contract (see [ApiRoutes]): `GET /profile`, `PUT /profile` with
+/// The backend contract: `GET /profile`, `PUT /profile` with
 /// the same fields, and `GET`/`POST /profile/weight` for the weight history.
 /// Replace this implementation with the team's profile API when ready.
 ///

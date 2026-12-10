@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:healthylife/services/steps/fake_steps_service.dart';
 import 'package:healthylife/services/steps/steps_controller.dart';
 import 'package:healthylife/services/steps/steps_service.dart';
 import 'package:healthylife/services/steps/steps_snapshot.dart';
@@ -7,6 +6,8 @@ import 'package:healthylife/services/steps/steps_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthylife/services/storage/secure_store.dart';
+
+import 'support/fake_steps_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
