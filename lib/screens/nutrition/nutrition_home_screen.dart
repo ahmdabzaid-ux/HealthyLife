@@ -581,6 +581,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       child: Scaffold(
         appBar: AppPageHeader(
           title: tr(context, 'nutrition'),
+          onBack: widget.onBack,
           actions: <Widget>[
             IconButton(
               tooltip: tr(context, 'weeklySummary'),
