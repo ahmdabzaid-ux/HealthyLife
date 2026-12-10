@@ -334,7 +334,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     return Scaffold(
       backgroundColor: _pageColor,
-      appBar: AppPageHeader(title: tr(context, 'progress')),
+      appBar: AppPageHeader(
+        title: tr(context, 'progress'),
+        onBack: widget.onBack,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
