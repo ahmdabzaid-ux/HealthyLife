@@ -39,6 +39,9 @@ abstract final class ApiRoutes {
   // Nutrition and the rest of the platform
   static const String dashboard = '/api/Dashboard';
   static const String foodSearch = '/api/FoodSearch/foods';
+
+  /// The logged food entries: name, grams, calories, meal and date.
+  static const String foodLog = '/api/food-log';
   static const String nutritionMealPlan = '/api/nutrition/meal-plan';
   static const String nutritionMealPlanGenerate =
       '/api/nutrition/meal-plan/generate';

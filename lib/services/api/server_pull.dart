@@ -2,14 +2,17 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/nutrition_models.dart';
 import '../../models/sleep_record.dart';
 import '../../models/water_entry.dart';
 import '../../models/weight_entry.dart';
 import '../app_feedback.dart';
 import '../auth_service.dart';
+import '../local_nutrition_repository.dart';
 import '../local_sleep_repository.dart';
 import '../local_water_repository.dart';
 import '../local_weight_repository.dart';
+import '../nutrition_repository.dart';
 import '../profile_data_store.dart';
 import '../sleep_repository.dart';
 import '../water_repository.dart';
@@ -23,6 +26,7 @@ class PullReport {
     this.waterEntries = 0,
     this.sleepNights = 0,
     this.weights = 0,
+    this.nutritionEntries = 0,
     this.profileFilled = false,
     this.failed = const <String>[],
   });
@@ -31,13 +35,14 @@ class PullReport {
   final int waterEntries;
   final int sleepNights;
   final int weights;
+  final int nutritionEntries;
   final bool profileFilled;
 
   /// The modules that could not be read, so the caller can say so quietly.
   final List<String> failed;
 
   bool get isComplete => failed.isEmpty;
-  int get added => waterEntries + sleepNights + weights;
+  int get added => waterEntries + sleepNights + weights + nutritionEntries;
 }
 
 /// Reads the account's data from the backend into the device.
@@ -59,10 +64,12 @@ class ServerPull {
     WaterRepository? water,
     SleepRepository? sleep,
     WeightRepository? weight,
+    NutritionRepository? nutrition,
   }) : _clientOverride = client,
        _waterOverride = water,
        _sleepOverride = sleep,
-       _weightOverride = weight;
+       _weightOverride = weight,
+       _nutritionOverride = nutrition;
 
   /// The one instance the app uses.
   static ServerPull instance = ServerPull();
@@ -77,10 +84,22 @@ class ServerPull {
   /// How close two water entries must be to count as the same drink.
   static const Duration waterMatchWindow = Duration(minutes: 2);
 
+  /// How far back a pull reads the food log.
+  static const int nutritionPullDays = 30;
+
+  /// The meals the API accepts.
+  static const List<String> meals = <String>[
+    'breakfast',
+    'lunch',
+    'dinner',
+    'snack',
+  ];
+
   final ApiClient? _clientOverride;
   final WaterRepository? _waterOverride;
   final SleepRepository? _sleepOverride;
   final WeightRepository? _weightOverride;
+  final NutritionRepository? _nutritionOverride;
 
   ApiClient get _client => _clientOverride ?? ApiClient.shared;
 
@@ -89,6 +108,8 @@ class ServerPull {
   WaterRepository get _water => _waterOverride ?? LocalWaterRepository();
   SleepRepository get _sleep => _sleepOverride ?? LocalSleepRepository();
   WeightRepository get _weight => _weightOverride ?? LocalWeightRepository();
+  NutritionRepository get _nutrition =>
+      _nutritionOverride ?? LocalNutritionRepository();
 
   /// Pulls everything. Never throws: a module that fails is named in the report
   /// and the rest still run.
@@ -101,6 +122,7 @@ class ServerPull {
     int water = 0;
     int sleep = 0;
     int weights = 0;
+    int meals = 0;
     bool profile = false;
 
     try {
@@ -122,6 +144,12 @@ class ServerPull {
       failed.add('weight');
     }
     try {
+      meals = await _pullNutrition(ids);
+    } catch (error) {
+      AppLog.warn('lib/services/api/server_pull.dart nutrition', error);
+      failed.add('nutrition');
+    }
+    try {
       profile = await _pullProfile();
     } catch (error) {
       AppLog.warn('lib/services/api/server_pull.dart profile', error);
@@ -133,6 +161,7 @@ class ServerPull {
       waterEntries: water,
       sleepNights: sleep,
       weights: weights,
+      nutritionEntries: meals,
       profileFilled: profile,
       failed: failed,
     );
@@ -376,6 +405,103 @@ class ServerPull {
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  // ------------------------------------------------------------ nutrition
+
+  /// Reads the food log for the last [nutritionPullDays] days.
+  ///
+  /// A row becomes a device entry with its own name, grams and calories. The
+  /// app has no field for the server's food id on a logged entry, so a pulled
+  /// meal is a named entry with its numbers, which is what the log shows.
+  Future<int> _pullNutrition(_IdMap ids) async {
+    final DateTime now = DateTime.now();
+    final DateTime start = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: nutritionPullDays));
+    final ApiResponse response = await _client.get(
+      ApiRoutes.foodLog,
+      query: <String, String>{
+        'from': start.toUtc().toIso8601String(),
+        'to': now.toUtc().toIso8601String(),
+      },
+      authenticated: true,
+    );
+    final Object? data = response.json['data'];
+    if (data is! List) return 0;
+
+    final NutritionRepository nutrition = _nutrition;
+    int added = 0;
+    for (final Object? row in data) {
+      if (row is! Map) continue;
+      final String? serverId = _idOf(row['id']);
+      if (serverId == null) continue;
+      if (ids.localId('nutrition', serverId) != null) continue;
+
+      final String meal = '${row['meal'] ?? ''}'.trim().toLowerCase();
+      final String name = '${row['name'] ?? ''}'.trim();
+      final double? grams = _number(row['grams']);
+      final double? calories = _number(row['calories']);
+      final DateTime? date = DateTime.tryParse('${row['date'] ?? ''}')?.toLocal();
+      if (name.isEmpty || grams == null || calories == null || date == null) {
+        continue;
+      }
+      if (!meals.contains(meal) || calories <= 0) continue;
+
+      final NutritionLogEntry? same = _sameLoggedMeal(
+        await nutrition.getEntriesForDate(date),
+        name,
+        meal,
+        grams,
+      );
+      if (same != null) {
+        ids.link('nutrition', serverId, same.id);
+        continue;
+      }
+
+      final NutritionLogEntry created = await nutrition.addQuickCalories(
+        caloriesKcal: calories,
+        mealId: meal,
+        date: date,
+        note: name,
+      );
+      // addQuickCalories names the entry after its note; the portion is set
+      // here so the log shows the grams the server holds.
+      await nutrition.updateEntry(
+        created.copyWith(
+          foodNameSnapshot: name,
+          servingGrams: grams,
+          servingLabelSnapshot: _gramsLabel(grams),
+        ),
+      );
+      ids.link('nutrition', serverId, created.id);
+      added++;
+    }
+    return added;
+  }
+
+  static NutritionLogEntry? _sameLoggedMeal(
+    List<NutritionLogEntry> entries,
+    String name,
+    String meal,
+    double grams,
+  ) {
+    for (final NutritionLogEntry entry in entries) {
+      if (entry.isDeleted || entry.mealId != meal) continue;
+      if (entry.foodNameSnapshot.trim() != name) continue;
+      final double entryGrams = entry.servingGrams * entry.quantity;
+      if ((entryGrams - grams).abs() < 0.5) return entry;
+    }
+    return null;
+  }
+
+  static String _gramsLabel(double grams) {
+    final String value = grams == grams.roundToDouble()
+        ? grams.toStringAsFixed(0)
+        : grams.toStringAsFixed(1);
+    return '$value g';
+  }
 
   // -------------------------------------------------------------- profile
 

@@ -9,6 +9,7 @@ import '../local_nutrition_repository.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
 import 'api_routes.dart';
+import 'api_sync.dart';
 
 /// Nutrition, with the food search answered by the backend catalogue.
 ///
@@ -27,8 +28,12 @@ import 'api_routes.dart';
 ///
 /// The endpoint needs no token, so the search works before signing in.
 class ServerNutritionRepository extends LocalNutritionRepository {
-  ServerNutritionRepository({super.storageScope, ApiClient? client})
-    : _clientOverride = client;
+  ServerNutritionRepository({
+    super.storageScope,
+    ApiClient? client,
+    ApiSync? sync,
+  }) : _clientOverride = client,
+       _syncOverride = sync;
 
   /// Prefix for a food that came from the server, so its id can never collide
   /// with a food stored on the device.
@@ -43,9 +48,75 @@ class ServerNutritionRepository extends LocalNutritionRepository {
   static const int cacheLimit = 200;
 
   final ApiClient? _clientOverride;
+  final ApiSync? _syncOverride;
 
   /// Read on each call, so the repository always uses the client in force.
   ApiClient get _client => _clientOverride ?? ApiClient.shared;
+  ApiSync get _sync => _syncOverride ?? ApiSync.instance;
+
+  /// Logs the meal on the device and mirrors it to `POST /api/food-log`, which
+  /// takes exactly what the app keeps for a food entry: the name, the portion
+  /// in grams, the calories, the meal and the date.
+  ///
+  /// Entries the API cannot describe stay on the device: a quick-calories entry
+  /// has no portion in grams, a photo entry has no calories yet, and a portion
+  /// outside 1-5000 g or calories outside 0-20000 would be refused.
+  @override
+  Future<NutritionLogEntry> addFoodEntry({
+    required FoodItem food,
+    required FoodServingOption serving,
+    required double quantity,
+    required String mealId,
+    required DateTime date,
+  }) async {
+    final NutritionLogEntry entry = await super.addFoodEntry(
+      food: food,
+      serving: serving,
+      quantity: quantity,
+      mealId: mealId,
+      date: date,
+    );
+    final Map<String, Object>? body = logBody(entry);
+    if (body == null) return entry;
+    await _sync.attempt(
+      'nutrition.add',
+      (ApiClient client) => client.post(
+        ApiRoutes.foodLog,
+        body: body,
+        authenticated: true,
+      ),
+    );
+    return entry;
+  }
+
+  /// The body `LogFoodLogDto` accepts for [entry], or null when the API cannot
+  /// describe the entry.
+  static Map<String, Object>? logBody(NutritionLogEntry entry) {
+    final String name = entry.foodNameSnapshot.trim();
+    final double grams = entry.servingGrams * entry.quantity;
+    final double? calories = entry.nutrientsSnapshot.caloriesKcal;
+    if (name.isEmpty || name.length > 150) return null;
+    if (grams < 1 || grams > 5000) return null;
+    if (calories == null || calories < 0 || calories > 20000) return null;
+    final int? foodId = serverFoodId(entry.foodId);
+    return <String, Object>{
+      'name': name,
+      'grams': double.parse(grams.toStringAsFixed(1)),
+      'calories': double.parse(calories.toStringAsFixed(1)),
+      'meal': entry.mealId,
+      'date': entry.date.toIso8601String(),
+      if (foodId != null) 'foodId': foodId,
+    };
+  }
+
+  /// `api-13` is the thirteenth food in the backend catalogue, so the server id
+  /// is sent back for a food that came from there. A food the user made has no
+  /// server id and goes up without one.
+  static int? serverFoodId(String? foodId) {
+    if (foodId == null) return null;
+    if (!foodId.startsWith(serverIdPrefix)) return null;
+    return int.tryParse(foodId.substring(serverIdPrefix.length));
+  }
 
   @override
   Future<List<FoodItem>> searchFoods(String query) async {
