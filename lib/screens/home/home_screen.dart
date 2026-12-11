@@ -12,7 +12,7 @@ import '../../services/local_water_repository.dart';
 import '../../services/profile_data_store.dart';
 import '../nutrition/nutrition_home_screen.dart';
 import '../sleep/sleep_home_screen.dart';
-import '../../services/local_nutrition_repository.dart';
+import '../../services/nutrition_repository.dart';
 import '../../services/repositories.dart';
 import '../../services/sleep_repository.dart';
 import '../../services/cardio_workout_history_repository.dart';
@@ -80,8 +80,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // Profile information
   String _profileFullName = ProfileDataStore.defaultProfile.fullName;
   // Nutrition repository and daily summary
-  final LocalNutritionRepository _nutritionRepository =
-      LocalNutritionRepository();
+  final NutritionRepository _nutritionRepository = createNutritionRepository();
 
   double _nutritionConsumedKcal = 0;
   double? _nutritionGoalKcal;

@@ -60,8 +60,11 @@ class ApiClient {
 
   ApiConfig get config => _config;
 
-  Future<ApiResponse> get(String path, {bool authenticated = true}) =>
-      send('GET', path, authenticated: authenticated);
+  Future<ApiResponse> get(
+    String path, {
+    bool authenticated = true,
+    Map<String, String>? query,
+  }) => send('GET', path, authenticated: authenticated, query: query);
 
   Future<ApiResponse> post(
     String path, {
@@ -84,9 +87,18 @@ class ApiClient {
     String path, {
     Object? body,
     required bool authenticated,
+    Map<String, String>? query,
     bool allowRefresh = true,
   }) async {
-    final Uri uri = _config.uri(path);
+    final Uri base = _config.uri(path);
+    final Uri uri = query == null || query.isEmpty
+        ? base
+        : base.replace(
+            queryParameters: <String, String>{
+              ...base.queryParameters,
+              ...query,
+            },
+          );
     final Map<String, String> headers = <String, String>{
       'Accept': 'application/json',
     };
@@ -135,6 +147,7 @@ class ApiClient {
           path,
           body: body,
           authenticated: authenticated,
+          query: query,
           allowRefresh: false,
         );
       }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../models/nutrition_models.dart';
-import '../../services/local_nutrition_repository.dart';
+import '../../services/repositories.dart';
 import '../../services/meal_photo_analyzer.dart';
 import '../../services/nutrition_photo_store.dart';
 import '../../services/nutrition_repository.dart';
@@ -25,7 +25,7 @@ class NutritionHomeScreen extends StatefulWidget {
     NutritionRepository? repository,
     MealPhotoAnalyzer? mealPhotoAnalyzer,
     this.onBack,
-  }) : repository = repository ?? LocalNutritionRepository(),
+  }) : repository = repository ?? createNutritionRepository(),
        mealPhotoAnalyzer =
            mealPhotoAnalyzer ?? const PendingMealPhotoAnalyzer();
 

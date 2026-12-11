@@ -4,7 +4,6 @@ import '../../app/app_theme.dart';
 import '../../models/water_entry.dart';
 import '../../models/workout_session.dart';
 import '../../models/weight_entry.dart';
-import '../../services/local_nutrition_repository.dart';
 import '../../services/repositories.dart';
 import '../../services/local_water_repository.dart';
 import '../../services/cardio_workout_history_repository.dart';
@@ -55,7 +54,7 @@ class AnalyticsScreen extends StatefulWidget {
     SleepRepository? sleepRepository,
     WorkoutHistoryRepository? workoutRepository,
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
-       nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
+       nutritionRepository = nutritionRepository ?? createNutritionRepository(),
        sleepRepository = sleepRepository ?? createSleepRepository(),
        workoutRepository =
            workoutRepository ?? CardioMergedWorkoutHistoryRepository();

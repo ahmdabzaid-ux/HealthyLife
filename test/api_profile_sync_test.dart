@@ -210,9 +210,9 @@ void main() {
 
     await ProfileDataStore.save(_fullProfile);
 
-    final ProfileData? stored = await ProfileDataStore.load();
-    expect(stored?.fullName, 'Ahmed Abouzeid');
-    expect(stored?.heightCm, 178);
+    final ProfileData stored = await ProfileDataStore.load();
+    expect(stored.fullName, 'Ahmed Abouzeid');
+    expect(stored.heightCm, 178);
     expect(calls.requests.length, 1);
   });
 
@@ -224,6 +224,6 @@ void main() {
     await ProfileDataStore.save(_fullProfile);
 
     expect(calls.requests, isEmpty);
-    expect((await ProfileDataStore.load())?.targetWeightKg, 75);
+    expect((await ProfileDataStore.load()).targetWeightKg, 75);
   });
 }
