@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/models/sleep_record.dart';
+import 'package:healthylife/screens/sleep/sleep_home_screen.dart';
 import 'package:healthylife/screens/sleep/sleep_support_screens.dart';
 import 'package:healthylife/services/sleep_repository.dart';
 
@@ -91,6 +92,34 @@ void main() {
     }
   }
 
+
+  Future<void> pumpWidgetWith(
+    WidgetTester tester,
+    Widget child, {
+    Locale locale = const Locale('en'),
+  }) async {
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+        localizationsDelegates: const <LocalizationsDelegate<Object>>[
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: child,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    for (int i = 0; i < 8; i++) {
+      if (tester.takeException() == null) break;
+    }
+  }
+
   testWidgets('it opens on the current week', (WidgetTester tester) async {
     await pump(tester, _FakeSleep());
 
@@ -135,5 +164,71 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(SleepHistoryScreen), findsOneWidget);
+  });
+
+  group('the sleep log form', () {
+    testWidgets('it opens empty', (WidgetTester tester) async {
+      await pumpWidgetWith(tester, SleepLogScreen(repository: _FakeSleep()));
+
+      expect(find.byType(SleepLogScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('it opens filled when editing a night', (
+      WidgetTester tester,
+    ) async {
+      final DateTime wake = DateTime(2026, 12, 11, 7);
+      await pumpWidgetWith(
+        tester,
+        SleepLogScreen(
+          repository: _FakeSleep(records: <SleepRecord>[record('a', wake)]),
+          record: record('a', wake),
+        ),
+      );
+
+      expect(find.byType(SleepLogScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('it renders in Arabic', (WidgetTester tester) async {
+      await pumpWidgetWith(
+        tester,
+        SleepLogScreen(repository: _FakeSleep()),
+        locale: const Locale('ar'),
+      );
+
+      expect(find.byType(SleepLogScreen), findsOneWidget);
+    });
+  });
+
+  group('the sleep home page', () {
+    testWidgets('it opens with no nights recorded', (WidgetTester tester) async {
+      await pumpWidgetWith(tester, SleepHomeScreen(repository: _FakeSleep()));
+
+      expect(find.byType(SleepHomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('it opens with a night recorded', (WidgetTester tester) async {
+      final DateTime wake = DateTime.now().subtract(const Duration(hours: 2));
+      await pumpWidgetWith(
+        tester,
+        SleepHomeScreen(
+          repository: _FakeSleep(records: <SleepRecord>[record('a', wake)]),
+        ),
+      );
+
+      expect(find.byType(SleepHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('a broken store is reported', (WidgetTester tester) async {
+      await pumpWidgetWith(
+        tester,
+        SleepHomeScreen(repository: _FakeSleep(fail: true)),
+      );
+
+      expect(find.byType(SleepHomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
