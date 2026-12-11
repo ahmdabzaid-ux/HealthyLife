@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/water_entry.dart';
-import '../../services/local_water_repository.dart';
+import '../../services/repositories.dart';
 import '../../services/water_repository.dart';
 import '../common/day_watcher.dart';
 import 'water_support_screens.dart';
@@ -18,7 +18,7 @@ import '../../services/app_feedback.dart';
 /// It intentionally does not create a sixth global bottom-navigation tab.
 class WaterHomeScreen extends StatefulWidget {
   WaterHomeScreen({super.key, WaterRepository? repository})
-    : repository = repository ?? LocalWaterRepository();
+    : repository = repository ?? createWaterRepository();
 
   final WaterRepository repository;
 
