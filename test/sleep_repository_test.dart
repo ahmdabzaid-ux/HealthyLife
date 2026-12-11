@@ -12,8 +12,18 @@ void main() {
 
   late LocalSleepRepository repository;
   final DateTime now = DateTime.now();
-  final DateTime bed = DateTime(now.year, now.month, now.day - 1, 23);
-  final DateTime wake = DateTime(now.year, now.month, now.day, 7);
+
+  // The fixture night has to be one that has already finished. LocalSleepRepository
+  // refuses a wake-up time in the future, and the old fixture ("yesterday 23:00 to
+  // today 07:00") was in the future every time the suite ran between midnight and
+  // 07:00, so these tests passed or failed depending on the hour of the run.
+  //
+  // The night now ends two mornings ago, so the wake-up time is in the past at
+  // every hour of every day. Only the calendar date moves with the run; no
+  // assertion below looks at today's date, and the guard test at the top of the
+  // file keeps the fixture honest.
+  final DateTime bed = DateTime(now.year, now.month, now.day - 2, 23);
+  final DateTime wake = DateTime(now.year, now.month, now.day - 1, 7);
 
   setUp(() {
     SecureStore.instance = InMemorySecureStore();
@@ -23,6 +33,14 @@ void main() {
   });
 
   group('records', () {
+    test('the fixture night has already finished', () {
+      // Why the rest of this file cannot depend on the hour: the wake-up time is
+      // always in the past, and the repository only rejects a future one.
+      expect(wake.isAfter(DateTime.now()), isFalse);
+      expect(wake.isAfter(bed), isTrue);
+      expect(wake.difference(bed).inHours, 8);
+    });
+
     test('a record is stored with trimmed notes', () async {
       final SleepRecord record = await repository.addRecord(
         startAt: bed,
