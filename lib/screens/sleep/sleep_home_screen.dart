@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/sleep_record.dart';
+import '../../services/api/server_pull.dart';
 import '../../services/repositories.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_support_screens.dart';
@@ -37,6 +38,13 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  /// Pull to refresh: bring in what the account has on the server, then read
+  /// the device again. A failed pull leaves the device as it was.
+  Future<void> _refresh() async {
+    await ServerPull.instance.pullAll();
+    await _load();
   }
 
   Future<void> _load() async {
@@ -129,7 +137,7 @@ class _SleepHomeScreenState extends State<SleepHomeScreen> {
           top: false,
           bottom: false,
           child: RefreshIndicator(
-            onRefresh: _load,
+            onRefresh: _refresh,
             color: sleepBlue,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),

@@ -14,6 +14,7 @@ import 'api_exception.dart';
 import 'api_routes.dart';
 import 'api_tokens.dart';
 import 'local_account_upgrade.dart';
+import 'server_pull.dart';
 
 /// What one password action did, in the server's own words.
 ///
@@ -448,6 +449,18 @@ class ApiAuthService implements AuthService {
     // and the account id is what the local stores are namespaced by.
     await AccountScope.claimLegacyData(scope);
     await _syncReminders();
+    await _pullFromServer();
+  }
+
+  /// Brings in what the account already has on the server, so the first screen
+  /// shows the account and not an empty device. A slow or missing network must
+  /// not hold the sign-in, so the wait is capped and a failure is only logged.
+  Future<void> _pullFromServer() async {
+    try {
+      await ServerPull.instance.pullAll().timeout(ServerPull.signInBudget);
+    } catch (error) {
+      AppLog.warn('lib/services/api/api_auth_service.dart', error);
+    }
   }
 
   /// Points the local stores at this account's records and returns the id they

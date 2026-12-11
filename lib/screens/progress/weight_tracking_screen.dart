@@ -14,6 +14,7 @@ import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 import '../../widgets/app_page_header.dart';
 import '../../services/app_feedback.dart';
+import '../../services/api/server_pull.dart';
 
 part 'weight_entry_sheets.dart';
 part 'weight_chart.dart';
@@ -99,6 +100,13 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  /// Pull to refresh: bring in what the account has on the server, then read
+  /// the device again. A failed pull leaves the device as it was.
+  Future<void> _refresh() async {
+    await ServerPull.instance.pullAll();
+    await _load();
   }
 
   Future<void> _load() async {
@@ -246,7 +254,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? _buildError()
-          : RefreshIndicator(onRefresh: _load, child: _buildBody()),
+          : RefreshIndicator(onRefresh: _refresh, child: _buildBody()),
     );
   }
 
