@@ -50,7 +50,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _emailController.dispose();
-    super.dispose();
     _passwordController.dispose();
     super.dispose();
   }
