@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/cardio_session.dart';
 import '../../models/workout_models.dart';
 import '../../services/cardio_session_repository.dart';
-import '../../services/local_cardio_session_repository.dart';
+import '../../services/repositories.dart';
 import '../../services/local_weight_repository.dart';
 import '../../services/weight_repository.dart';
 import '../../services/workout_catalog.dart';
@@ -66,7 +66,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
   @override
   void initState() {
     super.initState();
-    _cardio = widget.cardioRepository ?? LocalCardioSessionRepository();
+    _cardio = widget.cardioRepository ?? createCardioRepository();
     _weights = widget.weightRepository ?? LocalWeightRepository();
     _load();
   }

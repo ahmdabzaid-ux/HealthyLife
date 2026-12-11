@@ -1,5 +1,8 @@
+import 'api/server_cardio_repository.dart';
 import 'api/server_sleep_repository.dart';
 import 'api/server_water_repository.dart';
+import 'cardio_session_repository.dart';
+import 'local_cardio_session_repository.dart';
 import 'local_sleep_repository.dart';
 import 'local_water_repository.dart';
 import 'sleep_repository.dart';
@@ -16,3 +19,6 @@ WaterRepository createWaterRepository() =>
 
 SleepRepository createSleepRepository() =>
     ServerSleepRepository(local: LocalSleepRepository());
+
+CardioSessionRepository createCardioRepository() =>
+    ServerCardioRepository(local: LocalCardioSessionRepository());
