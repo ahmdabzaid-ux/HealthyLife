@@ -310,4 +310,8 @@ const Map<String, List<String>> appStringsEL = <String, List<String>>{
       ],
   'home_cards_0': ['EN | ع', 'ع | EN'],
   'lb': ['lb', 'رطل'],
+  'enterVerificationCode': [
+    'Enter the 6-digit code',
+    'أدخل كود التحقق المكوّن من 6 أرقام',
+  ],
 };

@@ -29,7 +29,7 @@ const Account _account = Account(
 
 /// A stand-in account service, so these tests say only whether someone is
 /// signed in.
-class _FakeAuth implements AuthService {
+class _FakeAuth extends AuthService {
   _FakeAuth(this.account);
 
   final Account? account;

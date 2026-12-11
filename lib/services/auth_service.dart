@@ -75,8 +75,9 @@ enum AuthError {
   tooManyAttempts,
 
   /// The account was created on the server but is not usable until the code
-  /// the API emailed is confirmed. The sign-up screen shows the server's
-  /// message; the app has no screen for the code yet.
+  /// the API emailed is confirmed with
+  /// [AuthService.verifyRegistrationOtp]. The sign-up screen opens the code
+  /// screen for it.
   registrationPendingVerification,
 }
 
@@ -157,6 +158,22 @@ abstract class AuthService {
     required String dateOfBirth,
     required String password,
   });
+
+  /// Confirms the six-digit code the account service emailed after sign-up,
+  /// and signs the account in when the code is right.
+  ///
+  /// A service that creates accounts on the device has no code step, so the
+  /// default answer is a plain failure. No screen shows it: such a service
+  /// never reports [AuthError.registrationPendingVerification].
+  Future<AuthResult> verifyRegistrationOtp({
+    required String email,
+    required String otp,
+  }) async => const AuthResult(ok: false, error: AuthError.unknown);
+
+  /// Asks the account service to email a new registration code.
+  Future<AuthResult> resendRegistrationOtp({required String email}) async =>
+      const AuthResult(ok: false, error: AuthError.unknown);
+
   Future<bool> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -388,6 +405,18 @@ class LocalAuthService implements AuthService {
     await _syncReminders();
     return AuthResult(ok: true, account: account);
   }
+
+  /// On-device accounts are created in one step: the sign-up itself finishes,
+  /// so there is never a code to confirm or to send again.
+  @override
+  Future<AuthResult> verifyRegistrationOtp({
+    required String email,
+    required String otp,
+  }) async => const AuthResult(ok: false, error: AuthError.unknown);
+
+  @override
+  Future<AuthResult> resendRegistrationOtp({required String email}) async =>
+      const AuthResult(ok: false, error: AuthError.unknown);
 
   @override
   Future<bool> changePassword({

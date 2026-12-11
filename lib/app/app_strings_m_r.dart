@@ -474,4 +474,10 @@ const Map<String, List<String>> appStringsMR = <String, List<String>>{
     'Your goal is to stay around {0} lb. The bar measures how close you are, not how much you lose.',
     'هدفك أن تبقى قريبًا من {0} رطل. الشريط يقيس قربك من الهدف لا مقدار النزول.',
   ],
+  'resendCode': ['Resend code', 'إعادة إرسال الكود'],
+  'resendCodeIn': ['Resend code in {0}', 'إعادة الإرسال بعد {0}'],
+  'resendFailed': [
+    'Could not send a new code. Try again.',
+    'تعذر إرسال كود جديد. حاول مرة أخرى.',
+  ],
 };

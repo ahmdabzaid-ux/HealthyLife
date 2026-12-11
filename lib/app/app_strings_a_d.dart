@@ -451,4 +451,12 @@ const Map<String, List<String>> appStringsAD = <String, List<String>>{
   'app_theme_mode_1': ['Dark', 'غامق'],
   'app_theme_mode_2': ['System', 'حسب النظام'],
   'app_page_header_0': ['Back', 'رجوع'],
+  'codeRejected': [
+    'The code is not correct or has expired. Request a new one and try again.',
+    'الكود غير صحيح أو انتهت صلاحيته. اطلب كودًا جديدًا ثم حاول مرة أخرى.',
+  ],
+  'codeResent': [
+    'A new code was sent to your email.',
+    'تم إرسال كود جديد إلى بريدك الإلكتروني.',
+  ],
 };

@@ -236,11 +236,11 @@ class ApiAuthService implements AuthService {
 
   /// Registers the account on the server.
   ///
-  /// The API is two steps: register, then confirm the code it emails. The app
-  /// signs up in one step and has no screen for the code, so this returns
-  /// [AuthError.registrationPendingVerification] with the server's message,
-  /// and the account is usable after the code is confirmed. That gap is
-  /// reported; nothing here pretends the sign-up finished.
+  /// The API is two steps: register, then confirm the code it emails. A
+  /// successful first step returns [AuthError.registrationPendingVerification]
+  /// with the server's message and no tokens, and the sign-up screen opens
+  /// [RegistrationOtpScreen] for the code. Nothing here pretends the sign-up
+  /// finished before the code is confirmed.
   @override
   Future<AuthResult> signUp({
     required String firstName,
@@ -290,6 +290,75 @@ class ApiAuthService implements AuthService {
         ok: false,
         error: mapped,
         message: mapped == AuthError.unknown ? error.message : null,
+      );
+    } catch (error) {
+      AppLog.warn('lib/services/api/api_auth_service.dart', error);
+      return const AuthResult(ok: false, error: AuthError.unknown);
+    }
+  }
+
+  /// Confirms the code the register step emailed, and signs the account in.
+  ///
+  /// This is the half that makes the account usable: the answer carries the
+  /// same access and refresh tokens [signIn] gets, so the session starts here
+  /// exactly as it does after a sign-in.
+  @override
+  Future<AuthResult> verifyRegistrationOtp({
+    required String email,
+    required String otp,
+  }) async {
+    try {
+      final ApiResponse response = await _client.post(
+        ApiRoutes.verifyRegistrationOtp,
+        body: <String, String>{'email': email.trim(), 'otp': otp.trim()},
+      );
+      final _ApiSession? session = _sessionFrom(
+        response.json,
+        email: email.trim(),
+      );
+      if (session == null) {
+        // A 200 without a token is not a signed-in account. The server's own
+        // sentence is what the screen shows.
+        AppLog.warn(
+          'lib/services/api/api_auth_service.dart',
+          'the registration code was accepted without an access token',
+        );
+        return AuthResult(
+          ok: false,
+          error: AuthError.unknown,
+          message: _infoMessage(response),
+        );
+      }
+      await _startSession(session, rememberMe: true);
+      return AuthResult(ok: true, account: session.account);
+    } on ApiException catch (error) {
+      // A wrong or expired code is a 400 whose message the user needs as it
+      // was written: "الكود غير صحيح أو انتهت صلاحيته".
+      return AuthResult(
+        ok: false,
+        error: _authErrorFor(error),
+        message: error.message,
+      );
+    } catch (error) {
+      AppLog.warn('lib/services/api/api_auth_service.dart', error);
+      return const AuthResult(ok: false, error: AuthError.unknown);
+    }
+  }
+
+  /// Asks the API to email a new registration code for the same address.
+  @override
+  Future<AuthResult> resendRegistrationOtp({required String email}) async {
+    try {
+      final ApiResponse response = await _client.post(
+        ApiRoutes.resendRegistrationOtp,
+        body: <String, String>{'email': email.trim()},
+      );
+      return AuthResult(ok: true, message: _infoMessage(response));
+    } on ApiException catch (error) {
+      return AuthResult(
+        ok: false,
+        error: _authErrorFor(error),
+        message: error.message,
       );
     } catch (error) {
       AppLog.warn('lib/services/api/api_auth_service.dart', error);
