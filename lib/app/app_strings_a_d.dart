@@ -451,6 +451,10 @@ const Map<String, List<String>> appStringsAD = <String, List<String>>{
   'app_theme_mode_1': ['Dark', 'غامق'],
   'app_theme_mode_2': ['System', 'حسب النظام'],
   'app_page_header_0': ['Back', 'رجوع'],
+  'accountConfirmedButSetupFailed': [
+    'Your email is confirmed, but the app could not finish setting up the account. Try signing in again.',
+    'تم تأكيد بريدك الإلكتروني، لكن تعذر على التطبيق إكمال إعداد الحساب. حاول تسجيل الدخول مرة أخرى.',
+  ],
   'codeRejected': [
     'The code is not correct or has expired. Request a new one and try again.',
     'الكود غير صحيح أو انتهت صلاحيته. اطلب كودًا جديدًا ثم حاول مرة أخرى.',

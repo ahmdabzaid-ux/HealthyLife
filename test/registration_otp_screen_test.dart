@@ -171,6 +171,54 @@ void main() {
     await leaveScreen(tester);
   });
 
+  testWidgets('Arabic-Indic digits are accepted and sent as Latin', (
+    WidgetTester tester,
+  ) async {
+    sizeAsPhone(tester);
+    await pumpScreen(tester);
+
+    await enterCode(tester, '١٢٣٤٥٦');
+    await tapVerify(tester);
+
+    expect(auth().verifyCalls, 1);
+    expect(auth().lastOtp, '123456');
+
+    await leaveScreen(tester);
+  });
+
+  testWidgets('a pasted code keeps its six digits and nothing else', (
+    WidgetTester tester,
+  ) async {
+    sizeAsPhone(tester);
+    await pumpScreen(tester);
+
+    // What a paste from an email or a password manager can look like.
+    await enterCode(tester, '12-34 56');
+    await tapVerify(tester);
+
+    expect(auth().verifyCalls, 1);
+    expect(auth().lastOtp, '123456');
+
+    await leaveScreen(tester);
+  });
+
+  testWidgets('the field stops at six digits', (WidgetTester tester) async {
+    sizeAsPhone(tester);
+    await pumpScreen(tester);
+
+    await enterCode(tester, '1234567');
+
+    expect(
+      tester
+          .widget<TextField>(onCodeScreen(find.byType(TextField)))
+          .controller
+          ?.text,
+      '123456',
+    );
+
+    await leaveScreen(tester);
+  });
+
   testWidgets('a confirmed code hands the account back to the sign-up', (
     WidgetTester tester,
   ) async {

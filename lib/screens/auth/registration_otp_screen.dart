@@ -96,6 +96,9 @@ class _RegistrationOtpScreenState extends State<RegistrationOtpScreen> {
   }
 
   Future<void> _verify() async {
+    // The keyboard's done key and the button can both ask while the first
+    // answer is still on its way.
+    if (_isVerifying) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _errorMessage = null;
@@ -119,7 +122,19 @@ class _RegistrationOtpScreenState extends State<RegistrationOtpScreen> {
         return;
       }
 
-      await widget.onVerified();
+      // The code was accepted and the account is signed in from here. A
+      // failure in the hand-over is not a wrong code, so it is not reported as
+      // one: the user is told what actually happened and what to do next.
+      try {
+        await widget.onVerified();
+      } catch (error) {
+        AppLog.warn('registration code', error);
+        if (mounted) {
+          setState(() {
+            _errorMessage = tr(context, 'accountConfirmedButSetupFailed');
+          });
+        }
+      }
     } catch (error) {
       AppLog.warn('registration code', error);
       if (mounted) {
