@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:healthylife/app/app_palette.dart';
+import 'package:healthylife/app/app_theme.dart';
 import 'package:healthylife/screens/auth/registration_otp_screen.dart';
 import 'package:healthylife/screens/auth/sign_up_screen.dart';
 import 'package:healthylife/services/account_scope.dart';
@@ -195,6 +197,52 @@ void main() {
     expect(find.text('تأكيد بريدك الإلكتروني'), findsOneWidget);
     expect(find.textContaining('ahmed@example.com'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await leaveScreen(tester);
+  });
+
+  testWidgets('in dark mode it sits on the dark surface with light text', (
+    WidgetTester tester,
+  ) async {
+    sizeAsPhone(tester);
+    // main.dart sets the palette for the theme it is about to show; the plain
+    // colour constants the layout reads follow it from there.
+    AppPalette.current = AppPalette.dark;
+    addTearDown(() => AppPalette.current = AppPalette.light);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+        localizationsDelegates: const <LocalizationsDelegate<Object>>[
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.dark,
+        themeAnimationDuration: Duration.zero,
+        home: RegistrationOtpScreen(
+          email: 'ahmed@example.com',
+          onVerified: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      AppPalette.dark.surface,
+    );
+    expect(
+      tester.widget<Text>(find.text('Verify your email')).style?.color,
+      AppPalette.dark.text,
+    );
+    expect(
+      tester.widget<Text>(find.text('Resend code in 1:00')).style?.color,
+      isNot(AppPalette.dark.surface),
+    );
 
     await leaveScreen(tester);
   });
