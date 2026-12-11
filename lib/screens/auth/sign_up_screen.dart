@@ -121,9 +121,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       if (!result.ok) {
         setState(() {
-          _errorMessage = result.error == AuthError.emailExists
-              ? tr(context, 'emailExists')
-              : tr(context, 'signUpFailed');
+          _errorMessage =
+              result.message ??
+              (result.error == AuthError.emailExists
+                  ? tr(context, 'emailExists')
+                  : tr(context, 'signUpFailed'));
         });
         return;
       }

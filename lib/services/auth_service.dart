@@ -73,6 +73,11 @@ enum AuthError {
 
   /// Too many wrong attempts in a row: the sign-in is paused for a moment.
   tooManyAttempts,
+
+  /// The account was created on the server but is not usable until the code
+  /// the API emailed is confirmed. The sign-up screen shows the server's
+  /// message; the app has no screen for the code yet.
+  registrationPendingVerification,
 }
 
 class AuthResult {
@@ -80,11 +85,18 @@ class AuthResult {
     required this.ok,
     this.error = AuthError.none,
     this.account,
+    this.message,
   });
 
   final bool ok;
   final AuthError error;
   final Account? account;
+
+  /// What the account service said, in its own words, when it said something
+  /// the app has no string for: an Arabic validation message, or the note that
+  /// the sign-up still needs its emailed code. Null when [error] is one the
+  /// app already translates.
+  final String? message;
 }
 
 /// Authentication seam.

@@ -92,9 +92,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!result.ok) {
         setState(() {
-          _errorMessage = result.error == AuthError.tooManyAttempts
-              ? _pausedMessage()
-              : tr(context, 'invalidCredentials');
+          _errorMessage =
+              result.message ??
+              (result.error == AuthError.tooManyAttempts
+                  ? _pausedMessage()
+                  : tr(context, 'invalidCredentials'));
         });
         return;
       }
