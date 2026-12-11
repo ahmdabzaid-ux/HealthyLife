@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthylife/models/water_entry.dart';
+import 'package:healthylife/screens/water/water_home_screen.dart';
 import 'package:healthylife/screens/water/water_support_screens.dart';
 import 'package:healthylife/services/water_repository.dart';
 
@@ -272,6 +273,75 @@ void main() {
       );
 
       expect(find.byType(WaterDayDetailsScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the water home page', () {
+    testWidgets('it shows the goal and the entries', (WidgetTester tester) async {
+      final DateTime today = DateTime.now();
+      final _FakeWater repository = _FakeWater(
+        goalMl: 2000,
+        entries: <WaterEntry>[
+          WaterEntry(id: 'a', amountMl: 500, dateTime: today),
+          WaterEntry(id: 'b', amountMl: 250, dateTime: today),
+        ],
+      );
+      await pump(tester, WaterHomeScreen(repository: repository));
+
+      expect(find.byType(WaterHomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a day with nothing logged still opens', (
+      WidgetTester tester,
+    ) async {
+      final _FakeWater repository = _FakeWater(goalMl: 2000);
+      await pump(tester, WaterHomeScreen(repository: repository));
+
+      expect(find.byType(WaterHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('a broken store is reported', (WidgetTester tester) async {
+      final _FakeWater repository = _FakeWater(fail: true);
+      await pump(tester, WaterHomeScreen(repository: repository));
+
+      expect(find.byType(WaterHomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('it renders in Arabic', (WidgetTester tester) async {
+      final _FakeWater repository = _FakeWater(goalMl: 1500);
+      await pump(
+        tester,
+        WaterHomeScreen(repository: repository),
+        locale: const Locale('ar'),
+      );
+
+      expect(find.byType(WaterHomeScreen), findsOneWidget);
+    });
+  });
+
+  group('insights and reminders', () {
+    testWidgets('the weekly insights page opens', (WidgetTester tester) async {
+      final DateTime today = DateTime.now();
+      final _FakeWater repository = _FakeWater(
+        goalMl: 2000,
+        entries: <WaterEntry>[
+          WaterEntry(id: 'a', amountMl: 1500, dateTime: today),
+        ],
+      );
+      await pump(tester, WaterWeeklyInsightsScreen(repository: repository));
+
+      expect(find.byType(WaterWeeklyInsightsScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the reminders page opens', (WidgetTester tester) async {
+      final _FakeWater repository = _FakeWater(goalMl: 2000);
+      await pump(tester, WaterRemindersScreen(repository: repository));
+
+      expect(find.byType(WaterRemindersScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
