@@ -15,7 +15,9 @@ abstract final class ApiRoutes {
   static const String verifyOtp = '/api/Auth/verify-otp';
   static const String resetPassword = '/api/Auth/reset-password';
 
-  // Cardio: one row per session, plus the day and week summaries.
+  // Cardio is written per session only: POST /api/Cardio creates one,
+  // PUT/DELETE /api/Cardio/{id} replace and remove one. The day total below is
+  // read-only for us; nothing writes it, so a session is never counted twice.
   static const String cardio = '/api/Cardio';
   static const String cardioToday = '/api/Cardio/today';
   static const String cardioWeekly = '/api/Cardio/weekly';
