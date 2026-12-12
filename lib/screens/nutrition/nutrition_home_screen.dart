@@ -10,6 +10,8 @@ import '../../services/nutrition_photo_store.dart';
 import '../../services/nutrition_repository.dart';
 import '../common/day_watcher.dart';
 import 'nutrition_add_food_sheet.dart';
+import 'nutrition_barcode_screen.dart';
+import 'nutrition_plan_section.dart';
 import 'nutrition_support_screens.dart';
 import 'nutrition_ui.dart';
 import '../../app/app_palette.dart';
@@ -51,6 +53,11 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   bool _started = false;
   Map<String, FoodItem> _foodsById = <String, FoodItem>{};
   final Set<String> _photosBeingRead = <String>{};
+
+  /// 0 = the log, 1 = today's plan.
+  int _tab = 0;
+  NutritionDayPlan? _plan;
+  bool _planBusy = false;
 
   @override
   void initState() {
@@ -102,14 +109,17 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   static double? _positiveOrNull(double? value) =>
       value == null || value <= 0 ? null : value;
 
-  Future<void> _load() async {
+  /// [quiet] reloads without blanking the screen, for a change the user just
+  /// made and is watching.
+  Future<void> _load({bool quiet = false}) async {
     setState(() {
-      _loading = true;
+      if (!quiet) _loading = true;
       _error = null;
     });
     try {
       final entries = await widget.repository.getEntriesForDate(_selectedDate);
       final targets = await widget.repository.getTargetsForDate(_selectedDate);
+      final plan = await widget.repository.getMealPlan(_selectedDate);
       // The stored entry keeps an English name snapshot; resolve the current
       // name in the app language so the log matches the food list.
       final foods = <String, FoodItem>{};
@@ -125,6 +135,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       setState(() {
         _entries = entries;
         _targets = targets;
+        _plan = plan;
         _foodsById = foods;
         _loading = false;
       });
@@ -203,7 +214,21 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
         await _quickCalories(mealId);
       case NutritionAddFoodChoice.photo:
         await _addFoodFromPhoto(mealId);
+      case NutritionAddFoodChoice.barcode:
+        await _addFoodFromBarcode(mealId);
     }
+  }
+
+  /// Barcodes are the fourth way in. Nothing looks a barcode up yet, so the
+  /// screen asks for the number and hands the user to the manual entry with it.
+  Future<void> _addFoodFromBarcode(String mealId) async {
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => NutritionBarcodeScreen(date: _selectedDate),
+      ),
+    );
+    if (!mounted || code == null) return;
+    await _quickCalories(mealId, note: code);
   }
 
   Future<void> _searchFood(String mealId) async {
@@ -406,13 +431,14 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     await _load();
   }
 
-  Future<void> _quickCalories(String mealId) async {
+  Future<void> _quickCalories(String mealId, {String? note}) async {
     final result = await Navigator.of(context).push<Object?>(
       MaterialPageRoute<Object?>(
         builder: (_) => NutritionQuickCaloriesScreen(
           repository: widget.repository,
           date: _selectedDate,
           mealId: mealId,
+          initialNote: note,
         ),
       ),
     );
@@ -570,12 +596,8 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     watchAppPalette(context);
 
     _dayWatcher.scheduleCheck();
-    final calories = _sumCalories(_entries);
-    final calorieGoal = _positiveOrNull(_targets?.caloriesKcal);
-    final remaining = calorieGoal == null ? null : calorieGoal - calories;
     final isToday =
         nutritionDateKey(_selectedDate) == nutritionDateKey(DateTime.now());
-    final missingCalories = _missing(_entries, (values) => values.caloriesKcal);
     return Theme(
       data: nutritionTheme(),
       child: Scaffold(
@@ -633,12 +655,55 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                 message: tr(context, 'couldNotLoadYourNutritionRecords'),
                 onRetry: _load,
               )
-            : RefreshIndicator(
-                onRefresh: _load,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
-                  children: <Widget>[
+            : Column(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
+                    child: NutritionMealsTabs(
+                      index: _tab,
+                      onChanged: (index) => setState(() => _tab = index),
+                    ),
+                  ),
+                  Expanded(
+                    child: IndexedStack(
+                      index: _tab,
+                      children: <Widget>[
+                        _mealsTab(isToday),
+                        _planTab(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  /// The log: what is left today, the day, the calories, and the meals.
+  Widget _mealsTab(bool isToday) {
+    final calories = _sumCalories(_entries);
+    final calorieGoal = _positiveOrNull(_targets?.caloriesKcal);
+    final missingCalories = _missing(_entries, (values) => values.caloriesKcal);
+    // The plan carries what is left when there is one; without a plan the goal
+    // is the only reference, and like the plan it never goes below zero.
+    final remaining = calorieGoal == null
+        ? null
+        : _plan?.remainingCaloriesKcal ??
+              (calories >= calorieGoal ? 0.0 : calorieGoal - calories);
+    return RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
+      children: <Widget>[
+        NutritionLeftTodayCard(
+          remainingKcal: remaining,
+          suggestionName: _suggestion?.name,
+          suggestionKcal: _suggestion?.caloriesKcal,
+          onRefresh: _load,
+          onOpenSuggestion: () => setState(() => _tab = 1),
+        ),
+        const SizedBox(height: 4),
                     _dateNavigation(isToday),
                     const SizedBox(height: 12),
                     NutritionCard(
@@ -679,44 +744,6 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                                         fontWeight: FontWeight.w900,
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      tr(context, 'remaining'),
-                                      style: TextStyle(
-                                        color: nutritionMuted,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    Text(
-                                      calorieGoal == null
-                                          ? tr(context, 'setYourGoal')
-                                          : nutritionAmount(
-                                              context,
-                                              remaining,
-                                              'kcal',
-                                            ),
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                        color:
-                                            remaining != null && remaining < 0
-                                            ? appPalette.red
-                                            : nutritionBlue,
-                                      ),
-                                    ),
-                                    if (calorieGoal != null &&
-                                        remaining != null &&
-                                        remaining < 0)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: Text(
-                                          tr(context, 'targetExceeded'),
-                                          style: TextStyle(
-                                            color: nutritionMuted,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                      ),
                                     if (missingCalories > 0)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 6),
@@ -889,11 +916,122 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                       icon: const Icon(Icons.insights_rounded),
                       label: Text(tr(context, 'reviewWeeklySummary')),
                     ),
-                  ],
-                ),
-              ),
-      ),
+      ],
+    ),
     );
+  }
+
+  /// The plan: today's target, what is eaten of it, and every meal's dishes.
+  Widget _planTab() => RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
+      children: <Widget>[
+        NutritionTodayPlanView(
+          plan: _plan,
+          busy: _planBusy,
+          emptyMessage: _planEmptyMessage,
+          canGenerate: _hasCalorieGoal,
+          onGenerate: _generatePlan,
+          onToggleItem: _togglePlanItem,
+          onMarkMeal: _markMealEaten,
+        ),
+      ],
+    ),
+  );
+
+  bool get _hasCalorieGoal => _positiveOrNull(_targets?.caloriesKcal) != null;
+
+  String get _planEmptyMessage => _hasCalorieGoal
+      ? tr(context, 'planNeedsFoods')
+      : tr(context, 'planNeedsCalorieGoal');
+
+  /// The one dish the "what's left today" card offers: the first dish of the
+  /// plan that is still to be eaten and fits in what is left of the day. With
+  /// no plan, the last thing logged is the closest honest guess.
+  _PlanSuggestion? get _suggestion {
+    final plan = _plan;
+    if (plan != null && !plan.isEmpty) {
+      final item = plan.firstNotEatenThatFits() ?? plan.firstNotEaten;
+      if (item != null) {
+        return _PlanSuggestion(
+          name: item.nameFor(_languageCode),
+          caloriesKcal: item.caloriesKcal,
+        );
+      }
+    }
+    if (_entries.isEmpty) return null;
+    final newestFirst = List<NutritionLogEntry>.of(_entries)
+      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    final last = newestFirst.first;
+    return _PlanSuggestion(
+      name: _entryTitle(last),
+      caloriesKcal: last.nutrientsSnapshot.caloriesKcal,
+    );
+  }
+
+  Future<void> _generatePlan() async {
+    setState(() => _planBusy = true);
+    try {
+      final plan = await widget.repository.generateMealPlan(_selectedDate);
+      if (!mounted) return;
+      setState(() => _plan = plan);
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
+      if (mounted) _message(tr(context, 'couldNotBuildThePlan'));
+    } finally {
+      if (mounted) setState(() => _planBusy = false);
+    }
+  }
+
+  /// One dish eaten or not. The repository writes or removes the entry with it,
+  /// so the log and the plan stay in step.
+  Future<void> _togglePlanItem(NutritionPlanItem item) async {
+    setState(() => _planBusy = true);
+    try {
+      final plan = await widget.repository.setMealPlanItemEaten(
+        date: _selectedDate,
+        itemId: item.id,
+        isEaten: !item.isEaten,
+      );
+      if (!mounted) return;
+      setState(() => _plan = plan);
+      await _load(quiet: true);
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
+      if (mounted) _message(tr(context, 'couldNotSaveThisChange'));
+    } finally {
+      if (mounted) setState(() => _planBusy = false);
+    }
+  }
+
+  /// The whole meal at once, one dish at a time, so each dish keeps its own
+  /// entry the way the plan screen shows it.
+  Future<void> _markMealEaten(String mealId) async {
+    final plan = _plan;
+    final meal = plan?.mealFor(mealId);
+    if (plan == null || meal == null) return;
+    setState(() => _planBusy = true);
+    try {
+      var updated = plan;
+      for (final item in meal.items) {
+        if (item.isEaten) continue;
+        updated = await widget.repository.setMealPlanItemEaten(
+          date: _selectedDate,
+          itemId: item.id,
+          isEaten: true,
+        );
+      }
+      if (!mounted) return;
+      setState(() => _plan = updated);
+      await _load(quiet: true);
+    } catch (error) {
+      AppLog.warn('lib/screens/nutrition/nutrition_home_screen.dart', error);
+      if (mounted) _message(tr(context, 'couldNotSaveThisChange'));
+    } finally {
+      if (mounted) setState(() => _planBusy = false);
+    }
   }
 
   String _entryTitle(NutritionLogEntry entry) => nutritionEntryTitle(
@@ -1013,7 +1151,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
                     color: nutritionPaleBlue,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(_mealIcon(mealId), color: nutritionBlue),
+                  child: Icon(nutritionMealIcon(mealId), color: nutritionBlue),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1190,16 +1328,12 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
     ),
   );
 
-  IconData _mealIcon(String mealId) {
-    switch (mealId) {
-      case 'breakfast':
-        return Icons.wb_sunny_outlined;
-      case 'lunch':
-        return Icons.lunch_dining_rounded;
-      case 'dinner':
-        return Icons.dinner_dining_rounded;
-      default:
-        return Icons.cookie_outlined;
-    }
-  }
+}
+
+/// The dish the "what's left today" card offers.
+class _PlanSuggestion {
+  const _PlanSuggestion({required this.name, this.caloriesKcal});
+
+  final String name;
+  final double? caloriesKcal;
 }

@@ -55,6 +55,32 @@ abstract class NutritionRepository {
   Future<NutritionTargets> getTargetsForDate(DateTime date);
   Future<void> saveTargets(NutritionTargets targets);
 
+  /// The active meal plan with the progress of [date] filled in, or null when
+  /// there is no plan yet: `GET /nutrition/meal-plan`.
+  ///
+  /// Like the backend, the plan itself is not per day: it is the plan the user
+  /// last generated, and what changes with the day is which dishes are already
+  /// eaten and how much of the goal is gone.
+  Future<NutritionDayPlan?> getMealPlan(DateTime date);
+
+  /// Builds a plan and makes it the active one:
+  /// `POST /nutrition/meal-plan/generate`.
+  ///
+  /// The backend builds it from the dishes the user picks for each meal; here
+  /// it is built from the foods the user already has.
+  Future<NutritionDayPlan> generateMealPlan(DateTime date);
+
+  /// Marks one dish eaten or not eaten on [date], and writes or removes the
+  /// matching entry the same way the backend writes its daily meal log:
+  /// `PUT /nutrition/meal-plan/items/{id}/eaten` `{isEaten}`.
+  ///
+  /// Returns the plan as it stands after the change.
+  Future<NutritionDayPlan> setMealPlanItemEaten({
+    required DateTime date,
+    required String itemId,
+    required bool isEaten,
+  });
+
   Future<FoodItem> saveCustomFood(FoodItem food);
   Future<void> deleteCustomFood(String foodId);
   Future<NutritionFoodSelection?> getLastUsedSelection(String foodId);

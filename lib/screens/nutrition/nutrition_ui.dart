@@ -216,6 +216,72 @@ String nutritionFormatMeal(String mealId, BuildContext context) {
   }
 }
 
+/// A barcode drawn as bars.
+///
+/// Material has `barcode_reader`, but it draws a handheld scanner, not a
+/// barcode. This draws the bars themselves, so the row that says "barcode"
+/// looks like one.
+class NutritionBarcodeIcon extends StatelessWidget {
+  const NutritionBarcodeIcon({
+    super.key,
+    required this.color,
+    this.width = 23,
+    this.height = 20,
+  });
+
+  final Color color;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: CustomPaint(painter: _NutritionBarcodePainter(color)),
+  );
+}
+
+class _NutritionBarcodePainter extends CustomPainter {
+  const _NutritionBarcodePainter(this.color);
+
+  final Color color;
+
+  /// Bar widths in units, with one unit of space after each bar.
+  static const List<int> _bars = <int>[2, 1, 1, 2, 1, 3, 1, 1, 2, 1, 2];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final units =
+        _bars.fold<int>(0, (sum, value) => sum + value) + _bars.length;
+    final unit = size.width / units;
+    var x = 0.0;
+    for (final bar in _bars) {
+      final barWidth = bar * unit;
+      canvas.drawRect(Rect.fromLTWH(x, 0, barWidth, size.height), paint);
+      x += barWidth + unit;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NutritionBarcodePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// The icon that stands for a meal, in the plan and in the log.
+IconData nutritionMealIcon(String mealId) {
+  switch (mealId) {
+    case 'breakfast':
+      return Icons.wb_sunny_outlined;
+    case 'lunch':
+      return Icons.lunch_dining_rounded;
+    case 'dinner':
+      return Icons.dinner_dining_rounded;
+    default:
+      return Icons.cookie_outlined;
+  }
+}
+
 const List<String> nutritionMealIds = <String>[
   'breakfast',
   'lunch',

@@ -182,7 +182,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('التحليل غير متاح'), findsOneWidget);
-    expect(find.text('وجبة بصورة'), findsOneWidget);
+    // Twice: the entry's own row, and the "what's left today" card, which
+    // offers the last logged dish when there is no plan.
+    expect(find.text('وجبة بصورة'), findsWidgets);
   });
 
   testWidgets(

@@ -118,6 +118,193 @@ class ServerNutritionRepository extends LocalNutritionRepository {
     return int.tryParse(foodId.substring(serverIdPrefix.length));
   }
 
+  // ------------------------------------------------------------ meal plan ---
+  //
+  // The plan is the backend's: `GET /api/nutrition/meal-plan` returns the
+  // active plan with the day's progress, `POST .../generate` builds one from
+  // the dishes picked for each meal, and `PUT .../items/{id}/eaten` marks one
+  // eaten or not. Every call falls back to the device's own plan when the
+  // server has nothing or cannot be reached, so the screen always has
+  // something honest to show.
+
+  @override
+  Future<NutritionDayPlan?> getMealPlan(DateTime date) async {
+    try {
+      final ApiResponse response = await _client.get(
+        ApiRoutes.nutritionMealPlan,
+      );
+      final NutritionDayPlan? remote = planFromServer(response.body);
+      if (remote != null) return remote;
+    } on ApiException catch (error) {
+      // No plan yet (404) or no server: the device answers.
+      AppLog.warn('lib/services/api/server_nutrition_repository.dart', error);
+    } catch (error) {
+      AppLog.warn('lib/services/api/server_nutrition_repository.dart', error);
+    }
+    return super.getMealPlan(date);
+  }
+
+  @override
+  Future<NutritionDayPlan> generateMealPlan(DateTime date) async {
+    final Map<String, Object>? body = await _generateBody();
+    if (body != null) {
+      try {
+        final ApiResponse response = await _client.post(
+          ApiRoutes.nutritionMealPlanGenerate,
+          body: body,
+          authenticated: true,
+        );
+        final NutritionDayPlan? remote = planFromServer(response.body);
+        if (remote != null) return remote;
+      } on ApiException catch (error) {
+        AppLog.warn(
+          'lib/services/api/server_nutrition_repository.dart',
+          error,
+        );
+      } catch (error) {
+        AppLog.warn(
+          'lib/services/api/server_nutrition_repository.dart',
+          error,
+        );
+      }
+    }
+    return super.generateMealPlan(date);
+  }
+
+  @override
+  Future<NutritionDayPlan> setMealPlanItemEaten({
+    required DateTime date,
+    required String itemId,
+    required bool isEaten,
+  }) async {
+    // A dish from the server is identified by the server's own row id; a dish
+    // from the device's plan has an id of its own and never looks numeric.
+    final int? serverItemId = int.tryParse(itemId);
+    if (serverItemId != null) {
+      try {
+        final ApiResponse response = await _client.put(
+          ApiRoutes.nutritionMealPlanItem(serverItemId),
+          body: <String, Object>{'isEaten': isEaten},
+        );
+        final NutritionDayPlan? remote = planFromServer(response.body);
+        if (remote != null) return remote;
+      } on ApiException catch (error) {
+        AppLog.warn(
+          'lib/services/api/server_nutrition_repository.dart',
+          error,
+        );
+      } catch (error) {
+        AppLog.warn(
+          'lib/services/api/server_nutrition_repository.dart',
+          error,
+        );
+      }
+    }
+    return super.setMealPlanItemEaten(
+      date: date,
+      itemId: itemId,
+      isEaten: isEaten,
+    );
+  }
+
+  /// The generate request the backend expects: the server ids of the dishes
+  /// picked for each meal. Null when fewer than three server foods are known,
+  /// because a plan needs a dish in every meal.
+  Future<Map<String, Object>?> _generateBody() async {
+    final List<int> ids = <int>[];
+    for (final FoodItem food in (await _cachedFoods()).values) {
+      final int? id = serverFoodId(food.id);
+      if (id != null) ids.add(id);
+    }
+    if (ids.length < 3) return null;
+    final int perMeal = (ids.length / 3).ceil().clamp(1, 3);
+    Map<String, Object> meal(int start) => <String, Object>{
+      'foodItemIds': ids.skip(start).take(perMeal).toList(),
+    };
+    return <String, Object>{
+      'breakfast': meal(0),
+      'lunch': meal(perMeal),
+      'dinner': meal(perMeal * 2),
+    };
+  }
+
+  /// One `MealPlanDto` as the app's plan, or null when the answer carries no
+  /// plan. The server works out which dishes are eaten and how much is left,
+  /// so those are read as they arrive rather than recomputed here.
+  static NutritionDayPlan? planFromServer(Object? body) {
+    if (body is! Map) return null;
+    final Object? data = body['data'];
+    if (data is! Map) return null;
+    final double target = _number(data['targetCalories']) ?? 0;
+    final List<NutritionPlanMeal> meals = <NutritionPlanMeal>[];
+    final Object? rawMeals = data['meals'];
+    if (rawMeals is List) {
+      for (final Object? rawMeal in rawMeals) {
+        if (rawMeal is! Map) continue;
+        final List<NutritionPlanItem> items = <NutritionPlanItem>[];
+        final Object? rawItems = rawMeal['items'];
+        if (rawItems is List) {
+          for (final Object? rawItem in rawItems) {
+            if (rawItem is! Map) continue;
+            final Object? id = rawItem['id'];
+            final Object? name = rawItem['foodName'];
+            if (id == null || name is! String || name.trim().isEmpty) continue;
+            final Object? foodItemId = rawItem['foodItemId'];
+            items.add(
+              NutritionPlanItem(
+                id: '$id',
+                foodId: foodItemId == null
+                    ? null
+                    : '$serverIdPrefix$foodItemId',
+                foodName: name.trim(),
+                quantityInGrams: _number(rawItem['quantityInGrams']) ?? 0,
+                caloriesKcal: _number(rawItem['calories']) ?? 0,
+                proteinG: _number(rawItem['protein']),
+                carbsG: _number(rawItem['carbs']),
+                fatG: _number(rawItem['fat']),
+                isEaten: rawItem['isEaten'] == true,
+              ),
+            );
+          }
+        }
+        if (items.isEmpty) continue;
+        meals.add(
+          NutritionPlanMeal(
+            mealId: mealIdFromServer('${rawMeal['mealType']}'),
+            items: items,
+            scheduledTime: rawMeal['scheduledTime'] as String?,
+            remindMe: rawMeal['remindMe'] == true,
+          ),
+        );
+      }
+    }
+    if (meals.isEmpty && target <= 0) return null;
+    final Object? createdAt = data['createdAt'];
+    return NutritionDayPlan(
+      id: 'server_meal_plan',
+      createdAt: createdAt is String
+          ? (DateTime.tryParse(createdAt) ?? DateTime.now())
+          : DateTime.now(),
+      targetCaloriesKcal: target,
+      consumedCaloriesKcal: _number(data['consumedCalories']) ?? 0,
+      meals: meals,
+    );
+  }
+
+  /// The backend names its meals `Breakfast`, `Lunch`, `Snack` and `Dinner`.
+  static String mealIdFromServer(String mealType) {
+    switch (mealType.toLowerCase()) {
+      case 'breakfast':
+        return 'breakfast';
+      case 'lunch':
+        return 'lunch';
+      case 'dinner':
+        return 'dinner';
+      default:
+        return 'snacks';
+    }
+  }
+
   @override
   Future<List<FoodItem>> searchFoods(String query) async {
     final List<FoodItem> local = await super.searchFoods(query);
