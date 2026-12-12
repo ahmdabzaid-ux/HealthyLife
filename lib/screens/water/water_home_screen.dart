@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/water_entry.dart';
+import '../../services/api/server_pull.dart';
 import '../../services/repositories.dart';
 import '../../services/water_repository.dart';
 import '../common/day_watcher.dart';
@@ -79,6 +80,13 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  /// Pull to refresh: bring in what the account has on the server, then read
+  /// the device again. A failed pull leaves the device as it was.
+  Future<void> _refresh() async {
+    await ServerPull.instance.pullAll();
+    await _load();
   }
 
   Future<void> _load() async {
@@ -320,7 +328,7 @@ class _WaterHomeScreenState extends State<WaterHomeScreen>
             : _error != null
             ? _ErrorState(message: _error!, onRetry: _load)
             : RefreshIndicator(
-                onRefresh: _load,
+                onRefresh: _refresh,
                 color: waterBlue,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),

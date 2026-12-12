@@ -6,6 +6,7 @@ import '../../app/app_theme.dart';
 import '../../models/weight_entry.dart';
 import '../../models/weight_goal.dart';
 import '../../services/repositories.dart';
+import '../../services/api/server_pull.dart';
 import '../../services/weight_repository.dart';
 import '../../services/cardio_workout_history_repository.dart';
 import '../../services/nutrition_repository.dart';
@@ -114,6 +115,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   DateTimeRange get _range =>
       progressPeriodRange(period: _period, customRange: _customRange);
+
+  /// Pull to refresh: bring in what the account has on the server, then read
+  /// the device again. A failed pull leaves the device as it was.
+  Future<void> _refresh() async {
+    await ServerPull.instance.pullAll();
+    await _load();
+  }
 
   Future<void> _load() async {
     if (mounted) {
@@ -339,7 +347,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? _buildError()
-          : RefreshIndicator(onRefresh: _load, child: _buildBody()),
+          : RefreshIndicator(onRefresh: _refresh, child: _buildBody()),
     );
   }
 
