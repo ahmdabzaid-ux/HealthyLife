@@ -11,6 +11,7 @@ import 'app/latin_digits_localizations.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/profile/personal_information_screen.dart';
+import 'services/api/api_auth_service.dart';
 import 'services/auth_service.dart';
 import 'services/profile_store.dart';
 import 'services/reminders/reminder_coordinator.dart';
@@ -20,6 +21,10 @@ import 'services/storage/data_integrity.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Accounts live on the backend from here on: sign-in, sign-up and the tokens
+  // all go through the API. The screens keep talking to AuthService.instance.
+  AuthService.instance = ApiAuthService();
 
   // Restore the saved session (only when "remember me" was checked) before the
   // first frame, so a signed-in user does not land on the login screen again.
