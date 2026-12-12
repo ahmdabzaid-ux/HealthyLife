@@ -9,6 +9,10 @@ import '../../services/meal_photo_analyzer.dart';
 import '../../services/nutrition_photo_store.dart';
 import '../../services/nutrition_repository.dart';
 import '../common/day_watcher.dart';
+import '../notifications/notifications_inbox_screen.dart';
+import '../../services/notifications/notification_repository.dart';
+import '../../services/notifications/server_notification_repository.dart';
+import '../../widgets/notification_bell.dart';
 import 'nutrition_add_food_sheet.dart';
 import 'nutrition_barcode_screen.dart';
 import 'nutrition_plan_section.dart';
@@ -26,16 +30,21 @@ class NutritionHomeScreen extends StatefulWidget {
     super.key,
     NutritionRepository? repository,
     MealPhotoAnalyzer? mealPhotoAnalyzer,
+    NotificationRepository? notifications,
     this.onBack,
   }) : repository = repository ?? createNutritionRepository(),
        mealPhotoAnalyzer =
-           mealPhotoAnalyzer ?? const PendingMealPhotoAnalyzer();
+           mealPhotoAnalyzer ?? const PendingMealPhotoAnalyzer(),
+       notifications = notifications ?? ServerNotificationRepository();
 
   final NutritionRepository repository;
 
   /// Where a meal photo is read. Nothing reads photos yet, so a photo entry keeps
   /// its calories unknown and the log shows it as being analyzed.
   final MealPhotoAnalyzer mealPhotoAnalyzer;
+
+  /// Where the bell reads its count from.
+  final NotificationRepository notifications;
   final VoidCallback? onBack;
 
   @override
@@ -58,6 +67,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
   int _tab = 0;
   NutritionDayPlan? _plan;
   bool _planBusy = false;
+  int _unreadNotifications = 0;
 
   @override
   void initState() {
@@ -139,6 +149,7 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
         _foodsById = foods;
         _loading = false;
       });
+      await _loadUnread();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -605,6 +616,10 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
           title: tr(context, 'nutrition'),
           onBack: widget.onBack,
           actions: <Widget>[
+            NotificationBellButton(
+              unreadCount: _unreadNotifications,
+              onPressed: _openNotifications,
+            ),
             IconButton(
               tooltip: tr(context, 'weeklySummary'),
               onPressed: _openWeekly,
@@ -969,6 +984,34 @@ class _NutritionHomeScreenState extends State<NutritionHomeScreen>
       name: _entryTitle(last),
       caloriesKcal: last.nutrientsSnapshot.caloriesKcal,
     );
+  }
+
+  /// The badge is a count, not the list: one small request each time the
+  /// screen loads, and again after the inbox closes. Nothing polls in the
+  /// background.
+  Future<void> _loadUnread() async {
+    try {
+      final int count = await widget.notifications.unreadCount();
+      if (!mounted) return;
+      setState(() => _unreadNotifications = count);
+    } catch (_) {
+      // No account, no server, or a refused call: the bell stays plain rather
+      // than showing a number the app cannot back up.
+      if (!mounted) return;
+      setState(() => _unreadNotifications = 0);
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsInboxScreen(
+          repository: widget.notifications,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _loadUnread();
   }
 
   Future<void> _generatePlan() async {
