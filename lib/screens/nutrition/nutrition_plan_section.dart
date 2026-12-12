@@ -20,9 +20,8 @@ class NutritionMealsTabs extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
-      color: appPalette.surface,
+      color: nutritionPaleBlue,
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: nutritionBorder),
     ),
     child: Row(
       children: <Widget>[
@@ -58,23 +57,39 @@ class _NutritionTabButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? nutritionPaleBlue : Colors.transparent,
-    borderRadius: BorderRadius.circular(11),
-    child: InkWell(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      // The chosen tab is the raised white pill on the pale track.
+      color: selected ? appPalette.surface : Colors.transparent,
       borderRadius: BorderRadius.circular(11),
-      onTap: selected ? null : onTap,
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: selected ? nutritionBlue : nutritionMuted,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
+      boxShadow: selected
+          ? <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ]
+          : null,
+    ),
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(11),
+        onTap: selected ? null : onTap,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selected ? nutritionBlue : nutritionMuted,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ),
