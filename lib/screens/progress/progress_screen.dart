@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../app/app_theme.dart';
 import '../../models/weight_entry.dart';
 import '../../models/weight_goal.dart';
-import '../../services/local_nutrition_repository.dart';
 import '../../services/repositories.dart';
 import '../../services/weight_repository.dart';
 import '../../services/cardio_workout_history_repository.dart';
@@ -47,7 +46,7 @@ class ProgressScreen extends StatefulWidget {
     WorkoutHistoryRepository? workoutRepository,
     WeightRepository? weightRepository,
   }) : waterRepository = waterRepository ?? createWaterRepository(),
-       nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
+       nutritionRepository = nutritionRepository ?? createNutritionRepository(),
        sleepRepository = sleepRepository ?? createSleepRepository(),
        workoutRepository =
            workoutRepository ?? CardioMergedWorkoutHistoryRepository(),

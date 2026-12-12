@@ -8,7 +8,7 @@ import '../../services/profile_photo_store.dart';
 import '../../app/app_theme.dart';
 import '../home/home_tabs.dart';
 import '../nutrition/nutrition_support_screens.dart';
-import '../../services/local_nutrition_repository.dart';
+import '../../services/repositories.dart';
 import 'help_screen.dart';
 import 'legal_screen.dart';
 import 'settings_screen.dart';
@@ -105,7 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => NutritionSavedMealsScreen(
-            repository: LocalNutritionRepository(),
+            repository: createNutritionRepository(),
             date: DateTime.now(),
           ),
         ),
