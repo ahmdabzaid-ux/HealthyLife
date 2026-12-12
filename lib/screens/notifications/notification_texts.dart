@@ -15,11 +15,15 @@ import '../../models/app_notification.dart';
 /// the medicine and its dose are. If the backend sends a Modern Standard Arabic
 /// copy, or splits the vitals reminder into pressure and sugar, this table is
 /// where the app picks it up.
+///
+/// The vitals reminder keeps the server's own title, because that is where the
+/// pressure/sugar difference lives and the server already writes it in Modern
+/// Standard Arabic ("تذكير بقياس الضغط" / "تذكير بقياس السكر"); its body is
+/// written here.
 const Map<String, List<String>> _titles = <String, List<String>>{
   'Water': <String>['notifWaterTitle'],
   'WaterReminder': <String>['notifWaterReminderTitle'],
   'Calories': <String>['notifCaloriesTitle'],
-  'VitalsReminder': <String>['notifVitalsTitle'],
   'MedicationReminder': <String>['notifMedicationTitle'],
 };
 
