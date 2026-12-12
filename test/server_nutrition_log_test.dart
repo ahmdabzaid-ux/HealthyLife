@@ -70,6 +70,16 @@ class _FakeAuth implements AuthService {
   }) async => const AuthResult(ok: false);
 
   @override
+  Future<AuthResult> verifyRegistrationOtp({
+    required String email,
+    required String otp,
+  }) async => const AuthResult(ok: false);
+
+  @override
+  Future<AuthResult> resendRegistrationOtp({required String email}) async =>
+      const AuthResult(ok: false);
+
+  @override
   Future<bool> changePassword({
     required String currentPassword,
     required String newPassword,
