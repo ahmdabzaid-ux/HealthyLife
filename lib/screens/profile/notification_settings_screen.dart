@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
-import '../../services/local_water_repository.dart';
+import '../../services/repositories.dart';
+import '../../services/water_repository.dart';
 import '../../services/reminders/notification_preferences.dart';
 import '../../services/reminders/reminder_coordinator.dart';
 import '../../services/reminders/reminder_scheduler.dart';
@@ -28,7 +29,7 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState
     extends State<NotificationSettingsScreen> {
-  final LocalWaterRepository _water = LocalWaterRepository();
+  final WaterRepository _water = createWaterRepository();
 
   NotificationPreferences _preferences = NotificationPreferences.defaults;
   bool _waterEnabled = false;
