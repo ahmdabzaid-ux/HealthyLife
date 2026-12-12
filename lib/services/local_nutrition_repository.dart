@@ -449,6 +449,253 @@ class LocalNutritionRepository implements NutritionRepository {
     await _writeTargets(all);
   });
 
+  // ---------------------------------------------------------------- plan ---
+  //
+  // Mirrors the backend's meal plan: one active plan, dishes with a weight in
+  // grams, and the day's progress read from the day's entries. The backend
+  // builds a plan from the dishes the user picks; with no server to ask, the
+  // plan here is built from the foods the user already has. With no goal or no
+  // foods there is nothing honest to plan, so the plan stays empty and the
+  // screen says why instead of showing made-up meals.
+
+  /// How a day's calories are split across its meals, the same shares the
+  /// backend uses (breakfast 25%, lunch 35%, snack 10%, dinner 30%).
+  static const Map<String, double> _planMealShare = <String, double>{
+    'breakfast': 0.25,
+    'lunch': 0.35,
+    'dinner': 0.30,
+    'snacks': 0.10,
+  };
+
+  /// Dishes planned per meal when the plan is built from what the user has.
+  static const int _planItemsPerMeal = 2;
+
+  Future<NutritionDayPlan?> _readPlan() async {
+    final rows = await _readMapList(_key('meal_plan'));
+    if (rows.isEmpty) return null;
+    try {
+      return NutritionDayPlan.fromJson(rows.first);
+    } catch (error) {
+      AppLog.warn('lib/services/local_nutrition_repository.dart', error);
+      return null;
+    }
+  }
+
+  Future<void> _writePlan(NutritionDayPlan plan) =>
+      _writeMapList(_key('meal_plan'), <Map<String, dynamic>>[plan.toJson()]);
+
+  /// The plan with the progress of [date]: which dishes are already eaten and
+  /// how much of the goal is gone. The backend works the same way, from the
+  /// day's meal logs, so a new day starts with nothing eaten.
+  NutritionDayPlan _planWithProgress(
+    NutritionDayPlan plan,
+    List<NutritionLogEntry> entries,
+  ) {
+    final eatenKeys = <String>{};
+    var consumed = 0.0;
+    for (final entry in entries) {
+      if (entry.isDeleted) continue;
+      if (entry.foodId != null) {
+        eatenKeys.add(planEatenKey(entry.mealId, entry.foodId));
+      }
+      consumed += entry.nutrientsSnapshot.caloriesKcal ?? 0;
+    }
+    return plan.withProgress(
+      eatenKeys: eatenKeys,
+      consumedCalories: NutritionValues.roundToOne(consumed),
+    );
+  }
+
+  @override
+  Future<NutritionDayPlan?> getMealPlan(DateTime date) => _queue.run(() async {
+    final plan = await _readPlan();
+    if (plan == null) return null;
+    return _planWithProgress(plan, await _entriesForDate(date));
+  });
+
+  @override
+  Future<NutritionDayPlan> generateMealPlan(DateTime date) =>
+      _queue.run(() async {
+        final day = nutritionDateOnly(date);
+        final targets = await getTargetsForDate(day);
+        final goal = targets.caloriesKcal;
+        final foods = await _planCandidates();
+        final meals = <NutritionPlanMeal>[];
+        if (goal != null && goal > 0 && foods.isNotEmpty) {
+          // A plan of three meals, the way the screen shows it. The shares are
+          // scaled so the three still cover the whole goal, the same way the
+          // backend rescales them when a meal has no dishes.
+          final plannedMeals = <String>['breakfast', 'lunch', 'dinner'];
+          final totalShare = plannedMeals.fold<double>(
+            0,
+            (sum, mealId) => sum + (_planMealShare[mealId] ?? 0),
+          );
+          var cursor = 0;
+          for (final mealId in plannedMeals) {
+            final picked = <FoodItem>[];
+            var tried = 0;
+            while (picked.length < _planItemsPerMeal && tried < foods.length) {
+              final food = foods[cursor % foods.length];
+              cursor++;
+              tried++;
+              if (!picked.any((item) => item.id == food.id)) picked.add(food);
+            }
+            if (picked.isEmpty) continue;
+            final share = (_planMealShare[mealId] ?? 0) / totalShare;
+            meals.add(_planMealFrom(mealId, picked, goal * share));
+          }
+        }
+        final plan = NutritionDayPlan(
+          id: _newId('plan'),
+          createdAt: DateTime.now(),
+          targetCaloriesKcal: goal ?? 0,
+          meals: meals,
+        );
+        await _writePlan(plan);
+        return _planWithProgress(plan, await _entriesForDate(day));
+      });
+
+  @override
+  Future<NutritionDayPlan> setMealPlanItemEaten({
+    required DateTime date,
+    required String itemId,
+    required bool isEaten,
+  }) => _queue.run(() async {
+    final day = nutritionDateOnly(date);
+    final plan = await _readPlan();
+    if (plan == null) throw StateError('There is no meal plan yet.');
+
+    NutritionPlanMeal? meal;
+    NutritionPlanItem? item;
+    for (final candidate in plan.meals) {
+      for (final dish in candidate.items) {
+        if (dish.id == itemId) {
+          meal = candidate;
+          item = dish;
+        }
+      }
+    }
+    if (meal == null || item == null) {
+      throw StateError('That dish is not in the plan.');
+    }
+
+    // One entry per dish per day, the way the backend keeps one meal log per
+    // meal and food for the day.
+    final entries = await _entriesForDate(day);
+    final existing = entries.where(
+      (entry) =>
+          !entry.isDeleted &&
+          entry.mealId == meal!.mealId &&
+          entry.foodId == item!.foodId,
+    ).toList();
+
+    if (isEaten && existing.isEmpty) {
+      final all = await _readEntries();
+      all.add(_entryForPlanItem(day, meal.mealId, item));
+      await _writeEntries(all);
+    } else if (!isEaten && existing.isNotEmpty) {
+      final all = await _readEntries();
+      all.removeWhere(
+        (entry) =>
+            entry.mealId == meal!.mealId && entry.foodId == item!.foodId,
+      );
+      await _writeEntries(all);
+    }
+
+    return _planWithProgress(plan, await _entriesForDate(day));
+  });
+
+  /// The foods a plan can be built from: what the user logged most recently,
+  /// then favourites, then their own foods. Only foods whose calories are
+  /// known, because a dish with unknown calories cannot be planned.
+  Future<List<FoodItem>> _planCandidates() async {
+    final foods = await _readFoods();
+    if (foods.isEmpty) return const <FoodItem>[];
+    final byId = <String, FoodItem>{for (final food in foods) food.id: food};
+    final result = <FoodItem>[];
+    final seen = <String>{};
+
+    void add(FoodItem? food) {
+      if (food == null) return;
+      if (!seen.add(food.id)) return;
+      final calories = food.nutrientsPer100g.caloriesKcal;
+      if (calories == null || calories <= 0) return;
+      result.add(food);
+    }
+
+    final entries = await _readEntries();
+    entries.removeWhere((entry) => entry.isDeleted || entry.foodId == null);
+    entries.sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    for (final entry in entries) {
+      add(byId[entry.foodId]);
+    }
+    final favorites = (await _readStringList(_key('favorites'))).toSet();
+    for (final food in foods) {
+      if (favorites.contains(food.id)) add(food);
+    }
+    for (final food in foods) {
+      if (food.isCustom) add(food);
+    }
+    return result;
+  }
+
+  /// A meal whose dishes each carry an equal share of the meal's calories.
+  /// The backend works the grams out the same way: the meal's target split by
+  /// the number of dishes, then grams for that many calories.
+  static NutritionPlanMeal _planMealFrom(
+    String mealId,
+    List<FoodItem> foods,
+    double mealTargetCalories,
+  ) {
+    final perDish = mealTargetCalories / foods.length;
+    final items = <NutritionPlanItem>[];
+    for (final food in foods) {
+      final caloriesPer100g = food.nutrientsPer100g.caloriesKcal;
+      if (caloriesPer100g == null || caloriesPer100g <= 0) continue;
+      final grams = (perDish / caloriesPer100g * 100).round().clamp(1, 5000);
+      final scale = grams / 100.0;
+      double? macro(double? per100) => per100 == null ? null : per100 * scale;
+      items.add(
+        NutritionPlanItem(
+          id: 'plan_${mealId}_${food.id}',
+          foodId: food.id,
+          foodName: food.name,
+          localizedName: food.localizedName,
+          quantityInGrams: grams.toDouble(),
+          caloriesKcal: NutritionValues.roundToOne(caloriesPer100g * scale),
+          proteinG: macro(food.nutrientsPer100g.proteinG),
+          carbsG: macro(food.nutrientsPer100g.carbsG),
+          fatG: macro(food.nutrientsPer100g.fatG),
+        ),
+      );
+    }
+    return NutritionPlanMeal(mealId: mealId, items: items);
+  }
+
+  /// The entry written when a planned dish is marked eaten: the same dish at
+  /// the weight the plan gave it, logged in its own meal.
+  static NutritionLogEntry _entryForPlanItem(
+    DateTime date,
+    String mealId,
+    NutritionPlanItem item,
+  ) => NutritionLogEntry(
+    id: 'plan_eaten_${mealId}_${item.foodId ?? item.id}_${nutritionDateKey(date)}',
+    foodId: item.foodId,
+    foodNameSnapshot: item.foodName,
+    mealId: mealId,
+    date: nutritionDateOnly(date),
+    loggedAt: DateTime.now(),
+    servingLabelSnapshot: '${item.quantityInGrams.round()} g',
+    servingGrams: item.quantityInGrams,
+    quantity: 1,
+    nutrientsSnapshot: NutritionValues(
+      caloriesKcal: item.caloriesKcal,
+      proteinG: item.proteinG,
+      carbsG: item.carbsG,
+      fatG: item.fatG,
+    ),
+  );
+
   /// Creates or updates a custom food.
   ///
   /// Editing a food must not change how it is served. The edit form always
@@ -735,6 +982,7 @@ class LocalNutritionRepository implements NutritionRepository {
       'targets': await _readMapList(_key('targets')),
       'favorites': prefs.getStringList(_key('favorites')) ?? <String>[],
       'savedMeals': await _readMapList(_key('saved_meals')),
+      'mealPlan': await _readMapList(_key('meal_plan')),
       'scope': _prefix,
     };
     return const JsonEncoder.withIndent('  ').convert(data);

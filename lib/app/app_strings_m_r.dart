@@ -480,4 +480,23 @@ const Map<String, List<String>> appStringsMR = <String, List<String>>{
     'Could not send a new code. Try again.',
     'تعذر إرسال كود جديد. حاول مرة أخرى.',
   ],
+  'markEaten': ['Mark', 'علّم'],
+  'planNeedsFoods': [
+    'Add a food you eat, and the plan is built from your own list.',
+    'أضف طعامًا تأكله، وستُبنى الخطة من قائمتك.',
+  ],
+  'builtOnYourGoal': ['Built on your goal: {0}', 'مبنية على هدفك: {0}'],
+  'eatenOfTarget': ['{0} of {1} eaten', 'المأكول {0} من {1}'],
+  'planCoversLessThanGoal': [
+    'The plan covers {0} of {1} kcal, because portions are capped at realistic amounts. Add more dishes to fill your goal.',
+    'تغطي الخطة {0} من {1} سعرة، لأن الكميات محددة بحدود واقعية. أضف أصنافًا أخرى للوجبات لإكمال هدفك.',
+  ],
+  'myMeals': ['My meals', 'وجباتي'],
+  'noPlanYet': ['No plan for today yet', 'لا توجد خطة لهذا اليوم بعد'],
+  'nothingToSuggestYet': ['Nothing to suggest yet', 'لا يوجد اقتراح بعد'],
+  'planNeedsCalorieGoal': [
+    'Set your calorie goal first, and the plan is built from it.',
+    'حدد هدف السعرات أولًا، وستُبنى الخطة عليه.',
+  ],
+  'regenerate': ['Regenerate', 'إعادة توليد'],
 };

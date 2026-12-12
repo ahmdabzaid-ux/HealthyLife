@@ -704,11 +704,15 @@ class NutritionQuickCaloriesScreen extends StatefulWidget {
     required this.mealId,
     this.entry,
     this.photoPath,
+    this.initialNote,
   });
   final NutritionRepository repository;
   final DateTime date;
   final String mealId;
   final NutritionLogEntry? entry;
+
+  /// Text to start the note with, such as a barcode the user just typed.
+  final String? initialNote;
 
   /// A photo of the meal, kept with the entry as a reference while the user
   /// types the food in.
@@ -738,7 +742,9 @@ class _NutritionQuickCaloriesScreenState
           ? ''
           : nutritionNumber(widget.entry!.nutrientsSnapshot.caloriesKcal),
     );
-    _note = TextEditingController(text: widget.entry?.note ?? '');
+    _note = TextEditingController(
+      text: widget.entry?.note ?? widget.initialNote ?? '',
+    );
     _mealId = widget.entry?.mealId ?? widget.mealId;
   }
 

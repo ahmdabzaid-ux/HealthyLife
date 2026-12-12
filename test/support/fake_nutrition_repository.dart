@@ -23,6 +23,11 @@ class FakeNutritionRepository implements NutritionRepository {
   final List<SavedNutritionMeal> savedMeals;
   NutritionTargets? targets;
 
+  /// The day's plan, when a test wants one to start with.
+  NutritionDayPlan? plan;
+  int plansGenerated = 0;
+  final List<String> eatenChanges = <String>[];
+
   /// What the screen saved, in call order.
   final List<NutritionLogEntry> added = <NutritionLogEntry>[];
   NutritionLogEntry? updated;
@@ -215,6 +220,106 @@ class FakeNutritionRepository implements NutritionRepository {
   Future<void> saveTargets(NutritionTargets targets) async {
     _checkSave();
     this.targets = targets;
+  }
+
+  @override
+  Future<NutritionDayPlan?> getMealPlan(DateTime date) async {
+    final NutritionDayPlan? stored = plan;
+    if (stored == null) return null;
+    final Set<String> eaten = <String>{
+      for (final NutritionLogEntry entry in entries)
+        if (!entry.isDeleted && entry.foodId != null)
+          planEatenKey(entry.mealId, entry.foodId),
+    };
+    final double consumed = entries
+        .where(
+          (NutritionLogEntry entry) =>
+              !entry.isDeleted &&
+              nutritionDateKey(entry.date) == nutritionDateKey(date),
+        )
+        .fold<double>(
+          0,
+          (double sum, NutritionLogEntry entry) =>
+              sum + (entry.nutrientsSnapshot.caloriesKcal ?? 0),
+        );
+    return stored.withProgress(eatenKeys: eaten, consumedCalories: consumed);
+  }
+
+  @override
+  Future<NutritionDayPlan> generateMealPlan(DateTime date) async {
+    _checkSave();
+    plansGenerated++;
+    final NutritionDayPlan next = NutritionDayPlan(
+      id: 'plan_$plansGenerated',
+      createdAt: DateTime.now(),
+      targetCaloriesKcal: targets?.caloriesKcal ?? 0,
+      meals: <NutritionPlanMeal>[
+        NutritionPlanMeal(
+          mealId: 'breakfast',
+          items: <NutritionPlanItem>[
+            for (final FoodItem food in foods)
+              NutritionPlanItem(
+                id: 'item_${food.id}',
+                foodId: food.id,
+                foodName: food.name,
+                localizedName: food.localizedName,
+                quantityInGrams: 100,
+                caloriesKcal: food.nutrientsPer100g.caloriesKcal ?? 0,
+              ),
+          ],
+        ),
+      ],
+    );
+    plan = next;
+    return next;
+  }
+
+  @override
+  Future<NutritionDayPlan> setMealPlanItemEaten({
+    required DateTime date,
+    required String itemId,
+    required bool isEaten,
+  }) async {
+    _checkSave();
+    eatenChanges.add('$itemId:$isEaten');
+    final NutritionDayPlan? stored = plan;
+    if (stored == null) throw StateError('no plan');
+
+    NutritionPlanItem? dish;
+    String? mealId;
+    for (final NutritionPlanMeal meal in stored.meals) {
+      for (final NutritionPlanItem item in meal.items) {
+        if (item.id == itemId) {
+          dish = item;
+          mealId = meal.mealId;
+        }
+      }
+    }
+    if (dish == null || mealId == null) throw StateError('no such dish');
+
+    // The same rule the real repository follows: the eaten flag comes from the
+    // day's entries, so marking a dish writes one and unmarking removes it.
+    entries.removeWhere(
+      (NutritionLogEntry entry) =>
+          entry.mealId == mealId && entry.foodId == dish!.foodId,
+    );
+    if (isEaten) {
+      entries.add(
+        NutritionLogEntry(
+          id: 'plan_${dish.id}',
+          foodId: dish.foodId,
+          foodNameSnapshot: dish.foodName,
+          mealId: mealId,
+          date: nutritionDateOnly(date),
+          loggedAt: DateTime.now(),
+          servingLabelSnapshot: '${dish.quantityInGrams.round()} g',
+          servingGrams: dish.quantityInGrams,
+          quantity: 1,
+          nutrientsSnapshot: NutritionValues(caloriesKcal: dish.caloriesKcal),
+        ),
+      );
+    }
+    return (await getMealPlan(date))!;
   }
 
   @override

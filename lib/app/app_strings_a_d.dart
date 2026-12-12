@@ -333,6 +333,14 @@ const Map<String, List<String>> appStringsAD = <String, List<String>>{
   ],
   'couldNotOpenTheCamera': ['Could not open the camera.', 'تعذر فتح الكاميرا.'],
   'couldNotSaveThePhoto': ['Could not save the photo.', 'تعذر حفظ الصورة.'],
+  'couldNotSaveThisChange': [
+    'Could not save this change. Try again.',
+    'تعذر حفظ هذا التغيير. حاول مرة أخرى.',
+  ],
+  'couldNotBuildThePlan': [
+    'Could not build the plan. Try again.',
+    'تعذر إنشاء الخطة. حاول مرة أخرى.',
+  ],
   'copyMealOrDay': ['Copy Meal or Day', 'نسخ وجبة أو يوم'],
   'couldNotLoadYourNutritionRecords': [
     'Could not load your nutrition records.',
@@ -463,4 +471,11 @@ const Map<String, List<String>> appStringsAD = <String, List<String>>{
     'A new code was sent to your email.',
     'تم إرسال كود جديد إلى بريدك الإلكتروني.',
   ],
+  'barcode': ['Barcode', 'الباركود'],
+  'barcodeNumber': ['Barcode number', 'رقم الباركود'],
+  'barcodeLookupUnavailable': [
+    'Barcode lookup is not connected yet. You can enter the calories by hand.',
+    'قراءة الباركود غير متصلة بعد. يمكنك إدخال السعرات يدويًا.',
+  ],
+  'addCaloriesManually': ['Add calories manually', 'أضف السعرات يدويًا'],
 };

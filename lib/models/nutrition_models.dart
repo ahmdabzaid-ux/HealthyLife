@@ -477,3 +477,269 @@ class NutritionFoodSelection {
         quantity: (json['quantity'] as num).toDouble(),
       );
 }
+
+/// One dish in a day's meal plan.
+///
+/// The shape follows the backend's `MealItemDto`: a planned dish is a food, a
+/// weight in grams, and the calories and macros that weight works out to. The
+/// plan is what the day is meant to look like; a log entry is what was eaten.
+/// [isEaten] is not stored with the plan: like the backend, it is worked out
+/// from the day's entries, so it starts fresh every day.
+class NutritionPlanItem {
+  const NutritionPlanItem({
+    required this.id,
+    required this.foodName,
+    required this.quantityInGrams,
+    required this.caloriesKcal,
+    this.foodId,
+    this.localizedName,
+    this.proteinG,
+    this.carbsG,
+    this.fatG,
+    this.isEaten = false,
+  });
+
+  final String id;
+  final String? foodId;
+  final String foodName;
+
+  /// The dish name in Arabic, when the food carries one.
+  final String? localizedName;
+  final double quantityInGrams;
+  final double caloriesKcal;
+  final double? proteinG;
+  final double? carbsG;
+  final double? fatG;
+
+  /// Eaten today, worked out from the day's entries.
+  final bool isEaten;
+
+  String nameFor(String languageCode) {
+    if (languageCode == 'ar' &&
+        localizedName != null &&
+        localizedName!.trim().isNotEmpty) {
+      return localizedName!;
+    }
+    return foodName;
+  }
+
+  NutritionPlanItem copyWith({bool? isEaten}) => NutritionPlanItem(
+    id: id,
+    foodId: foodId,
+    foodName: foodName,
+    localizedName: localizedName,
+    quantityInGrams: quantityInGrams,
+    caloriesKcal: caloriesKcal,
+    proteinG: proteinG,
+    carbsG: carbsG,
+    fatG: fatG,
+    isEaten: isEaten ?? this.isEaten,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'foodId': foodId,
+    'foodName': foodName,
+    'localizedName': localizedName,
+    'quantityInGrams': quantityInGrams,
+    'caloriesKcal': caloriesKcal,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatG': fatG,
+  };
+
+  factory NutritionPlanItem.fromJson(Map<String, dynamic> json) =>
+      NutritionPlanItem(
+        id: json['id'] as String,
+        foodId: json['foodId'] as String?,
+        foodName: json['foodName'] as String? ?? 'Food',
+        localizedName: json['localizedName'] as String?,
+        quantityInGrams: (json['quantityInGrams'] as num? ?? 0).toDouble(),
+        caloriesKcal: (json['caloriesKcal'] as num? ?? 0).toDouble(),
+        proteinG: _asDouble(json['proteinG']),
+        carbsG: _asDouble(json['carbsG']),
+        fatG: _asDouble(json['fatG']),
+      );
+}
+
+/// One meal of the plan, with its dishes. Mirrors the backend's `MealDto`.
+class NutritionPlanMeal {
+  const NutritionPlanMeal({
+    required this.mealId,
+    required this.items,
+    this.scheduledTime,
+    this.remindMe = false,
+  });
+
+  final String mealId;
+  final List<NutritionPlanItem> items;
+
+  /// "08:00" when the user set a time for the meal.
+  final String? scheduledTime;
+  final bool remindMe;
+
+  double get totalCalories =>
+      items.fold<double>(0, (sum, item) => sum + item.caloriesKcal);
+
+  bool get isEaten => items.isNotEmpty && items.every((item) => item.isEaten);
+
+  int get eatenCount => items.where((item) => item.isEaten).length;
+
+  NutritionPlanMeal copyWith({List<NutritionPlanItem>? items}) =>
+      NutritionPlanMeal(
+        mealId: mealId,
+        items: items ?? this.items,
+        scheduledTime: scheduledTime,
+        remindMe: remindMe,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'mealId': mealId,
+    'scheduledTime': scheduledTime,
+    'remindMe': remindMe,
+    'items': items.map((item) => item.toJson()).toList(),
+  };
+
+  factory NutritionPlanMeal.fromJson(Map<String, dynamic> json) =>
+      NutritionPlanMeal(
+        mealId: json['mealId'] as String? ?? 'breakfast',
+        scheduledTime: json['scheduledTime'] as String?,
+        remindMe: json['remindMe'] as bool? ?? false,
+        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => NutritionPlanItem.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ),
+            )
+            .toList(),
+      );
+}
+
+/// The day's meal plan, as the plan screen reads it.
+///
+/// The stored part is the plan itself: its meals and dishes. [consumedCaloriesKcal],
+/// [remainingCaloriesKcal] and each dish's [NutritionPlanItem.isEaten] are
+/// filled in from the day's entries when the plan is read, the way the backend
+/// builds its response from the day's meal logs.
+class NutritionDayPlan {
+  const NutritionDayPlan({
+    required this.id,
+    required this.createdAt,
+    required this.targetCaloriesKcal,
+    required this.meals,
+    this.consumedCaloriesKcal = 0,
+  });
+
+  final String id;
+  final DateTime createdAt;
+
+  /// The calorie goal the plan was built for.
+  final double targetCaloriesKcal;
+  final List<NutritionPlanMeal> meals;
+
+  /// Eaten today, from the day's entries.
+  final double consumedCaloriesKcal;
+
+  bool get isEmpty => meals.isEmpty;
+
+  List<NutritionPlanItem> get items =>
+      meals.expand((meal) => meal.items).toList();
+
+  double get plannedCaloriesKcal => meals.fold<double>(
+    0,
+    (sum, meal) => sum + meal.totalCalories,
+  );
+
+  /// What is left of the goal. Like the backend it never goes below zero.
+  double get remainingCaloriesKcal =>
+      math.max(targetCaloriesKcal - consumedCaloriesKcal, 0);
+
+  /// The backend warns when the plan fills less than 90% of the goal, because
+  /// portions are capped at realistic amounts.
+  bool get coversLessThanGoal =>
+      targetCaloriesKcal > 0 &&
+      plannedCaloriesKcal < targetCaloriesKcal * 0.9;
+
+  int get eatenCount => items.where((item) => item.isEaten).length;
+
+  NutritionPlanMeal? mealFor(String mealId) {
+    for (final meal in meals) {
+      if (meal.mealId == mealId) return meal;
+    }
+    return null;
+  }
+
+  bool mealIsEaten(String mealId) => mealFor(mealId)?.isEaten ?? false;
+
+  /// The first dish still to be eaten, in plan order.
+  NutritionPlanItem? get firstNotEaten {
+    for (final item in items) {
+      if (!item.isEaten) return item;
+    }
+    return null;
+  }
+
+  /// The first dish still to be eaten that fits in what is left of the day.
+  NutritionPlanItem? firstNotEatenThatFits() {
+    final remaining = remainingCaloriesKcal;
+    for (final item in items) {
+      if (!item.isEaten && item.caloriesKcal <= remaining) return item;
+    }
+    return null;
+  }
+
+  NutritionPlanItem? itemById(String itemId) {
+    for (final item in items) {
+      if (item.id == itemId) return item;
+    }
+    return null;
+  }
+
+  /// The same plan with today's entries folded in: which dishes are eaten, and
+  /// how much of the goal is gone.
+  NutritionDayPlan withProgress({
+    required Set<String> eatenKeys,
+    required double consumedCalories,
+  }) => NutritionDayPlan(
+    id: id,
+    createdAt: createdAt,
+    targetCaloriesKcal: targetCaloriesKcal,
+    consumedCaloriesKcal: consumedCalories,
+    meals: <NutritionPlanMeal>[
+      for (final meal in meals)
+        meal.copyWith(
+          items: <NutritionPlanItem>[
+            for (final item in meal.items)
+              item.copyWith(
+                isEaten: eatenKeys.contains(planEatenKey(meal.mealId, item.foodId)),
+              ),
+          ],
+        ),
+    ],
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'createdAt': createdAt.toIso8601String(),
+    'targetCaloriesKcal': targetCaloriesKcal,
+    'meals': meals.map((meal) => meal.toJson()).toList(),
+  };
+
+  factory NutritionDayPlan.fromJson(Map<String, dynamic> json) =>
+      NutritionDayPlan(
+        id: json['id'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        targetCaloriesKcal: (json['targetCaloriesKcal'] as num? ?? 0).toDouble(),
+        meals: (json['meals'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (meal) => NutritionPlanMeal.fromJson(
+                Map<String, dynamic>.from(meal as Map),
+              ),
+            )
+            .toList(),
+      );
+}
+
+/// How a dish is recognised as eaten: the meal and the food it was planned as.
+/// The backend keys its daily meal logs the same way.
+String planEatenKey(String mealId, String? foodId) => '$mealId:${foodId ?? ''}';

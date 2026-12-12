@@ -4,9 +4,9 @@ import 'nutrition_ui.dart';
 import '../../app/app_palette.dart';
 import '../../app/app_strings.dart';
 
-/// The three ways to add food to a meal, picked from the sheet that opens when
-/// the + on a meal card is tapped.
-enum NutritionAddFoodChoice { photo, search, manual }
+/// The ways to add food to a meal, picked from the sheet that opens when the +
+/// on a meal card is tapped.
+enum NutritionAddFoodChoice { photo, search, manual, barcode }
 
 /// Opens the "add food" sheet and returns the picked way, or null when the
 /// user closes it without picking anything.
@@ -27,7 +27,8 @@ Future<NutritionAddFoodChoice?> showNutritionAddFoodSheet(
   );
 }
 
-/// "Add food" sheet: photograph the meal, search the food list, or type it in.
+/// "Add food" sheet: photograph the meal, search the food list, type it in, or
+/// read a product's barcode.
 /// It knows the meal and the day, so the next screen does not ask again.
 class NutritionAddFoodSheet extends StatelessWidget {
   const NutritionAddFoodSheet({
@@ -80,7 +81,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _NutritionAddFoodOption(
-              icon: Icons.photo_camera_rounded,
+              icon: Icon(Icons.photo_camera_rounded, color: nutritionBlue, size: 23),
               label: tr(context, 'takeAPhoto'),
               description: tr(context, 'photographTheMealAndLogIt'),
               onTap: () =>
@@ -88,7 +89,7 @@ class NutritionAddFoodSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _NutritionAddFoodOption(
-              icon: Icons.search_rounded,
+              icon: Icon(Icons.search_rounded, color: nutritionBlue, size: 23),
               label: tr(context, 'searchForFood'),
               description: tr(context, 'fromTheFoodListAndYourOwnFoods'),
               onTap: () =>
@@ -96,11 +97,19 @@ class NutritionAddFoodSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _NutritionAddFoodOption(
-              icon: Icons.edit_note_rounded,
+              icon: Icon(Icons.edit_note_rounded, color: nutritionBlue, size: 23),
               label: tr(context, 'enterManually'),
               description: tr(context, 'typeTheNameAndCaloriesYourself'),
               onTap: () =>
                   Navigator.of(context).pop(NutritionAddFoodChoice.manual),
+            ),
+            const SizedBox(height: 10),
+            _NutritionAddFoodOption(
+              icon: NutritionBarcodeIcon(color: nutritionBlue),
+              label: tr(context, 'barcode'),
+              description: tr(context, 'scanOrTypeTheProductBarcode'),
+              onTap: () =>
+                  Navigator.of(context).pop(NutritionAddFoodChoice.barcode),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -135,7 +144,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final String description;
   final VoidCallback onTap;
@@ -162,7 +171,7 @@ class _NutritionAddFoodOption extends StatelessWidget {
                 color: nutritionPaleBlue,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: nutritionBlue, size: 23),
+              child: Center(child: icon),
             ),
             const SizedBox(width: 12),
             Expanded(

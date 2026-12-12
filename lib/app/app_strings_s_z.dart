@@ -575,4 +575,10 @@ const Map<String, List<String>> appStringsSZ = <String, List<String>>{
     'The code is valid for 10 minutes. Enter it below to finish creating your account.',
     'الكود صالح لمدة 10 دقائق. أدخله أدناه لإكمال إنشاء حسابك.',
   ],
+  'scanOrTypeTheProductBarcode': [
+    'Scan the product barcode, or type its number',
+    'امسح باركود المنتج، أو اكتب رقمه',
+  ],
+  'suggestedForYou': ['Suggested for you', 'مقترح لك'],
+  'todayPlan': ["Today's plan", 'خطة اليوم'],
 };

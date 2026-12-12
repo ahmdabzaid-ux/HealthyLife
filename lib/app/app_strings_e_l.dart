@@ -314,4 +314,8 @@ const Map<String, List<String>> appStringsEL = <String, List<String>>{
     'Enter the 6-digit code',
     'أدخل كود التحقق المكوّن من 6 أرقام',
   ],
+  'eaten': ['Eaten', 'تم الأكل'],
+  'generatePlan': ['Generate plan', 'اعمل خطة'],
+  'kcalLeft': ['kcal left', 'سعرة متبقية'],
+  'leftToday': ["What's left today", 'المتبقي اليوم'],
 };
