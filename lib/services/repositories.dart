@@ -1,12 +1,15 @@
 import 'api/server_cardio_repository.dart';
 import 'api/server_sleep_repository.dart';
+import 'api/server_weight_repository.dart';
 import 'api/server_water_repository.dart';
 import 'cardio_session_repository.dart';
 import 'local_cardio_session_repository.dart';
 import 'local_sleep_repository.dart';
+import 'local_weight_repository.dart';
 import 'local_water_repository.dart';
 import 'sleep_repository.dart';
 import 'water_repository.dart';
+import 'weight_repository.dart';
 
 /// The repository each screen builds when none is passed in.
 ///
@@ -22,3 +25,6 @@ SleepRepository createSleepRepository() =>
 
 CardioSessionRepository createCardioRepository() =>
     ServerCardioRepository(local: LocalCardioSessionRepository());
+
+WeightRepository createWeightRepository() =>
+    ServerWeightRepository(local: LocalWeightRepository());

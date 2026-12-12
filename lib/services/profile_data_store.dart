@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'account_scope.dart';
+import 'api/api_profile_sync.dart';
 import 'storage/secure_store.dart';
 
 /// Local profile storage used while the backend integration is not available.
@@ -232,6 +233,9 @@ class ProfileDataStore {
 
   static Future<void> _writeRecord(ProfileData profile) async {
     await SecureStore.instance.write(_recordKey, jsonEncode(profile.toJson()));
+    // The device record is what the app reads; the backend copy is best
+    // effort and never blocks or fails the save.
+    await ApiProfileSync.instance.push(profile);
   }
 
   /// Copies a record written by an older build into the encrypted store and

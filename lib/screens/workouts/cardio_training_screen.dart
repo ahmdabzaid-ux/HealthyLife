@@ -4,7 +4,6 @@ import '../../models/cardio_session.dart';
 import '../../models/workout_models.dart';
 import '../../services/cardio_session_repository.dart';
 import '../../services/repositories.dart';
-import '../../services/local_weight_repository.dart';
 import '../../services/weight_repository.dart';
 import '../../services/workout_catalog.dart';
 import 'cardio_activity_screen.dart';
@@ -67,7 +66,7 @@ class _CardioTrainingScreenState extends State<CardioTrainingScreen> {
   void initState() {
     super.initState();
     _cardio = widget.cardioRepository ?? createCardioRepository();
-    _weights = widget.weightRepository ?? LocalWeightRepository();
+    _weights = widget.weightRepository ?? createWeightRepository();
     _load();
   }
 
