@@ -27,7 +27,7 @@ const Account _account = Account(
   createdAt: '2026-12-11T00:00:00',
 );
 
-class _FakeAuth implements AuthService {
+class _FakeAuth extends AuthService {
   _FakeAuth(this.account);
 
   final Account? account;

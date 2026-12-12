@@ -9,6 +9,8 @@ abstract final class ApiRoutes {
   static const String register = '/api/Auth/register';
   static const String verifyRegistrationOtp =
       '/api/Auth/verify-registration-otp';
+  static const String resendRegistrationOtp =
+      '/api/Auth/resend-registration-otp';
   static const String login = '/api/Auth/login';
   static const String googleLogin = '/api/Auth/google-login';
   static const String forgotPassword = '/api/Auth/forgot-password';

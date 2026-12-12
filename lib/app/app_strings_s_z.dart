@@ -563,4 +563,16 @@ const Map<String, List<String>> appStringsSZ = <String, List<String>>{
     'Your weight moved {0} lb toward your target this month.',
     'تحرك وزنك {0} رطل نحو هدفك هذا الشهر.',
   ],
+  'verificationCode': ['Verification code', 'كود التحقق'],
+  'verificationCodeHint': ['6-digit code', 'كود من 6 أرقام'],
+  'verifyCode': ['Verify code', 'تأكيد الكود'],
+  'verifyEmail': ['Verify your email', 'تأكيد بريدك الإلكتروني'],
+  'verifyEmailSentTo': [
+    'We sent a 6-digit code to {0}.',
+    'أرسلنا كودًا من 6 أرقام إلى {0}',
+  ],
+  'verifyEmailValidFor': [
+    'The code is valid for 10 minutes. Enter it below to finish creating your account.',
+    'الكود صالح لمدة 10 دقائق. أدخله أدناه لإكمال إنشاء حسابك.',
+  ],
 };

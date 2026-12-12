@@ -12,6 +12,7 @@ import '../../services/profile_store.dart';
 import '../../widgets/app_widgets.dart';
 import '../profile/personal_information_screen.dart';
 import 'login_screen.dart';
+import 'registration_otp_screen.dart';
 import '../../app/app_palette.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -120,6 +121,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (!result.ok) {
+        // The account exists but cannot be used until the code the server
+        // emailed is confirmed, so the sign-up carries on in the code screen
+        // instead of ending with an error.
+        if (result.error == AuthError.registrationPendingVerification) {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => RegistrationOtpScreen(
+                email: email,
+                onVerified: _finishSignUp,
+              ),
+            ),
+          );
+          return;
+        }
+
         setState(() {
           _errorMessage =
               result.message ??
@@ -130,24 +146,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         return;
       }
 
-      await ProfileDataStore.save(
-        ProfileData(
-          fullName: '$firstName $lastName'.trim(),
-          phoneNumber: _phoneController.text.trim(),
-          emailAddress: email,
-          dateOfBirth: _dateController.text.trim(),
-        ),
-      );
-
-      // A new account must complete profile onboarding.
-      await ProfileStore.setComplete(false);
-
-      if (!mounted) return;
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const PersonalInformationScreen()),
-        (route) => false,
-      );
+      await _finishSignUp();
     } catch (error) {
       if (!mounted) return;
       setState(() => _errorMessage = tr(context, 'signUpFailed'));
@@ -159,6 +158,33 @@ class _SignUpScreenState extends State<SignUpScreen> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  /// What a finished sign-up does, whether the server created the account in
+  /// one step or after the emailed code: keep the details the user typed for
+  /// the profile, and send a new account to the onboarding form.
+  Future<void> _finishSignUp() async {
+    await ProfileDataStore.save(
+      ProfileData(
+        fullName:
+            '${_firstNameController.text.trim()} '
+                    '${_lastNameController.text.trim()}'
+                .trim(),
+        phoneNumber: _phoneController.text.trim(),
+        emailAddress: _emailController.text.trim(),
+        dateOfBirth: _dateController.text.trim(),
+      ),
+    );
+
+    // A new account must complete profile onboarding.
+    await ProfileStore.setComplete(false);
+
+    if (!mounted) return;
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const PersonalInformationScreen()),
+      (route) => false,
+    );
   }
 
   @override
