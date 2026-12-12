@@ -292,21 +292,30 @@ class _NotificationRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: unread
-                      ? Container(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // The dot says "new"; the chevron says "opens", so it
+                      // stays on both rows and an unread one does not look
+                      // like a label instead of a button.
+                      if (unread)
+                        Container(
                           width: 8,
                           height: 8,
+                          margin: const EdgeInsetsDirectional.only(end: 6),
                           decoration: BoxDecoration(
                             color: appPalette.accent,
                             shape: BoxShape.circle,
                           ),
-                        )
-                      : Icon(
-                          Icons.chevron_left_rounded,
-                          color: appPalette.chevron,
-                          size: 18,
                         ),
+                      Icon(
+                        Icons.chevron_left_rounded,
+                        color: appPalette.chevron,
+                        size: 18,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -544,9 +544,21 @@ const Map<String, List<String>> appStringsMR = <String, List<String>>{
     'سجّل الدخول لعرض إشعاراتك.',
   ],
   'notifJustNow': ['Just now', 'الآن'],
-  'notifMinutesAgo': ['{0} min ago', 'منذ {0} دقيقة'],
-  'notifHoursAgo': ['{0} h ago', 'منذ {0} ساعة'],
-  'notifDaysAgo': ['{0} days ago', 'منذ {0} يوم'],
+  // Arabic counts a noun in four shapes: one, the dual, three to ten with the
+  // plural, and eleven and up back to the singular. English reads the same in
+  // all four, so only the number changes there.
+  'notifMinutesOne': ['1 min ago', 'منذ دقيقة'],
+  'notifMinutesTwo': ['2 min ago', 'منذ دقيقتين'],
+  'notifMinutesFew': ['{0} min ago', 'منذ {0} دقائق'],
+  'notifMinutesMany': ['{0} min ago', 'منذ {0} دقيقة'],
+  'notifHoursOne': ['1 h ago', 'منذ ساعة'],
+  'notifHoursTwo': ['2 h ago', 'منذ ساعتين'],
+  'notifHoursFew': ['{0} h ago', 'منذ {0} ساعات'],
+  'notifHoursMany': ['{0} h ago', 'منذ {0} ساعة'],
+  'notifDaysOne': ['1 day ago', 'منذ يوم'],
+  'notifDaysTwo': ['2 days ago', 'منذ يومين'],
+  'notifDaysFew': ['{0} days ago', 'منذ {0} أيام'],
+  'notifDaysMany': ['{0} days ago', 'منذ {0} يوم'],
   'notifYesterday': ['Yesterday', 'أمس'],
   'notifScreenNotAdded': [
     'This screen is not in the app yet.',

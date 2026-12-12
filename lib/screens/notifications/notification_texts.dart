@@ -60,17 +60,31 @@ String notificationMessage(BuildContext context, AppNotification notification) {
   return notification.message;
 }
 
+/// The shape an Arabic count takes: one, the dual, three to ten with the
+/// plural, then eleven and up back to the singular.
+String _countKey(String stem, int count) {
+  if (count == 1) return '${stem}One';
+  if (count == 2) return '${stem}Two';
+  if (count <= 10) return '${stem}Few';
+  return '${stem}Many';
+}
+
 /// "5 min ago", "Yesterday": short enough for a list row, and the same in both
 /// languages through the string table.
 String notificationAge(BuildContext context, DateTime createdAt, DateTime now) {
   final Duration age = now.difference(createdAt);
-  if (age.inMinutes < 1) return trArgs(context, 'notifJustNow', <String>[]);
+  if (age.inMinutes < 1) return tr(context, 'notifJustNow');
   if (age.inMinutes < 60) {
-    return trArgs(context, 'notifMinutesAgo', <String>['${age.inMinutes}']);
+    final int minutes = age.inMinutes;
+    return trArgs(context, _countKey('notifMinutes', minutes), <String>[
+      '$minutes',
+    ]);
   }
   if (age.inHours < 24) {
-    return trArgs(context, 'notifHoursAgo', <String>['${age.inHours}']);
+    final int hours = age.inHours;
+    return trArgs(context, _countKey('notifHours', hours), <String>['$hours']);
   }
   if (age.inDays == 1) return tr(context, 'notifYesterday');
-  return trArgs(context, 'notifDaysAgo', <String>['${age.inDays}']);
+  final int days = age.inDays;
+  return trArgs(context, _countKey('notifDays', days), <String>['$days']);
 }

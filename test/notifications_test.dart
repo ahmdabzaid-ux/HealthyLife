@@ -261,22 +261,26 @@ void main() {
         ),
       );
       final DateTime now = DateTime(2026, 12, 12, 12);
-      expect(
-        notificationAge(context, now.subtract(const Duration(minutes: 5)), now),
-        'منذ 5 دقيقة',
-      );
-      expect(
-        notificationAge(context, now.subtract(const Duration(hours: 2)), now),
-        'منذ 2 ساعة',
-      );
-      expect(
-        notificationAge(context, now.subtract(const Duration(days: 1)), now),
-        'أمس',
-      );
-      expect(
-        notificationAge(context, now.subtract(const Duration(days: 3)), now),
-        'منذ 3 يوم',
-      );
+      String age(Duration elapsed) =>
+          notificationAge(context, now.subtract(elapsed), now);
+      // The four Arabic shapes, on every unit that has them.
+      expect(age(const Duration(seconds: 20)), 'الآن');
+      expect(age(const Duration(minutes: 1)), 'منذ دقيقة');
+      expect(age(const Duration(minutes: 2)), 'منذ دقيقتين');
+      expect(age(const Duration(minutes: 3)), 'منذ 3 دقائق');
+      expect(age(const Duration(minutes: 10)), 'منذ 10 دقائق');
+      expect(age(const Duration(minutes: 11)), 'منذ 11 دقيقة');
+      expect(age(const Duration(minutes: 59)), 'منذ 59 دقيقة');
+      expect(age(const Duration(hours: 1)), 'منذ ساعة');
+      expect(age(const Duration(hours: 2)), 'منذ ساعتين');
+      expect(age(const Duration(hours: 4)), 'منذ 4 ساعات');
+      expect(age(const Duration(hours: 11)), 'منذ 11 ساعة');
+      expect(age(const Duration(hours: 23)), 'منذ 23 ساعة');
+      expect(age(const Duration(days: 1)), 'أمس');
+      expect(age(const Duration(days: 2)), 'منذ يومين');
+      expect(age(const Duration(days: 3)), 'منذ 3 أيام');
+      expect(age(const Duration(days: 10)), 'منذ 10 أيام');
+      expect(age(const Duration(days: 11)), 'منذ 11 يوم');
     });
   });
 
@@ -297,9 +301,18 @@ void main() {
 
       expect(find.text('الإشعارات'), findsOneWidget);
       expect(find.text('1 غير مقروءة'), findsOneWidget);
-      // Unread carries the dot, read carries the arrow.
-      expect(find.byIcon(Icons.circle), findsNothing);
-      expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+      // Both rows carry the arrow, because both open; the dot only marks the
+      // unread one. The dot is a drawn circle, so count the containers.
+      expect(find.byIcon(Icons.chevron_left_rounded), findsNWidgets(2));
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).shape == BoxShape.circle,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a tap marks it read and opens where it points', (
