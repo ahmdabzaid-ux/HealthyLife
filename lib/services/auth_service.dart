@@ -181,10 +181,10 @@ class LocalAuthService implements AuthService {
   final int iterations;
 
   /// Preference keys older builds wrote. They are migrated, then removed.
-  static const String _legacyAccountsKey = 'healthylife.accounts.v1';
+  static const String legacyAccountsKey = 'healthylife.accounts.v1';
   static const String _legacySessionKey = 'healthylife.session.v1';
 
-  static const String _accountsKey = 'healthylife.accounts.v2';
+  static const String accountsKey = 'healthylife.accounts.v2';
   static const String _sessionKey = 'healthylife.session.v2';
 
   /// Failed sign-ins before a pause is applied, and the longest pause.
@@ -614,7 +614,7 @@ class LocalAuthService implements AuthService {
     final store = SecureStore.instance;
     String? raw;
     try {
-      raw = await store.read(_accountsKey);
+      raw = await store.read(accountsKey);
     } catch (error) {
       AppLog.warn('lib/services/auth_service.dart', error);
       raw = null;
@@ -643,16 +643,16 @@ class LocalAuthService implements AuthService {
   /// file, so the password hashes stop being readable there.
   Future<String?> _migrateLegacyAccounts(SecureStore store) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_legacyAccountsKey);
+    final raw = prefs.getString(legacyAccountsKey);
     if (raw == null || raw.isEmpty) return null;
-    await store.write(_accountsKey, raw);
-    await prefs.remove(_legacyAccountsKey);
+    await store.write(accountsKey, raw);
+    await prefs.remove(legacyAccountsKey);
     return raw;
   }
 
   Future<void> _saveAccounts(List<Account> accounts) async {
     await SecureStore.instance.write(
-      _accountsKey,
+      accountsKey,
       jsonEncode(accounts.map((account) => account.toJson()).toList()),
     );
   }

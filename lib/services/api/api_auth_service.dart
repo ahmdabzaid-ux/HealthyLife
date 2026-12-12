@@ -13,6 +13,7 @@ import 'api_config.dart';
 import 'api_exception.dart';
 import 'api_routes.dart';
 import 'api_tokens.dart';
+import 'local_account_upgrade.dart';
 
 /// What one password action did, in the server's own words.
 ///
@@ -58,8 +59,10 @@ class ApiAuthService implements AuthService {
     ApiConfig config = ApiConfig.live,
     ApiClient? client,
     ApiTokenStore? tokens,
+    LocalAccountUpgrade? upgrade,
     DateTime Function()? clock,
   }) : _tokens = tokens ?? ApiTokenStore.shared,
+       _upgrade = upgrade ?? LocalAccountUpgrade.instance,
        _clock = clock ?? DateTime.now {
     _client =
         client ??
@@ -86,6 +89,7 @@ class ApiAuthService implements AuthService {
   static const String _pauseKey = 'healthylife.auth.pause_until.v1';
 
   final ApiTokenStore _tokens;
+  final LocalAccountUpgrade _upgrade;
   final DateTime Function() _clock;
   late final ApiClient _client;
 
@@ -94,6 +98,12 @@ class ApiAuthService implements AuthService {
   bool _countersLoaded = false;
 
   Account? _active;
+  UpgradeResult? _lastUpgrade;
+
+  /// What the last sign-in found on this device: whether the account's records
+  /// come from an account that was already here, and why. Null before anyone
+  /// signs in.
+  UpgradeResult? get lastUpgrade => _lastUpgrade;
 
   @override
   bool get isServerConnected => true;
@@ -164,7 +174,7 @@ class ApiAuthService implements AuthService {
         lastSessionIssue = 'expired';
         return null;
       }
-      _activate(account);
+      await _activate(account);
       return account;
     } catch (_) {
       // The exception text can quote the saved record, so it is not logged.
@@ -389,9 +399,13 @@ class ApiAuthService implements AuthService {
     if (active == null) return false;
     if (!await _passwordIsCorrect(active.email, password)) return false;
 
+    // The records are namespaced by the scope the session is using, which is
+    // the device account's id when this install held one. Deleting the server
+    // id's namespace would leave the real records behind.
+    final String scope = AccountScope.accountId ?? active.id;
     try {
-      await AccountScope.deleteAccountData(active.id);
-      await ProfileDataStore.deleteForAccount(active.id);
+      await AccountScope.deleteAccountData(scope);
+      await ProfileDataStore.deleteForAccount(scope);
       await ProfilePhotoStore.deleteLegacySharedFiles();
     } catch (error) {
       // Wiping the device is the point of this call; a file that will not go
@@ -401,7 +415,11 @@ class ApiAuthService implements AuthService {
     await _cancelReminders();
 
     _active = null;
+    _lastUpgrade = null;
     AccountScope.set(null);
+    // The link goes with the account: signing in again starts from whatever
+    // this device holds then, not from a record that pointed at deleted data.
+    await _upgrade.unlink(active.id);
     await _tokens.clear();
     await SecureStore.instance.delete(_sessionKey);
     return true;
@@ -410,6 +428,7 @@ class ApiAuthService implements AuthService {
   @override
   Future<void> signOut() async {
     _active = null;
+    _lastUpgrade = null;
     AccountScope.set(null);
     // Reminders belong to the account that scheduled them.
     await _cancelReminders();
@@ -424,16 +443,41 @@ class ApiAuthService implements AuthService {
   }) async {
     await _tokens.save(session.tokens, persist: rememberMe);
     await _saveSession(session.account, rememberMe: rememberMe);
-    _activate(session.account);
+    final String scope = await _activate(session.account);
     // Health data saved before accounts existed belongs to this account now,
     // and the account id is what the local stores are namespaced by.
-    await AccountScope.claimLegacyData(session.account.id);
+    await AccountScope.claimLegacyData(scope);
     await _syncReminders();
   }
 
-  void _activate(Account account) {
+  /// Points the local stores at this account's records and returns the id they
+  /// are namespaced by.
+  ///
+  /// The id is the server account's own, except when this device already held
+  /// an account with the same email: then it is that account's id, so the
+  /// history already on the device stays visible instead of the app opening
+  /// empty. See [LocalAccountUpgrade] for what that link is and how it is
+  /// undone.
+  Future<String> _activate(Account account) async {
     _active = account;
-    AccountScope.set(account.id);
+    final UpgradeResult upgrade = await _upgrade.storageScopeFor(account);
+    _lastUpgrade = upgrade;
+    AccountScope.set(upgrade.storageScope);
+    return upgrade.storageScope;
+  }
+
+  /// Stops using this device's earlier account for the signed-in server
+  /// account.
+  ///
+  /// The records are not touched: they stay on the device under the id they
+  /// were given. The session simply moves to the server account's own scope,
+  /// which is what an install that never held a local account would see.
+  Future<void> detachLocalData() async {
+    final Account? active = _active;
+    if (active == null) return;
+    await _upgrade.unlink(active.id);
+    _lastUpgrade = null;
+    AccountScope.set(active.id);
   }
 
   Future<void> _saveSession(Account account, {required bool rememberMe}) async {
