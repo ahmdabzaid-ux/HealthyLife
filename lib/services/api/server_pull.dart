@@ -1,13 +1,15 @@
-import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/cardio_session.dart';
+import '../../models/workout_models.dart';
 import '../../models/nutrition_models.dart';
 import '../../models/sleep_record.dart';
 import '../../models/water_entry.dart';
 import '../../models/weight_entry.dart';
 import '../app_feedback.dart';
 import '../auth_service.dart';
+import '../cardio_session_repository.dart';
+import '../local_cardio_session_repository.dart';
 import '../local_nutrition_repository.dart';
 import '../local_sleep_repository.dart';
 import '../local_water_repository.dart';
@@ -19,6 +21,8 @@ import '../water_repository.dart';
 import '../weight_repository.dart';
 import 'api_client.dart';
 import 'api_routes.dart';
+import 'server_cardio_repository.dart';
+import 'sync_id_map.dart';
 
 /// What one pull from the backend brought in.
 class PullReport {
@@ -27,6 +31,7 @@ class PullReport {
     this.sleepNights = 0,
     this.weights = 0,
     this.nutritionEntries = 0,
+    this.cardioSessions = 0,
     this.profileFilled = false,
     this.failed = const <String>[],
   });
@@ -36,13 +41,15 @@ class PullReport {
   final int sleepNights;
   final int weights;
   final int nutritionEntries;
+  final int cardioSessions;
   final bool profileFilled;
 
   /// The modules that could not be read, so the caller can say so quietly.
   final List<String> failed;
 
   bool get isComplete => failed.isEmpty;
-  int get added => waterEntries + sleepNights + weights + nutritionEntries;
+  int get added =>
+      waterEntries + sleepNights + weights + nutritionEntries + cardioSessions;
 }
 
 /// Reads the account's data from the backend into the device.
@@ -65,11 +72,13 @@ class ServerPull {
     SleepRepository? sleep,
     WeightRepository? weight,
     NutritionRepository? nutrition,
+    CardioSessionRepository? cardio,
   }) : _clientOverride = client,
        _waterOverride = water,
        _sleepOverride = sleep,
        _weightOverride = weight,
-       _nutritionOverride = nutrition;
+       _nutritionOverride = nutrition,
+       _cardioOverride = cardio;
 
   /// The one instance the app uses.
   static ServerPull instance = ServerPull();
@@ -100,6 +109,7 @@ class ServerPull {
   final SleepRepository? _sleepOverride;
   final WeightRepository? _weightOverride;
   final NutritionRepository? _nutritionOverride;
+  final CardioSessionRepository? _cardioOverride;
 
   ApiClient get _client => _clientOverride ?? ApiClient.shared;
 
@@ -110,6 +120,8 @@ class ServerPull {
   WeightRepository get _weight => _weightOverride ?? LocalWeightRepository();
   NutritionRepository get _nutrition =>
       _nutritionOverride ?? LocalNutritionRepository();
+  CardioSessionRepository get _cardio =>
+      _cardioOverride ?? LocalCardioSessionRepository();
 
   /// Pulls everything. Never throws: a module that fails is named in the report
   /// and the rest still run.
@@ -117,12 +129,13 @@ class ServerPull {
     if (AuthService.instance.currentAccount == null) {
       return const PullReport();
     }
-    final _IdMap ids = await _IdMap.load();
+    final SyncIdMap ids = await SyncIdMap.load();
     final List<String> failed = <String>[];
     int water = 0;
     int sleep = 0;
     int weights = 0;
     int meals = 0;
+    int cardio = 0;
     bool profile = false;
 
     try {
@@ -150,6 +163,12 @@ class ServerPull {
       failed.add('nutrition');
     }
     try {
+      cardio = await _pullCardio(ids);
+    } catch (error) {
+      AppLog.warn('lib/services/api/server_pull.dart cardio', error);
+      failed.add('cardio');
+    }
+    try {
       profile = await _pullProfile();
     } catch (error) {
       AppLog.warn('lib/services/api/server_pull.dart profile', error);
@@ -162,6 +181,7 @@ class ServerPull {
       sleepNights: sleep,
       weights: weights,
       nutritionEntries: meals,
+      cardioSessions: cardio,
       profileFilled: profile,
       failed: failed,
     );
@@ -169,7 +189,7 @@ class ServerPull {
 
   // ---------------------------------------------------------------- water
 
-  Future<int> _pullWater(_IdMap ids) async {
+  Future<int> _pullWater(SyncIdMap ids) async {
     final ApiResponse response = await _client.get(
       ApiRoutes.waterToday,
       authenticated: true,
@@ -244,7 +264,7 @@ class ServerPull {
 
   // ---------------------------------------------------------------- sleep
 
-  Future<int> _pullSleep(_IdMap ids) async {
+  Future<int> _pullSleep(SyncIdMap ids) async {
     final ApiResponse response = await _client.get(
       ApiRoutes.sleep,
       authenticated: true,
@@ -349,7 +369,7 @@ class ServerPull {
 
   // --------------------------------------------------------------- weight
 
-  Future<int> _pullWeight(_IdMap ids) async {
+  Future<int> _pullWeight(SyncIdMap ids) async {
     final ApiResponse response = await _client.get(
       ApiRoutes.weight,
       authenticated: true,
@@ -413,7 +433,7 @@ class ServerPull {
   /// A row becomes a device entry with its own name, grams and calories. The
   /// app has no field for the server's food id on a logged entry, so a pulled
   /// meal is a named entry with its numbers, which is what the log shows.
-  Future<int> _pullNutrition(_IdMap ids) async {
+  Future<int> _pullNutrition(SyncIdMap ids) async {
     final DateTime now = DateTime.now();
     final DateTime start = DateTime(
       now.year,
@@ -501,6 +521,101 @@ class ServerPull {
         ? grams.toStringAsFixed(0)
         : grams.toStringAsFixed(1);
     return '$value g';
+  }
+
+  // --------------------------------------------------------------- cardio
+
+  /// Reads the last [nutritionPullDays] days of cardio sessions.
+  ///
+  /// A session keeps its activity (`activityId`), the MET and the weight its
+  /// calories were worked out with, its distance and its calories, so a session
+  /// that came from another device still reads as the exercise it was.
+  Future<int> _pullCardio(SyncIdMap ids) async {
+    final DateTime now = DateTime.now();
+    final DateTime start = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: nutritionPullDays));
+    final ApiResponse response = await _client.get(
+      ApiRoutes.cardio,
+      query: <String, String>{
+        'from': start.toUtc().toIso8601String(),
+        'to': now.toUtc().toIso8601String(),
+      },
+      authenticated: true,
+    );
+    final Object? data = response.json['data'];
+    if (data is! List) return 0;
+
+    final CardioSessionRepository cardio = _cardio;
+    final List<CardioSession> local = await cardio.getSessions();
+    int added = 0;
+    for (final Object? row in data) {
+      if (row is! Map) continue;
+      final String? serverId = _idOf(row['id']);
+      final int? minutes = _int(row['durationMinutes']);
+      final DateTime? performedAt =
+          DateTime.tryParse('${row['performedAt'] ?? ''}')?.toLocal();
+      if (serverId == null || minutes == null || performedAt == null) continue;
+      if (ids.localId('cardio', serverId) != null) continue;
+
+      final String activityId = '${row['activityId'] ?? ''}'.trim();
+      final CardioActivity? activity = activityId.isEmpty
+          ? null
+          : ServerCardioRepository.activityById(activityId);
+      final String titleEn = activity?.titleEn ??
+          (activityId.isEmpty ? 'Cardio' : activityId);
+      final String titleAr = activity?.titleAr ?? titleEn;
+
+      final CardioSession? same = _sameSession(
+        local,
+        activityId,
+        minutes,
+        performedAt,
+      );
+      if (same != null) {
+        ids.link('cardio', serverId, same.id);
+        continue;
+      }
+
+      final CardioSession session = CardioSession(
+        id: 'api_$serverId',
+        activityId: activityId,
+        activityTitleEn: titleEn,
+        activityTitleAr: titleAr,
+        minutes: minutes,
+        recordedAt: performedAt,
+        met: _number(row['met']) ?? activity?.met ?? 0,
+        distanceKm: _number(row['distanceKm']),
+        calories: _int(row['calories']),
+        weightKg: _number(row['weightKg']),
+      );
+      await cardio.saveSession(session);
+      ids.link('cardio', serverId, session.id);
+      added++;
+    }
+    return added;
+  }
+
+  static CardioSession? _sameSession(
+    List<CardioSession> sessions,
+    String activityId,
+    int minutes,
+    DateTime at,
+  ) {
+    for (final CardioSession session in sessions) {
+      if (session.activityId != activityId) continue;
+      if (session.minutes != minutes) continue;
+      if (_sameDay(session.recordedAt, at)) return session;
+    }
+    return null;
+  }
+
+  static int? _int(Object? value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value.trim());
+    return null;
   }
 
   // -------------------------------------------------------------- profile
@@ -609,57 +724,5 @@ class ServerPull {
     if (value == null) return null;
     final String text = '$value'.trim();
     return text.isEmpty ? null : text;
-  }
-}
-
-/// Server id to local id, per module, kept in one preferences entry.
-class _IdMap {
-  _IdMap(this._values);
-
-  final Map<String, Map<String, String>> _values;
-  bool _dirty = false;
-
-  static Future<_IdMap> load() async {
-    try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final String? raw = prefs.getString(ServerPull.idMapKey);
-      if (raw == null || raw.isEmpty) {
-        return _IdMap(<String, Map<String, String>>{});
-      }
-      final Object? decoded = jsonDecode(raw);
-      if (decoded is! Map) return _IdMap(<String, Map<String, String>>{});
-      final Map<String, Map<String, String>> values =
-          <String, Map<String, String>>{};
-      for (final entry in decoded.entries) {
-        final Object? value = entry.value;
-        if (value is! Map) continue;
-        values['${entry.key}'] = <String, String>{
-          for (final field in value.entries) '${field.key}': '${field.value}',
-        };
-      }
-      return _IdMap(values);
-    } catch (error) {
-      AppLog.warn('lib/services/api/server_pull.dart ids', error);
-      return _IdMap(<String, Map<String, String>>{});
-    }
-  }
-
-  String? localId(String module, String serverId) =>
-      _values[module]?[serverId];
-
-  void link(String module, String serverId, String localId) {
-    if (localId.isEmpty) return;
-    (_values[module] ??= <String, String>{})[serverId] = localId;
-    _dirty = true;
-  }
-
-  Future<void> save() async {
-    if (!_dirty) return;
-    try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString(ServerPull.idMapKey, jsonEncode(_values));
-    } catch (error) {
-      AppLog.warn('lib/services/api/server_pull.dart ids', error);
-    }
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:healthylife/models/cardio_session.dart';
 import 'package:healthylife/models/sleep_record.dart';
 import 'package:healthylife/services/account_scope.dart';
 import 'package:healthylife/services/api/api_client.dart';
@@ -8,6 +9,7 @@ import 'package:healthylife/services/api/api_config.dart';
 import 'package:healthylife/services/api/api_sync.dart';
 import 'package:healthylife/services/api/server_pull.dart';
 import 'package:healthylife/services/auth_service.dart';
+import 'package:healthylife/services/local_cardio_session_repository.dart';
 import 'package:healthylife/services/local_sleep_repository.dart';
 import 'package:healthylife/services/local_water_repository.dart';
 import 'package:healthylife/services/local_weight_repository.dart';
@@ -341,5 +343,77 @@ void main() {
 
     expect(server.requests, isEmpty);
     expect(report.added, 0);
+  });
+
+  test('cardio sessions come in with their activity and calories', () async {
+    final _Server server = _Server();
+    final DateTime at = DateTime(2026, 12, 11, 18, 30);
+    server.responses['/api/Cardio'] = _ok(<Object?>[
+      <String, Object?>{
+        'id': 11,
+        'activityType': 'outdoor',
+        'activityId': 'running',
+        'durationMinutes': 35,
+        'met': 8.0,
+        'weightKg': 80.0,
+        'distanceKm': 4.5,
+        'calories': 330,
+        'performedAt': at.toUtc().toIso8601String(),
+      },
+    ]);
+
+    final ServerPull pull = _pull(server);
+    final PullReport first = await pull.pullAll();
+
+    expect(first.cardioSessions, 1);
+    final List<CardioSession> sessions =
+        await LocalCardioSessionRepository().getSessions();
+    expect(sessions.length, 1);
+    expect(sessions.single.activityId, 'running');
+    expect(sessions.single.minutes, 35);
+    expect(sessions.single.met, 8.0);
+    expect(sessions.single.weightKg, 80.0);
+    expect(sessions.single.calories, 330);
+    expect(sessions.single.distanceKm, 4.5);
+    expect(sessions.single.activityTitleEn, 'Outdoor run');
+    expect(sessions.single.recordedAt, at);
+
+    final PullReport second = await pull.pullAll();
+    expect(second.cardioSessions, 0);
+    expect((await LocalCardioSessionRepository().getSessions()).length, 1);
+  });
+
+  test('a session already on the device is matched, not doubled', () async {
+    final _Server server = _Server();
+    final DateTime at = DateTime(2026, 12, 11, 7);
+    await LocalCardioSessionRepository().saveSession(
+      CardioSession(
+        id: 'local-1',
+        activityId: 'walking',
+        activityTitleEn: 'Walking',
+        activityTitleAr: 'مشي',
+        minutes: 20,
+        recordedAt: at,
+        met: 3.5,
+      ),
+    );
+    server.responses['/api/Cardio'] = _ok(<Object?>[
+      <String, Object?>{
+        'id': 12,
+        'activityType': 'outdoor',
+        'activityId': 'walking',
+        'durationMinutes': 20,
+        'met': 3.5,
+        'performedAt': at.toUtc().toIso8601String(),
+      },
+    ]);
+
+    final PullReport report = await _pull(server).pullAll();
+
+    expect(report.cardioSessions, 0);
+    final List<CardioSession> sessions =
+        await LocalCardioSessionRepository().getSessions();
+    expect(sessions.length, 1);
+    expect(sessions.single.id, 'local-1');
   });
 }
