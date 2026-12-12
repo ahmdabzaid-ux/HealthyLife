@@ -1,33 +1,85 @@
 import '../../models/cardio_session.dart';
+import '../../models/workout_models.dart';
 import '../app_feedback.dart';
 import '../cardio_session_repository.dart';
 import '../local_cardio_session_repository.dart';
+import '../workout_catalog.dart';
 import 'api_client.dart';
 import 'api_routes.dart';
 import 'api_sync.dart';
+import 'sync_id_map.dart';
 
-/// Cardio, saved on the device and mirrored to the backend.
+/// Cardio, saved on the device and mirrored to the backend session by session.
 ///
-/// The API keeps one row per user per day holding only the total minutes, so
-/// after any change the day's total is worked out from the device and sent:
-/// `PUT /api/Cardio/today` to set it, `DELETE /api/Cardio/today` when the day
-/// is back to nothing. That matches the upsert the backend describes and needs
-/// no id of its own.
+/// The device stays the source of truth: a session is saved locally first, then
+/// sent. `POST /api/Cardio` creates it and the server's id is remembered;
+/// `PUT /api/Cardio/{id}` replaces it, so every update sends the whole session
+/// and not only what changed; `DELETE /api/Cardio/{id}` removes it.
 ///
-/// What stays on the device: the activity type, the distance, the calories and
-/// the whole history. `LogCardioDto` carries minutes only, and there is no
-/// endpoint for a day other than today.
+/// The session's activity travels with it: `activityId` names the exercise in
+/// the app's catalogue (`walking`, `running`, ...), `activityType` is that
+/// exercise's category (indoor, outdoor, bodyweight), and `met` and `weightKg`
+/// are the numbers its calories were worked out with, so a session read back
+/// later keeps its real activity and its original estimate.
 class ServerCardioRepository implements CardioSessionRepository {
-  ServerCardioRepository({CardioSessionRepository? local, ApiSync? sync})
-    : _local = local ?? LocalCardioSessionRepository(),
-      _sync = sync ?? ApiSync.instance;
-
-  /// The range `LogCardioDto` accepts.
-  static const int minMinutes = 5;
-  static const int maxMinutes = 300;
+  ServerCardioRepository({
+    CardioSessionRepository? local,
+    ApiSync? sync,
+    SyncIdMap? ids,
+  }) : _local = local ?? LocalCardioSessionRepository(),
+       _syncOverride = sync,
+       _idsOverride = ids;
 
   final CardioSessionRepository _local;
-  final ApiSync _sync;
+  final ApiSync? _syncOverride;
+  final SyncIdMap? _idsOverride;
+
+  ApiSync get _sync => _syncOverride ?? ApiSync.instance;
+
+  /// The category the API wants for an activity in the app's catalogue.
+  static String? activityTypeFor(String activityId) {
+    for (final CardioActivity activity in WorkoutCatalog.cardioActivities) {
+      if (activity.id == activityId) return activity.category.name;
+    }
+    return null;
+  }
+
+  /// The catalogue entry for an activity id, so a session read back from the
+  /// server keeps the app's own title for it.
+  static CardioActivity? activityById(String activityId) {
+    for (final CardioActivity activity in WorkoutCatalog.cardioActivities) {
+      if (activity.id == activityId) return activity;
+    }
+    return null;
+  }
+
+  /// The body `CreateCardioSessionDto` accepts, or null when the API could not
+  /// describe the session (an activity the app's catalogue does not know, a
+  /// duration outside 1-600 minutes, ...).
+  static Map<String, Object>? sessionBody(CardioSession session) {
+    final String? type = activityTypeFor(session.activityId);
+    if (type == null) return null;
+    if (session.minutes < 1 || session.minutes > 600) return null;
+    final String activityId = session.activityId.trim();
+    if (activityId.length > 50) return null;
+
+    final double? distance = session.distanceKm;
+    final int? calories = session.calories;
+    final double? weight = session.weightKg;
+    final double met = session.met;
+    return <String, Object>{
+      'activityType': type,
+      'durationMinutes': session.minutes,
+      'performedAt': session.recordedAt.toUtc().toIso8601String(),
+      if (activityId.isNotEmpty) 'activityId': activityId,
+      if (met > 0 && met <= 100) 'met': met,
+      if (distance != null && distance >= 0 && distance <= 500)
+        'distanceKm': distance,
+      if (calories != null && calories >= 0 && calories <= 20000)
+        'calories': calories,
+      if (weight != null && weight > 0 && weight <= 500) 'weightKg': weight,
+    };
+  }
 
   @override
   Future<List<CardioSession>> getSessions() => _local.getSessions();
@@ -35,65 +87,62 @@ class ServerCardioRepository implements CardioSessionRepository {
   @override
   Future<void> saveSession(CardioSession session) async {
     await _local.saveSession(session);
-    // The API has one row for today only. A session logged for another day
-    // stays on the device instead of overwriting today's row with it.
-    final DateTime now = DateTime.now();
-    if (!_sameDay(session.recordedAt, now)) {
+    final Map<String, Object>? body = sessionBody(session);
+    if (body == null) {
       AppLog.warn(
         'lib/services/api/server_cardio_repository.dart',
-        'session for another day, kept on the device',
+        'session the API cannot describe, kept on the device',
       );
       return;
     }
-    await _pushToday(now);
-  }
 
-  @override
-  Future<void> deleteSession(String id) async {
-    await _local.deleteSession(id);
-    await _pushToday(DateTime.now());
-  }
+    final SyncIdMap ids = await _loadIds();
+    final String? serverId = ids.serverId('cardio', session.id);
+    if (serverId == null) {
+      await _sync.attempt('cardio.create', (ApiClient client) async {
+        final ApiResponse response = await client.post(
+          ApiRoutes.cardio,
+          body: body,
+          authenticated: true,
+        );
+        final Object? data = response.json['data'];
+        final Object? id = data is Map ? data['id'] : null;
+        if (id != null) {
+          ids.link('cardio', '$id', session.id);
+          await ids.save();
+        }
+      });
+      return;
+    }
 
-  /// Sends the day's total, whatever it is now.
-  Future<void> _pushToday(DateTime day) async {
-    final int total = await totalMinutesFor(day);
-    if (total == 0) {
-      await _sync.attempt(
-        'cardio.clear',
-        (ApiClient client) =>
-            client.delete(ApiRoutes.cardioToday, authenticated: true),
-      );
-      return;
-    }
-    if (total < minMinutes || total > maxMinutes) {
-      // Below the minimum the API refuses the row; above the maximum it would
-      // need a number the app never asked for. The device keeps the truth.
-      AppLog.warn(
-        'lib/services/api/server_cardio_repository.dart',
-        'day total outside the API range, kept on the device',
-      );
-      return;
-    }
+    // PUT replaces the whole session, so the full body goes every time.
+    final int? id = int.tryParse(serverId);
+    if (id == null) return;
     await _sync.attempt(
-      'cardio.save',
+      'cardio.update',
       (ApiClient client) => client.put(
-        ApiRoutes.cardioToday,
-        body: <String, int>{'durationMinutes': total},
+        ApiRoutes.cardioSession(id),
+        body: body,
         authenticated: true,
       ),
     );
   }
 
-  /// Every cardio minute the device holds for [day].
-  Future<int> totalMinutesFor(DateTime day) async {
-    final List<CardioSession> sessions = await _local.getSessions();
-    int total = 0;
-    for (final CardioSession session in sessions) {
-      if (_sameDay(session.recordedAt, day)) total += session.minutes;
-    }
-    return total;
+  @override
+  Future<void> deleteSession(String id) async {
+    await _local.deleteSession(id);
+    final SyncIdMap ids = await _loadIds();
+    final String? serverId = ids.serverId('cardio', id);
+    final int? parsed = serverId == null ? null : int.tryParse(serverId);
+    if (parsed == null) return;
+    await _sync.attempt(
+      'cardio.delete',
+      (ApiClient client) =>
+          client.delete(ApiRoutes.cardioSession(parsed), authenticated: true),
+    );
+    ids.unlink('cardio', id);
+    await ids.save();
   }
 
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
+  Future<SyncIdMap> _loadIds() async => _idsOverride ?? SyncIdMap.load();
 }

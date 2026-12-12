@@ -82,15 +82,22 @@ class _FakeAuth extends AuthService {
 }
 
 class _Calls {
+  _Calls({this.status = 200, this.data});
+
+  final int status;
+  final Object? data;
   final List<http.Request> requests = <http.Request>[];
 
-  ApiSync sync({int status = 200}) => ApiSync(
+  ApiSync sync() => ApiSync(
     client: ApiClient(
       config: _config,
       httpClient: MockClient((http.Request request) async {
         requests.add(request);
         return http.Response(
-          jsonEncode(<String, Object?>{'succeeded': true}),
+          jsonEncode(<String, Object?>{
+            'succeeded': status < 400,
+            if (data != null) 'data': data,
+          }),
           status,
           headers: <String, String>{
             'content-type': 'application/json; charset=utf-8',
@@ -103,19 +110,33 @@ class _Calls {
 
 int _nextId = 0;
 
-CardioSession _session({required int minutes, DateTime? day}) {
+CardioSession _session({
+  int minutes = 30,
+  String activityId = 'running',
+  DateTime? day,
+  double met = 8,
+  double? distanceKm,
+  int? calories,
+  double? weightKg,
+}) {
   _nextId++;
   final DateTime at = day ?? DateTime.now();
   return CardioSession(
     id: 'session-$_nextId',
-    activityId: 'running',
+    activityId: activityId,
     activityTitleEn: 'Running',
     activityTitleAr: 'جري',
     minutes: minutes,
     recordedAt: at,
-    met: 8,
+    met: met,
+    distanceKm: distanceKm,
+    calories: calories,
+    weightKg: weightKg,
   );
 }
+
+Map<String, Object?> _body(http.Request request) =>
+    jsonDecode(request.body) as Map<String, Object?>;
 
 void main() {
   setUp(() {
@@ -132,42 +153,64 @@ void main() {
     AccountScope.set(null);
   });
 
-  test('saving a session sends the day total to /api/Cardio/today', () async {
-    final _Calls calls = _Calls();
+  test('a session is saved on the device and posted as its own session', () async {
+    final _Calls calls = _Calls(data: <String, Object?>{'id': 7});
     ApiSync.instance = calls.sync();
     final ServerCardioRepository repository = ServerCardioRepository(
       local: LocalCardioSessionRepository(),
     );
 
-    await repository.saveSession(_session(minutes: 30));
+    final CardioSession session = _session(
+      minutes: 30,
+      distanceKm: 5.2,
+      calories: 310,
+      weightKg: 80,
+    );
+    await repository.saveSession(session);
 
     expect((await repository.getSessions()).length, 1);
     expect(calls.requests.length, 1);
-    expect(calls.requests.single.method, 'PUT');
-    expect(calls.requests.single.url.path, '/api/Cardio/today');
-    expect(jsonDecode(calls.requests.single.body), <String, int>{
+    expect(calls.requests.single.method, 'POST');
+    expect(calls.requests.single.url.path, '/api/Cardio');
+    expect(_body(calls.requests.single), <String, Object?>{
+      'activityType': 'outdoor',
       'durationMinutes': 30,
+      'performedAt': session.recordedAt.toUtc().toIso8601String(),
+      'activityId': 'running',
+      'met': 8.0,
+      'distanceKm': 5.2,
+      'calories': 310,
+      'weightKg': 80.0,
     });
   });
 
-  test('a second session adds to the same day row', () async {
-    final _Calls calls = _Calls();
+  test('an edited session replaces the whole session on the server', () async {
+    final _Calls calls = _Calls(data: <String, Object?>{'id': 7});
     ApiSync.instance = calls.sync();
     final ServerCardioRepository repository = ServerCardioRepository(
       local: LocalCardioSessionRepository(),
     );
 
-    await repository.saveSession(_session(minutes: 30));
-    await repository.saveSession(_session(minutes: 20));
+    final CardioSession session = _session(minutes: 30, calories: 300);
+    await repository.saveSession(session);
+    await repository.saveSession(session.copyWith(minutes: 45, calories: 450));
 
     expect(calls.requests.length, 2);
-    expect(jsonDecode(calls.requests.last.body), <String, int>{
-      'durationMinutes': 50,
-    });
+    expect(calls.requests.last.method, 'PUT');
+    expect(calls.requests.last.url.path, '/api/Cardio/7');
+    final Map<String, Object?> body = _body(calls.requests.last);
+    expect(body['durationMinutes'], 45);
+    expect(body['calories'], 450);
+    // PUT replaces the session, so the fields that did not change go too.
+    expect(body['activityId'], 'running');
+    expect(body['activityType'], 'outdoor');
+    expect(body['met'], 8.0);
+    expect(body.containsKey('performedAt'), isTrue);
+    expect((await repository.getSessions()).length, 1);
   });
 
-  test('deleting the last session clears the day on the server', () async {
-    final _Calls calls = _Calls();
+  test('deleting a session deletes it on the server by id', () async {
+    final _Calls calls = _Calls(data: <String, Object?>{'id': 7});
     ApiSync.instance = calls.sync();
     final ServerCardioRepository repository = ServerCardioRepository(
       local: LocalCardioSessionRepository(),
@@ -178,41 +221,46 @@ void main() {
     await repository.deleteSession(session.id);
 
     expect(calls.requests.last.method, 'DELETE');
-    expect(calls.requests.last.url.path, '/api/Cardio/today');
+    expect(calls.requests.last.url.path, '/api/Cardio/7');
     expect(await repository.getSessions(), isEmpty);
   });
 
-  test('a total above the API maximum is not sent', () async {
-    final _Calls calls = _Calls();
+  test('an exercise the API does not know stays on the device', () async {
+    final _Calls calls = _Calls(data: <String, Object?>{'id': 7});
     ApiSync.instance = calls.sync();
     final ServerCardioRepository repository = ServerCardioRepository(
       local: LocalCardioSessionRepository(),
     );
 
-    await repository.saveSession(_session(minutes: 200));
-    await repository.saveSession(_session(minutes: 200));
-
-    // 400 minutes: the app keeps it, the API would refuse it.
-    expect(await repository.totalMinutesFor(DateTime.now()), 400);
-    expect(calls.requests.length, 1);
-    expect(jsonDecode(calls.requests.single.body), <String, int>{
-      'durationMinutes': 200,
-    });
-  });
-
-  test('a session logged for another day stays on the device', () async {
-    final _Calls calls = _Calls();
-    ApiSync.instance = calls.sync();
-    final ServerCardioRepository repository = ServerCardioRepository(
-      local: LocalCardioSessionRepository(),
-    );
-
-    await repository.saveSession(
-      _session(minutes: 30, day: DateTime.now().subtract(const Duration(days: 3))),
-    );
+    await repository.saveSession(_session(activityId: 'not-in-catalogue'));
 
     expect((await repository.getSessions()).length, 1);
     expect(calls.requests, isEmpty);
+  });
+
+  test('a session longer than the API maximum is not sent', () async {
+    final _Calls calls = _Calls(data: <String, Object?>{'id': 7});
+    ApiSync.instance = calls.sync();
+    final ServerCardioRepository repository = ServerCardioRepository(
+      local: LocalCardioSessionRepository(),
+    );
+
+    await repository.saveSession(_session(minutes: 900));
+
+    expect((await repository.getSessions()).length, 1);
+    expect(calls.requests, isEmpty);
+  });
+
+  test('the session body only carries the numbers it has', () async {
+    final Map<String, Object>? body = ServerCardioRepository.sessionBody(
+      _session(minutes: 20, met: 0),
+    );
+
+    expect(body, isNotNull);
+    expect(body!.containsKey('met'), isFalse);
+    expect(body.containsKey('distanceKm'), isFalse);
+    expect(body.containsKey('calories'), isFalse);
+    expect(body.containsKey('weightKg'), isFalse);
   });
 
   test('with nobody signed in nothing is sent', () async {
@@ -230,8 +278,8 @@ void main() {
   });
 
   test('a refused send keeps the session on the device', () async {
-    final _Calls calls = _Calls();
-    ApiSync.instance = calls.sync(status: 500);
+    final _Calls calls = _Calls(status: 500);
+    ApiSync.instance = calls.sync();
     final ServerCardioRepository repository = ServerCardioRepository(
       local: LocalCardioSessionRepository(),
     );
