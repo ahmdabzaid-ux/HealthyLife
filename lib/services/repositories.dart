@@ -1,5 +1,8 @@
+import 'api/server_sleep_repository.dart';
 import 'api/server_water_repository.dart';
+import 'local_sleep_repository.dart';
 import 'local_water_repository.dart';
+import 'sleep_repository.dart';
 import 'water_repository.dart';
 
 /// The repository each screen builds when none is passed in.
@@ -10,3 +13,6 @@ import 'water_repository.dart';
 /// passes its own instance.
 WaterRepository createWaterRepository() =>
     ServerWaterRepository(local: LocalWaterRepository());
+
+SleepRepository createSleepRepository() =>
+    ServerSleepRepository(local: LocalSleepRepository());

@@ -11,7 +11,7 @@ import '../../models/water_entry.dart';
 import '../../models/weight_entry.dart';
 import '../../models/workout_session.dart';
 import '../../services/local_nutrition_repository.dart';
-import '../../services/local_sleep_repository.dart';
+import '../../services/repositories.dart';
 import '../../services/local_water_repository.dart';
 import '../../services/local_weight_repository.dart';
 import '../../services/local_workout_goal_repository.dart';
@@ -98,7 +98,7 @@ class GoalsReportsScreen extends StatefulWidget {
     this.sharePdf,
   }) : waterRepository = waterRepository ?? LocalWaterRepository(),
        nutritionRepository = nutritionRepository ?? LocalNutritionRepository(),
-       sleepRepository = sleepRepository ?? LocalSleepRepository(),
+       sleepRepository = sleepRepository ?? createSleepRepository(),
        workoutRepository =
            workoutRepository ?? CardioMergedWorkoutHistoryRepository(),
        weightRepository = weightRepository ?? LocalWeightRepository(),

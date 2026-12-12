@@ -13,7 +13,8 @@ import '../../services/profile_data_store.dart';
 import '../nutrition/nutrition_home_screen.dart';
 import '../sleep/sleep_home_screen.dart';
 import '../../services/local_nutrition_repository.dart';
-import '../../services/local_sleep_repository.dart';
+import '../../services/repositories.dart';
+import '../../services/sleep_repository.dart';
 import '../../services/cardio_workout_history_repository.dart';
 import '../../services/workout_daily_summary.dart';
 import '../../services/workout_history_repository.dart';
@@ -88,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _nutritionSummaryFailed = false;
 
   // Sleep repository and today's summary
-  final LocalSleepRepository _sleepRepository = LocalSleepRepository();
+  final SleepRepository _sleepRepository = createSleepRepository();
 
   int _todaySleepMinutes = 0;
   int _sleepGoalMinutes = 8 * 60;

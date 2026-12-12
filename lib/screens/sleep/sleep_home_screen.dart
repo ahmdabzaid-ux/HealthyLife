@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/sleep_record.dart';
-import '../../services/local_sleep_repository.dart';
+import '../../services/repositories.dart';
 import '../../services/sleep_repository.dart';
 import 'sleep_support_screens.dart';
 import 'sleep_ui.dart';
@@ -15,7 +15,7 @@ import '../../services/app_feedback.dart';
 /// [onBack] should select the app's Home tab when the hero back arrow is used.
 class SleepHomeScreen extends StatefulWidget {
   SleepHomeScreen({super.key, SleepRepository? repository, this.onBack})
-    : repository = repository ?? LocalSleepRepository();
+    : repository = repository ?? createSleepRepository();
 
   final SleepRepository repository;
   final VoidCallback? onBack;
