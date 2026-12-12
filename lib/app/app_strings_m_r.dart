@@ -499,4 +499,57 @@ const Map<String, List<String>> appStringsMR = <String, List<String>>{
     'حدد هدف السعرات أولًا، وستُبنى الخطة عليه.',
   ],
   'regenerate': ['Regenerate', 'إعادة توليد'],
+  'notifWaterTitle': ['Congratulations!', 'مبروك!'],
+  'notifWaterBody': [
+    'You hit your water goal today. Keep it up.',
+    'حققت هدف الماء اليوم. واصل.',
+  ],
+  'notifWaterReminderTitle': ['Water reminder', 'تذكير بالماء'],
+  'notifWaterReminderBody': [
+    'You have not logged any water today. Drink a glass and log it.',
+    'لم تسجّل أي ماء اليوم. اشرب كوبًا وسجّله.',
+  ],
+  'notifCaloriesTitle': ['Well done!', 'أحسنت!'],
+  'notifCaloriesBody': [
+    'You finished your whole meal plan today. Keep it up.',
+    'أكملت خطة اليوم كاملة. واصل.',
+  ],
+  'notifVitalsTitle': ['Vitals reminder', 'تذكير بقياس العلامات الحيوية'],
+  'notifVitalsBody': [
+    'You have not logged your vitals today. Measure and log them.',
+    'لم تسجّل قياساتك اليوم. قِسها وسجّلها.',
+  ],
+  'notifMedicationTitle': ['Medication reminder', 'تذكير بالدواء'],
+  'notifMedicationBody': [
+    'It is time for your dose. Open the medical record to check.',
+    'حان موعد جرعتك. افتح السجل الصحي للتأكد.',
+  ],
+  'notifUnreadCount': ['{0} unread', '{0} غير مقروءة'],
+  'notifMarkRead': ['Read', 'مقروء'],
+  'notifCouldNotMarkRead': [
+    'Could not mark it read. Try again.',
+    'تعذر تعليمه مقروءًا. حاول مرة أخرى.',
+  ],
+  'notifEmptyTitle': ['No notifications yet', 'لا توجد إشعارات'],
+  'notifEmptyBody': [
+    'Reminders and milestones land here.',
+    'ستصلك هنا التذكيرات والإنجازات.',
+  ],
+  'notifCouldNotLoad': [
+    'Could not load your notifications.',
+    'تعذر تحميل إشعاراتك.',
+  ],
+  'notifSignInToSee': [
+    'Sign in to see your notifications.',
+    'سجّل الدخول لعرض إشعاراتك.',
+  ],
+  'notifJustNow': ['Just now', 'الآن'],
+  'notifMinutesAgo': ['{0} min ago', 'منذ {0} دقيقة'],
+  'notifHoursAgo': ['{0} h ago', 'منذ {0} ساعة'],
+  'notifDaysAgo': ['{0} days ago', 'منذ {0} يوم'],
+  'notifYesterday': ['Yesterday', 'أمس'],
+  'notifScreenNotAdded': [
+    'This screen is not in the app yet.',
+    'هذه الشاشة لم تُضف إلى التطبيق بعد.',
+  ],
 };
